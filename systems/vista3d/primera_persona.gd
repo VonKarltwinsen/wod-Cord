@@ -232,7 +232,7 @@ func _mover_gente(sitio: Dictionary, yo: Vector2, vivos: Dictionary) -> void:
 		var s: MeshInstance3D = _gente.get(v)
 		if Ajustes.valores.cuerpos:
 			if s == null: s = Persona3D.de(v.aspecto); _mundo.add_child(s); _gente[v] = s; s.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y)
-			var en := (v.position + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var lz := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(lz.r, lz.g, lz.b)); 
+			var en := (v._pos + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var lz := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(lz.r, lz.g, lz.b)); 
 			if not s.has_meta("libre"): (s as Persona3D).sigue(v, _d)
 			continue
 		if s == null:

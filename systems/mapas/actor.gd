@@ -145,7 +145,7 @@ func _process(d: float) -> void:
 		_t += d
 		var k := minf(_t / _dur, 1.0)
 		_trecho += d / ANDAR * 16.0
-		position = (Vector2(casilla).lerp(Vector2(destino), k) * MapaDatos.C + Vector2(0, MapaDatos.C)).round()
+		_pos = Vector2(casilla).lerp(Vector2(destino), k) * MapaDatos.C + Vector2(0, MapaDatos.C); position = _pos.round()
 		if k >= 1.0:
 			casilla = destino; moviendo = false
 			if puesto.x >= 0 and not quieto and _ruta.size() > 1: _rutina(0.0)      # enlaza con el paso siguiente sin pararse
