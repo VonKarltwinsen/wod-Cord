@@ -174,9 +174,9 @@ func _gestos() -> void:
 
 func _trafico() -> void:
 	## Semáforos: nunca están los dos sentidos en verde, todos llegan a estarlo, y los coches no se quedan parados para siempre.
-	_nueva(); var vistos := {}; var paran := 0
-	for sitio: Vector2i in [Vector2i(164, 186), Vector2i(36, 180), Vector2i(-60, 192), Vector2i(-40, -140)]:
-		var v := MapaVista.new(MapaDatos.de("manzana"), sitio); add_child(v); var t := v.trafico; v.vecinos.clear(); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", "08:30"); var quieto := {}; var peor := 0.0; var montados := 0; var aqui := 0; var n := 0; Tiempo.corre = true
+	_nueva(); var vistos := {}; var paran := 0; var semillas := int(OS.get_environment("SEMILLAS")) if OS.has_environment("SEMILLAS") else 1
+	for sitio: Vector2i in [Vector2i(164, 186), Vector2i(36, 180), Vector2i(-60, 192), Vector2i(-40, -140)]: for semilla in semillas:
+		var v := MapaVista.new(MapaDatos.de("manzana"), sitio); add_child(v); var t := v.trafico; t._az.seed = 11 + semilla; v.vecinos.clear(); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", "08:30"); var quieto := {}; var peor := 0.0; var montados := 0; var aqui := 0; var n := 0; Tiempo.corre = true
 		ok(Trafico.semaforos(v.datos).size() > 10, "hay semáforos")
 		for i in 3000:
 			t._process(0.1); n = maxi(n, t._coches.size()); vistos[[t.color(true), t.color(false)]] = true
@@ -185,7 +185,7 @@ func _trafico() -> void:
 				quieto[k.n] = quieto.get(k.n, 0.0) + 0.1 if k.v < 1.0 else 0.0; peor = maxf(peor, quieto[k.n]); aqui += int(k.espera == 10)
 				if i % 20 == 0: for o in t._coches: if o != k and o.p.distance_to(k.p) < 14.0: montados += 1
 		print("  %s: %d coches, %d ratos en rojo, %.0f s el más parado, %d encimados" % [sitio, n, aqui, peor, montados]); paran += aqui
-		ok(peor < 75.0, "nadie se queda parado más de %.0f s en %s" % [peor, sitio]); ok(montados < 110, "ni uno encima de otro: %d en %s" % [montados, sitio]); Tiempo.corre = false; v.free()
+		ok(peor < 45.0, "nadie se queda parado más de %.0f s en %s" % [peor, sitio]); ok(montados < 80, "ni uno encima de otro: %d en %s" % [montados, sitio]); Tiempo.corre = false; v.free()
 	ok(vistos.size() == 5, "pasa por todas las combinaciones: %s" % [vistos.keys()]); ok(paran > 50, "alguno se para en rojo: %d" % paran)
 
 func _pelea() -> void:

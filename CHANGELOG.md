@@ -1,4 +1,15 @@
 # Cambios
+## 0.7.0 (1 de enero de 2027)
+- Cada habitación tiene su interruptor, y el piso, su cuadro de luces. Apagado es apagado: la oscuridad se nota en las dos vistas y los ojos tardan unos segundos en hacerse a ella. Como has dejado las luces, así siguen.
+- La luz de la escalera y de las cocheras se apaga sola. Los vecinos la dan al pasar.
+- Linterna del móvil: tecla L, o el botón del móvil un momento apretado.
+- La calle de noche: farolas con resplandor, alguna fundida y alguna que parpadea, suelo mojado que refleja, faros que alumbran, y escaparates y ventanas con su habitación detrás del cristal.
+- Semáforos: cambian de color y los coches los respetan. De paso, los coches ya no se atascan ni se montan unos en otros en los cruces.
+- Cada acción tiene su gesto, en las dos vistas: pulsar, girar, abrir, coger, comer, beber, ponerse ropa, cocinar, escribir, acariciar, sentarse, tumbarse, sacar el móvil. Las cosas cambian cuando llega la mano; si te vas antes, no pasa nada.
+- El sofá y la cama tienen volumen y te sientas y te tumbas de verdad en ellos.
+- Las armas y las cosas van en la mano derecha: antes todo el mundo era zurdo.
+- Opción nueva, «Luces de la noche: completas o sencillas», en Primera persona.
+- Pruebas nuevas: luces, tráfico, gestos (ninguna acción sin el suyo) y un recorrido con pulsaciones de todo ello.
 ## 0.6.0 (1 de enero de 2027)
 - Duelos, en la portada: un combate en directo contra la máquina, aparte de tus partidas. Seis luchadores, puños, navaja, porra y bastón, cinco sitios y tres horas. Golpe rápido y fuerte, bloqueo, parada a tiempo, esquiva y aire que se acaba. Un menú rápido frena el tiempo para sacar o guardar el arma, pedirle que pare o rendirte.
 - Heridas por niveles, según las reglas del juego de rol: duelen, te frenan y se ven.

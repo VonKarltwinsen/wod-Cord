@@ -188,7 +188,9 @@ func _rutina(d: float) -> void:
 		elif mover(_ruta[1] - casilla): _ruta.pop_front()
 		else: _espera = 0.5; _ruta.clear(); _rodear()
 	elif se_va:
-		if accion == null and not _cruza: _cruza = true; if hace("abrir") == null: mapa.quitar(self)      # abre la puerta y pasa
+		if accion == null and not _cruza:                # abre la puerta y pasa
+			_cruza = true
+			if hace("abrir") == null: mapa.quitar(self)
 		elif accion == null or accion.llega: mapa.quitar(self)
 	elif ronda > 0:
 		_espera = randf_range(0.5, 2.2)

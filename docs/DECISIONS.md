@@ -36,3 +36,7 @@
 - **Casi nadie pelea hasta morir**: la gente se rinde según su temple y sus heridas. Morir en un duelo es rarísimo; de la simulación sale uno de cada varios cientos.
 - **Inventario realista** (carlos, 1-1-2027: «a lo Project Zomboid»): bolsillos reales en cada prenda. Lo que hay en un mueble sin abrir se calcula de la semilla y no ocupa sitio en la partida.
 - **Inconsciente y muerto son estados que duran** (carlos): nadie reaparece. No se retira un cuerpo mientras el jugador está cerca.
+- **La oscuridad importa** (carlos, 1-1-2027: «cada habitación su interruptor, a lo Project Zomboid»): cada circuito es una ficha y su estado, un hecho de la partida. La misma cifra de claridad (`Luces.claridad`) servirá para el sigilo.
+- **Los semáforos no guardan nada**: el color sale de la hora. Mandan sobre el sentido de la ruta más cercana.
+- **Ventanas con fondo sin geometría**: la habitación se calcula en el sombreador con el rayo de la mirada, solo de noche y a menos de 34 casillas.
+- **Toda acción lleva su gesto** (carlos, 1-1-2027): lo decide el objeto (`content/usos`), no cada diálogo. El efecto ocurre cuando llega la mano.

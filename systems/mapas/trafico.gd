@@ -84,6 +84,7 @@ func _process(d: float) -> void:
 			if otro == k or not ve.intersects(_hueco(otro)): continue
 			var delante: bool = otro.dir.dot(k.dir) > 0.7
 			if k.decide > 0 and not delante: continue
+			if _coches.find(k) < _coches.find(otro) and _hueco(otro, 46.0).intersects(_hueco(k)): continue      # si los dos se estorban, pasa quien llegó antes
 			v = 0
 			if delante: k.espera = maxi(k.espera, otro.espera - 1)      # la cola espera igual, pero al pasarse mengua: así no se la contagian en círculo
 		k.parado = k.parado + d if v == 0 and k.espera == 0 else 0.0

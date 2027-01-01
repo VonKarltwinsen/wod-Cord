@@ -19,6 +19,7 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 - Los dibujos y sonidos se generan con `tools/arte.py` , `tools/objetos.py`, `tools/sonidos.py` y `tools/musica.py`. No edites los PNG/WAV a mano: se sobrescriben.
 - Guardado: si cambia el formato, sube `VERSION`, añade un conversor en `core/guardado.gd` y deja una partida de muestra en `tests/partidas/`.
 - Relaciones, recuerdos, rumores y objetivos: solo a través de `Vida` (ver «Trato entre personas» en la arquitectura). No los guardes en otro sitio.
+- Luces: solo con `Luces`. Todo objeto que se use o se abra lleva su gesto en `content/usos`.
 - Cosas: solo se mueven con `Trasiego`/`Equipo`. Inconscientes y muertos: solo con `Cuerpos`. Nada encima del combate hasta que carlos lo pruebe en Duelos.
 - Nada que crezca sin límite en `Partida.mundo`: lo calculable (rutinas, sol, clima, necesidades) se calcula, no se guarda.
 - En 3D, un objeto sin modelo en `systems/vista3d/modelos3d.gd` sale como silueta o cartel: los que se miran de cerca o desde arriba necesitan modelo.

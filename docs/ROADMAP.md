@@ -9,6 +9,7 @@ Plan completo: https://claude.ai/artifact/QqMDxFZAW6VLkNiBtMtTCq
 - [x] 0.4.2: balcón y fachada, tele, horizonte.
 - [x] 0.5.0: toda la gente en 3D, tu cuerpo, carrera y salto, conversaciones y trato entre personas.
 - [x] 0.6.0: inventario, heridas, inconscientes y muertos, y primeros duelos.
+- [x] 0.7.0: luz y oscuridad, calle de noche, semáforos y un gesto para cada acción.
 - [ ] Que carlos pruebe el combate. Hasta entonces, nada encima de él.
 - [ ] Siguiente: un gesto para cada acción, interruptores, oscuridad y farolas.
 - [ ] Ampliar hasta cubrir todo Poniente (`datos-cordoba/mapas`).

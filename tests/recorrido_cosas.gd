@@ -79,8 +79,24 @@ func _cosas() -> void:
 		elif j.ocupado: await espera(0.5); await pulsa("actuar" if j.dialogo._esperando else "atras")
 	ok(not j.ocupado and inv() == null, "aporreando botones no se queda nada a medias"); ok(Guardado.guardar("2") and Guardado.cargar("2"), "y se guarda y se carga")
 
+func _a_mano() -> void:
+	## Cada acción con su gesto, con teclas de verdad y en las dos vistas.
+	j.ir_a("piso", "inicio"); await espera(0.5); await libre()
+	for vi in 2:
+		Ajustes.valores.vista = vi; j.ojos.poner(vi == 1); var giro := func(g: float) -> void: j.ojos.giro = g
+		await pon(18, 13, "arriba"); giro.call(0.0); await espera(0.2); var era := Luces.encendida("piso:salon"); await pulsa("actuar"); ok(j.jugador.actor.accion != null and Luces.encendida("piso:salon") == era, "la mano va hacia el interruptor, vista %d" % vi)
+		await pulsa("actuar"); await espera(0.5); ok(Luces.encendida("piso:salon") != era and j.jugador.actor.accion == null, "llega, da la luz una sola vez y vuelve"); era = Luces.encendida("piso:salon")
+		await pulsa("actuar", 0.02); Input.action_press("abajo"); await espera(0.5); Input.action_release("abajo"); await espera(0.2); ok(Luces.encendida("piso:salon") == era and j.jugador.actor.accion == null, "si te vas antes de llegar, no la das")
+		await pon(10, 18, "arriba"); giro.call(0.0); await espera(0.2); var m0 := Tiempo.minuto; await pulsa("actuar"); await elige("Sentarte"); await espera(0.9); ok(j.jugador.actor.accion != null and j.jugador.actor.accion.id == "sentar", "se sienta en el sofá"); await libre(); await espera(1.2)
+		ok(Tiempo.minuto >= m0 + 60 and j.jugador.actor.accion == null and j.jugador.actor.cabe(j.jugador.actor._pos), "pasa la hora y se levanta donde estaba")
+		await pon(10, 14, "arriba"); giro.call(0.0); await espera(0.2); var tv: bool = Partida.hecho("apagada_tele", false); await pulsa("actuar"); await elige("Encenderla" if tv else "Apagarla"); ok(bool(Partida.hecho("apagada_tele", false)) == tv, "la tele no cambia hasta que llega la mano"); await libre(); await espera(0.6); ok(bool(Partida.hecho("apagada_tele", false)) != tv, "y cambia al llegar")
+		await pulsa("linterna"); await espera(0.5); ok(j.linterna and j.jugador.actor.accion != null and j.jugador.actor.accion.id == "linterna", "la linterna se lleva en la mano"); await anda("abajo", 0.5); ok(j.jugador.actor.accion != null, "también andando")
+		await pulsa("inventario"); await espera(0.4); ok(inv() != null, "con la linterna en la mano se abre lo demás"); await pulsa("atras"); await espera(0.8); ok(j.jugador.actor.accion != null and j.jugador.actor.accion.id == "linterna", "y luego la vuelve a coger"); await pulsa("linterna"); await espera(0.6); ok(not j.linterna and j.jugador.actor.accion == null, "y la guarda")
+		await pon(1, 14, "arriba"); giro.call(0.0); await espera(0.2); await pulsa("inventario"); await espera(0.6); ok(inv() != null and j.jugador.actor.accion != null and j.jugador.actor.accion.id == "registrar", "las manos, en la nevera mientras miras dentro"); await pulsa("atras"); await espera(0.6); ok(j.jugador.actor.accion == null and not j.ocupado, "y la cierra")
+	Ajustes.valores.vista = 0; j.ojos.poner(false)
+
 func _guion(_q: PackedStringArray) -> void:
 	seed(4); await espera(1.4)
 	if not "cosas" in _q: await _duelos()
-	await _cosas()
+	await _cosas(); await _a_mano()
 	print("RECORRIDO DE COSAS: %d fallos" % mal); get_tree().quit(1 if mal else 0)

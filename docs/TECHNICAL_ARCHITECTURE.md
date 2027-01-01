@@ -86,6 +86,13 @@ Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y s
 - `Salud`, `Combatiente`, `Pelea` y `Cerebro` (`rules/`) son las reglas, sin dibujo: se pueden simular cientos de peleas sin pantalla (`pruebas.tscn -- pelea`).
 - `Lid` (`systems/combate/`) une esas reglas con los personajes, los botones, el sonido y la cámara. `ui/duelos.gd` es la pantalla de elegir; los luchadores, `content/duelistas/`.
 
+## Luz (`systems/luces.gd`, `content/circuitos/`)
+- `Luces.pulsa`, `encendida`, `claridad(mapa, casilla)` y `kwh`. Condiciones `luz` y `sin_luz`, efecto `luz`. Un objeto con `"luz": "piso:salon"` es su interruptor; `al_pasar` en un mapa es el circuito que dan los vecinos.
+- En 3D hay una sola imagen de luces por mapa, que leen todos los sombreadores; lo que se mueve (linterna y cuatro faros) va en variables globales (`focos.gdshaderinc`). Resplandores y semáforos: `halo3d.gdshader`. Coste: `tests/medir.tscn -- x dibujo`.
+## Gestos (`systems/gestos.gd`, `content/gestos/`, `content/usos/`)
+- `Actor.hace(gesto, objeto, altura)` empieza una `Accion`; `Juego.gesto(...)` espera a que llegue la mano. `Persona3D.acciona` mezcla dos poses de `tools/gente3d.py` (`ALCANZA`, `MANOS`…) para llegar justo a la altura de la cosa.
+- Un objeto nuevo que se use, se abra o se atraviese necesita ficha en `content/usos`; si no, la prueba `gestos` falla. Un diálogo puede pedir otro gesto con `"gesto"` en la opción.
+- Ojo con `elif` detrás de un `elif x: if y: z` en una línea: GDScript lo cuelga del `if` de dentro.
 ## Pendiente a propósito
 Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate dentro de la partida (en Duelos ya está). La base los admite, pero no están hechos.
 

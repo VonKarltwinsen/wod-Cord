@@ -296,8 +296,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			v.mirar(("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"))
 			ojos.con = v; await conversar(o.habla, v.ficha_id); ojos.con = null
 			if is_instance_valid(v): v.quieto = false
-		elif jugador.actor.accion and jugador.actor.accion.id != "linterna" and not jugador.actor.accion.llega: pass      # ya está con la mano en camino
-		elif o.get("objeto", {}).has("luz"): if await gesto("pulsar", o.objeto): Luces.pulsa(o.objeto.luz); Sonido.suena("clic", -10)
+		elif jugador.actor.accion and jugador.actor.accion.id != "linterna" and not jugador.actor.accion.llega and not jugador.actor.accion.volviendo(): pass      # ya está con la mano en camino
+		elif o.get("objeto", {}).has("luz"):
+			if await gesto("pulsar", o.objeto): Luces.pulsa(o.objeto.luz); Sonido.suena("clic", -10)
 		elif o.pasa: await pasar(o.objeto)
 		elif o.has("suelo"): await recoger(o.suelo)
 		elif o.habla: await conversar(o.habla, "", o.get("objeto", {}))
