@@ -49,6 +49,10 @@ func vuelta(n: int) -> void:
 	j.ir_a("piso", "inicio"); if Ajustes.valores.vista == 1: await pulsa("vista")
 	await cuadros(20); await dibuja(4); Informe._huellas.clear()
 
+func _suelo(l: Array, k: String) -> float:
+	## Lo mínimo de tres vueltas: cuánta gente hay en la calle cambia de una a otra; lo que se escapa sube siempre.
+	return l.map(func(q: Dictionary) -> float: return q[k]).min()
+
 func _guion(a: PackedStringArray) -> void:
 	get_window().size = Vector2i(640, 360); var total := int(a[0]) if a.size() else 14
 	await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6)
@@ -62,7 +66,7 @@ func _guion(a: PackedStringArray) -> void:
 	for k in topes:
 		var tope: float = topes[k]
 		if not notas[m].has(k): continue
-		var v0: float = notas[m][k]; var v1: float = notas[-1][k]; var bien := v1 <= v0 * (1 + tope) + 2
+		var v0 := _suelo(notas.slice(m - 1, m + 2), k); var v1 := _suelo(notas.slice(-3), k); var bien := v1 <= v0 * (1 + tope) + 2
 		print("  %s %s: %s → %s" % ["bien:" if bien else "FALLO: sube", k, v0, v1]); if not bien: mal += 1
 	if notas[-1].sueltos > notas[m].sueltos: mal += 1; print("  FALLO: nodos sueltos %d → %d" % [notas[m].sueltos, notas[-1].sueltos]); 
 	print("MEMORIA: %d fallos en %d vueltas" % [mal, total]); get_tree().quit(1 if mal else 0)
