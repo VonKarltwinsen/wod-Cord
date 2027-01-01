@@ -24,7 +24,7 @@ var _hueco := 0.0
 
 func _ready() -> void:
 	i = self; process_priority = 10      # después de mover a la gente: si no, la cámara va un paso por detrás y la imagen tiembla
-	add_child(pantalla); pantalla.mundo.add_child(mundo); pantalla.mundo.add_child(camara); pantalla.abajo.add_child(camara_mirador); ojos = PrimeraPersona.new(self); pantalla.ojos.add_child(ojos)
+	add_child(Retratista.new()); add_child(pantalla); pantalla.mundo.add_child(mundo); pantalla.mundo.add_child(camara); pantalla.abajo.add_child(camara_mirador); ojos = PrimeraPersona.new(self); pantalla.ojos.add_child(ojos)
 	var cf := CanvasLayer.new(); cf.layer = 5; add_child(cf)
 	filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = load("res://ui/filtro.gdshader"); filtro.material = m; cf.add_child(filtro)

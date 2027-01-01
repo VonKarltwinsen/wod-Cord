@@ -39,6 +39,7 @@ func _init(m: MapaVista, a: Dictionary) -> void:
 
 func _ready() -> void:
 	var som := Sprite2D.new(); som.texture = MapaVista.pieza("sombra"); som.position = Vector2(8, -2); add_child(som)
+	if Ajustes.valores.cuerpos and Retratista.i: _s.texture = Retratista.i.get_texture(); _s.region_enabled = true; _s.region_filter_clip_enabled = true; _s.centered = false; _s.offset = Vector2(-8, -46); var m := ShaderMaterial.new(); m.shader = preload("res://systems/mapas/contorno.gdshader"); _s.material = m; add_child(_s); _foto(); return
 	_s.texture = vestir(aspecto); _s.region_enabled = true; _s.centered = false; _s.offset = Vector2(0, -33); add_child(_s)
 	_foto()
 
@@ -173,6 +174,9 @@ func _rodear() -> void:
 	if randf() < 0.5: mover(DIR.values().pick_random())
 
 func _foto() -> void:
+	if _s.material:
+		if is_inside_tree(): _s.region_rect = Retratista.i.retrata(self, get_process_delta_time())
+		return
 	var fila: int = {"abajo": 0, "arriba": 1, "izquierda": 2, "derecha": 2}[mira]
 	var col := 0
 	if moviendo and Tiempo.corre: col = [1, 0, 3, 0][int(_trecho / 7.5) % 4]

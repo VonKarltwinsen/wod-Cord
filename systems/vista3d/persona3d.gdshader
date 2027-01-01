@@ -1,0 +1,33 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// Una persona con volumen. Los huesos de cada fotograma están en una imagen (una fila por fotograma, tres puntos por hueso):
+// se leen dos fotogramas y se mezclan, así el movimiento es continuo y mil personas no cuestan un esqueleto cada una.
+uniform sampler2D dibujo : filter_nearest, repeat_disable;     // rgb: detalle; alfa: de qué es (0, color tal cual)
+uniform sampler2D huesos : filter_nearest, repeat_disable;
+uniform vec3 tinte[8];
+uniform vec3 niebla = vec3(0.1);
+uniform float lejos = 90.0;
+uniform vec3 sol = vec3(-0.45, 0.75, 0.48);
+instance uniform vec3 alumbra = vec3(1.0);       // la luz del sitio donde está
+instance uniform vec4 cuadro = vec4(0.0);        // fotograma a, fotograma b, mezcla, cuánto manda el gesto anterior
+instance uniform vec2 antes = vec2(0.0);         // y: 1 para no dibujar la cabeza (tu propio cuerpo). x: del gesto anterior, para pasar de uno a otro sin salto
+varying float claro;
+varying flat float cabeza;
+mat4 hueso(float f, float h) {
+	ivec2 p = ivec2(int(h) * 3, int(f)); return transpose(mat4(texelFetch(huesos, p, 0), texelFetch(huesos, p + ivec2(1, 0), 0), texelFetch(huesos, p + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0)));
+}
+mat4 pose(float h) {
+	mat4 m = hueso(cuadro.x, h) * (1.0 - cuadro.z) + hueso(cuadro.y, h) * cuadro.z;
+	return cuadro.w > 0.0 ? m * (1.0 - cuadro.w) + hueso(antes.x, h) * cuadro.w : m;
+}
+void vertex() {
+	cabeza = CUSTOM0.x == 2.0 ? 1.0 : 0.0; mat4 m = pose(CUSTOM0.x); if (CUSTOM0.z > 0.0) m = m * (1.0 - CUSTOM0.z) + pose(CUSTOM0.y) * CUSTOM0.z;
+	VERTEX = (m * vec4(VERTEX, 1.0)).xyz; NORMAL = normalize(mat3(m) * NORMAL);
+	vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL); claro = 0.60 + 0.46 * clamp(dot(n, normalize(sol)) * 0.75 + 0.25, 0.0, 1.0) + 0.06 * n.y;
+}
+void fragment() {
+	if (cabeza > 0.5 && antes.y > 0.5) discard;
+	vec4 c = texture(dibujo, UV); int k = int(floor((1.0 - c.a) * 255.0 / 16.0 + 0.5)); vec3 r = c.rgb * 1.275; if (k > 0) r *= tinte[k];
+	float s = floor(claro * 14.0 + 0.5) / 14.0;                // la luz, a escalones finos: pinta de textura, no de plástico
+	ALBEDO = clamp(mix(r * mix(claro, s, 0.6) * alumbra, niebla, smoothstep(lejos * 0.25, lejos, length(VERTEX))), 0.0, 1.0);
+}
