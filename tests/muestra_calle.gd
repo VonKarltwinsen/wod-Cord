@@ -15,7 +15,7 @@ func _guion(a: PackedStringArray) -> void:
 	await espera(0.6); await hora("2027-01-08", "12:10"); j.ir_a("manzana", "portal"); await espera(0.3)
 	if parte == "arriba": Ajustes.valores.zoom = 1; j.pantalla.ajustar()
 	else: await pulsa("vista"); await _ciudad()
-	Tiempo.set_process(false); await pon(104, 33, "derecha"); j.hud.visible = false; j.ojos.giro = deg_to_rad(-90); for id in j.vista.vecinos.keys(): j.vista.quitar(j.vista.vecinos[id])
+	Tiempo.set_process(false); await pon(104, 31 if parte == "arriba" else 33, "derecha"); j.hud.visible = false; j.ojos.giro = deg_to_rad(-90); for id in j.vista.vecinos.keys(): j.vista.quitar(j.vista.vecinos[id])
 	var v := Actor.new(j.vista, {"pelo": "corto", "piel": "#dfb096", "color_pelo": "#2b2024", "abrigo": "#4a3f38", "camisa": "#6d7f8a", "pantalon": "#2c3656"}); j.vista.orden.add_child(v); v.nombre = "x"; j.vista.vecinos["muestra"] = v
 	var w := Actor.new(j.vista, {"pelo": "mono", "piel": "#e3b8a0", "color_pelo": "#7a4424", "abrigo": "#3f6d5a", "camisa": "#d8d2c4", "pantalon": "#2f3a5c"}); j.vista.orden.add_child(w); j.vista.vecinos["muestra2"] = w
 	call("_" + parte, v, w); await hecho
@@ -48,11 +48,10 @@ func _abajo(v: Actor, w: Actor) -> void:
 	hecho.emit()
 
 func _arriba(v: Actor, w: Actor) -> void:
-	v.colocar(Vector2i(112, 33), "izquierda"); v.puesto = Vector2i(99, 34); w.colocar(Vector2i(95, 34), "derecha"); w.puesto = Vector2i(112, 35)
+	v.colocar(Vector2i(112, 30), "izquierda"); v.puesto = Vector2i(97, 30); w.colocar(Vector2i(95, 32), "derecha"); w.puesto = Vector2i(112, 32)
 	for k in 90:
 		if k == 20: Input.action_press("derecha")
-		if k == 40: Input.action_press("abajo")
-		if k == 46: Input.action_release("abajo"); Input.action_release("derecha"); Input.action_press("izquierda")
+		if k == 46: Input.action_release("derecha"); Input.action_press("izquierda")
 		if k == 66: Input.action_release("izquierda")
 		await cuadro()
 	hecho.emit()
