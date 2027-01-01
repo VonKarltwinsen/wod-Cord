@@ -13,7 +13,24 @@
 - **Excepciones**: lo que se sale de la rutina (`desviar`, `vivo`) se guarda en `mundo.personas`. Los bloques de rutina admiten `dias` y `si` (condiciones). Así irán los vampiros al Gran Teatro a su hora.
 - **Agenda**: sucesos ordenados por minuto. Saltar un año cuesta tanto como los sucesos que contenga.
 - **Necesidades**: se calculan desde la última vez que se satisficieron; no hay contadores.
-- **Relaciones**: `a>b` entre dos personas cualesquiera, de -100 a 100.
+- **Relaciones, recuerdos y objetivos**: ver «Trato entre personas».
+
+## Trato entre personas (`systems/vecinos/`)
+Cuatro piezas. El resto del juego solo habla con `Vida` (o con `Poblacion.relacion` y `cambiar_relacion`, que la llaman).
+- **`Trato`**: los datos, en listas de números de tamaño fijo. Cada persona tiene sitio para 24 lazos, 12 recuerdos, 8 datos y 1 objetivo, y no hay más: por eso no puede crecer. Pareja y progenitores se guardan una sola vez; hijos, hermanos y demás se deducen. `revisar()` busca contradicciones y las arregla; se pasa al cargar.
+- **`Convivencia`**: la vida. A cada persona le toca un momento cada 4 horas de juego (`TURNO`), repartidos. Se encuentra con quien de verdad está en el mismo sitio según su rutina, habla, discute, cuenta, decide. El azar sale de semilla, persona y minuto: da igual en cuántos trozos se calcule.
+- **`Vida`** (autoload): traduce ids, gasta 0,4 ms por fotograma como mucho y se pone al día poco a poco. Tras dormir, `Vida.ponerse_al_dia()` con la pantalla fundida, si hace falta.
+- **`content/reglas/trato.json`**: qué pesa cada hecho. Añadir uno no exige código.
+
+Cómo usarlo desde una escena o un golpe:
+- `Vida.sucede("jugador", "golpe", id, testigos)`: la víctima y los testigos lo recuerdan, cambian de opinión, lo cuentan y deciden. Los testigos los da quien llama: los que lo ven de verdad.
+- `Vida.recuerda(id, "jugador")`: lo peor que recuerda de ti y qué ha decidido; para escoger el saludo.
+- `Vida.sabe(id, Trato.D_CASA, "jugador", "piso", certeza, fuente)`: alguien te ha seguido o se lo han dicho.
+- Señal `Vida.asunto(que, quien, contra, hecho)`: `busca` (no sabe dónde vives: que te siga), `ronda`, `visita` (va a tu puerta) y `denuncia`. Hoy nadie la escucha: es lo que falta por conectar.
+- `ModuloCriatura.sopesar(ficha, hecho, opciones)`: cada criatura cambia el peso de las decisiones. `responde_a` en una ficha: le cuenta lo que sabe a esa persona.
+- Fichas a mano: `edad`, `familia: {pareja, progenitores}`, `casa`, `caracter: {lengua, rencor, orgullo, valor, civismo, fidelidad}` de 1 a 5 y `relaciones`. Lo que falte se inventa siempre igual.
+
+Límites conocidos: nadie nace, envejece hasta morir ni se muda; una pareja nueva sigue en dos casas; las condiciones `si` de una rutina se miran a la hora actual, no a la del momento que se calcula. Al saltar mucho tiempo de golpe solo se calcula el último tramo (21 días con 1.500 personas). Lo que pesa con 20.000 personas no es esto, son sus fichas en JSON (unos 370 MB): antes de crecer tanto, habrá que guardar las rutinas más apretadas.
 
 ## Mapas
 Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se levantan solos. `origen` dice qué coordenada tiene la primera letra: así un mapa crece hacia el norte o el oeste sin mover lo que ya había. Cada lugar declara `planos` y `barreras` (espíritus y muertos): hoy solo son datos.
@@ -48,7 +65,7 @@ La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienz
 - Los sombreadores trabajan en el color del dibujo, sin convertirlo: el motor no lo recodifica en este modo.
 
 ## Guardado
-Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. Al cargar se revisa y repara lo que falte.
+Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. `mundo.vida` va comprimido en un texto; si falta (partidas anteriores) se crea de la semilla. El autoguardado saca una foto y escribe en otro hilo: quien lea el archivo, antes `Guardado.esperar()`. Al cargar se revisa y repara lo que falte.
 
 ## Pendiente a propósito
-Acciones libres con consecuencias (recuerdos, conocimiento, objetivos; hoy los sucesos de la agenda no llevan datos), simulación resumida de quien no está cerca (encuentros, conflictos entre vecinos), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate. La base los admite, pero no están hechos.
+Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate. La base los admite, pero no están hechos.

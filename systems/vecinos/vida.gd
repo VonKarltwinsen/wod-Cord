@@ -1,0 +1,73 @@
+extends Node
+## Puerta de entrada a las relaciones, los recuerdos y los objetivos de la gente. El resto del juego habla con ids; aquí se pasan a números.
+## Va siempre un poco por detrás del reloj y se pone al día a ratitos, para no dar tirones.
+signal asunto(que: String, quien: String, contra: String, hecho: String)
+const RATO_US := 400                             # lo que puede gastar en un fotograma
+var c: Convivencia
+var _dados := 0
+
+func nueva(semilla: int, minuto: int) -> void:
+	c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
+	c.preparar(Catalogo.todas("persona"), Catalogo.ficha("reglas", "trato").edades, minuto); c.empezar(minuto)
+
+func _process(_d: float) -> void:
+	if not Partida.en_juego or c == null: return
+	if c.minuto < Tiempo.minuto: c.avanza(Tiempo.minuto, RATO_US)
+	while not c.asuntos.is_empty(): var a: Array = c.asuntos.pop_front(); asunto.emit(a[1], a[2], a[3], a[4])
+
+func atraso() -> int: return Tiempo.minuto - c.minuto if c else 0
+
+func ponerse_al_dia(us := 0) -> bool:
+	## Tras dormir o saltar tiempo, con la pantalla fundida. Sin límite, termina de una vez.
+	return c == null or c.avanza(Tiempo.minuto, us)
+
+func n(id: String, crear := false) -> int:
+	if crear and not c.t.indice.has(id): c.t.alta([id]); c.puerta.append(-1); c.activo.append(0); for k in Convivencia.R: c.rasgo.append(3)
+	return c.t.indice.get(id, -1)
+
+func sucede(quien: String, hecho: String, a: String, testigos := []) -> void:
+	## Lo llaman los actos del jugador y las escenas. Los testigos son los que de verdad lo han visto.
+	var h := c.t.n_hecho(hecho)
+	if h < 0: push_error("Hecho desconocido: " + hecho); return
+	var i := n(quien, true); var j := n(a, true); var m := maxi(Tiempo.minuto, c.minuto)
+	_dados += 1; c._sortea(i, m, _dados); c.sucede(i, h, j, testigos.map(func(x: String) -> int: return n(x, true)), m)
+
+func relacion(de: String, hacia: String, que: String) -> int:
+	var i := n(de); var j := n(hacia); var k := Trato.CAMPOS.find(que)
+	return 0 if i < 0 or j < 0 or k < 0 else c.t.valor(i, j, k, Tiempo.minuto / 1440)
+
+func cambiar_relacion(de: String, hacia: String, que: String, cuanto: int) -> void:
+	var k := Trato.CAMPOS.find(que)
+	if k < 0: push_error("Relación desconocida: " + que); return
+	c.t.cambiar(n(de, true), n(hacia, true), k, cuanto, Tiempo.minuto / 1440)
+
+func conocidos(id: String) -> Array:
+	return Array(c.t.quienes_conocen(n(id))).map(func(i: int) -> String: return c.t.ids[i]) if n(id) >= 0 else []
+
+func sabe(id: String, tipo: int, sobre: String, lugar: String, certeza: int, fuente: String) -> void:
+	c.t.saber(n(id, true), tipo, n(sobre, true), c.t.lugar(lugar), certeza, n(fuente, true), maxi(Tiempo.minuto, c.minuto))
+
+func recuerda(id: String, de_quien: String) -> Dictionary:
+	## Lo peor que recuerda de alguien, o vacío.
+	var i := n(id); var j := n(de_quien); var s := -1 if i < 0 or j < 0 else c.t.peor(i, j, Tiempo.minuto)
+	return {} if s < 0 else {"hecho": c.t.hechos[c.t.r_hecho[s]], "a": c.t.ids[c.t.r_a[s]], "certeza": c.t.r_cert[s], "veces": c.t.r_veces[s], "decidio": c.t.r_dec[s], "minuto": c.t.r_min[s]}
+
+# --- guardar ---
+func foto() -> Dictionary:
+	if c == null: return {}
+	var d := c.t.copia(); d["reloj"] = [c.minuto, c.sigue, _dados]; d["asuntos"] = c.asuntos.duplicate(true); return d
+
+func cargar(texto: String, semilla: int, minuto: int, sueltas: Dictionary) -> PackedStringArray:
+	## Si la partida no lo trae (es anterior) o no se entiende, se crea de la semilla. `sueltas`: las relaciones del formato viejo.
+	var r: PackedStringArray = []; var d := Trato.desempaquetar(texto) if texto != "" else {}
+	c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
+	if texto != "" and not c.t.poner(d): r.append("relaciones ilegibles: se empiezan de nuevo"); d = {}
+	if not d.is_empty():
+		# quien ya no existe y nunca tuvo ficha (el jugador) se queda; los vecinos retirados se dan de baja
+		var j: String = Partida.personaje.get("id", "")
+		r.append_array(c.t.revisar(maxi(minuto, int(d.reloj[0])), true, func(id: String) -> bool: return id == j or Catalogo.hay("persona", id)))
+	c.preparar(Catalogo.todas("persona"), Catalogo.ficha("reglas", "trato").edades, minuto)
+	if d.is_empty(): c.empezar(minuto); _dados = 0
+	else: c.minuto = int(d.reloj[0]); c.sigue = int(d.reloj[1]); _dados = int(d.reloj[2]); c.asuntos = d.asuntos.duplicate(true)
+	for k: String in sueltas: for q in sueltas[k]: if q in Trato.CAMPOS: cambiar_relacion(k.get_slice(">", 0), k.get_slice(">", 1), q, int(sueltas[k][q]) - relacion(k.get_slice(">", 0), k.get_slice(">", 1), q))
+	return r

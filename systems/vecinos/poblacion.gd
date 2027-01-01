@@ -24,6 +24,7 @@ func cambio(id: String, k: String, por_defecto: Variant = null) -> Variant:
 
 func cambiar(id: String, k: String, v: Variant) -> void:
 	Partida.mundo.personas.get_or_add(id, {})[k] = v
+	if k == "vivo" and Vida.n(id) >= 0: Vida.c.t.poner_vivo(Vida.n(id), v, Tiempo.minuto / 1440)
 
 func donde(id: String, m: int) -> Dictionary:
 	## Bloque de rutina activo (lugar, casilla, qué hace) o vacío si no está localizable.
@@ -56,19 +57,10 @@ static func ventanas_encendidas(h: float) -> float:
 	## Qué parte de las ventanas del barrio tiene luz a cada hora.
 	return 0.06 if h < 6 else (0.06 + (h - 6) * 0.11 if h < 9 else (0.12 if h < 17 else (0.62 if h < 23 else 0.3)))
 
-# --- relaciones: entre dos personas cualesquiera, no solo con el jugador. Van de -100 a 100.
-func relacion(de: String, hacia: String, que: String) -> int:
-	return int(Partida.mundo.relaciones.get(de + ">" + hacia, {}).get(que, ficha(de).get("relaciones", {}).get(hacia, {}).get(que, 0) if Catalogo.hay("persona", de) else 0))
-
-func cambiar_relacion(de: String, hacia: String, que: String, n: int) -> void:
-	var v := clampi(relacion(de, hacia, que) + n, -100, 100)
-	Partida.mundo.relaciones.get_or_add(de + ">" + hacia, {})[que] = v
-
-func conocidos(id: String) -> Array:
-	var r := []
-	for k in Partida.mundo.relaciones:
-		if k.ends_with(">" + id): r.append(k.get_slice(">", 0))
-	return r
+# --- relaciones: entre dos personas cualesquiera, no solo con el jugador. Las lleva Vida; aquí, lo de uso corriente.
+func relacion(de: String, hacia: String, que: String) -> int: return Vida.relacion(de, hacia, que)
+func cambiar_relacion(de: String, hacia: String, que: String, n: int) -> void: Vida.cambiar_relacion(de, hacia, que, n)
+func conocidos(id: String) -> Array: return Vida.conocidos(id)
 
 static func trato(confianza: int) -> String:
 	for p in [[-50, "No te puede ni ver"], [-10, "Te mira mal"], [5, "Os saludáis"], [25, "Te tiene aprecio"], [60, "Confía en ti"]]:

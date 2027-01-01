@@ -21,6 +21,7 @@ Partida="*res://core/partida.gd"
 Tiempo="*res://core/tiempo.gd"
 Poblacion="*res://systems/vecinos/poblacion.gd"
 Narrativa="*res://systems/dialogos/narrativa.gd"
+Vida="*res://systems/vecinos/vida.gd"
 Guardado="*res://core/guardado.gd"
 Sonido="*res://core/sonido.gd"
 

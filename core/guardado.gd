@@ -16,15 +16,38 @@ static func _a_la_2(d: Dictionary) -> Dictionary:
 func ruta(ranura: String) -> String:
 	return "%s/%s.wod" % [carpeta, ranura]
 
-func guardar(ranura: String) -> bool:
+var _tarea := -1
+var _bien := true
+
+func guardar(ranura: String, de_fondo := false) -> bool:
+	## De fondo: se hace una foto de la partida al momento y se escribe en otro hilo, sin parar el juego. Si falla, avisa después.
+	esperar()
 	DirAccess.make_dir_recursive_absolute(carpeta)
-	var datos := JSON.stringify(Partida.exportar())
-	var cab := JSON.stringify({"version": VERSION, "firma": datos.sha256_text(), "nombre": Partida.personaje.nombre, "fecha": Tiempo.minuto,
-		"lugar": Catalogo.ficha("mapa", Partida.personaje.lugar).nombre, "jugado": int(Partida.mundo.jugado), "escrito": Time.get_unix_time_from_system()})
-	var r := ruta(ranura)
+	var cab := {"version": VERSION, "nombre": Partida.personaje.nombre, "fecha": Tiempo.minuto,
+		"lugar": Catalogo.ficha("mapa", Partida.personaje.lugar).nombre, "jugado": int(Partida.mundo.jugado), "escrito": Time.get_unix_time_from_system()}
+	var d := Partida.exportar()
+	if not de_fondo: return _escribir(ruta(ranura), d, cab)
+	_tarea = WorkerThreadPool.add_task(func() -> void: _bien = _escribir(ruta(ranura), d, cab))
+	return true
+
+func esperar() -> void:
+	## Nadie lee ni escribe mientras haya un guardado a medias.
+	if _tarea < 0: return
+	WorkerThreadPool.wait_for_task_completion(_tarea); _tarea = -1
+	if not _bien: Avisos.nota.emit("ERROR al autoguardar: " + ultimo_error)
+
+func _process(_d: float) -> void:
+	if _tarea >= 0 and WorkerThreadPool.is_task_completed(_tarea): esperar()
+
+func _exit_tree() -> void: esperar()
+
+func _escribir(r: String, d: Dictionary, cab: Dictionary) -> bool:
+	if not d.mundo.vida.is_empty(): d.mundo.vida = Trato.empaquetar(d.mundo.vida)
+	var datos := JSON.stringify(d)
+	cab["firma"] = datos.sha256_text()
 	var f := FileAccess.open(r + ".tmp", FileAccess.WRITE)
 	if f == null: return _fallo("no se puede escribir en la carpeta de partidas")
-	f.store_string(cab + "\n" + datos)
+	f.store_string(JSON.stringify(cab) + "\n" + datos)
 	f.flush()
 	if f.get_error() != OK: return _fallo("disco lleno o protegido")
 	f.close()
@@ -39,6 +62,7 @@ func guardar(ranura: String) -> bool:
 
 func cargar(ranura: String) -> Dictionary:
 	## Devuelve {ok, copia, arreglos}. Si el archivo está dañado, prueba las copias de la más nueva a la más vieja.
+	esperar()
 	for i in COPIAS + 1:
 		var r := ruta(ranura) + ("" if i == 0 else ".%d" % i)
 		if not FileAccess.file_exists(r): continue
@@ -48,6 +72,7 @@ func cargar(ranura: String) -> Dictionary:
 	return {"ok": false}
 
 func cabecera(ranura: String) -> Dictionary:
+	esperar()
 	for i in COPIAS + 1:
 		var r := ruta(ranura) + ("" if i == 0 else ".%d" % i)
 		if FileAccess.file_exists(r):

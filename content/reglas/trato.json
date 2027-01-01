@@ -1,0 +1,17 @@
+{"id": "trato",
+"_": "Cuánto pesa lo que unas personas hacen a otras. SIN VERIFICAR con manual: es invención del juego. 'signo' 1 es bueno, -1 malo. El orden puede cambiar: las partidas guardan el nombre.",
+"hechos": {
+ "favor":       {"gravedad": 2, "signo": 1,  "afecto": 8,   "confianza": 6},
+ "ayuda":       {"gravedad": 6, "signo": 1,  "afecto": 25,  "confianza": 20},
+ "desplante":   {"gravedad": 1, "signo": -1, "afecto": -5,  "confianza": -2,  "rivalidad": 3},
+ "insulto":     {"gravedad": 2, "signo": -1, "afecto": -10, "confianza": -6,  "rivalidad": 7},
+ "empujon":     {"gravedad": 3, "signo": -1, "afecto": -16, "confianza": -12, "rivalidad": 12, "temor": 6},
+ "golpe":       {"gravedad": 5, "signo": -1, "afecto": -30, "confianza": -30, "rivalidad": 20, "temor": 20},
+ "paliza":      {"gravedad": 8, "signo": -1, "afecto": -60, "confianza": -50, "rivalidad": 25, "temor": 50},
+ "robo":        {"gravedad": 5, "signo": -1, "afecto": -30, "confianza": -45, "rivalidad": 20},
+ "amenaza":     {"gravedad": 5, "signo": -1, "afecto": -25, "confianza": -30, "rivalidad": 15, "temor": 30},
+ "infidelidad": {"gravedad": 7, "signo": -1, "afecto": -45, "confianza": -60, "celos": 60},
+ "ruptura":     {"gravedad": 4, "signo": -1, "afecto": -20, "confianza": -15, "deseo": -30},
+ "chivatazo":   {"gravedad": 4, "signo": -1, "afecto": -20, "confianza": -35, "rivalidad": 12},
+ "muerte":      {"gravedad": 10, "signo": -1, "afecto": -100, "confianza": -100, "rivalidad": 50, "temor": 60}},
+"edades": {"vecino/mayor": [66, 86], "vecino/joven": [16, 24], "*": [26, 62]}}

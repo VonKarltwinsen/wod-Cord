@@ -282,6 +282,7 @@ func _gd(c: String) -> Array:
 
 func _larga() -> void:
 	## Cincuenta años de partida, guardando y cargando cada mes.
+	var real: Dictionary = Catalogo.fichas.persona; Catalogo.fichas.persona = {"toni": real.toni}      # con el barrio entero tardaría minutos: eso lo prueba tests/gente.gd
 	_limpia(); _nueva(77); Partida.poner_hecho("golpes_vividos"); Partida.mundo.agenda.clear()
 	Catalogo.fichas.suceso["_diario"] = {"id": "_diario", "si": [], "siempre": true, "repetir_min": 1440}
 	Tiempo.apuntar(Tiempo.minuto + 60, "_diario"); var mem := OS.get_static_memory_usage(); var tam := 0
@@ -295,4 +296,4 @@ func _larga() -> void:
 	var fin := FileAccess.get_file_as_string(Guardado.ruta("larga")).length()
 	print("    50 años: %s; el guardado pasa de %d a %d bytes; memoria %+.1f MB" % [Tiempo.fecha_larga(), tam, fin, (OS.get_static_memory_usage() - mem) / 1e6])
 	ok(Tiempo.minuto == t0 + 600 * 30 * 1440, "no se pierde ni un minuto"); ok(Partida.mundo.agenda.size() == 1, "la agenda no crece"); ok(fin < tam + 100, "el guardado no crece")
-	Catalogo.fichas.suceso.erase("_diario")
+	Catalogo.fichas.suceso.erase("_diario"); Catalogo.fichas.persona = real
