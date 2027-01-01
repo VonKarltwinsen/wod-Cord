@@ -67,4 +67,6 @@ static func arrastra(mapa: String) -> void:
 		else: cosas[k] = v; anclas[k] = [w.x, w.y]
 		cosas.erase(x[2]); anclas.erase(x[2])
 
-func acabar() -> void: for m in _leyendo: WorkerThreadPool.wait_for_task_completion(_leyendo[m]); _leyendo.clear()
+func acabar() -> void:
+	for m in _leyendo: WorkerThreadPool.wait_for_task_completion(_leyendo[m])
+	_leyendo.clear()
