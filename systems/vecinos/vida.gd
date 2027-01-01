@@ -8,7 +8,12 @@ var _dados := 0
 
 func nueva(semilla: int, minuto: int) -> void:
 	c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
-	c.preparar(Catalogo.todas("persona"), Catalogo.ficha("reglas", "trato").edades, minuto); c.empezar(minuto)
+	_barrios.clear(); c.preparar(Catalogo.todas("persona").keys(), Catalogo.ficha("reglas", "trato").edades, minuto); c.empezar(minuto)
+
+var _barrios := []                # aquellos cuya gente ya se trata. Los demás se dan de alta al acercarte por primera vez
+func llega(mapa: String) -> void:
+	if c == null or Partida.suelta or mapa in _barrios or not Catalogo.gente_de.has(mapa): return
+	_barrios.append(mapa); c.preparar(Poblacion.del_barrio(mapa), Catalogo.ficha("reglas", "trato").edades, maxi(Tiempo.minuto, c.minuto), false)
 
 func _process(_d: float) -> void:
 	if not Partida.en_juego or c == null: return
@@ -61,7 +66,7 @@ func de_que_hablar(id: String) -> Dictionary:
 # --- guardar ---
 func foto() -> Dictionary:
 	if c == null: return {}
-	var d := c.t.copia(); d["reloj"] = [c.minuto, c.sigue, _dados]; d["asuntos"] = c.asuntos.duplicate(true); return d
+	var d := c.t.copia(); d["reloj"] = [c.minuto, c.sigue, _dados]; d["asuntos"] = c.asuntos.duplicate(true); d["barrios"] = _barrios.duplicate(); return d
 
 func cargar(texto: String, semilla: int, minuto: int, sueltas: Dictionary) -> PackedStringArray:
 	## Si la partida no lo trae (es anterior) o no se entiende, se crea de la semilla. `sueltas`: las relaciones del formato viejo.
@@ -72,7 +77,9 @@ func cargar(texto: String, semilla: int, minuto: int, sueltas: Dictionary) -> Pa
 		# quien ya no existe y nunca tuvo ficha (el jugador) se queda; los vecinos retirados se dan de baja
 		var j: String = Partida.personaje.get("id", "")
 		r.append_array(c.t.revisar(maxi(minuto, int(d.reloj[0])), true, func(id: String) -> bool: return id == j or Catalogo.hay("persona", id)))
-	c.preparar(Catalogo.todas("persona"), Catalogo.ficha("reglas", "trato").edades, minuto)
+	var gente: Array = Catalogo.todas("persona").keys(); _barrios.clear()
+	for b in d.get("barrios", []): if Catalogo.gente_de.has(b): _barrios.append(b); gente.append_array(Poblacion.del_barrio(b))
+	c.preparar(gente, Catalogo.ficha("reglas", "trato").edades, minuto)
 	if d.is_empty(): c.empezar(minuto); _dados = 0
 	else: c.minuto = int(d.reloj[0]); c.sigue = int(d.reloj[1]); _dados = int(d.reloj[2]); c.asuntos = d.asuntos.duplicate(true)
 	for k: String in sueltas: for q in sueltas[k]: if q in Trato.CAMPOS: cambiar_relacion(k.get_slice(">", 0), k.get_slice(">", 1), q, int(sueltas[k][q]) - relacion(k.get_slice(">", 0), k.get_slice(">", 1), q))

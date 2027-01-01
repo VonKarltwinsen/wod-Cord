@@ -3101,7 +3101,7 @@
 {"t":"aplique","x":668,"y":62,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"El nombre es lo de menos","habla":"calle/bar_ajeno","toca":[668,62,1,9]},
 {"t":"aplique","x":702,"y":80,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"FSG Córdoba","habla":"calle/tienda_ajena","toca":[702,80,6,1]},
 {"t":"aplique","x":757,"y":190,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"Peluquería María Carrión","habla":"calle/tienda_ajena","toca":[757,190,1,9]},
-{"t":"aplique","x":743,"y":156,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"Frutos Secos Gloria","habla":"calle/tienda_ajena","toca":[743,156,9,1]},
+{"t":"aplique","x":743,"y":156,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"Frutos Secos Gloria"},
 {"t":"aplique","x":740,"y":148,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"G Guillento","habla":"calle/oficina_ajena","toca":[740,148,6,1]},
 {"t":"aplique","x":791,"y":25,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"Casaño Salido Rafael","habla":"calle/tienda_ajena","toca":[791,25,1,9]},
 {"t":"aplique","x":793,"y":12,"capa":"techo","si":[{"noche":true},{"noche":false}],"dx":900,"nombre":"Farmacia","habla":"calle/consulta","toca":[793,12,1,6]},

@@ -270,15 +270,76 @@ func poner_tendidos() -> void:
 		if _lejos(c): continue
 		var a := Actor.new(self, Objetos.aspecto(id)); a.ficha_id = id; a.nombre = Hebras.nombre(id); a.caido = Cuerpos.estado(id); a.t_caida = 0.0 if Tiempo.minuto <= int(hay[id].desde) else 99.0; orden.add_child(a); tendidos[id] = a; a.colocar(c, hay[id].mira)
 
+var _otros := {}                  # id -> [bloque en su barrio, el mismo en este plano, hasta qué hora vale]
+func _de_al_lado(hay: Dictionary) -> void:
+	## La gente del barrio vecino que está a la vista de este: no aparece ni desaparece al cruzar la raya.
+	var z := Ciudad.de_mapa(datos.id) if datos.grande else null
+	if z == null or foco.x == 99999: return
+	for x in Ciudad.cerca(datos.id, Vector2(foco), LEJOS - 8.0):
+		if not Poblacion.a_punto(x[0]): continue           # aún se está leyendo
+		var o := Ciudad.de_mapa(x[0]); var fo := Vector2i((x[1] as Vector2).floor()); var suyos := Poblacion.presentes(o.mapa, Tiempo.minuto)
+		for id in suyos:
+			var b: Dictionary = suyos[id]; var t := _traducido(id, b, z, o, fo)
+			if t: hay[id] = t
+
+func _traducido(id: String, b: Dictionary, z: Ciudad.Zona, o: Ciudad.Zona, fo: Vector2i) -> Dictionary:
+	var h := fposmod(Tiempo.hora() - float(b.desde), 24.0); var ya: Variant = _otros.get(id)
+	if ya and is_same(ya[0], b) and h < ya[2]: return ya[1]
+	_otros.erase(id); var l := puntos(b)
+	if l.is_empty():
+		var c := Vector2i(int(b.casilla[0]), int(b.casilla[1]))
+		if maxi(absi(c.x - fo.x), absi(c.y - fo.y)) > LEJOS or b.get("de_paso", false): return {}
+		c = _aqui(c, z, o); if c.x == 99999: return {}
+		var q := b.duplicate(); q.casilla = [c.x, c.y]; q.entra = "aqui"; q.ajeno = true; _otros[id] = [b, q, 25.0]; return q
+	# de un trayecto, solo el trozo que cae dentro de este plano
+	var va := 0.0; var k := 0; var ahora := h * 60.0 / PASO; var tramos := []; var total := 0.0
+	for i in l.size() - 1: var r := (l[i + 1] - l[i]).abs(); tramos.append(maxf(r.x, r.y) + 0.42 * minf(r.x, r.y)); total += tramos[-1]
+	if ahora >= total: 
+		if not b.get("queda", false): return {}
+		k = l.size() - 1; va = total
+	else: while va + tramos[k] <= ahora: va += tramos[k]; k += 1
+	if maxi(absi(l[k].x - fo.x), absi(l[k].y - fo.y)) > LEJOS + 40: return {}
+	var a := _aqui(l[k], z, o)
+	if a.x == 99999: return {}                             # aún no ha entrado en lo que se ve
+	var v := [a.x, a.y]; var hasta := va; var entero := true
+	for i in range(k + 1, l.size()):
+		var c := _aqui(l[i], z, o)
+		if c.x == 99999: entero = false; break
+		v.append_array([c.x, c.y]); hasta += tramos[i - 1]
+	if v.size() < 4: if not entero: return {}
+	var q := b.duplicate(); q.via = v; q.casilla = [v[-2], v[-1]]; q.desde = fposmod(float(b.desde) + va * PASO / 60.0, 24.0); q.queda = entero and b.get("queda", false); q.ajeno = true
+	if v.size() < 4: q.erase("via"); q.de_paso = false; q.entra = "aqui"
+	_otros[id] = [b, q, 25.0 if entero else hasta * PASO / 60.0]; return q
+
+func _aqui(c: Vector2i, z: Ciudad.Zona, o: Ciudad.Zona) -> Vector2i:
+	var p := Vector2i(z.de_mundo(o.a_mundo(Vector2(c) + Vector2(0.5, 0.5))).floor())
+	return Paso.suelo(datos, p) if Rect2i(datos.origen, Vector2i(datos.ancho, datos.alto)).grow(-2).has_point(p) else Vector2i(99999, 0)
+
+func foto_gente() -> Dictionary:
+	## Dónde está y hacia dónde mira cada cual, en puntos del mundo: para seguir igual en el plano de al lado.
+	var z := Ciudad.de_mapa(datos.id); var r := {}
+	for id in vecinos: r[id] = [z.a_mundo(vecinos[id].pies() / 16.0), vecinos[id].mira]
+	return r
+
+func seguir_gente(l: Dictionary, giro: float) -> void:
+	const CARAS := {"derecha": Vector2.RIGHT, "izquierda": Vector2.LEFT, "abajo": Vector2.DOWN, "arriba": Vector2.UP}
+	var z := Ciudad.de_mapa(datos.id)
+	for id in l:
+		if not vecinos.has(id): continue
+		var a: Actor = vecinos[id]; var p := z.de_mundo(l[id][0]); var cara := (CARAS[l[id][1]] as Vector2).rotated(-giro); var mejor := "abajo"
+		for k: String in CARAS: if CARAS[k].dot(cara) > CARAS[mejor].dot(cara): mejor = k
+		if a.casilla.distance_to(Vector2i(p)) < 12: a.ajusta(p); a.mirar(mejor)
+
 func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 	if desierta: return
-	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
+	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto); _de_al_lado(hay)
 	for id in hay:
 		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)
 		var sale := _puerta(id, b.get("sale", ""))
 		var sitio := sale if de_paso else Vector2i(b.casilla[0], b.casilla[1])
 		var l := puntos(b)
 		if l: sale = l[-1]; sitio = sale
+		elif b.has("ajeno"): sale = Vector2i(-1, -1)
 		if vecinos.has(id) and _lejos(vecinos[id].casilla): vecinos[id].queue_free(); vecinos.erase(id)
 		if vecinos.has(id):                            # sigue aquí, pero quizá le toca estar en otro sitio
 			var v: Actor = vecinos[id]

@@ -49,7 +49,7 @@ func _azar(id: String) -> int: return absi(hash("%s|%s|%d" % [Partida.mundo.semi
 func _tardan(id: String, mapa: String) -> int:
 	## Minutos hasta que alguien pasa por allí y llama al 112. En tu casa no entra nadie.
 	if Objetos.propio(mapa): return 1 << 30
-	var t: Array = {"manzana": [6, 30], "portal": [10, 50], "rellano": [15, 90]}.get(mapa, [60, 360]); var k := 3 if Tiempo.es_de_noche() else 1
+	var t: Array = {"manzana": [6, 30], "portal": [10, 50], "rellano": [15, 90]}.get("manzana" if Ciudad.de_mapa(mapa) else mapa, [60, 360]); var k := 3 if Tiempo.es_de_noche() else 1
 	return (t[0] + _azar(id) % (t[1] - t[0])) * k
 
 func _minuto(_antes: int, ahora: int) -> void:

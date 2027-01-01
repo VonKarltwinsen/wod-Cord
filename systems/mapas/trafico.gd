@@ -117,19 +117,36 @@ func _orienta(k: Dictionary) -> void:
 
 func _entra(ruta: Array, t: String) -> bool:
 	## El coche aparece donde su recorrido entra en lo que se alcanza a ver, no en la otra punta del barrio.
-	var w := MapaVista.pieza(t).get_size().x; var tramo := -1; var p := Vector2(ruta[0][0], ruta[0][1]) * 16
+	var tramo := -1; var p := Vector2(ruta[0][0], ruta[0][1]) * 16
 	if _a_desmano(p) <= mapa.alcance: tramo = 0
 	for i in ruta.size() - 1:
 		if tramo >= 0: break
 		var a := Vector2(ruta[i][0], ruta[i][1]) * 16; var b := Vector2(ruta[i + 1][0], ruta[i + 1][1]) * 16; var n := ceili(a.distance_to(b) / 64.0)
 		for q in range(1, n + 1): if _a_desmano(a.lerp(b, float(q) / n)) <= mapa.alcance: p = a.lerp(b, float(q) / n); tramo = i; break
 	if tramo < 0 or tramo >= ruta.size() - 1: return false
-	var k := {"t": t, "ruta": ruta, "tramo": tramo, "p": p, "v": 74.0, "largo": w, "pito": false, "parado": 0.0, "hor": true, "espera": 0, "decide": 0.0}
-	for otro in _coches: if otro.p.distance_to(k.p) < 130: return false
+	for otro in _coches: if otro.p.distance_to(p) < 130: return false
+	_pon(ruta, tramo, p, t, 74.0); Sonido.suena("motor", -26 - _lejos(p), _az.randf_range(0.85, 1.1)); return true
+
+func _pon(ruta: Array, tramo: int, p: Vector2, t: String, v: float) -> void:
+	var w := MapaVista.pieza(t).get_size().x; var k := {"t": t, "ruta": ruta, "tramo": tramo, "p": p, "v": v, "largo": w, "pito": false, "parado": 0.0, "hor": true, "espera": 0, "decide": 0.0}
 	var s := Sprite2D.new(); s.centered = false; k.n = s
 	var h := Sprite2D.new(); h.centered = false; k.faro = h
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; h.material = m; s.add_child(h)
 	var li := PointLight2D.new(); li.texture = MapaVista._cono(); li.texture_scale = 2.6; li.color = Color("#ffeec0"); li.energy = 0.8; li.range_z_min = -6; li.range_z_max = 10; s.add_child(li); k.luz = li
 	_orienta(k); s.position = k.p; mapa.orden.add_child(s); _coches.append(k)
-	Sonido.suena("motor", -26 - _lejos(k.p), _az.randf_range(0.85, 1.1))
-	return true
+
+func foto() -> Array:
+	## Los coches que hay, en puntos del mundo, y el reloj de los semáforos: para seguir igual en el plano del barrio de al lado.
+	var z := Ciudad.de_mapa(mapa.datos.id)
+	return [_reloj, _coches.map(func(k: Dictionary) -> Array: return [k.t, z.a_mundo(k.p / 16.0), z.a_mundo(k.p / 16.0 + k.dir), k.v])]
+
+func seguir(l: Array, giro: float) -> void:
+	var z := Ciudad.de_mapa(mapa.datos.id); _reloj = l[0] + (CICLO / 2.0 if absf(sin(giro)) > 0.71 else 0.0); _falta = mapa.datos.ficha.trafico.cada
+	for q in l[1]:
+		var p := z.de_mundo(q[1]) * 16.0; var dir := (z.de_mundo(q[2]) * 16.0 - p).normalized(); var mejor := 24.0; var va := []
+		for r: Array in mapa.datos.ficha.trafico.rutas: for i in r.size() - 1:
+			var a := Vector2(r[i][0], r[i][1]) * 16; var b := Vector2(r[i + 1][0], r[i + 1][1]) * 16
+			if (b - a).normalized().dot(dir) < 0.85: continue
+			var c := Geometry2D.get_closest_point_to_segment(p, a, b); var d := c.distance_to(p)
+			if d < mejor: mejor = d; va = [r, i, c]
+		if va and not _coches.any(func(k: Dictionary) -> bool: return k.p.distance_to(va[2]) < 60): _pon(va[0], va[1], va[2], q[0], q[3])

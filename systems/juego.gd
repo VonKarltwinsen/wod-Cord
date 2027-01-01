@@ -174,7 +174,7 @@ func _entrar(_cargada: bool) -> void:
 	ir_a(Partida.personaje.lugar, "")
 
 func ir_a(mapa: String, entrada: String) -> void:
-	_limpiar()
+	_limpiar(); if not Partida.suelta: Paso.arrastra(mapa); Vida.llega(mapa)
 	var d := MapaDatos.de(mapa)
 	var p := Partida.personaje
 	var c: Vector2i
@@ -367,8 +367,9 @@ func pasar(o: Dictionary) -> void:
 func _otro_barrio(q: Array) -> void:
 	## La calle sigue igual al otro lado: solo cambia el mapa. Se conserva el paso, el aliento y hacia dónde se mira.
 	ocupado = true; var antes := vista.datos.id; var giro := ojos.giro; var alza := ojos.alza; var es := jugador.esfuerzo; var ritmo := jugador._ritmo; var mira := jugador.actor.mira
-	await fundido(1.0, 0.12)
-	Partida.personaje.casilla = [q[1].x, q[1].y]; ir_a(q[0], ""); var a := jugador.actor; a.mirar(mira); a.ajusta(q[3])
+	await fundido(1.0, 0.12); var gente := vista.foto_gente(); var coches := vista.trafico.foto() if vista.trafico else []
+	Partida.personaje.casilla = [q[1].x, q[1].y]; ir_a(q[0], ""); var a := jugador.actor; a.mirar(mira); a.ajusta(q[3]); vista.seguir_gente(gente, q[2])
+	if coches and vista.trafico: vista.trafico.seguir(coches, q[2])
 	jugador.esfuerzo = es; a.esfuerzo = es; jugador._ritmo = ritmo; ojos.giro = giro + q[2]; ojos.alza = alza; paso.hecho(antes, q[0]); gps.calcular()
 	for _k in 2: await get_tree().process_frame
 	fundido(0.0, 0.18); ocupado = false

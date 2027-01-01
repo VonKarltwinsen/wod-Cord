@@ -129,7 +129,7 @@ func _igual() -> void:
 	_nueva(4321); var m := Vida.c.minuto; Vida.sucede("jugador", "golpe", Vida.c.t.ids[10]); var ini := Trato.empaquetar(Vida.foto()); Partida.mundo.minuto = m + 6 * DIA
 	Vida.ponerse_al_dia(); var h := Vida.c.t.huella()
 	Vida.cargar(ini, 4321, m, {}); var v := 0
-	while not Vida.ponerse_al_dia(20000):
+	while not Vida.ponerse_al_dia(8000):
 		v += 1
 		if v % 12 == 0: Guardado.guardar("1"); ok(Guardado.cargar("1").arreglos.is_empty(), "carga limpia")
 	ok(v > 24, "se ha troceado de verdad"); ok(Vida.c.t.huella() == h, "guardar, cargar y trocear no cambia nada")

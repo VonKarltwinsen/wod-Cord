@@ -34,40 +34,54 @@ func _init(reglas: Dictionary, la_semilla: int) -> void:
 func _h(i: int, k: int) -> int: return absi(hash(Vector3i(i, k, semilla & 0x7fffffff)))
 
 # --- preparar: de las fichas salen los círculos (casa, trabajo, plaza). No se guarda: se vuelve a calcular igual ---
-func preparar(personas: Dictionary, edades: Dictionary, m: int) -> void:
+func preparar(personas: Array, edades: Dictionary, m: int, todo := true) -> void:
 	## Da de alta a quien falte. A los nuevos les inventa edad, familia y conocidos; a los demás no les toca nada.
+	## Con «todo» se empieza de cero; sin él, se suman los de un barrio más.
+	## Cada ficha se lee una sola vez: son muchas y no se tienen todas a mano.
 	var antes := t.total(); var dia := m / 1440
-	t.alta(personas.keys()); var n := t.total()
-	puerta.resize(n); puerta.fill(-1); rasgo.resize(n * R); rasgo.fill(3); activo.resize(n); activo.fill(0); miembros.clear(); tipo_lugar.clear(); _circ.clear()
-	var por_puerta := {}
-	for id in personas:
-		var f: Dictionary = personas[id]; var i: int = t.indice[id]; activo[i] = 1
+	t.alta(personas); var n := t.total()
+	if todo: puerta.clear(); rasgo.clear(); activo.clear(); miembros.clear(); tipo_lugar.clear(); _circ.clear(); circ.clear()
+	var de := puerta.size(); puerta.resize(n); rasgo.resize(n * R); activo.resize(n); circ.resize(n)
+	for i in range(de, n): puerta[i] = -1; activo[i] = 0; for k in R: rasgo[i * R + k] = 3
+	var por_puerta := {}; var claves := []; claves.resize(n); var a_mano := {}
+	for id: String in personas:
+		var f := Poblacion.ficha(id); var i: int = t.indice[id]; activo[i] = 1; claves[i] = _claves(f, i)
+		if f.has("familia") or f.has("responde_a") or f.has("relaciones"): a_mano[i] = f
 		for k in R: rasgo[i * R + k] = clampi(int(f.get("caracter", {}).get(RASGOS[k], absi(hash(id + RASGOS[k])) % 5 + 1)), 1, 5)
 		puerta[i] = t.lugar(_su_puerta(f)); por_puerta.get_or_add(puerta[i], []).append(i)
-		if i < antes: continue
+		if i < antes and t.nace[i] != Trato.SIN_EDAD: continue
 		var e: Array = edades.get(f.get("dialogo", ""), edades.get("*", [26, 62])); var anos := int(f.get("edad", int(e[0]) + _h(i, 1) % (int(e[1]) - int(e[0]) + 1)))
 		t.nace[i] = dia - int(anos * 365.2425) - _h(i, 2) % 365
 	var casa: PackedInt32Array; casa.resize(n); casa.fill(-1)
 	for p in por_puerta: _hogares(por_puerta[p], casa, dia, antes)
-	for id in personas:
-		var f: Dictionary = personas[id]; var i: int = t.indice[id]; var previo := ""
-		for b: Dictionary in f.rutina:
-			var l: String = b.lugar; var clave := ""; var tipo := Trato.VECINO
-			if l.begins_with("~casa") or l.begins_with("~%s" % f.get("casa", "·")): clave = "h%d" % casa[i]; tipo = Trato.CASA
-			elif b.get("de_paso", false): previo = str(b.get("sale", b.casilla))
-			elif l.begins_with("~"):
-				clave = l + previo + str(b.hace); tipo = Trato.TRABAJO
-				if b.hace in ["trabajando", "trabajo", "en clase", "en su trabajo"]: clave += str(_h(hash(previo), i % 7) % 5)      # en el mismo sitio, cada cual con los suyos
-			else: clave = "%s:%d:%d" % [l, int(b.casilla[0]) / 12, int(b.casilla[1]) / 12]; tipo = Trato.AMIGO
-			b["circulo"] = CAMINO if clave == "" else _circulo(clave, tipo, i)
+	for id: String in personas:
+		var i: int = t.indice[id]; var l: PackedInt32Array = []
+		for c: String in claves[i]: l.append(CAMINO if c == "" else _circulo("h%d" % casa[i], Trato.CASA, i) if c == "h" else _circulo(c.substr(1), c.unicode_at(0) - 48, i))
+		circ[i] = l
 	for i in range(antes, n):
-		if activo[i]: _conocidos(i, por_puerta[puerta[i]], personas[t.ids[i]], dia)
+		if activo[i]: _conocidos(i, por_puerta[puerta[i]], a_mano.get(i, {}), dia)
 	for i in range(antes, n):
-		if activo[i]: _escritas(i, personas[t.ids[i]], dia)
+		if activo[i] and a_mano.has(i): _escritas(i, a_mano[i], dia)
+
+var circ: Array[PackedInt32Array] = []          # de cada uno, el círculo de cada bloque de su rutina
+func _claves(f: Dictionary, i: int) -> PackedStringArray:
+	## Con quién coincide en cada bloque de su rutina: «h», los de su casa; vacío, nadie; si no, la clase de sitio (una cifra) y cuál es.
+	var r: PackedStringArray = []; var previo := ""
+	for b: Dictionary in f.rutina:
+		var l: String = b.lugar; var clave := ""
+		if l.begins_with("~casa") or l.begins_with("~%s" % f.get("casa", "·")): clave = "h"
+		elif b.get("de_paso", false): previo = str(b.get("sale", b.casilla)) + ("" if l == "manzana" else l)
+		elif l.begins_with("~"):
+			clave = l + previo + str(b.hace)
+			if b.hace in ["trabajando", "trabajo", "en clase", "en su trabajo"]: clave += str(_h(hash(previo), i % 7) % 5)      # en el mismo sitio, cada cual con los suyos
+			clave = char(48 + Trato.TRABAJO) + clave
+		else: clave = char(48 + Trato.AMIGO) + "%s:%d:%d" % [l, int(b.casilla[0]) / 12, int(b.casilla[1]) / 12]
+		r.append(clave)
+	return r
 
 func _su_puerta(f: Dictionary) -> String:
 	if f.has("puerta"): return str(f.puerta)
-	for b in f.rutina: if b.get("hace", "") in ["volver a casa", "volver a comer", "subir a comer", "ir a comer a casa", "volver con las bolsas"]: return str(b.casilla)
+	for b in f.rutina: if b.get("hace", "") in ["volver a casa", "volver a comer", "subir a comer", "ir a comer a casa", "volver con las bolsas"]: return str(b.casilla) + ("" if b.lugar == "manzana" else str(b.lugar))
 	return str(f.get("casa", f.id))
 
 func _circulo(clave: String, tipo: int, i: int) -> int:
@@ -100,8 +114,7 @@ func _conocidos(i: int, portal: Array, f: Dictionary, dia: int) -> void:
 	if t.indice.has(suya): t.emparejar(i, t.indice[suya], dia)
 	if t.indice.has(f.get("responde_a", "")): t.jefe[i] = t.indice[f.responde_a]
 	var vistos := {}
-	for b in f.rutina:
-		var c: int = b.circulo
+	for c in circ[i]:
 		if c < 0 or vistos.has(c): continue
 		vistos[c] = true; var l := miembros[c]; var tope: int = {Trato.CASA: 6, Trato.TRABAJO: 5}.get(int(tipo_lugar[c]), 4)
 		for k in mini(tope, l.size()): _se_conocen(i, l[(_h(i, 10 + c) + k) % l.size()], tipo_lugar[c], dia)
@@ -157,7 +170,8 @@ func _sortea(i: int, m: int, k := 0) -> void: az.seed = hash(Vector4i(i, m, semi
 func _apunta(k: String) -> void: cuenta[k] = int(cuenta.get(k, 0)) + 1
 
 func circulo(i: int, m: int) -> int:
-	return Poblacion.donde(t.ids[i], m).get("circulo", CAMINO) if activo[i] and t.vivo[i] else CAMINO
+	if not activo[i] or not t.vivo[i]: return CAMINO
+	var k := Poblacion.cual(t.ids[i], m); return circ[i][k] if k >= 0 and k < circ[i].size() else CAMINO
 
 func _turno(i: int, m: int) -> void:
 	_sortea(i, m)

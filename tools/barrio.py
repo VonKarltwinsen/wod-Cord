@@ -485,6 +485,15 @@ while q:
 for x,y in sorted(v2-VA,key=lambda p:(g(*p) not in 'ail',p)):
     o_=de(x,y)
     if all(de(x+a,y+c)==o_ for a,c in((3,0),(-3,0),(0,3),(0,-3))) and all(abs(x-a)+abs(y-c)>=12 for _,a,c in SAL): SAL.append([CI.MAPA(o_),x,y])
+q=list(VA); v3=set(VA)                                                       # a un negocio al que no se llega (un patio cerrado, una parcela con valla) no se le puede hablar
+while q:
+    a,c=q.pop()
+    for d in((a+1,c),(a-1,c),(a,c+1),(a,c-1)):
+        if d not in v3 and OX<=d[0]<EX and OY<=d[1]<EY and anda(*d): v3.add(d); q.append(d)
+for q in ob:
+    if 'toca' in q and 'habla' in q and q['t']=='aplique':
+        a,c,w,h=q['toca']
+        if not any((a+i+u,c+j+v) in v3 for i in range(w) for j in range(h) for u,v in((1,0),(-1,0),(0,1),(0,-1))): del q['toca'],q['habla']
 tot=sum(propio(x,y) and anda(x,y) for y in range(OY,EY) for x in range(OX,EX))
 m['lugares']=lug=[l for l in lug if any((l[2]+a,l[3]+c) in VA for a in range(-4,5) for c in range(-4,5))]
 json.dump(NEG,open(f'{TMP}/neg_{Z}.json','w'),ensure_ascii=False); json.dump(dict(salidas=SAL,lugares=[l for l in lug if l[1]!='bus']),open(f'{TMP}/ext_{Z}.json','w'),ensure_ascii=False)
