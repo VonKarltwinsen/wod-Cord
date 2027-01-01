@@ -84,6 +84,19 @@ func entre(a: float, b: float, m := minuto) -> bool:
 	var h := hora(m)
 	return (h >= a and h < b) if a <= b else (h >= a or h < b)
 
+func estacion(m := minuto) -> String:
+	var p := partes(m); var d: int = p.month * 100 + p.day
+	return "invierno" if d < 320 or d >= 1221 else ("primavera" if d < 621 else ("verano" if d < 923 else "otoño"))
+
+func epoca(id: String, m := minuto) -> bool:
+	## Fiestas y temporadas: fechas mes-día en content/calendario; pueden cruzar el fin de año.
+	var f: Dictionary = Catalogo.ficha("calendario", id)
+	var p := partes(m); var hoy := "%02d-%02d" % [p.month, p.day]
+	return (hoy >= f.desde and hoy <= f.hasta) if f.desde <= f.hasta else (hoy >= f.desde or hoy <= f.hasta)
+
+func fiestas(m := minuto) -> Array:
+	return Catalogo.todas("calendario").values().filter(func(f: Dictionary) -> bool: return epoca(f.id, m))
+
 # --- sol y luna (Córdoba) ---
 func _desfase(m: int) -> float:
 	# hora peninsular: UTC+1, y UTC+2 entre el último domingo de marzo y el de octubre

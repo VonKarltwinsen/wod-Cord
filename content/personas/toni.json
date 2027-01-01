@@ -1,0 +1,10 @@
+{"id": "toni", "nombre": "Toñi", "completo": "Antonia, del 2.º 2 (provisional: falta el reparto definitivo)", "criatura": "humano", "edad": 61, "dialogo": "personas/toni", "voluntad": 6,
+ "atributos": {"fuerza": 1, "destreza": 2, "resistencia": 2, "carisma": 3, "manipulacion": 3, "apariencia": 2, "percepcion": 4, "inteligencia": 2, "astucia": 4},
+ "aspecto": {"pelo": "mono", "color_pelo": "#6d5a5c", "piel": "#d3a58c", "abrigo": "#8a4a70", "camisa": "#d9c9c0", "pantalon": "#8a7a80"},
+ "rutina": [
+  {"desde": 8.5, "hasta": 10.5, "lugar": "rellano", "casilla": [9, 5], "ronda": 3, "hace": "barrer el rellano"},
+  {"desde": 10.5, "hasta": 13, "lugar": "~calle", "casilla": [0, 0], "hace": "hacer los mandados"},
+  {"desde": 13, "hasta": 17.5, "lugar": "~2_2", "casilla": [0, 0], "hace": "comer y ver la novela"},
+  {"desde": 17.5, "hasta": 19, "lugar": "rellano", "casilla": [12, 5], "ronda": 2, "hace": "regar la aspidistra"},
+  {"desde": 19, "hasta": 22.5, "lugar": "~2_2", "casilla": [0, 0], "hace": "cenar con la tele puesta"},
+  {"desde": 22.5, "hasta": 8.5, "lugar": "~2_2_cama", "casilla": [0, 0], "hace": "dormir, dice ella"}]}

@@ -27,7 +27,8 @@ func _draw() -> void:
 	if _t_sala > 0:
 		var c := Tema.HUESO; c.a = clampf(_t_sala, 0, 1); Tema.escribe(self, _sala, Vector2(7, 2), c, Tema.gotica(), 21, c.a >= 1)
 	if _t_nota > 0:
-		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
+		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); draw_rect(Rect2(310 - Tema.ancho(_nota), 25, Tema.ancho(_nota) + 10, 13), Color(0.05, 0.035, 0.075, 0.85 * c.a))
+		Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
 	if objetivo and camara:
 		var p: Vector2 = (objetivo.pos - camara.get_screen_center_position() + Vector2(160, 90)).round()
 		p.y += -1 if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5 else 0

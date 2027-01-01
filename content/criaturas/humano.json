@@ -1,0 +1,3 @@
+{"id": "humano", "nombre": "Humano", "necesidades": {
+ "comer": {"horas": [6, 16], "frases": ["Has comido hace poco.", "Te ruge el estómago.", "Hambre de la mala."]},
+ "dormir": {"horas": [15, 26], "frases": ["La cabeza, despejada.", "Te pesan los párpados.", "No puedes con tu alma."]}}}

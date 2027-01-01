@@ -8,9 +8,13 @@ const ORO := Color("#e08a30")
 static var _marco: StyleBoxTexture
 static var _sel: StyleBoxTexture
 
-static func letra() -> Font: return load("res://art/fuentes/poniente.fnt")
-static func gotica() -> Font: return load("res://art/fuentes/Jacquard12-Regular.ttf")     # tamaño exacto: 21
-static func titular() -> Font: return load("res://art/fuentes/Jacquard24-Regular.ttf")    # tamaño exacto: 43
+# Se precargan: si una fuente se carga en mitad de un dibujado, Godot pinta bloques en vez de letras.
+const LETRA: Font = preload("res://art/fuentes/poniente.fnt")
+const GOTICA: Font = preload("res://art/fuentes/Jacquard12-Regular.ttf")      # tamaño exacto: 21
+const TITULAR: Font = preload("res://art/fuentes/Jacquard24-Regular.ttf")     # tamaño exacto: 43
+static func letra() -> Font: return LETRA
+static func gotica() -> Font: return GOTICA
+static func titular() -> Font: return TITULAR
 
 static func marco() -> StyleBoxTexture:
 	if _marco == null: _marco = _caja("marco", 8)

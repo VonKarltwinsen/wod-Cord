@@ -1,0 +1,28 @@
+[
+{"id": "escena/despertar", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Córdoba. Viernes, 1 de enero de 2027.\nLas siete y diez de la mañana, y todavía es de noche.", "Te despierta el frío. Después, el sabor a cava barato. Después, que el móvil lleva un rato vibrando contra la madera de la mesilla.", "Cuando consigues abrir los ojos, ya ha parado."],
+  "hacer": [{"diario": "Año nuevo en el piso de Poniente, portal 3, 2.º 1. El móvil ha estado vibrando."}]}}},
+{"id": "escena/golpes", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"antes": [{"sonido": "golpes"}], "t": ["Tres golpes en la puerta del piso. Despacio. Con los nudillos.", "Son las {hora}. Nadie llama a las {hora}."], "ir": "b"},
+ "b": {"quien": "Al otro lado", "t": ["Soy yo, Samuel. Ábreme, anda, que me he dejado las llaves."], "ir": "c"},
+ "c": {"t": ["Es su voz. Hasta el arrastre al final de las palabras."], "op": [
+  {"t": "Mirar por la mirilla", "ir": "mirilla"},
+  {"t": "Preguntarle cuánto te debe", "ir": "pregunta", "si": [{"no": "golpes_pregunta"}]},
+  {"t": "Abrir la puerta", "ir": "abrir"},
+  {"t": "No moverte", "ir": "quieto"}]},
+ "pregunta": {"antes": [{"hecho": "golpes_pregunta"}], "t": ["—Samuel. ¿Cuánto me debes?"], "ir": "pregunta2"},
+ "pregunta2": {"quien": "Al otro lado", "t": ["Ábreme y lo hablamos."], "ir": "pregunta3"},
+ "pregunta3": {"t": ["Samuel habría dicho que nada. Samuel siempre dice que nada."], "ir": "c"},
+ "mirilla": {"t": ["Pegas el ojo al cristal. El rellano está a oscuras.", "No. No está a oscuras. Hay un ojo al otro lado, igual de cerca que el tuyo. Y no parpadea."], "ir": "mirilla2"},
+ "mirilla2": {"quien": "Al otro lado", "t": ["Abre."], "ir": "tira"},
+ "tira": {"prueba": {"reserva": 6, "contra": "voluntad", "si_vence": "mano", "si_no": "aguanta"}},
+ "mano": {"t": ["Tu mano sube sola hasta el cerrojo. La ves hacerlo. No es cosa tuya.", "Lo peor es que te parece buena idea."], "ir": "abrir"},
+ "aguanta": {"t": ["Algo te empuja la mano hacia el cerrojo. Te muerdes la cara por dentro hasta que sabe a hierro.", "La mano se queda donde está. Tiembla, pero se queda."], "ir": "quieto2"},
+ "abrir": {"segun": [{"si": [{"hecho": "cadena"}], "ir": "cadena"}, {"ir": "muerte"}]},
+ "cadena": {"antes": [{"sonido": "golpe"}], "t": ["La puerta se abre cuatro dedos y la cadena se tensa.", "Entra olor a tierra mojada y a armario cerrado. Unos dedos largos prueban el eslabón, sin prisa, como quien cuenta monedas.", "El tirón te despeja. Cierras con todo el cuerpo."], "ir": "quieto2"},
+ "muerte": {"antes": [{"sonido": "puerta"}], "t": ["No es Samuel.", "Es alguien que ha estado escuchándolo mucho rato."], "hacer": [{"muere": "No gritaste. Eso es lo que contará Toñi en el rellano: que no se oyó nada, y que eso es lo que no la deja dormir."}]},
+ "quieto": {"t": ["No te mueves. Ni siquiera respiras bien.", "Pasa un minuto. Pasa otro."], "ir": "quieto2"},
+ "quieto2": {"quien": "Al otro lado", "t": ["Qué lástima."], "ir": "fin"},
+ "fin": {"t": ["Lo dice ya sin imitar a nadie.", "Oyes los pasos en la escalera. No bajan. Suben.", "Hasta que no clarea no te apartas de la puerta."],
+  "hacer": [{"hecho": "golpes_vividos"}, {"diario": "Alguien llamó de madrugada con la voz de Samuel. No era Samuel. Luego subió al tercero, donde no vive nadie."}, {"pasar": 305}]}}}
+]

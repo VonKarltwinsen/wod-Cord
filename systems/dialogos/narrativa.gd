@@ -1,7 +1,7 @@
 extends Node
 ## Condiciones y efectos de la narrativa. El contenido solo usa estos verbos; nunca lleva código.
-const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde"]
-const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "muere", "guardar", "mira_puerta", "nota"]
+const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion"]
+const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "muere", "guardar", "nota", "relacion"]
 
 func cumple(lista: Array) -> bool:
 	for c in lista:
@@ -20,6 +20,9 @@ func _una(c: Dictionary) -> bool:
 		"noche": return Tiempo.es_de_noche() == c.noche
 		"llueve": return Tiempo.llueve() == c.llueve
 		"persona_en": return Poblacion.donde(c.persona_en[0], m).get("lugar", "") == c.persona_en[1]
+		"epoca": return Tiempo.epoca(c.epoca)
+		"estacion": return Tiempo.estacion() == c.estacion
+		"relacion": return Poblacion.relacion(c.relacion[0], Partida.personaje.id, c.relacion[1]) >= int(c.relacion[2])
 		"desde": return m >= Tiempo.de_fecha(c.desde[0], c.desde[1])
 	push_error("Condición desconocida: %s" % c); return false
 
@@ -35,6 +38,7 @@ func aplicar(lista: Array) -> void:
 			"diario":
 				if not (e.diario in Partida.personaje.diario):
 					Partida.personaje.diario.append(e.diario); Avisos.nota.emit("Anotado en el diario")
+			"relacion": Poblacion.cambiar_relacion(e.relacion[0], Partida.personaje.id, e.relacion[1], int(e.relacion[2]))
 			"nota": Avisos.nota.emit(e.nota)
 			_: push_error("Efecto no inmediato o desconocido: %s" % e)
 

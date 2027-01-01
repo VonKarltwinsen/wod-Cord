@@ -45,6 +45,10 @@ def suelo_terrazo(v,base='v2',osc='v1',cla='v4'):
     l=L(16,16,base); l.ruido(0,0,16,16,osc,.10,20+v); l.ruido(0,0,16,16,cla,.04,40+v); l.ruido(0,0,16,16,'m3',.03,60+v)
     l.hl(0,15,16,osc); l.vl(15,0,16,osc)
     return l
+def suelo_marmol(v):
+    l=L(16,16,'k4'); l.ruido(0,0,16,16,'h1',.10,30+v); R=random.Random(50+v)
+    for _ in range(2): x,y=R.randrange(16),R.randrange(16); [l.p((x+k+R.randint(0,1))%15,(y+k//2)%15,'k3') for k in range(9)]
+    l.hl(0,0,15,'k5'); l.ln(3,11,6,8,'k5'); l.hl(0,15,16,'k2'); l.vl(15,0,16,'k2'); return l
 def suelo_balcon(v):
     l=L(16,16,'m3')
     for f in(0,8):
@@ -71,7 +75,7 @@ def pared_yeso(v):           # salón: gotelé ahumado con desconchones
     l=L(16,32,'v1'); l.ruido(0,0,16,32,'v2',.10,70+v); l.ruido(0,0,16,32,'v0',.10,80+v)
     for y in range(18,27): l.ruido(0,y,16,1,'v0',(y-17)*.035,y+v)
     if v==1: l.ln(4,4,7,10,'n3'); l.ln(7,10,5,16,'n3'); l.ln(7,10,11,13,'n3')
-    if v==2: l.poli([(2,9),(8,6),(13,8),(14,13),(10,16),(5,15),(1,13)],'m2'); [l.hl(3,y,10,'m1') for y in (9,12,15)]; [l.vl(x,y,2,'m1') for x,y in ((6,7),(11,7),(4,10),(8,10),(12,10),(6,13),(10,13))]; l.hl(4,10,3,'m3'); l.hl(9,13,3,'m3'); l.ln(2,9,8,6,'v3'); l.ln(8,6,13,8,'v3'); l.ln(1,13,5,15,'v0')
+    if v==2: l.ln(12,3,10,9,'n3'); l.ln(10,9,13,15,'n3'); l.ln(13,15,11,22,'v0'); l.ruido(7,12,8,12,'v0',.22,5)
     sombra_techo(l); zocalo(l,'n3','v1'); return l
 def pared_azulejo(v,a='h1',b='h0',cen='g2',alto=9):   # cocina y baño: azulejo hasta media pared
     l=L(16,32,'v1'); l.ruido(0,0,16,alto,'v2',.1,90+v); l.ruido(0,0,16,alto,'v0',.08,91+v)
@@ -98,7 +102,7 @@ def remate(mask):            # cara superior del muro; mask: lados con hueco N=1
 def genera(d):
     it=[]
     for n,f,k in[('parquet',suelo_parquet,4),('hidraulico',suelo_hidraulico,3),('bano',suelo_bano,3),('terrazo',suelo_terrazo,3),('balcon',suelo_balcon,2),
-                 ('rellano',lambda v:suelo_terrazo(v,'k3','k2','h1'),3)]:
+                 ('marmol',suelo_marmol,3)]:
         for v in range(k): it.append((f'suelo/{n}/{v}',f(v)))
     for n,f in[('damasco',pared_damasco),('yeso',pared_yeso),('cocina',pared_azulejo),('bano',lambda v:pared_azulejo(v,'a3','a2','r2',5)),('portal',pared_portal)]:
         for v in range(3):

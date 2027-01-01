@@ -8,7 +8,7 @@ var azar := RandomNumberGenerator.new()
 
 func nueva(ficha: Dictionary, semilla := 0) -> void:
 	azar.seed = semilla if semilla else randi()
-	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "jugado": 0.0}
+	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "jugado": 0.0}
 	personaje = ficha
 	Tiempo.sembrar_agenda()
 	en_juego = true
@@ -32,9 +32,9 @@ func exportar() -> Dictionary:
 	return {"mundo": m, "personaje": personaje.duplicate(true)}
 
 func importar(d: Dictionary) -> PackedStringArray:
-	mundo = d.mundo.duplicate(true)
-	personaje = d.personaje.duplicate(true)
-	mundo.minuto = int(mundo.minuto)
+	mundo = _enteros(d.mundo)
+	personaje = _enteros(d.personaje)
+	mundo.jugado = float(mundo.jugado)
 	mundo.semilla = str(mundo.semilla).to_int()
 	azar.seed = mundo.semilla
 	azar.state = str(mundo.azar).to_int()
@@ -42,6 +42,16 @@ func importar(d: Dictionary) -> PackedStringArray:
 	var arreglos := revisar()
 	en_juego = true
 	return arreglos
+
+func _enteros(v: Variant) -> Variant:
+	# JSON devuelve todos los números con decimales; se recuperan los enteros
+	if v is float and v == floorf(v) and absf(v) < 1e15: return int(v)
+	if v is Array: return v.map(_enteros)
+	if v is Dictionary:
+		var r := {}
+		for k in v: r[k] = _enteros(v[k])
+		return r
+	return v
 
 func revisar() -> PackedStringArray:
 	## Revisión al cargar: corrige lo imposible y lo anota, en vez de dejar la partida rota.

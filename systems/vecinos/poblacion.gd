@@ -25,10 +25,13 @@ func cambiar(id: String, k: String, v: Variant) -> void:
 func donde(id: String, m: int) -> Dictionary:
 	## Bloque de rutina activo (lugar, casilla, qué hace) o vacío si no está localizable.
 	if not cambio(id, "vivo", true): return {}
+	var ex: Variant = cambio(id, "excepcion")        # un suceso lo saca de su rutina hasta cierta hora
+	if ex and m < int(ex.hasta): return ex.bloque
 	var h := float(m % 1440) / 60.0
 	var dia := int(m / 1440 + 4) % 7                 # 0 = domingo
 	for b in ficha(id).rutina:
 		if b.has("dias") and not (float(dia) in b.dias): continue
+		if b.has("si") and not Narrativa.cumple(b.si): continue
 		if (h >= b.desde and h < b.hasta) if b.desde < b.hasta else (h >= b.desde or h < b.hasta): return b
 	return {}
 
@@ -37,4 +40,30 @@ func presentes(lugar: String, m: int) -> Dictionary:
 	for id in _por_lugar.get(lugar, []):
 		var b := donde(id, m)
 		if b.get("lugar", "") == lugar: r[id] = b
+	for id in Partida.mundo.personas:                  # quien está aquí por excepción
+		if not r.has(id) and cambio(id, "excepcion"):
+			var b := donde(id, m)
+			if b.get("lugar", "") == lugar: r[id] = b
 	return r
+
+func desviar(id: String, bloque: Dictionary, hasta: int) -> void:
+	cambiar(id, "excepcion", {"bloque": bloque, "hasta": hasta})
+
+# --- relaciones: entre dos personas cualesquiera, no solo con el jugador. Van de -100 a 100.
+func relacion(de: String, hacia: String, que: String) -> int:
+	return int(Partida.mundo.relaciones.get(de + ">" + hacia, {}).get(que, ficha(de).get("relaciones", {}).get(hacia, {}).get(que, 0) if Catalogo.hay("persona", de) else 0))
+
+func cambiar_relacion(de: String, hacia: String, que: String, n: int) -> void:
+	var v := clampi(relacion(de, hacia, que) + n, -100, 100)
+	Partida.mundo.relaciones.get_or_add(de + ">" + hacia, {})[que] = v
+
+func conocidos(id: String) -> Array:
+	var r := []
+	for k in Partida.mundo.relaciones:
+		if k.ends_with(">" + id): r.append(k.get_slice(">", 0))
+	return r
+
+static func trato(confianza: int) -> String:
+	for p in [[-50, "No te puede ni ver"], [-10, "Te mira mal"], [5, "Os saludáis"], [25, "Te tiene aprecio"], [60, "Confía en ti"]]:
+		if confianza < p[0]: return p[1]
+	return "Como de la familia" if confianza >= 60 else "Confía en ti"

@@ -1,0 +1,266 @@
+[
+ {
+  "id": "personas/toni",
+  "quien": "Toñi",
+  "inicio": [
+   {
+    "si": [
+     {
+      "hecho": "golpes_vividos"
+     },
+     {
+      "no": "toni_marcas"
+     }
+    ],
+    "ir": "marcas"
+   },
+   {
+    "si": [
+     {
+      "hecho": "toni_saludo"
+     }
+    ],
+    "ir": "otra"
+   },
+   {
+    "ir": "hola"
+   }
+  ],
+  "nodos": {
+   "hola": {
+    "antes": [
+     {
+      "hecho": "toni_saludo"
+     },
+     {
+      "relacion": [
+       "toni",
+       "confianza",
+       6
+      ]
+     }
+    ],
+    "t": [
+     "Feliz año, alma mía. Qué carita traes.",
+     "Los niños salieron y yo me tomé las uvas con el reloj de la cocina. Doce uvas y ningún deseo, que luego se cumplen."
+    ],
+    "ir": "menu"
+   },
+   "otra": {
+    "t": [
+     "Dime, criatura."
+    ],
+    "ir": "menu"
+   },
+   "menu": {
+    "t": [
+     "¿Qué te hace falta?"
+    ],
+    "op": [
+     {
+      "t": "¿Sabe algo de Samuel, el del tercero?",
+      "ir": "samuel"
+     },
+     {
+      "t": "¿Oyó algo anoche?",
+      "ir": "anoche"
+     },
+     {
+      "t": "¿Y usted cómo está, Toñi?",
+      "ir": "ella"
+     },
+     {
+      "t": "Nada, que tenga buen día",
+      "ir": "adios"
+     }
+    ]
+   },
+   "samuel": {
+    "t": [
+     "¿Del tercero dos? Ese piso lleva vacío desde octubre, criatura. Ahí no vive nadie."
+    ],
+    "ir": "samuel2"
+   },
+   "samuel2": {
+    "t": [
+     "¿A qué viene eso ahora?"
+    ],
+    "op": [
+     {
+      "t": "Me acordé de él, nada más",
+      "ir": "samuel3"
+     },
+     {
+      "t": "Me ha llamado esta noche, a las 4:12",
+      "si": [
+       {
+        "hecho": "llamada_oida"
+       }
+      ],
+      "ir": "samuel4"
+     }
+    ]
+   },
+   "samuel3": {
+    "t": [
+     "Buen chaval. Se fue sin despedirse, con lo que era. Ni una maceta dejó."
+    ],
+    "ir": "menu"
+   },
+   "samuel4": {
+    "t": [
+     "...",
+     "A las cuatro y pico estaba yo en vela. Y no te digo más, que luego una habla y se arrepiente."
+    ],
+    "hacer": [
+     {
+      "hecho": "toni_sabe"
+     },
+     {
+      "diario": "Toñi estaba en vela a las cuatro. Sabe algo y no quiere contarlo."
+     },
+     {
+      "relacion": [
+       "toni",
+       "confianza",
+       8
+      ]
+     }
+    ],
+    "ir": "menu"
+   },
+   "anoche": {
+    "segun": [
+     {
+      "si": [
+       {
+        "hecho": "toni_sabe"
+       }
+      ],
+      "ir": "anoche2"
+     },
+     {
+      "ir": "anoche1"
+     }
+    ]
+   },
+   "anoche1": {
+    "t": [
+     "Petardos. Los del quinto cantando. Lo de todos los años."
+    ],
+    "ir": "menu"
+   },
+   "anoche2": {
+    "t": [
+     "Pasos. Encima de mi techo. De acá para allá, arrastrando cosas. En un piso vacío.",
+     "Me dije: Antonia, sube y asómate. Y no subí. Ea. Ya lo sabes."
+    ],
+    "hacer": [
+     {
+      "diario": "Toñi oyó arrastrar cosas en el 3.º 2 la noche de fin de año. El piso está vacío."
+     }
+    ],
+    "ir": "menu"
+   },
+   "ella": {
+    "segun": [
+     {
+      "si": [
+       {
+        "hecho": "toni_ella"
+       }
+      ],
+      "ir": "ella2"
+     },
+     {
+      "ir": "ella1"
+     }
+    ]
+   },
+   "marcas": {
+    "antes": [
+     {
+      "hecho": "toni_marcas"
+     }
+    ],
+    "t": [
+     "¿Tú has visto cómo te han dejado la puerta?",
+     "Eso no es de navaja. Mi padre tenía perros, y eso tampoco es de perro."
+    ],
+    "op": [
+     {
+      "t": "Alguien llamó con la voz de Samuel",
+      "ir": "marcas2"
+     },
+     {
+      "t": "Sería un borracho",
+      "ir": "marcas3"
+     }
+    ]
+   },
+   "marcas2": {
+    "t": [
+     "No abras. Me oyes. Ni aunque te llame con la mía."
+    ],
+    "hacer": [
+     {
+      "diario": "Toñi no se sorprendió al oír lo de la voz. Me pidió que no abriera, aunque llamaran con la suya."
+     },
+     {
+      "relacion": [
+       "toni",
+       "confianza",
+       12
+      ]
+     }
+    ],
+    "ir": "menu"
+   },
+   "marcas3": {
+    "t": [
+     "Un borracho. Sí. Eso será."
+    ],
+    "ir": "menu",
+    "hacer": [
+     {
+      "relacion": [
+       "toni",
+       "confianza",
+       -5
+      ]
+     }
+    ]
+   },
+   "adios": {
+    "t": [
+     "Con Dios. Y come algo, que te vas a quedar en el sitio."
+    ]
+   },
+   "ella1": {
+    "t": [
+     "Cansada. Pero eso se pasa.",
+     "Tengo las llaves de medio bloque y no me llama nadie más que pa regar. Tú, por lo menos, saludas."
+    ],
+    "hacer": [
+     {
+      "hecho": "toni_ella"
+     },
+     {
+      "relacion": [
+       "toni",
+       "confianza",
+       10
+      ]
+     }
+    ],
+    "ir": "menu"
+   },
+   "ella2": {
+    "t": [
+     "Igual que hace un rato, pero con más años."
+    ],
+    "ir": "menu"
+   }
+  }
+ }
+]

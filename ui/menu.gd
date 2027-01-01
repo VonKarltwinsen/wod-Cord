@@ -17,7 +17,7 @@ static func abrir(padre: Node, opciones: Array, pos: Vector2, cfg := {}) -> Menu
 	var m := Menu.new(); m.ops = opciones; m.position = pos
 	for k in cfg: m.set(k, cfg[k])
 	m.size = m.medida(); padre.add_child(m)
-	if m.ops[0].get("apagada", false): m._mueve(1)
+	if m.ops[m.i].get("apagada", false): m._mueve(1)
 	return m
 
 func medida() -> Vector2:

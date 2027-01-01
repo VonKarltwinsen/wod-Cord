@@ -1,0 +1,40 @@
+"""Sintetiza todos los sonidos (originales, sin muestras ajenas): python3 tools/sonidos.py"""
+import numpy as np,wave,os
+S=22050; R=np.random.default_rng(7); D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','audio')
+t=lambda s:np.arange(int(S*s))/S
+def graba(n,x,pico=.8):
+    x=np.asarray(x,float); x=x/max(1e-9,np.abs(x).max())*pico
+    with wave.open(f'{D}/{n}.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(S); w.writeframes((x*32767).astype('<i2').tobytes())
+def banda(x,a,b):
+    f=np.fft.rfft(x); q=np.fft.rfftfreq(len(x),1/S); m=1/(1+(a/np.maximum(q,1))**4)/(1+(q/b)**4); return np.fft.irfft(f*m,len(x))
+dec=lambda s,k:np.exp(-t(s)*k)
+def ruido(s): return R.standard_normal(int(S*s))
+def bucle_lluvia():
+    n=S*10; x=banda(R.standard_normal(n),500,5200)*.5+banda(R.standard_normal(n),80,350)*.6     # el filtrado circular hace que el bucle no chasquee
+    for _ in range(420):
+        i=R.integers(n); l=int(S*.012); g=np.sin(2*np.pi*R.uniform(1400,3800)*np.arange(l)/S)*np.exp(-np.arange(l)/(S*.0025))*R.uniform(.5,2.5); x[(i+np.arange(l))%n]+=g
+    return x
+def bucle_tono(fs,s,mod):
+    x=0
+    for f,a in fs: f=round(f*s)/s; x=x+a*np.sin(2*np.pi*f*t(s)+R.uniform(0,6))*(1+.5*np.sin(2*np.pi*round(mod*s)/s*t(s)*R.integers(1,3)))
+    return x+banda(ruido(s),60,240)*.25
+def nudillo(): return banda(ruido(.16),120,900)*dec(.16,45)+np.sin(2*np.pi*150*t(.16))*dec(.16,38)*.9
+def golpes():
+    x=np.zeros(int(S*2.4))
+    for k,v in((.05,1),(.75,.95),(1.45,1.1)): g=nudillo()*v; i=int(S*k); x[i:i+len(g)]+=g
+    e=np.zeros(len(x)+S//2); e[:len(x)]+=x
+    for d,a in((.07,.3),(.13,.18),(.21,.1)): j=int(S*d); e[j:j+len(x)]+=x*a
+    return e
+if __name__=='__main__':
+    os.makedirs(D,exist_ok=True)
+    graba('lluvia',bucle_lluvia(),.7); graba('zumbido',bucle_tono([(55,1),(55.5,.8),(82.4,.5),(110,.25),(164.8,.12)],12,.125),.7); graba('casa',bucle_tono([(100,.5),(200,.3),(300,.1)],8,.25),.5)
+    graba('paso',banda(ruido(.09),90,700)*dec(.09,60),.7); graba('voz',np.sign(np.sin(2*np.pi*210*t(.035)))*dec(.035,70),.5)
+    graba('mover',np.sin(2*np.pi*520*t(.04))*dec(.04,90)); graba('aceptar',np.sin(2*np.pi*(330+900*t(.12))*t(.12))*dec(.12,28)); graba('atras',np.sin(2*np.pi*(360-900*t(.1))*t(.1))*dec(.1,30))
+    graba('clic',banda(ruido(.05),900,4500)*dec(.05,140)); graba('golpes',golpes(),.95); graba('golpe',banda(ruido(.5),40,500)*dec(.5,12)+np.sin(2*np.pi*70*t(.5))*dec(.5,11),.95)
+    graba('puerta',np.concatenate([banda(ruido(.05),700,4000)*dec(.05,90)*.5,np.zeros(S//12),banda(ruido(.35),50,600)*dec(.35,16)]),.8)
+    c=np.zeros(int(S*.5)); 
+    for k in range(9): g=banda(ruido(.05),2200,6500)*dec(.05,110); i=int(S*(.01+k*.045)); c[i:i+len(g)]+=g*R.uniform(.4,1)
+    graba('cadena',c,.6); graba('telefono',banda(ruido(1.2),300,2600)*(.4+.6*np.abs(np.sin(2*np.pi*1.3*t(1.2))))*np.minimum(1,(1.2-t(1.2))*4),.5)
+    s=3.2; x=np.sin(2*np.pi*(110*np.exp(-t(s)*.5))*t(s))*dec(s,1.1)+banda(ruido(s),40,300)*dec(s,1.6)*.8
+    for k in(0,.9,2.0): g=np.sin(2*np.pi*48*t(.3))*dec(.3,14); i=int(S*k); x[i:i+len(g)]+=g*1.6
+    graba('muerte',x,.9); print('Sonidos generados')

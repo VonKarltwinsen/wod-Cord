@@ -13,5 +13,9 @@ void fragment() {
 		vec3 k = c.g < 0.62 ? vec3(0.88, 0.54, 0.2) : (c.g < 0.85 ? vec3(0.95, 0.78, 0.48) : vec3(0.36, 0.53, 0.68));
 		if (c.g >= 0.95) k *= 0.75 + 0.25 * step(0.5, fract(sin(floor(TIME * 5.0) * 7.1 + c.g * 90.0) * 43.7));
 		COLOR = vec4(k * (1.0 - luz * 0.35), on);
-	} else COLOR = vec4(c.rgb * mix(1.0, 3.1, luz) + vec3(0.06, 0.05, 0.04) * luz, c.a);
+	} else {
+		vec3 d = c.rgb * mix(1.0, 2.35, luz);
+		d = mix(d, vec3(dot(d, vec3(0.3, 0.55, 0.15))) * vec3(1.02, 1.0, 0.98), luz * 0.5);   // de día, ciudad gris de invierno
+		COLOR = vec4(d, c.a);
+	}
 }

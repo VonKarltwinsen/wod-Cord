@@ -1,0 +1,9 @@
+[
+{"id": "navidad", "nombre": "Navidad", "desde": "12-08", "hasta": "01-06"},
+{"id": "ano_nuevo", "nombre": "Año Nuevo", "desde": "01-01", "hasta": "01-01"},
+{"id": "reyes", "nombre": "Reyes", "desde": "01-06", "hasta": "01-06"},
+{"id": "andalucia", "nombre": "Día de Andalucía", "desde": "02-28", "hasta": "02-28"},
+{"id": "patios", "nombre": "Fiesta de los Patios", "desde": "05-03", "hasta": "05-16"},
+{"id": "feria", "nombre": "Feria de Córdoba", "desde": "05-22", "hasta": "05-29"},
+{"id": "difuntos", "nombre": "Todos los Santos y Difuntos", "desde": "11-01", "hasta": "11-02"}
+]

@@ -45,7 +45,9 @@ func es_suelo(c: Vector2i) -> bool:
 	return l != "#" and l != " "
 
 func pisable(c: Vector2i) -> bool:
-	return es_suelo(c) and not _solido.has(c)
+	if not es_suelo(c): return false
+	var o: Dictionary = _solido.get(c, {})
+	return o.is_empty() or (o.has("si") and not Narrativa.cumple(o.si))      # un mueble que ya no está no estorba
 
 func objeto_en(c: Vector2i) -> Dictionary:
 	return _toca.get(c, {})

@@ -14,6 +14,7 @@ var camara := Camera2D.new()
 var ocupado := false              # hay un menú, diálogo o fundido en marcha
 var _pendiente := ""              # suceso que espera a que acabe lo actual
 var _portada: Portada
+var _hueco := 0.0
 
 func _ready() -> void:
 	i = self
@@ -22,13 +23,16 @@ func _ready() -> void:
 	filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = load("res://ui/filtro.gdshader"); filtro.material = m; cf.add_child(filtro)
 	capa_ui.layer = 10; add_child(capa_ui)
-	hud.visible = false; hud.camara = camara; capa_ui.add_child(hud); capa_ui.add_child(dialogo)
-	var cn := CanvasLayer.new(); cn.layer = 20; add_child(cn)
+	var ch := CanvasLayer.new(); ch.layer = 6; add_child(ch)
+	hud.visible = false; hud.camara = camara; ch.add_child(hud); capa_ui.add_child(dialogo)
+	var cn := CanvasLayer.new(); cn.layer = 8; add_child(cn)      # el negro tapa el mundo, no los diálogos
 	negro.color = Color("#08050e"); negro.set_anchors_preset(Control.PRESET_FULL_RECT); negro.mouse_filter = Control.MOUSE_FILTER_IGNORE; cn.add_child(negro)
 	Avisos.estilo_cambiado.connect(_estilo); _estilo()
 	Avisos.suceso.connect(func(id: String) -> void:
 		var d: String = Catalogo.ficha("suceso", id).get("dialogo", "")
 		if d != "": _pendiente = d)
+	Avisos.minuto_cambiado.connect(func(antes: int, ahora: int) -> void:      # autoguardado cada hora de juego
+		if ahora / 60 != antes / 60 and not ocupado and _pendiente == "" and vista: autoguardar())
 	portada()
 
 func _estilo() -> void:
@@ -55,7 +59,11 @@ func portada() -> void:
 		k = await me.esperar()
 		match k:
 			0: await cargar(u); return
-			1: if await _crear(): return
+			1:
+				if not Guardado.cabecera("auto").is_empty():
+					var c := Menu.abrir(capa_ui, [{"t": "Volver"}, {"t": "Empezar (se pierde el autoguardado)"}], Vector2(96, 120), {"ancho_fijo": 216})
+					if await c.esperar() != 1: continue
+				if await _crear(): return
 			2:
 				var s := await ranuras(false)
 				if s != "": await cargar(s); return
@@ -74,6 +82,7 @@ func _crear() -> bool:
 	Partida.personaje.casilla = null
 	dialogo.hablar("escena/despertar")
 	await _terminar_dialogo()
+	autoguardar()
 	return true
 
 func cargar(ranura: String) -> void:
@@ -122,7 +131,10 @@ func _camara() -> void:
 	var p := jugador.actor.position + Vector2(8, -14)
 	p.x = w / 2.0 if w < 320 else clampf(p.x, 160, w - 160)
 	p.y = h / 2.0 if h < 180 else clampf(p.y, 90, h - 90)
-	camara.position = p.round()
+	# si el diálogo taparía al personaje, la cámara baja un poco
+	var tapa := dialogo.visible and jugador.actor.position.y - p.y > 8
+	_hueco = move_toward(_hueco, minf(jugador.actor.position.y - p.y + 4, 62) if tapa else 0.0, get_process_delta_time() * 220)
+	camara.position = (p + Vector2(0, _hueco)).round()
 
 func _process(_d: float) -> void:
 	if vista == null: return
@@ -219,32 +231,28 @@ func pausa() -> void:
 	var est := Estado.new(); capa_ui.add_child(est)
 	var k := 0
 	while true:
-		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Diario"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 30), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
+		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Diario"}, {"t": "Conocidos"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 30), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
 		k = await m.esperar()
 		match k:
 			-1, 0: break
-			1: est.diario = true; await _tecla(); est.diario = false
-			2:
+			1: est.diario = true; await est.cerrado; est.diario = false
+			2: est.conocidos = true; await est.cerrado; est.conocidos = false
+			3:
 				est.visible = false
 				var s := await ranuras(true)
 				if s != "": Avisos.nota.emit("Partida guardada" if guardar(s) else "ERROR: " + Guardado.ultimo_error)
 				est.visible = true
-			3:
+			4:
 				est.visible = false
 				var s := await ranuras(false)
 				if s != "": est.queue_free(); await cargar(s); return
 				est.visible = true
-			4: est.visible = false; await opciones(); est.visible = true
-			5:
+			5: est.visible = false; await opciones(); est.visible = true
+			6:
 				var c := Menu.abrir(capa_ui, [{"t": "No, seguir jugando"}, {"t": "Sí, salir sin guardar"}], Vector2(130, 118), {})
 				if await c.esperar() == 1:
 					await fundido(1.0); est.queue_free(); portada(); return
 	est.queue_free(); ocupado = false
-
-func _tecla() -> void:
-	await get_tree().process_frame
-	while not (Input.is_action_just_pressed("actuar") or Input.is_action_just_pressed("atras")): await get_tree().process_frame
-	await get_tree().process_frame
 
 func ranuras(para_guardar: bool) -> String:
 	var ids := ["1", "2", "3"] if para_guardar else ["auto", "1", "2", "3"]

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://c3ljthhy0d6kj"
+path="res://.godot/imported/poniente.fnt-f36d4f6d256967f7ca2986543f73cec6.fontdata"
+
+[deps]
+
+source_file="res://art/fuentes/poniente.fnt"
+dest_files=["res://.godot/imported/poniente.fnt-f36d4f6d256967f7ca2986543f73cec6.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

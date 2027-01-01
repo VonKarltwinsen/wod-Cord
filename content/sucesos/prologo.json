@@ -1,0 +1,1 @@
+[{"id": "tres_golpes", "cuando": {"fecha": "2027-01-02", "hora": "03:33"}, "repetir_min": 1440, "si": [{"lugar": "piso"}], "interrumpe": true, "dialogo": "escena/golpes"}]

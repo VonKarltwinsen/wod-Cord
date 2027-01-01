@@ -17,7 +17,8 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	if not texto: return
-	draw_rect(Rect2(0, 0, 320, 180), Color(0.03, 0.01, 0.05, 0.35))
+	for x in range(0, 200, 4): draw_rect(Rect2(x, 0, 4, 180), Color(0.03, 0.01, 0.05, 0.85 * (1.0 - smoothstep(60, 200, x))))
+	draw_rect(Rect2(0, 158, 320, 22), Color(0.03, 0.01, 0.05, 0.6))
 	Tema.escribe(self, "Mundo de Tinieblas", Vector2(20, 8), Tema.HUESO, Tema.gotica(), 21)
 	var c := Tema.SANGRE
 	Tema.escribe(self, "Córdoba", Vector2(18, 24), c, Tema.titular(), 43)
