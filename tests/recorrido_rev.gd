@@ -15,7 +15,7 @@ func _muerte() -> void:
 	await espera(0.8); ok(not Partida.personaje.vivo and j.ocupado, "muerto, no se puede andar ni abrir nada: ocupado %s" % j.ocupado)
 	await pulsa("menu"); await espera(0.3); ok(estado() == null, "ni sale el menú de pausa sobre la muerte")
 
-func _guion(q: PackedStringArray) -> void:
+func _guion(_q: PackedStringArray) -> void:
 	await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6); await libre()
 	var ids: Array = Catalogo.todas("persona").keys().slice(0, 12); for k in ids.size(): Charla.anotar(ids[k]); Vida.sabe("jugador", 0, ids[k], "", 3, "jugador"); Poblacion.cambiar_relacion(ids[k], "jugador", "confianza", 20); Partida.personaje.diario.append("Nota número %d del diario, larga para que ocupe más de un renglón entero." % k)
 	var n := Poblacion.conocidos("jugador").size(); print("  conocidos: %d" % n)
@@ -28,5 +28,5 @@ func _guion(q: PackedStringArray) -> void:
 	for _k in 20: await pulsa("arriba")
 	ok(estado()._desde > 0, "y se puede volver a la primera nota"); await foto("diario_arriba")
 	await pulsa("atras"); await espera(0.2); ok(caras.call() == 1, "y al volver, otra vez el tuyo"); await elige("Seguir"); await espera(0.3); ok(not j.ocupado, "se cierra la pausa")
-	if "muerte" in q: await _muerte()
+	await _muerte()
 	print("RECORRIDO: %d fallos" % mal)

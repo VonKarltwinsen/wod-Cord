@@ -396,7 +396,7 @@ func conversar(id: String, con := "", o := {}) -> void:
 func _terminar_dialogo() -> void:
 	while dialogo.abierto: await get_tree().process_frame
 	if negro.color.a > 0.01 and vista: await fundido(0.0)
-	if vista: ocupado = false
+	if vista and Partida.en_juego: ocupado = false      # si ha muerto hablando, manda la pantalla de la muerte
 
 func efecto(e: Dictionary) -> bool:
 	## Efectos que necesitan pantalla. Devuelve false si cortan la conversación.
