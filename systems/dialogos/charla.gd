@@ -4,7 +4,7 @@ class_name Charla
 ## oído hace poco. El resultado es una ficha de diálogo normal, así que la caja de texto no sabe que no está escrita de antes.
 ##   pieza: {id, clase, si: [condiciones], t: [variantes], peso?, fijo?}    variante: una frase, una lista de frases seguidas o {t: [frases], op: [{t, r: [respuesta], trato?, rasgo?}]},
 ##   donde op es lo que puedes contestarle tú a eso
-const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "p_que_tal", "p_barrio", "p_calar", "p_adios"]
+const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "p_que_tal", "p_barrio", "p_calar", "p_adios"] + Chats.CLASES
 const TEMAS := ["que_tal", "barrio", "oficio", "calar"]      # cada uno, con su pregunta: la de la pieza (`p`) o una de la clase «p_…»
 const RECIENTE := 260            # piezas que se recuerdan para no repetirlas
 const CABEN := 7                 # opciones que caben en pantalla
@@ -120,6 +120,11 @@ static func montar(id: String) -> Dictionary:
 		if p.is_empty(): o.t = elegir("p_" + c, id)[0]
 		if c == "calar": nodos.calar["quien"] = ""; o["rasgo"] = ["percepcion", 3]
 		ops.append(o)
+	if veces(id) >= 2 and not Chats.tiene(id):              # ya os conocéis: se le puede pedir el teléfono
+		var q := Chats.pide(id); var lleno: bool = Partida.mundo.get("telefonos", {}).size() >= Chats.TOPE
+		nodos["tel"] = {"t": ["*Abres la agenda. Sesenta nombres. No cabe nadie más si no sale alguien."]} if lleno else {"t": elegir("tel_" + q, id)}
+		if q == "si" and not lleno: nodos.tel["antes"] = [{"telefono": true}]
+		suyas["tel"] = []; ops.append({"t": elegir("p_tel", id)[0], "ir": "tel", "clave": "tel"})
 	ops.append({"t": elegir("p_adios", id)[0], "ir": "adios"}); suyas["hola"] = []
 	for n in suyas:
 		var resto := ops.filter(func(o: Dictionary) -> bool: return o.get("clave", "") != n)

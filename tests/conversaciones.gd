@@ -3,7 +3,8 @@ extends "res://tests/pruebas.gd"
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_charla"
-	for p in ["charlas", "rumores", "hebras", "mensajes"]:
+	for p in ["charlas", "rumores", "hebras", "mensajes", "webs", "chats"]:
+		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... conversaciones.tscn -- webs
 		var t := Time.get_ticks_msec(); var antes := fallos
 		call("_" + p); print("%-11s %s  (%d ms)" % [p, "bien" if fallos == antes else "MAL", Time.get_ticks_msec() - t])
 	_limpia(); print("%d comprobaciones, %d fallos" % [hechas, fallos]); get_tree().quit(1 if fallos else 0)
@@ -21,6 +22,7 @@ func _charlas() -> void:
 	## Cada pieza está bien escrita, encaja con alguien y no nombra lo que el personaje no sabe.
 	_nueva(); var C := Narrativa.CONDICIONES; var total := 0; var haces := {}; var vistos := {}
 	for p in Catalogo.todas("persona").values(): for b in p.rutina: haces[b.hace] = true
+	haces["ingresado"] = true                              # Cuerpos.recogen
 	for id in Catalogo.todas("charla"):
 		var p: Dictionary = Catalogo.ficha("charla", id); _verbos(p.get("si", []), C, id)
 		ok(p.clase in Charla.CLASES, id + ": clase desconocida"); ok(p.t.size() > 0, id + ": vacía")
@@ -145,6 +147,119 @@ func _mensajes() -> void:
 	ok(n >= 3, "en dos meses llegan mensajes sueltos (%d)" % n); var leidos := 0
 	while Mensajes.siguiente(): leidos += 1
 	ok(leidos == n, "se leen todos y una sola vez (%d de %d)" % [leidos, n]); ok(Partida.mundo.mensajes.ya.size() <= Catalogo.todas("mensaje").size(), "los mensajes no crecen sin fin")
+
+func _bloques(l: Array, de: String, s: String) -> void:
+	for b: Dictionary in l:
+		var k: Array = b.keys().filter(func(x: String) -> bool: return x in Webs.BLOQUES + Webs.PROPIOS)
+		ok(k.size() == 1 and b.keys().all(func(x: String) -> bool: return x in k + ["si", "va", "op", "n", "cada", "salta", "enlace"]), "%s: bloque mal hecho %s" % [de, b])
+		_verbos(b.get("si", []), Narrativa.CONDICIONES, de); _verbos(b.get("op", []), ["hecho", "borra", "diario", "nota"], de)
+		for c in b.get("si", []): if c.has("hebra"): for x in c.hebra.slice(1): ok(_estados(c.hebra[0]).has(x), de + ": punto «%s»" % x)
+		for x in ["t", "p", "a", "foto"]: if b.has(x): _frase_web(b[x], de, {"t": 70, "a": 60}.get(x, 220))
+		for x in b.get("lista", []): _frase_web(x, de, 220)
+		if b.has("a"):
+			var v: String = b.va; ok(Catalogo.hay("web", v.get_slice("/", 0)) and Catalogo.ficha("web", v.get_slice("/", 0)).paginas.has(v.get_slice("/", 1)), "%s: el enlace «%s» no lleva a ninguna parte" % [de, v])
+		if b.has("saca"): ok(Webs.piezas(b.saca).filter(func(p: Dictionary) -> bool: return not p.has("suceso") and p.get("si", []).all(func(c: Dictionary) -> bool: return c.has("tipo"))).size() >= int(b.n), "%s: pocas piezas de «%s» para cualquier día" % [de, b.saca])
+
+func _frase_web(f: String, de: String, cabe: int) -> void:
+	var x := RegEx.create_from_string("\\{(barrio(:[a-zé]+)?|quien|a|dia|hoy)\\}").sub(f, "", true); _texto(x, de); _callado(f, de); ok(f.length() <= cabe and not "{" in x.replace("{luna}", ""), "%s: no cabe o tiene un hueco raro (%d): %s" % [de, f.length(), f])
+	if "{barrio:" in f: ok(Catalogo.hay("hebra", f.get_slice("{barrio:", 1).get_slice("}", 0)), de + ": barrio de nadie: " + f)
+
+func _vista(va: String) -> Dictionary:
+	## Lo que recibe el navegador: solo bloques de los cinco, sin huecos ni condiciones.
+	var r := Webs.ver(va); ok(r.titulo != "" and r.cuerpo.size() > 0, va + ": página vacía")
+	for b: Dictionary in r.cuerpo:
+		ok(b.keys().filter(func(x: String) -> bool: return x in Webs.BLOQUES).size() == 1 and not (b.has("si") or b.has("saca")), "%s: bloque sin resolver %s" % [va, b]); ok(not "{" in str(b.get("t", "")) + str(b.get("p", "")) + str(b.get("a", "")) + str(b.get("lista", "")) + str(b.get("foto", "")), "%s: hueco sin rellenar %s" % [va, b])
+	return r
+
+func _webs() -> void:
+	_nueva(21); var nombres := {}
+	for id in Catalogo.todas("web"):
+		var w: Dictionary = Catalogo.ficha("web", id); ok(w.paginas.has("inicio") and w.busca.size() > 2 and w.color.is_valid_html_color() and w.direccion.ends_with(".cdb"), id + ": web mal hecha"); ok(not nombres.has(w.direccion), id + ": dirección repetida"); nombres[w.direccion] = true
+		for q in w.paginas: _frase_web(w.paginas[q].titulo, id, 60); _verbos(w.paginas[q].get("si", []), Narrativa.CONDICIONES, id); _bloques(w.paginas[q].cuerpo, "%s/%s" % [id, q], id)
+		ok(Webs.buscar(w.nombre).any(func(r: Dictionary) -> bool: return r.va.begins_with(id + "/")), id + ": el buscador no la encuentra")
+	for id in Catalogo.todas("noticia"):
+		var p: Dictionary = Catalogo.ficha("noticia", id); _bloques(p.cuerpo, id, ""); _verbos(p.get("si", []), Narrativa.CONDICIONES, id); if p.has("t"): _frase_web(p.t, id, 75)
+		for h in p.get("suceso", []): ok(h in Webs.SALEN and Vida.c.t.n_hecho(h) >= 0, id + ": suceso " + h)
+		var d: String = str(p.cuerpo) + str(p.get("t", "")); ok(p.has("suceso") or not ("{quien}" in d or "{a}" in d or "{dia}" in d), id + ": nombra a alguien sin que haya pasado nada"); ok(p.has("suceso") or p.get("firma", false) or not "{barrio}" in d, id + ": barrio de nadie")
+		if p.clase == "noticia" and p.get("tuyo", false): ok(not "{quien}" in d, id + ": el periódico no puede saber que fuiste tú")
+	# todo el año, a horas distintas: cada página que se puede abrir se abre bien y nada se queda guardado
+	var antes := JSON.stringify(Partida.mundo.get("charla", {})); var portadas := {}; var peor := 0
+	for f in ["2027-01-01", "2027-01-05", "2027-02-10", "2027-03-28", "2027-05-10", "2027-05-25", "2027-08-02", "2027-11-02", "2027-12-24"]:
+		Partida.mundo.minuto = Tiempo.de_fecha(f, "%02d:10" % (f.hash() % 24)); var ya := {}; var cola: Array = Catalogo.todas("web").keys().map(func(x: String) -> String: return x + "/inicio")
+		while cola and ya.size() < 260:
+			var va: String = cola.pop_back()
+			if ya.has(va): continue
+			var t := Time.get_ticks_usec(); var r := _vista(va); ya[va] = true; peor = maxi(peor, Time.get_ticks_usec() - t)
+			ok(va.begins_with("que/") or r.sitio != "que", "%s: enlace a una página que ya no está (%s)" % [va, f])
+			for b in r.cuerpo: if b.has("va"): cola.append(b.va)
+		portadas[str(Webs.ver("persiana").cuerpo)] = true; ok(str(Webs.ver("persiana")) == str(Webs.ver("persiana")), "la portada cambia sola"); ok(str(Webs.ver("corrala")) == str(Webs.ver("corrala")), "Corrala cambia sola")
+	ok(portadas.size() == 9, "el periódico dice lo mismo todo el año (%d)" % portadas.size()); ok(JSON.stringify(Partida.mundo.get("charla", {})) == antes and not Partida.mundo.has("webs"), "leer webs deja rastro en la partida"); print("    la página más lenta: %.1f ms" % (peor / 1000.0))
+	# lo que pasa sale; lo que hiciste tú, sin tu nombre
+	_nueva(22); var ids: Array = Catalogo.todas("persona").keys().filter(Webs._publico); Partida.mundo.minuto += 600
+	Vida.sucede("jugador", "paliza", ids[30], [ids[31], ids[32]]); var s := Webs.sucesos(); ok(s.any(func(x: Dictionary) -> bool: return x.quien == "jugador" and x.a == ids[30] and x.h == "paliza"), "lo que haces no se sabe")
+	var titular: Array = Webs.ver("persiana").cuerpo.filter(func(b: Dictionary) -> bool: return "t_paliza" in b.get("va", "")); ok(titular.size() == 1, "una paliza tuya no sale en el periódico"); if titular: ok(_vista(titular[0].va).sitio == "persiana", "y se puede leer")
+	ok("Yo vi" in str(Webs.ver("corrala").cuerpo) or "pega" in str(Webs.ver("corrala").cuerpo), "ni en Corrala")
+	Partida.mundo.minuto += 20 * 1440; if titular: ok(Webs.ver(titular[0].va).sitio == "que", "a los veinte días ya no es noticia")
+	_nueva(23); Partida.mundo.minuto += 600; for k in 12: Vida.sucede(ids[40 + k], ["golpe", "robo", "insulto"][k % 3], ids[60 + k], [ids[80 + k]])
+	var n := 0; for b in _vista("persiana").cuerpo: if ":" in b.get("va", "") and b.va.get_slice_count(":") == 3: n += 1; _vista(b.va)
+	ok(n >= 1 and n <= 3, "noticias de sucesos en portada: %d" % n); _vista("corrala"); _vista("corrala/mas")
+	Poblacion.cambiar(ids[5], "vivo", false); Poblacion.cambiar(ids[5], "murio", Tiempo.minuto - 1440); ok(Hebras.nombre(ids[5]) in str(Webs.ver("persiana/esquelas").cuerpo), "los muertos tienen esquela"); ok(Webs.ver("corrala/u:" + ids[5]).sitio == "que", "los muertos ya no tienen perfil")
+	# estados imposibles
+	for va in ["", "/", "nada", "persiana/no", "persiana/n:", "persiana/n:no:1", "persiana/n:s_golpe", "persiana/n:s_golpe:999", "corrala/u:", "corrala/u:nadie", "corrala/u:jugador", "minuto/fin:x"]: ok(Webs.ver(va).sitio == "que", "«%s» no debería existir" % va)
+	for q in ["", "  ", "¿?", "aa", "zzzzzz"]: ok(Webs.buscar(q).is_empty(), "buscar «%s»" % q)
+	var v := Webs.buscar(Hebras.nombre(ids[9])); ok(v.any(func(x: Dictionary) -> bool: return "corrala/u:" in x.va), "a un vecino se le encuentra por su nombre"); for x in v: if "u:" in x.va: ok(_vista(x.va).sitio == "corrala", "y tiene perfil")
+	var b: Dictionary = Webs.ver("loviyo/laberinto").cuerpo.filter(func(x: Dictionary) -> bool: return x.has("op"))[0]; ok(Webs.pulsa(b) == "loviyo/laberinto_si" and Partida.hecho("web_laberinto") and Partida.personaje.diario.any(func(x: String) -> bool: return Webs._zona(Hebras.barrio("silverio")) in x), "apuntar una pista"); ok(not Webs.ver("loviyo/laberinto").cuerpo.any(func(x: Dictionary) -> bool: return x.has("op")), "y no se apunta dos veces")
+
+func _chats() -> void:
+	## Pedir el teléfono y escribirse: cada cual a su manera, y nadie contesta si no puede.
+	_nueva(31); var ids: Array = Catalogo.todas("persona").keys().filter(Webs._publico); var P := Partida.personaje; var dia := Tiempo.de_fecha("2027-01-12", "12:00"); Partida.mundo.minuto = dia; P.casilla = [-999, -999]
+	for c in Chats.CLASES: ok(Charla.piezas(c).any(func(p: Dictionary) -> bool: return p.get("si", []).is_empty()), c + ": falta una que valga para cualquiera")
+	# pedirlo
+	var tel := func(f: Dictionary) -> Array: return f.nodos.hola.op.filter(func(o: Dictionary) -> bool: return o.get("clave", "") == "tel")
+	var a: String = ids[3]; ok(tel.call(Charla.montar(a)).is_empty(), "a quien acabas de conocer no se le pide"); Charla.anotar(a); Charla.anotar(a)
+	for x in [[-60, "no"], [0, "no"], [90, "si"]]:
+		Poblacion.cambiar_relacion(a, P.id, "confianza", x[0] - Poblacion.relacion(a, P.id, "confianza")); ok(Chats.pide(a) == x[1], "con confianza %d: %s" % [x[0], Chats.pide(a)]); var f := Charla.montar(a); _ficha_montada(f, a); ok((f.nodos.tel.get("antes", []) == [{"telefono": true}]) == (x[1] == "si"), "solo te lo da si quiere")
+	var visto := {}; for id in ids.slice(0, 300): for v in range(0, 61, 5): Poblacion.cambiar_relacion(id, P.id, "confianza", v - Poblacion.relacion(id, P.id, "confianza")); var q := Chats.pide(id); visto[q] = true; ok(not (visto.get(id, "") == "si" and q != "si"), "más confianza y menos teléfono"); visto[id] = q
+	ok(visto.has("largas") and visto.has("si") and visto.has("no"), "hay quien da largas"); _nueva(31); P = Partida.personaje; Partida.mundo.minuto = dia; P.casilla = [-999, -999]
+	# la agenda: con tope, y una partida vieja no la trae
+	ok(not Partida.mundo.has("telefonos") and Chats.contactos().is_empty() and not Chats.tiene(a), "sin agenda no pasa nada"); Narrativa.otro = a; Narrativa.aplicar([{"telefono": true}]); Narrativa.otro = ""; ok(Chats.tiene(a) and Chats.contactos()[0].nombre == Hebras.nombre(a), "se apunta"); Narrativa.aplicar([{"telefono": true}]); ok(Chats.contactos().size() == 1, "sin nadie delante no se apunta a nadie")
+	for id in ids: Chats.apuntar(id)
+	ok(Partida.mundo.telefonos.size() == Chats.TOPE and not Chats.apuntar(ids[-1]), "la agenda crece sin límite"); var z: String = ids[-1]; Charla.anotar(z); Charla.anotar(z); Poblacion.cambiar_relacion(z, P.id, "confianza", 90); ok(not Charla.montar(z).nodos.tel.has("antes"), "llena, no cabe otro"); Chats.borrar(a); ok(Chats.apuntar(z), "y borrando a alguien, sí")
+	var copia: Dictionary = JSON.parse_string(JSON.stringify(Partida.exportar())); Partida.importar(copia); ok(Chats.tiene(z) and Partida.mundo.telefonos.size() == Chats.TOPE, "la agenda no sobrevive al guardado"); P = Partida.personaje
+	Partida.mundo.telefonos["fantasía"] = 3; ok(Chats.revisar().size() == 1 and not Chats.tiene("fantasía"), "un número de nadie se retira"); Partida.mundo.telefonos = [1]; Chats.revisar(); ok(Partida.mundo.telefonos == {}, "una agenda ilegible se vacía")
+	# charlas con cualquiera, a cualquier hora
+	var letras := {}; var estados := {}
+	for n in 400:
+		var id: String = ids[n * 37 % ids.size()]; Partida.mundo.telefonos = {id: 0}; Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08") + n * 533; letras[Chats.letra(id)] = true
+		var c := Chats.contesta(id, Tiempo.minuto); estados[c.estado] = true; ok(c == Chats.contesta(id, Tiempo.minuto) and (c.cuando < 0 or c.cuando >= Tiempo.minuto) and c.cuando - Tiempo.minuto < 1440, "respuesta a destiempo: %s" % c)
+		for te in [false, true]:
+			var f := Chats.montar(id, te); ok(f.nodos.hola.t.size() > 0, id + ": chat vacío")
+			for x in _frases(f): ok(x != "" and not "{" in x, "%s: %s" % [id, x]); _texto(x, id)
+			for k in f.nodos.values(): ok(k.get("op", []).size() <= Charla.CABEN, "no caben las opciones"); for o in k.get("op", []): ok(f.nodos.has(o.ir) and Tema.ancho(Dialogo.titulo(o)) < 280, "opción rota: %s" % o)
+	ok(letras.size() == 4 and estados.has("contesta") and estados.has("visto"), "todos escriben igual o contestan siempre: %s %s" % [letras.keys(), estados.keys()])
+	ok(Chats.escribe("¿Qué tal? También llueve. Adiós.", "gritos") == "QUE TAL? TAMBIEN LLUEVE. ADIOS" and Chats.escribe("¿Qué tal? También llueve.", "suelto") == "que tal? tb llueve" and Chats.escribe("Hola. Bien.", "puntos") == "Hola… Bien…" and Chats.escribe("*Una foto.", "gritos") == "*Una foto.", "cada uno escribe a su manera")
+	# quien no puede, no contesta como si nada
+	_nueva(32); P = Partida.personaje; P.casilla = [-999, -999]; Partida.mundo.minuto = dia; for k in 8: Chats.apuntar(ids[k])
+	ok(Chats.contesta(ids[20], dia).estado == "nada", "sin su número"); ok(Chats.contesta("no_existe", dia).estado == "nada", "nadie")
+	var calla := func(id: String, que: String) -> void:
+		var c := Chats.contesta(id, Tiempo.minuto); ok(c.estado == que and (c.cuando == -1 or que == "delante"), "%s: %s" % [que, c]); var f := Chats.montar(id); ok(f.nodos.size() == 1 and not f.nodos.hola.has("op") and not f.nodos.hola.has("antes") and f.nodos.hola.t[1].begins_with("*"), que + ": contesta como si nada: %s" % f.nodos)
+	Cuerpos.mata(ids[0], "manzana", Vector2i(50, 30)); calla.call(ids[0], "nada")
+	Cuerpos.tumba(ids[1], "manzana", Vector2i(52, 30), "abajo", 600); calla.call(ids[1], "nada")
+	Vida.sucede(P.id, "paliza", ids[2], []); calla.call(ids[2], "bloqueo"); ok(Chats.pide(ids[2]) == "no", "y ya no te lo daría")
+	for id in ids.slice(3, 8):
+		for h in 24:
+			Partida.mundo.minuto = dia + h * 60; var b := Poblacion.donde(id, Tiempo.minuto)
+			if b.get("lugar", "") != "manzana" or not b.get("casilla") is Array: continue
+			P.lugar = "manzana"; P.casilla = [b.casilla[0] + 2, b.casilla[1]]; calla.call(id, "delante"); P.casilla = [-999, -999]; ok(Chats.contesta(id, Tiempo.minuto).estado != "delante", "lejos no está delante"); break
+	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-13", "04:00"); var viejo: Array = ids.filter(func(x: String) -> bool: return Voces.tipo(x) == "mayor"); Chats.apuntar(viejo[0]); var c := Chats.contesta(viejo[0], Tiempo.minuto); ok(c.estado == "contesta" and Tiempo.hora(c.cuando) >= 7.0 and Tiempo.hora(c.cuando) < 8.0, "a las cuatro duerme: %s" % c)
+	# te escriben: no a todas horas, y si mientras tanto se muere, no charla
+	_nueva(33); Partida.personaje.casilla = [-999, -999]; Partida.mundo.minuto = dia; for k in 20: Chats.apuntar(ids[k * 3])
+	var llegan := 0; var l := Mensajes._libro(); l.ya = Catalogo.todas("mensaje").keys(); var de := ""
+	for h in 24 * 30:
+		Partida.mundo.minuto += 60; if Mensajes.mirar(): llegan += 1
+		if h % 72 == 71: while true: var x := Mensajes.siguiente(); if x == "": break; de = x; ok(Chats.montar(x.substr(5), true).nodos.hola.t.size() > 0, "mensaje vacío")
+	ok(llegan >= 4 and llegan <= 30, "en un mes te escriben %d veces" % llegan); print("    en un mes, con veinte contactos, te escriben %d veces" % llegan)
+	Cuerpos.mata(de.substr(5), "manzana", Vector2i(50, 30)); var m := Chats.montar(de.substr(5), true); ok(m.nodos.size() == 1 and not m.nodos.hola.has("op"), "escribió antes de morir, pero ya no charla"); l.sin = [de, "chat/no_existe"]; Chats.borrar(de.substr(5)); ok(Mensajes.siguiente() == "", "a quien borras no lo lees")
 
 func _rumores() -> void:
 	## Lo que se cuenta ha pasado de verdad: cada cotilleo sale de un recuerdo de quien lo cuenta.

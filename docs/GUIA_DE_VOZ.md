@@ -42,4 +42,14 @@ De una sola persona, en tres o cuatro encuentros separados por días. Avanza aun
 ## Mensajes del móvil (`content/mensajes/`)
 Cortos, con un remitente creíble. Llegan una vez.
 
-Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (20 s).
+## Chats del móvil, «Guasa» (`content/charlas/guasa.json`)
+Mismas piezas que en la calle, con clases `tel_…` (te da el teléfono, te da largas o no) y `g_…`. Escríbelas en castellano normal: cada persona las teclea a su manera (`Chats.letra`: en mayúsculas, sin tildes, con puntos suspensivos). `*` es lo que se ve en la pantalla: fotos, audios, «escribiendo…». Más cortas que hablando.
+
+## Webs (`content/webs`, una por archivo) y sus piezas (`content/noticias`)
+Todo inventado: nombres, marcas y direcciones (acaban en `.cdb`). Párrafos de 220 letras como mucho; enlaces, de 60.
+- Bloques de página: `{"t"}` subtítulo, `{"p"}` párrafo, `{"a", "va": "sitio/pagina", "op"?: [efectos]}` enlace, `{"lista"}`, `{"foto": "lo que se ve"}`. Cualquiera puede llevar `si`.
+- `{"saca": "noticia", "n": 3}` pone piezas de esa clase: cambian cada día (o cada `cada` días); con `enlace`, solo el titular. `{"prevision": 5}` es el tiempo que va a hacer, y `{"esquelas": 6}`, quién ha muerto en la partida.
+- Pieza: `{"id": "clase/nombre", "clase", "si"?, "peso"?, "t"?, "cuerpo": [bloques]}`. Con `firma`, la publica un vecino que cumpla el `si`. Con `suceso: ["golpe"]`, solo sale si ha pasado: `{quien}`, `{a}`, `{dia}`, `{barrio}`. Con `tuyo`, si lo hiciste tú; el periódico nunca sabe tu nombre.
+- `{barrio:petra}`: donde vive Petra en esta partida. Así una web puede llevar hasta una historia.
+
+Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (30 s; solo una parte: `-- webs`, `-- chats`).

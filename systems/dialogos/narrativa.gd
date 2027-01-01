@@ -2,7 +2,7 @@ extends Node
 ## Condiciones y efectos de la narrativa. El contenido solo usa estos verbos; nunca lleva código.
 const CONDICIONES := ["hecho", "no", "luz", "sin_luz", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar",
 	"rasgo", "tipo", "conducta", "sexo", "humor", "le_pasa", "haciendo", "trato", "veces", "hace_dias", "recuerda", "hebra", "dia", "hasta", "rumor", "pareja", "barrio", "forastero", "cerca"]      # estas, sobre quien habla contigo (`otro`), tu ficha o una historia de barrio
-const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato", "luz"]
+const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato", "luz", "telefono"]
 var otro := ""                  # la persona con la que trata la escena actual
 
 func cumple(lista: Array) -> bool:
@@ -67,6 +67,7 @@ func aplicar(lista: Array) -> void:
 			"hebra": Hebras.poner(e.hebra[0], e.hebra[1])
 			"trato": Poblacion.cambiar_relacion(otro, Partida.personaje.id, "confianza", int(e.trato))
 			"luz": Luces.pulsa(e.luz)
+			"telefono": if Chats.apuntar(otro): Avisos.nota.emit("Número guardado: " + Hebras.nombre(otro))
 			"nota": Avisos.nota.emit(e.nota)
 			_: push_error("Efecto no inmediato o desconocido: %s" % e)
 

@@ -4,7 +4,7 @@ const CARPETAS := {
 	"persona": "res://content/personas", "dialogo": "res://content/dialogos", "suceso": "res://content/sucesos",
 	"criatura": "res://content/criaturas", "reglas": "res://content/reglas", "arquetipo": "res://content/arquetipos", "mapa": "res://maps", "calendario": "res://content/calendario",
 	"pelea": "res://content/pelea", "arma": "res://content/armas", "duelista": "res://content/duelistas",
-	"charla": "res://content/charlas", "hebra": "res://content/hebras", "mensaje": "res://content/mensajes",
+	"charla": "res://content/charlas", "hebra": "res://content/hebras", "mensaje": "res://content/mensajes", "web": "res://content/webs", "noticia": "res://content/noticias",
 	"objeto": "res://content/objetos", "mueble": "res://content/muebles", "circuito": "res://content/circuitos",
 	"gesto": "res://content/gestos", "uso": "res://content/usos"}
 var fichas := {}          # tipo -> id -> ficha
