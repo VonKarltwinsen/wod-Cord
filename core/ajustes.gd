@@ -4,7 +4,7 @@ const RUTA := "user://ajustes.cfg"
 const COLOR := ["Real", "Suave", "Marcado"]
 const TOPES := {"volumen": [0, 10], "musica": [0, 10], "color": [0, 2], "texto": [0, 2], "reloj": [0, 2], "vista": [0, 1], "noche": [0, 1], "raton": [1, 10], "giro": [1, 10], "campo": [60, 105], "pixelado": [0, 2], "zoom": [-12, 12]}
 const MIRADA := {"estilo": 2, "fuerza": 0.22}       # la de una persona; cada criatura trae la suya en su ficha
-var valores := {"volumen": 7, "musica": 5, "pantalla_completa": true, "color": 1, "tramado": true, "texto": 1, "reloj": 1, "vista": 1, "noche": 1, "raton": 4, "giro": 5, "campo": 80, "pixelado": 0, "zoom": 0, "fps": false, "sacudida": true, "vibra": true, "de": 2}
+var valores := {"volumen": 7, "musica": 5, "pantalla_completa": true, "color": 1, "tramado": true, "texto": 1, "reloj": 1, "vista": 1, "noche": 1, "reflejos": true, "raton": 4, "giro": 5, "campo": 80, "pixelado": 0, "zoom": 0, "fps": false, "sacudida": true, "vibra": true, "de": 2}
 var con_mando := false
 
 func _ready() -> void:
@@ -40,8 +40,8 @@ func aplicar() -> void:
 	Avisos.estilo_cambiado.emit()
 
 func tecla(accion: String) -> String:
-	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "saltar": "B", "vista": "Select", "movil": "Y", "linterna": "Y", "reloj": "R3", "soltar": "Y", "inventario": "L3", "pegar": "RT", "cubrirse": "LT", "pensar": "LB"}[accion]
-	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "saltar": "Espacio", "vista": "V", "movil": "M", "linterna": "L", "reloj": "H", "soltar": "G", "inventario": "I", "pegar": "Clic", "cubrirse": "Clic dcho.", "pensar": "Q"}[accion]
+	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "saltar": "B", "vista": "Select", "movil": "Y", "linterna": "Y", "reloj": "R3", "soltar": "Y", "inventario": "L3", "pegar": "RT", "cubrirse": "LT", "pensar": "LB", "acercar": "RB", "alejar": "LB"}[accion]
+	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "saltar": "Espacio", "vista": "V", "movil": "M", "linterna": "L", "reloj": "H", "soltar": "G", "inventario": "I", "pegar": "Clic", "cubrirse": "Clic dcho.", "pensar": "Q", "acercar": "+", "alejar": "-"}[accion]
 
 func _controles() -> void:
 	var t := {

@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "sangre", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "sangre", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "edades", "genios", "obra", "telefono", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -19,6 +19,61 @@ func _ready() -> void:
 	_limpia()
 	print("%d comprobaciones, %d fallos" % [hechas, fallos])
 	get_tree().quit(1 if fallos else 0)
+
+func _edades() -> void:
+	## Con un menor, o con quien no se sabe si lo es, no se pelea: la edad sale de la partida, casi nunca de la ficha.
+	_nueva(); var ids: Array = Catalogo.todas("persona").keys(); var menores := 0; var mayores := 0
+	for id: String in ids: var e := Vida.edad(id); menores += int(e >= 0 and e < 18); mayores += int(e >= 18); ok(e == -1 or (e > 0 and e < 110), "%s tiene %d años" % [id, e])
+	ok(menores > 0 and mayores > menores * 5, "edades del barrio: %d menores y %d mayores" % [menores, mayores]); ok(Vida.edad("no_existe") == -1 and Vida.edad("") == -1, "la edad de nadie no se sabe")
+	var uno: String = ids.filter(func(x: String) -> bool: return Vida.edad(x) >= 18 and not Poblacion.ficha(x).has("edad"))[0]; Vida.c.t.nace[Vida.n(uno)] = Trato.SIN_EDAD; ok(Vida.edad(uno) == -1, "sin fecha de nacimiento no se inventa ninguna"); _nueva()
+
+func _genios() -> void:
+	## Cómo se toma cada uno una pelea: siempre algo que el juego sepa hacer, siempre igual para la misma persona, y con sentido.
+	_nueva(); var sale := {}; var ve := {}
+	for id: String in Catalogo.todas("persona"):
+		var f := Cuerpos.ficha(id); var g := Temperamento.de(f, Voces.conducta(id), Voces.tipo(id)); ok(g == Temperamento.de(f, Voces.conducta(id), Voces.tipo(id)) and int(g.temple) in range(1, 6) and int(g.genio) in range(1, 6), id + ": carácter imposible %s" % g)
+		f.merge(g, true)
+		for k in 4:
+			var q := Temperamento.ante(f, k % 2 == 1, k > 1, Voces.tipo(id), k / 3.0); var c := k % 2; ok(q in ["pelea", "huye", "suplica"], id + " no sabe qué hacer: " + q)
+			if k < 2: sale[[q, c]] = int(sale.get([q, c], 0)) + 1
+			for lazo in ["", "suyo", "tuyo"]: var t := Temperamento.testigo(f, lazo, c == 1, Voces.tipo(id), k / 3.0); ve[t] = true; ok(t in ["para", "defiende", "grita", "llama", "huye", "graba", "mira"], id + " mira y no sabe qué hacer: " + t)
+	ok(int(sale.get(["pelea", 0], 0)) > int(sale.get(["pelea", 1], 0)), "con una navaja delante planta cara menos gente: %s" % sale); ok(ve.size() >= 6, "los testigos hacen de todo: %s" % [ve.keys()])
+	for mala: Variant in [7, "x", [], {}, {"casilla": [1, 2]}, {"casilla": ["a", 2], "cuando": 5, "lugar": "manzana"}, {"casilla": [1, 2], "cuando": "ya", "lugar": "manzana"}, {"casilla": [1, 2], "cuando": 1e12, "lugar": "manzana"}, {"casilla": [1, 2], "cuando": Tiempo.minuto, "lugar": null}]:
+		var m: Dictionary = Partida.mundo.duplicate(true); m.patrulla = mala; ok(not Repaso.mundo(m).is_empty() and not m.has("patrulla"), "patrulla imposible que se queda: %s" % [mala])
+	var bien: Dictionary = Partida.mundo.duplicate(true); bien.patrulla = {"cuando": Tiempo.minuto + 9, "lugar": "manzana", "casilla": [100, 34], "grave": false}; Repaso.mundo(bien); ok(bien.has("patrulla"), "la patrulla que viene de camino sigue viniendo al cargar")
+
+func _obra() -> void:
+	## Los dibujos finos, su relieve y las obras hechas a mano: que todo lo que se nombra exista y quepa.
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/finas.json")); var im := (load("res://art/finas.png") as Texture2D).get_size(); var casas := {}
+	for n: String in f.casillas: var c: Array = f.casillas[n]; ok((c[0] + 1) * 32 <= im.x and (c[1] + 1) * 32 <= im.y, "fina fuera de la hoja: " + n); casas[n.get_slice("/", 0) + "/" + n.get_slice("/", 1)] = true
+	for n: String in f.huecos:
+		for h: Array in f.huecos[n]: ok(h.size() >= 5 and h[2] > 0 and h[3] > 0 and absf(h[4]) < 1.2, "%s: hueco imposible %s" % [n, h])
+	for m: String in Catalogo.todas("mapa"):
+		for r: Dictionary in Catalogo.ficha("mapa", m).get("reflejos", []): var rf := Reflejo3D.de(r); ok(rf.tam.x > 0.1 and rf.tam.y > 0.1 and rf.tam.x < 20.0, m + ": espejo imposible"); rf.free()
+	var toscas: Dictionary = Catalogo.leer_json("res://art/casillas.json"); var finos := {}
+	for e: Dictionary in Catalogo.ficha("mapa", "manzana").edificios:      # los bajos de la calle de casa llevan dibujo fino; los de enfrente, al menos el normal
+		for b: Array in e.get("bajos", []):
+			if b[0]: finos[str(b[0])] = casas.has("bajo/" + str(b[0])); ok(finos[str(b[0])] or toscas.has("bajo/%s/0/0/0" % b[0]), "bajo sin dibujo: %s" % b[0])
+	ok(finos.values().count(true) >= 50, "bajos con dibujo fino: %d" % finos.values().count(true))
+	# del portal se sale por sus cuatro puertas, y de la bajada por las dos
+	var p := MapaDatos.de("portal"); var s: Array = p.ficha.entradas.inicio; for q: String in p.ficha.entradas: var e: Array = p.ficha.entradas[q]; ok(p.pisable(Vector2i(int(e[0]), int(e[1]))) and (q == "inicio" or not p.camino(Vector2i(int(s[0]), int(s[1])), Vector2i(int(e[0]), int(e[1]))).is_empty() or [e[0], e[1]] == [s[0], s[1]]), "portal: no se llega a " + q)
+	ok(p.ficha.objetos.filter(func(o: Dictionary) -> bool: return o.has("pasa")).size() == 4, "al portal le falta una puerta"); ok(Catalogo.ficha("mapa", "bajada").objetos.filter(func(o: Dictionary) -> bool: return o.has("pasa")).size() == 2, "a la bajada le falta una puerta")
+
+func _telefono() -> void:
+	## Lo que el móvil guarda en la partida: tiene tope, y si viene roto no rompe nada.
+	_nueva(); for a: Array in Movil.APPS: ok(a[0] in Movil.ICONOS or (str(a[0]).begins_with("w:") and Catalogo.hay("web", a[0].substr(2))), "app sin icono: " + a[0]); ok(Tema.ancho(a[1]) <= 56, "no cabe el nombre de " + a[1])
+	for n in 40: for k in 20: Chats.anota("m:%d" % n, "Número %d" % n, "Tú" if k % 2 else "otro", "línea %d" % k); Partida.mundo.minuto += 1
+	ok(Partida.mundo.guasa.size() == Chats.HILOS and Chats.hablados()[0].k == "m:39" and Chats.hablado("m:39").l.size() == Chats.RENGLONES and Chats.hablado("m:39").l[-1][1] == "línea 19" and Chats.hablado("m:0").is_empty(), "las conversaciones crecen sin fin o se va la que no es")
+	var im := Image.create(90, 120, false, Image.FORMAT_RGB8); for k in Fotos.TOPE + 5: Partida.mundo.minuto += 1; Fotos.guarda(im.duplicate())
+	ok(Fotos.libro().size() == Fotos.TOPE and Fotos.dibujo(Fotos.libro()[0]) != null and Chats.revisar().is_empty() and Fotos.revisar().is_empty(), "lo bueno se queda como está")
+	var copia: Dictionary = JSON.parse_string(JSON.stringify(Partida.exportar())); Partida.importar(copia); ok(Fotos.libro().size() == Fotos.TOPE and Fotos.ultima() != null, "las fotos no vuelven al cargar")
+	Partida.mundo.fotos = [3, {"m": 1, "s": "x", "j": "basura"}, {"m": "ayer", "s": "x", "j": "/9j/"}, {"m": 1, "s": "x", "j": "/9j/rota"}]; ok(Fotos.revisar().size() == 3 and Fotos.dibujo(Fotos.libro()[0]) == null, "fotos rotas: %s" % [Fotos.libro()]); Partida.mundo.fotos = {"a": 1}; Fotos.revisar(); ok(Fotos.libro().is_empty() and Fotos.ultima() == null, "fotos ilegibles")
+	Partida.mundo.guasa = {"a": 1, "b": {"n": "B", "m": 1, "l": [["Tú"]]}, "c": {"n": "C", "m": 2, "l": [["Tú", "hola"]]}}; Chats.revisar(); ok(Partida.mundo.guasa.keys() == ["c"] and Chats.hablados().size() == 1, "conversaciones rotas: %s" % [Partida.mundo.guasa]); Partida.mundo.guasa = [1]; Chats.revisar(); ok(Chats.hablados().is_empty(), "y del todo ilegibles")
+	Partida.mundo.mensajes = {"ya": [], "sin": ["no_existe", "chat/nadie", "comunidad_1"]}; ok(Mensajes.pendientes().size() == 1 and Mensajes.lee("comunidad_1") == "mensaje/comunidad_1" and Mensajes.lee("comunidad_1") == "" and Mensajes.lee("chat/nadie") == "", "mensajes de nadie")
+	for v: Vector2 in [Vector2(320, 180), Vector2(640, 360), Vector2(1280, 720), Vector2(1280, 800), Vector2(1920, 1080), Vector2(2560, 1440), Vector2(3440, 1440), Vector2(3840, 2160)]: var z := Movil.aumento(v); ok(z >= 1.0 and is_equal_approx(z, roundf(z)) and (v.y < 400 or (Movil.CRISTAL.y + 12) * z <= v.y), "el móvil no cabe en %s" % v)
+	var te := TecladoMovil.new(); var az := RandomNumberGenerator.new(); az.seed = 3
+	for _n in 3000: te.mueve([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT][az.randi() % 4]); if az.randf() < 0.3: te.pulsa(["actuar", "correr", "vista"][az.randi() % 3])
+	ok(te.texto.length() <= TecladoMovil.TOPE, "el teclado se pasa"); _nueva()
 
 func _soltar() -> void:
 	## Nada se queda en memoria cuando ya nadie lo usa (la prueba larga, con el juego entero: tests/memoria.sh).
@@ -473,7 +528,11 @@ func _colgados(m: MapaDatos, id: String) -> void:
 	## Lo que va en una pared tiene que caber en ella: si no, en primera persona asoma por la esquina.
 	if m.ficha.get("exterior", false): return
 	for o in m.ficha.objetos:
-		if o.get("capa", "") != "pared" or o.t == "puerta_balcon": continue
+		if o.get("capa", "") != "pared" or o.t in ["puerta_balcon", "escalera_sube", "escalera_baja"]: continue      # los tramos de escalera son obra, con sus propias casillas
+		if o.get("mira", "sur") != "sur":                      # en las otras tres paredes: detrás, muro; delante, suelo
+			var hacia: Vector2i = {"este": Vector2i.RIGHT, "oeste": Vector2i.LEFT, "norte": Vector2i.UP}[o.mira]; var sigue := Vector2i.RIGHT if o.mira == "norte" else Vector2i.DOWN
+			for n in int(o.get("largo", 1)): var c := Vector2i(int(o.x), int(o.y)) + sigue * n; ok(not m.es_suelo(c) and m.es_suelo(c + hacia), "%s: %s en %s no está en una pared" % [id, o.t, c])
+			continue
 		var r: Array = MapaVista._piezas[o.t]; var w: float = r[2] / 16.0 / int(o.get("fotos", 1)); var x0: float = o.x + o.get("dx", 0) / 16.0; var z := int(o.y) + 1
 		while z < m.region.end.y and not m.es_suelo(Vector2i(floori(x0 + w / 2), z)): z += 1
 		for x in range(floori(x0 + 0.04), ceili(x0 + w - 0.04)): ok(not m.es_suelo(Vector2i(x, z - 1)) and m.es_suelo(Vector2i(x, z)), "%s: %s en %d,%d se sale de su pared" % [id, o.t, o.x, o.y])
@@ -644,6 +703,15 @@ func _guardado() -> void:
 	# a la versión 4: la sangre en puntos, y el reloj en la muñeca
 	var v3 := {"mundo": {"personas": {"toni": {"salud": {"letal": 20, "contundente": 0, "agravado": 0, "fecha": 9, "sangra": true, "medico": false}}, "nadie": 4}}, "personaje": {"salud": {"sangra": false}, "cosas": {"puesto": {}, "manos": []}}}
 	v3 = Guardado._a_la_4(v3); ok(v3.mundo.personas.toni.salud.sangra > 0.0 and v3.mundo.personas.toni.salud.falta == 0.0 and v3.personaje.salud.sangra == 0.0 and v3.personaje.cosas.puesto.muneca.o == "reloj", "no convierte bien las heridas o el reloj")
+	# y nada se queda dentro de las paredes nuevas: ni cuerpos ni cosas, ni lo que había en un mueble que ya no está
+	var mp := MapaDatos.de("portal"); ok(not mp.pisable(Vector2i(1, 4)), "la prueba necesita una pared en 1,4")
+	v3.mundo.personas = {"toni": {"caido": {"lugar": "portal", "casilla": [1, 4], "hasta": -1}}, "rara": {"caido": 3}, "otra": {"caido": {"lugar": "borrado", "casilla": [0, 0]}}}
+	v3.mundo.cosas = {"portal:1:4": {"l": [{"o": "libro"}], "m": 5}, "portal#mesa:1:4": {"l": [{"o": "llaves"}], "m": 5}, "portal:5:5": {"l": [{"o": "navaja"}], "m": 5}, "raro": 3, "piso:0:0": {"l": [], "m": 1}}
+	v3.personaje.lugar = "portal"; v3.personaje.casilla = [1, 4]; v3 = Guardado._a_la_4(v3); var dq: Array = v3.mundo.personas.toni.caido.casilla
+	ok(mp.pisable(Vector2i(int(dq[0]), int(dq[1]))) and v3.personaje.casilla == null, "un cuerpo se queda dentro de la pared nueva: %s" % [dq])
+	var vistas := 0
+	for kk: String in v3.mundo.cosas: if kk.begins_with("portal"): vistas += v3.mundo.cosas[kk].l.size(); var qq := kk.split(":"); ok(not "#" in kk and mp.pisable(Vector2i(int(qq[1]), int(qq[2]))), "cosa en una pared: " + kk)
+	ok(vistas == 3 and v3.mundo.cosas.has("portal:5:5") and v3.mundo.cosas.has("piso:0:0"), "se pierden cosas al rehacer el portal: %s" % [v3.mundo.cosas])
 	# partidas reales de versiones publicadas
 	for f in DirAccess.get_files_at("res://tests/partidas"):
 		if not f.ends_with(".wod"): continue

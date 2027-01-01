@@ -27,7 +27,30 @@ static func _a_la_4(d: Dictionary) -> Dictionary:
 		if s is Dictionary: s.sangra = 0.05 if s.get("sangra") is bool and s.sangra else 0.0; s.falta = 0.0; s.pulso = s.get("fecha", 0)
 	var c: Variant = d.personaje.get("cosas")
 	if c is Dictionary and c.get("puesto") is Dictionary and not c.puesto.has("muneca"): c.puesto.muneca = Equipo.nuevo("reloj")
-	return d
+	# La calle y el portal se rehicieron con los vídeos del barrio: lo que había donde ahora hay una pared pasa al hueco más cercano.
+	if d.personaje.get("lugar", "") == "portal": d.personaje.casilla = null
+	_recoloca(d.mundo, gente); return d
+
+static func _hueco(m: MapaDatos, c: Vector2i) -> Vector2i:
+	var q := Paso.suelo(m, c); var e: Array = m.ficha.entradas.inicio
+	return q if q.x != 99999 else Vector2i(int(e[0]), int(e[1]))
+
+static func _recoloca(mundo: Dictionary, gente: Array) -> void:
+	## Cuerpos, cosas tiradas y muebles abiertos de las zonas comunes: nada se queda dentro de un muro ni en un mueble que ya no está.
+	for p: Variant in gente:
+		var k: Variant = p.get("caido") if p is Dictionary else null
+		if not k is Dictionary or not Repaso.par(k.get("casilla")) or not Catalogo.hay("mapa", str(k.get("lugar", ""))): continue
+		var q := _hueco(MapaDatos.de(k.lugar), Vector2i(int(k.casilla[0]), int(k.casilla[1]))); k.casilla = [q.x, q.y]
+	if not mundo.get("cosas") is Dictionary: return
+	for k: String in mundo.cosas.keys():
+		var t := k.split("#"); var s := t[t.size() - 1].split(":"); var mapa := t[0] if t.size() == 2 else s[0]; var v: Variant = mundo.cosas[k]
+		if mapa == "piso" or s.size() != 3 or not Catalogo.hay("mapa", mapa) or not v is Dictionary or not v.get("l") is Array: continue
+		var m := MapaDatos.de(mapa); var c := Vector2i(int(s[1]), int(s[2]))
+		if t.size() == 2 and m.ficha.objetos.any(func(o: Dictionary) -> bool: return o.t == s[0] and int(o.x) == c.x and int(o.y) == c.y): continue
+		if t.size() == 1 and m.pisable(c): continue
+		var q := _hueco(m, c); var n := "%s:%d:%d" % [mapa, q.x, q.y]; mundo.cosas.erase(k)
+		if mundo.cosas.get(n) is Dictionary and mundo.cosas[n].get("l") is Array: mundo.cosas[n].l.append_array(v.l)
+		else: mundo.cosas[n] = v
 
 func ruta(ranura: String) -> String:
 	return "%s/%s.wod" % [carpeta, ranura]

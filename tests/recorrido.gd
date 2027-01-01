@@ -77,18 +77,50 @@ func _ojos() -> void:
 	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.pantalla._ver.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
 	j.ir_a("piso", "inicio"); await espera(0.3)
 
+func app(n: String) -> void:
+	## Toca una fila de la app abierta que empiece así, andando hasta ella con la cruceta.
+	var a := j.movil.app
+	for k in 40:
+		if a.foco >= 0 and a.foco < a.filas.size() and a.filas[a.foco].get("n", "").begins_with(n): await pulsa("actuar"); await espera(0.1); return
+		await pulsa("abajo")
+	ok(false, "no se llega a «%s» en %s" % [n, a.titulo])
+
 func _movil() -> void:
-	## El móvil: abrir el plano, buscar un sitio, seguir el camino y llegar; y desde dentro de casa.
-	j.ir_a("manzana", "portal"); await espera(0.5); await pulsa("movil"); await espera(0.2); var m: Movil = null
-	for c in j.capa_ui.get_children(): if c is Movil: m = c
-	ok(m != null and j.ocupado and Vector2i(m.centro) == j.jugador.actor.casilla, "el móvil se abre por donde estás")
+	## El móvil entero con pulsaciones: abrir apps, el plano, seguir un camino y llegar, escribir a alguien, buscar en internet, hacer fotos y guardarlo.
+	j.ir_a("manzana", "portal"); await espera(0.5); var min0 := Tiempo.minuto; await pulsa("movil"); await espera(0.3); ok(j.movil != null and j.movil.app is InicioMovil and j.ocupado and Tiempo.corre, "el móvil sale por el inicio, y el mundo sigue")
+	await pulsa("derecha"); await pulsa("derecha"); await pulsa("actuar"); await espera(0.1); var m := j.movil.app as MapaMovil; ok(m != null and Vector2i(m.centro) == j.jugador.actor.casilla, "el mapa se abre por donde estás")
 	var c0 := m.centro; Input.action_press("derecha"); await espera(0.4); Input.action_release("derecha"); ok(m.centro.x > c0.x + 15, "la cruz se mueve por el plano"); await pulsa("vista"); ok(m.centro == c0, "y vuelve a ti")
-	await pulsa("correr"); await espera(0.1); await elige("Bares"); await espera(0.1); await elige("Pastelería"); await espera(0.2); ok(j.gps.destino().size() == 4 and j.gps.metros() > 10 and j.gps.metros() < 60, "marca el camino a la pastelería: %d m" % j.gps.metros())
-	await pulsa("atras"); await espera(0.2); ok(not j.ocupado, "se guarda el móvil"); await anda("derecha", 7.0); ok(j.gps.destino().is_empty(), "el GPS avisa al llegar: %s" % j.jugador.actor.casilla)
+	await pulsa("correr"); await app("Bares"); await app("Pastelería"); ok(j.gps.destino().size() == 4 and j.gps.metros() > 10 and j.gps.metros() < 60, "marca el camino a la pastelería: %d m" % j.gps.metros())
+	await pulsa("movil"); await espera(0.2); ok(not j.ocupado and j.movil == null, "se guarda el móvil"); await anda("derecha", 7.0); ok(j.gps.destino().is_empty(), "el GPS avisa al llegar: %s" % j.jugador.actor.casilla)
 	ok(j.gps.poner(Vector2i(-100, 60), "lejos") and j.gps.ruta.size() > 150, "y sabe ir a la otra punta del barrio: %d casillas" % j.gps.ruta.size())
-	j.ir_a("manzana", "portal"); await espera(0.3); await pulsa("movil"); await espera(0.2); await pulsa("correr"); await espera(0.1); await elige("Otros barrios"); await espera(0.1); await elige("Vista Alegre"); await espera(0.1); await elige("Bares"); await espera(0.1); await pulsa("actuar"); await espera(0.2)
-	ok(j.gps.destino().size() == 4 and j.gps.destino()[3] == "sur" and j.gps.ruta.size() > 50 and j.gps._resto > 0, "guía hasta la raya del barrio de al lado: %s" % [j.gps.destino()]); await pulsa("atras"); await espera(0.2)
+	j.ir_a("manzana", "portal"); await espera(0.3); j.sacar_movil("mapas"); await espera(0.3); await pulsa("correr"); await app("Otros barrios"); await app("Vista Alegre"); await app("Bares"); await pulsa("actuar"); await espera(0.2)
+	ok(j.gps.destino().size() == 4 and j.gps.destino()[3] == "sur" and j.gps.ruta.size() > 50 and j.gps._resto > 0, "guía hasta la raya del barrio de al lado: %s" % [j.gps.destino()])
+	await pulsa("atras"); await espera(0.1); ok(j.movil and j.movil.app is InicioMovil, "atrás lleva al inicio"); await pulsa("atras"); await espera(0.3); ok(j.movil == null and not j.ocupado, "y otra vez atrás lo guarda")
+	ok(Tiempo.minuto - min0 < 12, "mirar el móvil no se come la tarde: %d min" % (Tiempo.minuto - min0))
 	j.ir_a("piso", "inicio"); await espera(0.4); ok(j.gps.aqui().distance_to(Vector2i(109, 34)) < 30, "en casa, el móvil te sitúa en tu portal: %s" % j.gps.aqui()); j.gps.quitar()
+	# Guasa: contestar un mensaje, y dejar a alguien a medias
+	var antes: Array = [Partida.mundo.get("mensajes", {}).duplicate(true), Partida.mundo.minuto, Partida.mundo.agenda.duplicate(true)]; Partida.mundo.agenda.clear(); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-12", "12:10")
+	var id: String = Catalogo.todas("persona").keys().filter(func(x: String) -> bool: return Webs._publico(x))[3]; Chats.apuntar(id); Partida.mundo.mensajes = {"ya": Catalogo.todas("mensaje").keys(), "sin": ["comunidad_1", "chat/" + id]}
+	j.sacar_movil(); await espera(0.3); await pulsa("actuar"); await espera(0.3); ok(j.movil.app is GuasaMovil and Mensajes.pendientes().size() == 1, "el aviso abre lo que te han escrito"); var g := j.movil.app as GuasaMovil
+	for _k in 60:
+		if g._chat._ops: break
+		await pulsa("actuar"); await espera(0.1)
+	ok(g._chat._ops.size() > 1 and Chats.hablado(id).l.size() > 0, "escribe y espera que contestes"); await pulsa("actuar"); await espera(0.1); ok(Chats.hablado(id).l.any(func(x: Array) -> bool: return x[0] == "Tú"), "y contestas")
+	await pulsa("movil"); await espera(0.6); ok(j.movil == null and not j.ocupado and Chats.hablados().size() >= 1, "lo guardas a media conversación y no pasa nada")
+	j.sacar_movil("guasa"); await espera(0.3); await pulsa("correr"); await espera(0.1); ok(j.movil.app.titulo == "Agenda" and j.movil.app.filas.size() == Chats.contactos().size(), "la agenda"); await pulsa("atras"); await app(Hebras.nombre(id)); await espera(0.2); ok((j.movil.app as GuasaMovil)._donde == "chat", "se retoma lo hablado"); await pulsa("atras"); await pulsa("atras"); await pulsa("atras"); await espera(0.5)
+	# internet: seguir un enlace, volver, buscar con el teclado de verdad y con el de la pantalla
+	j.sacar_movil("navega"); await espera(0.3); var w := j.movil.app as NavegaMovil; await app("Corrala"); ok(w._pagina.sitio == "corrala", "sigue un enlace: %s" % w._pagina.sitio); await pulsa("atras"); ok(w._pagina.sitio == "que" and w.teclado == null, "y vuelve")
+	await pulsa("correr"); for c in "trastero": await pulsa_letra(c)
+	ok(w.teclado != null and w.teclado.texto == "trastero", "se teclea sin que las teclas hagan otra cosa: «%s»" % (w.teclado.texto if w.teclado else "")); await pulsa_letra("\n"); ok(w.teclado == null and w.filas.any(func(f: Dictionary) -> bool: return f.get("n", "").begins_with("Trastero")), "y lo encuentra")
+	await pulsa("correr"); await pulsa("abajo"); await pulsa("actuar"); ok(w.teclado.texto == "a", "con la cruceta también: «%s»" % w.teclado.texto); await pulsa("atras"); ok(w.teclado == null and j.movil != null, "atrás solo cierra el teclado"); await pulsa("movil"); await espera(0.3)
+	# la cámara no deja andar y lo que se guarda es tuyo; aquí no hay pantalla que fotografiar, así que la foto se hace a mano
+	j.sacar_movil("camara"); await espera(0.3); ok(j.apunta, "con la cámara se puede mirar"); await pulsa("actuar"); await espera(0.5); var im := Image.create(300, 400, false, Image.FORMAT_RGBA8); im.fill(Color.RED)
+	for k in Fotos.TOPE + 3: Fotos.guarda(im.duplicate())
+	ok(Fotos.libro().size() == Fotos.TOPE and Fotos.ultima() != null and Fotos.ultima().get_width() == Fotos.TAM.x, "las fotos no crecen sin fin: %d" % Fotos.libro().size()); await pulsa("correr"); await espera(0.1); ok(j.movil.app is FotosMovil and not j.apunta, "de la cámara a las fotos"); await pulsa("correr"); ok(Fotos.libro().size() == Fotos.TOPE - 1, "se borra una"); await pulsa("movil"); await espera(0.3)
+	# si pasa algo gordo, se guarda solo; y sin móvil encima no hay móvil
+	j.sacar_movil("calendario"); await espera(0.3); j._pendiente = "escena/despertar"; await espera(0.5); ok(j.movil == null, "una llamada a la puerta lo guarda"); await libre()
+	var mano: Dictionary = Partida.personaje.cosas.duplicate(true); Partida.personaje.cosas = {"puesto": {}, "manos": []}; await j.sacar_movil(); ok(j.movil == null and not j.ocupado, "sin móvil encima, nada"); Partida.personaje.cosas = mano
+	Partida.mundo.mensajes = antes[0]; Partida.mundo.minuto = antes[1]; Partida.mundo.agenda = antes[2]; Partida.mundo.erase("fotos"); ok(not Tiempo.a_ritmo_real and not j.apunta, "el reloj vuelve a su paso")
 
 func _informe() -> void:
 	## El archivo que carlos puede mandar cuando vea algo raro.
@@ -99,13 +131,13 @@ func _portal() -> void:
 	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "planta1", "baja por las escaleras: " + j.vista.datos.id)
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "llega al portal")
-	await pon(14, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana" and j.vista.datos.sala(j.jugador.actor.casilla) == "Rafael Pérez de Guzmán", "sale a la calle")
+	await pon(5, 5, "arriba"); await anda("arriba", 0.8); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana" and j.vista.datos.sala(j.jugador.actor.casilla) == "Rafael Pérez de Guzmán", "sale a la calle")
 	# la imagen no tiembla: el personaje ocupa siempre el mismo píxel de la pantalla
 	await pon(96, 32, "derecha"); Input.action_press("derecha"); Input.action_press("correr"); await espera(0.3); var dif := {}
 	for _n in 60: await get_tree().process_frame; dif[(j.jugador.actor.position - j.vista.get_viewport().get_camera_2d().get_screen_center_position()).round()] = true
 	Input.action_release("derecha"); Input.action_release("correr"); ok(dif.size() == 1, "la cámara sigue sin temblar: %s" % [dif.keys()])
 	# las cancelas están cerradas: se abren con tu llave, y la gente no pasa
-	ok(j.vista.datos.camino(Vector2i(65, 33), Vector2i(65, 60)).is_empty(), "nadie cruza el patio desde la calle sin llave")
+	ok(j.vista.datos.camino(Vector2i(65, 33), Vector2i(70, 60)).is_empty(), "nadie cruza el patio desde la calle sin llave")
 	await pon(65, 34, "abajo"); await anda("abajo", 0.4); await libre(); await anda("abajo", 5.0); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Patio de la comunidad", "abre la verja de la calle: %s" % j.jugador.actor.casilla)
 	await pon(65, 92, "abajo"); await anda("abajo", 0.6); await libre(); await espera(0.3); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "El callejón", "y la del callejón: %s" % j.jugador.actor.casilla)
 	await pon(65, 95, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.3); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Verja del callejón", "y vuelve a entrar por ella: %s" % j.jugador.actor.casilla)
@@ -119,7 +151,12 @@ func _portal() -> void:
 	ok(n > 2 and andan > 1, "hay gente de camino al trabajo: %d, andando %d" % [n, andan])
 	Partida.mundo.minuto = antes[0]; Partida.mundo.agenda = antes[1]
 	await pon(109, 53, "arriba"); await anda("arriba", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "entra al portal por el patio")
-	await pon(9, 3, "arriba"); await pulsa("actuar"); await elige("Cocheras"); await espera(2.2); await libre(); ok(j.vista.datos.id == "cocheras", "baja a las cocheras en ascensor")
+	# las dos puertas que hay por dentro: la del patio, detrás del ascensor, y la de madera junto a los buzones, que baja a las cocheras andando
+	await pon(5, 13, "abajo"); await anda("abajo", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Patio de la comunidad", "sale al patio por detrás del ascensor: %s" % j.vista.datos.id)
+	j.ir_a("portal", "inicio"); await espera(0.3); await pon(1, 8, "arriba"); await anda("arriba", 0.3); await anda("izquierda", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.id == "bajada", "la puerta de madera da a la escalera de las cocheras: " + j.vista.datos.id)
+	await pon(2, 4, "abajo"); await anda("abajo", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.id == "cocheras", "y por ella se baja: " + j.vista.datos.id)
+	await anda("arriba", 0.1); j.ir_a("bajada", "sube"); await espera(0.3); await pon(3, 3, "derecha"); await anda("derecha", 0.8); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "y se vuelve al portal: " + j.vista.datos.id)
+	await pon(2, 9, "abajo"); await pulsa("actuar"); await elige("Cocheras"); await espera(2.2); await libre(); ok(j.vista.datos.id == "cocheras", "baja a las cocheras en ascensor")
 	await pon(38, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana", "sale por la rampa")
 	j.ir_a("cocheras", "ascensor"); await espera(0.3); await pon(7, 3, "arriba"); await pulsa("actuar"); await elige("Azotea"); await espera(2.2); await libre(); ok(j.vista.datos.id == "azotea", "sube a la azotea")
 	ok(j.mirador != null and j.pantalla.sitio == "alto" and j.mirador.vecinos.size() >= 0, "y desde arriba se ve el barrio"); var z0 := j.pantalla._meta; await pulsa("alejar"); await espera(0.3); ok(j.pantalla._meta < z0, "alejar la vista: %s → %s, ventana %s, ocupado %s" % [z0, j.pantalla._meta, j.pantalla.ventana, j.ocupado]); await pulsa("acercar"); await pulsa("acercar"); await espera(0.3); ok(j.pantalla._meta > z0 - 1, "acercarla"); await pulsa("alejar"); await espera(0.3)

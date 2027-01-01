@@ -10,7 +10,7 @@ NOMBRE=dict(poniente='Poniente',ciudad_jardin='Ciudad Jardín',norte='Olivos Bor
   cruz_conde='Parque Cruz Conde',vista_alegre_este='Vista Alegre este',cercadilla='Cercadilla',palmeras='Las Palmeras',parque_azahara='Parque Azahara',miralbaida='Miralbaida',huerta_isabel_oeste='Huerta de Santa Isabel',alameda_norte='Alameda del Obispo',turrunuelos_este='Turruñuelos',turrunuelos_oeste='Camino de Turruñuelos',alameda_sur='La Alameda, hasta el río',victoria='Paseo de la Victoria',centro='Centro')
 JUGABLES='poniente sur ciudad_jardin ciudad_jardin_sur norte oeste ciudad_jardin_norte suroeste noroeste cercadilla cruz_conde vista_alegre_este miralbaida parque_azahara huerta_isabel_oeste palmeras alameda_norte turrunuelos_este turrunuelos_oeste alameda_sur'.split()      # las que se pueden pisar: en las demás, valla
 MAPA=lambda z: 'manzana' if z=='poniente' else z                           # cómo se llama su mapa en el juego
-CUERPO=dict(cubeta=[4,2],fuente_patio=[4,3],valla=[3,1],valla_lado=[1,3],valla_piscina=[1,1])
+CUERPO=dict(cubeta=[4,2],fuente_patio=[4,3],valla=[3,1],valla_lado=[1,3],valla_piscina=[1,1],puerta_piscina=[1,3])
 def cuerpo(t,s=None):
     """Casillas que cierra un objeto, de ancho y de fondo hacia el norte: las que ocupa lo que se ve (lo comprueba tests/choques.tscn)."""
     return CUERPO.get(t) or ([s[0],2] if s and s[1]==1 and t.startswith('coche_') else s)      # aparcado de lado, un coche mide casi dos casillas de ancho

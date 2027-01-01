@@ -16,6 +16,21 @@ static func mirar() -> String:
 		l.ya.append(id); l.sin.append(id); return m.de
 	return Chats.escriben(l)
 
+static func pendientes() -> Array:
+	## Lo que hay sin leer, lo último primero: [{id, de}].
+	var r := []
+	for id: String in _libro().sin:
+		var de: String = Hebras.nombre(id.substr(5)) if id.begins_with("chat/") and Chats.tiene(id.substr(5)) else str(Catalogo.ficha("mensaje", id).get("de", "")) if Catalogo.hay("mensaje", id) else ""
+		if de: r.push_front({"id": id, "de": de})
+	return r
+
+static func lee(id: String) -> String:
+	## Abre ese mensaje: deja de estar pendiente. Devuelve su diálogo, o vacío si ya no está.
+	var l := _libro(); if not id in l.sin: return ""
+	l.sin.erase(id)
+	if id.begins_with("chat/"): return id if Chats.tiene(id.substr(5)) else ""
+	return Catalogo.ficha("mensaje", id).dialogo if Catalogo.hay("mensaje", id) else ""
+
 static func siguiente() -> String:
 	## El diálogo del mensaje más antiguo sin leer. Queda leído.
 	var l := _libro()

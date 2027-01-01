@@ -61,6 +61,12 @@ func cambiar_relacion(de: String, hacia: String, que: String, cuanto: int) -> vo
 	if k < 0: push_error("Relación desconocida: " + que); return
 	c.t.cambiar(n(de, true), n(hacia, true), k, cuanto, Tiempo.minuto / 1440)
 
+func edad(id: String) -> int:
+	## Años cumplidos hoy: los de su ficha o los que le tocaron al nacer la partida. -1 si no se sabe.
+	var e: Variant = Poblacion.ficha(id).get("edad") if Catalogo.hay("persona", id) else null
+	if Repaso.num(e): return int(e)
+	var i := n(id) if c else -1; return c.t.edad(i, Tiempo.minuto / 1440) if i >= 0 else -1
+
 func conocidos(id: String) -> Array:
 	return Array(c.t.quienes_conocen(n(id))).map(func(i: int) -> String: return c.t.ids[i]) if n(id) >= 0 else []
 

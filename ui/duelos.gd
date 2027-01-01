@@ -2,7 +2,7 @@ class_name Duelos
 extends Control
 ## Duelos: quién eres, contra quién, con qué y dónde. Nada de lo que pasa aquí toca la partida.
 signal terminado(q: Dictionary)
-const SITIOS := [["Azotea", "azotea", Vector2i(18, 13)], ["Cocheras", "cocheras", Vector2i(6, 8)], ["La calle", "manzana", Vector2i(100, 36)], ["Tu piso", "piso", Vector2i(16, 16)], ["Portal", "portal", Vector2i(9, 5)]]
+const SITIOS := [["Azotea", "azotea", Vector2i(18, 13)], ["Cocheras", "cocheras", Vector2i(6, 8)], ["La calle", "manzana", Vector2i(100, 36)], ["Tu piso", "piso", Vector2i(16, 16)], ["Portal", "portal", Vector2i(5, 5)]]
 const HORAS := [["De noche", "23:40"], ["Al amanecer", "08:20"], ["De día", "13:00"], ["Al anochecer", "18:25"]]
 const EN_MANO := {"navaja": "navaja", "porra": "porra", "baston": "baston"}      # arma -> cosa que se ve
 var puesto := {}

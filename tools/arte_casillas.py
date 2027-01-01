@@ -86,12 +86,16 @@ def pared_azulejo(v,a='h1',b='h0',cen='g2',alto=9):   # cocina y baño: azulejo 
     if v==1: l.r(8,alto+7,7,4,b); l.ln(9,alto+7,13,alto+10,'n3')
     if v==2: l.r(0,alto+2,7,4,cen); l.p(3,alto+3,a); l.p(2,alto+4,a); l.p(4,alto+4,a); l.p(3,alto+5,a)
     l.hl(0,30,16,b); l.hl(0,31,16,'n0'); sombra_techo(l); return l
-def pared_portal(v):         # rellano: bicolor de comunidad de vecinos
-    l=L(16,32,'h0'); l.ruido(0,0,16,14,'h1',.12,v+5); l.ruido(0,0,16,14,'v2',.10,v+6)
-    l.r(0,13,16,14,'g2'); l.hl(0,12,16,'n2'); l.hl(0,13,16,'g3'); l.ruido(0,14,16,13,'g1',.12,v+7)
-    if v==1: l.ln(3,16,9,18,'g4'); l.ln(5,19,12,17,'g4')
-    if v==2: l.ln(10,0,12,8,'v1')
-    sombra_techo(l); zocalo(l,'k1','k2'); return l
+def franja(l,y,h): l.r(0,y,16,h,'#8b9097'); l.ruido(0,y,16,h,'#787d84',.25,y); l.ruido(0,y,16,h,'#adb1b6',.2,y+1)
+def pared_portal(v):         # el portal: piedra crema, más dorada abajo, entre franjas de granito
+    l=L(16,32,'#dfdcd2'); l.r(0,5,16,11,'#e9d3b2'); l.r(0,16,16,11,'#dab17c')
+    for y in range(5,27): l.ruido(0,y,16,1,'#f0dfc2' if y<16 else '#e6c592',.3,y+v); l.ruido(0,y,16,1,'#d8bd95' if y<16 else '#c99e66',.18,y+v+40)
+    if v==1: l.vl(15,6,9,'#cdb188'); l.vl(15,18,9,'#b98d58')
+    franja(l,4,2); franja(l,16,2); franja(l,27,5); l.hl(0,31,16,'n2'); l.hl(0,27,16,'#adb1b6'); l.trama(0,0,16,2,'n1',2); return l
+def pared_rellano(v):        # las plantas: pintura blanca y rodapié de granito
+    l=L(16,32,'#dcd8cc'); l.ruido(0,0,16,27,'#e6e3d9',.15,v+5); l.ruido(0,0,16,27,'#cfcabd',.10,v+6)
+    if v==2: l.ln(10,3,12,11,'#b9b3a6')
+    franja(l,27,5); l.hl(0,31,16,'n2'); l.hl(0,27,16,'#adb1b6'); sombra_techo(l); return l
 def remate(mask):            # cara superior del muro; mask: lados con hueco N=1 E=2 S=4 O=8
     l=L(16,16,'n1'); l.ruido(0,0,16,16,'n2',.05,mask)
     if mask&1: l.hl(0,0,16,'v1'); l.hl(0,1,16,'n2')
@@ -105,7 +109,7 @@ def genera(d):
     for n,f,k in[('parquet',suelo_parquet,4),('hidraulico',suelo_hidraulico,3),('bano',suelo_bano,3),('terrazo',suelo_terrazo,3),('balcon',suelo_balcon,2),
                  ('marmol',suelo_marmol,3)]:
         for v in range(k): it.append((f'suelo/{n}/{v}',f(v)))
-    for n,f in[('damasco',pared_damasco),('yeso',pared_yeso),('cocina',pared_azulejo),('bano',lambda v:pared_azulejo(v,'a3','a2','r2',5)),('portal',pared_portal),('hormigon',arte_calle.pared_hormigon),('cal',arte_calle.pared_cal)]:
+    for n,f in[('damasco',pared_damasco),('yeso',pared_yeso),('cocina',pared_azulejo),('bano',lambda v:pared_azulejo(v,'a3','a2','r2',5)),('portal',pared_portal),('rellano',pared_rellano),('hormigon',arte_calle.pared_hormigon),('cal',arte_calle.pared_cal)]:
         for v in range(3):
             l=f(v)
             for i,p in enumerate(('alta','baja')):

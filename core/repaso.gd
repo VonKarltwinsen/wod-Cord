@@ -22,6 +22,7 @@ static func mundo(m: Dictionary) -> PackedStringArray:
 	_pon(m, "agenda", m.get("agenda") is Array, [], r)
 	_quita(m, "charla", _charla(m.get("charla")), r)
 	_quita(m, "mensajes", m.get("mensajes") is Dictionary and m.mensajes.get("ya") is Array and m.mensajes.get("sin") is Array, r)
+	var pa: Variant = m.get("patrulla"); _quita(m, "patrulla", pa is Dictionary and par(pa.get("casilla")) and num(pa.get("cuando")) and pa.cuando < m.minuto + 1440 and pa.get("lugar") is String, r)
 	_quita(m, "contador", m.get("contador") is Dictionary and num(m.contador.get("kwh")) and num(m.contador.get("desde")), r)
 	if m.has("contador"): m.contador.desde = mini(int(m.contador.desde), m.minuto)
 	_quita(m, "hebras", m.get("hebras") is Dictionary, r)

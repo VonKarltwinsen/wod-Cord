@@ -55,14 +55,7 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 		"valla_lado": reja_lado(x + 0.5, z + 1 - h, z + 1, 1.7, 0.25, Color("#8f9aa8"), Color("#aab4c0"))
 		"valla_piscina": reja(x, x + 1, z + 0.9, 1.25, 0.25, Color("#b9c2c6"), Color("#dfe4e2"))
 		"valla_piscina_v": reja_lado(x + 0.5, z, z + 1, 1.25, 0.25, Color("#b9c2c6"), Color("#dfe4e2"))
-		"verja":
-			var lad := Color("#b08d63"); var hie := Color("#4a2f26")
-			for a: float in [x, x + 5.6]: p(a, 0, z + 0.2, a + 0.4, 3.4, z + 0.8, lad)
-			p(x, 3.0, z + 0.15, x + 6, 3.4, z + 0.85, lad.lightened(0.1))
-			for t in [[x + 0.4, x + 1.8], [x + 1.85, x + 2.98], [x + 3.02, x + 4.15], [x + 4.2, x + 5.6]]: reja(t[0], t[1], z + 0.5, 2.95, 0.17, hie, hie.lightened(0.12), 0.08); p(t[0], 1.4, z + 0.46, t[1], 1.48, z + 0.54, hie.lightened(0.08))
-			p(x + 2.8, 1.15, z + 0.42, x + 3.2, 1.5, z + 0.58, Color("#9a8a5a"))
 		"pretil": var zp := z + float(o.get("dy", 0)) / 16.0; p(x, 0, zp + 0.3, x + 1, 0.95, zp + 0.62, Color("#d8d2c2")); p(x, 0.95, zp + 0.24, x + 1, 1.06, zp + 0.68, Color("#a3603f"))      # en el borde, no dentro de la azotea
-		"pergola": p(x0, 3.0, z + 0.4, x0 + w, 3.2, z + 0.6, Color("#cdb88e"))
 		"farola":
 			var e := bool(o.get("espejo", false)); var g := -1.0 if e else 1.0; var f := x0 + (w - 5.0 / 16 if e else 5.0 / 16)      # el brazo, siempre hacia la calzada
 			p(f - 0.07, 0, zm - 0.07, f + 0.07, h - 0.25, zm + 0.07, Color("#5b6678")); p(f - 0.14, 0, zm - 0.14, f + 0.14, 0.5, zm + 0.14, Color("#454c5e"))
@@ -112,7 +105,7 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			k.tapa(Vector3(x0 + 0.3, 0.62, zm + 0.2), 0.1, 0.04, Color("#4a4f58")); p(x0 + 0.24, 0.62, zm + 0.19, x0 + 0.36, 0.635, zm + 0.205, Color("#e9e3d5"))
 			p(x0 + 1.55, 0.58, zm + 0.16, x0 + 1.9, 0.62, zm + 0.26, TELA); p(x0 + 1.59, 0.62, zm + 0.19, x0 + 1.63, 0.626, zm + 0.23, Color("#d23c3e"))
 		"plafon":                                            # encendido, da luz propia (alfa 0)
-			var te := Constructor3D.TECHO; var on: bool = o.get("brilla", false); k.tapa(Vector3(x + 0.5, te - 0.0, z + 0.5), 0.34, 0.1, Color("#8d8a84"))
+			var te := k.techo; var on: bool = o.get("brilla", false); k.tapa(Vector3(x + 0.5, te - 0.0, z + 0.5), 0.34, 0.1, Color("#8d8a84"))
 			for i in 6: var a := i * TAU / 6; var b := a + TAU / 12; var e := b + TAU / 12; var c := Vector3(x + 0.5, te - 0.11, z + 0.5); k._cuadro(c, c + Vector3(cos(a), 0, sin(a)) * 0.3, c + Vector3(cos(b), 0, sin(b)) * 0.3, c + Vector3(cos(e), 0, sin(e)) * 0.3, Constructor3D.LISO, Vector3.DOWN, Color(1.0, 0.95, 0.8, 0.0) if on else Color("#c9c5b8"))
 		"papelera": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, 0.55, zm + 0.03, HIERRO); k.caja_dibujo(Rect2(px.position, Vector2(px.size.x, 17)), Vector3(xm, 0.45, zm), 0.5)
 		"silla", "mesa_bar":
@@ -151,8 +144,6 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			for a: float in [x0, x0 + w - 0.06]: p(a, 0, zm - 0.03, a + 0.06, 1.95, zm + 0.03, HIERRO2)
 			p(x0, 1.9, zm - 0.01, x0 + w, 1.92, zm + 0.01, CHAPA); k._de_pie(x0, zm, w, h, px, 1.95 - h)
 		"senal_parking", "senal_peatones", "senal_prohibido": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, h - 0.3, zm + 0.03, CHAPA); k.placa(Rect2(px.position, Vector2(px.size.x, 15)), Vector3(xm, h, zm + 0.05), CHAPA.darkened(0.3))
-		"fuente_patio":
-			var c := Vector3(x0 + w / 2, 0, z - 0.5); k.tapa(c + Vector3(0, 0.5, 0), 1.62, 0.5, Color("#b8b0a0")); k.tapa(c + Vector3(0, 0.51, 0), 1.4, 0.02, Color("#2f7480")); k.tapa(c + Vector3(0, 1.3, 0), 0.22, 1.3, Color("#c6bfae")); k.tapa(c + Vector3(0, 1.4, 0), 0.6, 0.14, Color("#d2cbba"))
 		"hamaca": w = 2.0; p(x0, 0.35, z + 0.15, x0 + w * 0.7, 0.42, z + 0.85, Color("#e8e6de")); k.viga(Vector3(x0 + w * 0.68, 0.38, z + 0.5), Vector3(x0 + w, 0.95, z + 0.5), 0.08, Color("#e8e6de"), 0.7); p(x0 + 0.1, 0, z + 0.2, x0 + 0.16, 0.35, z + 0.8, CHAPA); p(x0 + w * 0.6, 0, z + 0.2, x0 + w * 0.6 + 0.06, 0.35, z + 0.8, CHAPA)
 		"parada_bus":
 			p(x0, 2.55, z - 0.1, x0 + w, 2.72, z + 0.95, Color("#3b4a58")); p(x0 + 0.9, 2.72, z + 0.2, x0 + 2.3, 2.95, z + 0.4, Color("#2f8a5a"))

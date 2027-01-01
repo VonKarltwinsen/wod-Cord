@@ -51,13 +51,13 @@ func hablar(id: String, con := "") -> void:
 			if x.begins_with("*"): x = x.substr(1); habla = ""                       # «*»: lo cuenta el narrador
 			elif x.begins_with("Tú: "): x = x.substr(4); habla = "Tú"
 			await decir(x, habla, ops.is_empty() or k < t.size() - 1)
+			if get("cortado") == true: abierto = false; return
 		if ops:
 			var lista := []
 			for o in ops: lista.append({"t": titulo(o)})
-			var m := Menu.new(); m.ops = lista
-			var tam := m.medida(); m.free()
-			var menu := Menu.abrir(get_parent(), lista, Vector2(314 - tam.x, 110 - tam.y), {"cancelable": false})
-			var o: Dictionary = ops[await menu.esperar()]
+			var cual := await elige(lista, ops)
+			if cual < 0: abierto = false; return                # se ha guardado el móvil a media conversación
+			var o: Dictionary = ops[cual]
 			if not await _efectos(o.get("hacer", []), o.get("gesto", "")): break
 			n = o.get("ir", "")
 			if o.has("clave"): gastadas[o.clave] = true
@@ -70,6 +70,10 @@ func hablar(id: String, con := "") -> void:
 		if n == "": n = nodo.get("ir", "")
 	visible = false
 	abierto = false
+
+func elige(lista: Array, _ops: Array) -> int:
+	var m := Menu.new(); m.ops = lista; var tam := m.medida(); m.free()
+	return await Menu.abrir(get_parent(), lista, Vector2(314 - tam.x, 110 - tam.y), {"cancelable": false}).esperar()
 
 static func titulo(o: Dictionary) -> String:
 	## Lo que abre tu ficha se ve, sin números: «[Percepción] …»

@@ -68,7 +68,7 @@ func _viste(c: Combatiente) -> void:
 	var a: Actor = lid.cuerpos[c]; if is_instance_valid(a): a.aspecto = Equipo.aspecto(Partida.personaje.aspecto, Partida.personaje.cosas) if c == lid.yo else Objetos.aspecto(c.id)
 
 # --- quién entra y cómo se lo toma ---
-func se_puede(id: String) -> bool: return int(Poblacion.ficha(id).get("edad", 30)) >= 18      # a un crío no se le levanta la mano
+func se_puede(id: String) -> bool: return Vida.edad(id) >= 18      # a un crío no se le levanta la mano, y a quien no se sabe si lo es, tampoco
 
 func ficha(id: String) -> Dictionary:
 	var f := Cuerpos.ficha(id); f.merge(Temperamento.de(f, Voces.conducta(id), Voces.tipo(id)), true); return f
@@ -244,7 +244,7 @@ func corta() -> void:
 func patrulla(ahora: int) -> String:
 	## Cada minuto: devuelve la escena si llegan y sigues ahí.
 	var p: Variant = Partida.mundo.get("patrulla"); if p == null: return ""
-	if not p is Dictionary or not p.get("casilla") is Array or p.casilla.size() != 2 or not p.has("cuando"): Partida.mundo.erase("patrulla"); return ""
+	if not p is Dictionary or not Repaso.par(p.get("casilla")) or not Repaso.num(p.get("cuando")): Partida.mundo.erase("patrulla"); return ""
 	var aqui: bool = _j.vista != null and _j.vista.datos.id == str(p.get("lugar", "")); var lejos := Vector2(_j.jugador.actor.casilla).distance_to(Vector2(p.casilla[0], p.casilla[1])) if aqui else 999.0; var falta := int(p.cuando) - ahora
 	if falta in [1, 2, 3, 4] and lejos < 90.0: Sonido.suena("sirena", -14.0 - 3.0 * falta)
 	if falta > 0: return ""

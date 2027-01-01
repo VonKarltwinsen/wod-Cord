@@ -1,166 +1,180 @@
 class_name Movil
 extends Control
-## El teléfono del personaje, abierto por el plano: dónde estás, qué hay cerca y cómo llegar.
+## El teléfono, en la mano. Aquí están el aparato, la mano que lo sujeta, la barra de estado y los botones; cada app vive en ui/movil/.
+## La pantalla mide 168x332 y se amplía un número entero de veces, aparte de los menús: así caben un móvil entero de pie y letra nítida.
+## Mientras lo miras el mundo sigue, a ritmo de reloj de verdad. Si pasa algo gordo, el móvil se guarda solo.
 signal cerrado
-const AUMENTOS := [0.5, 1.0, 2.0, 3.0]
-const CUERPO := Rect2(8, 3, 304, 174)
-const CRISTAL := Rect2(18, 8, 284, 164)
-const PLANO := Rect2(0, 13, 284, 125)
+const CRISTAL := Vector2(168, 332)
+const MARCO := 6.0
+const MANO := Vector2(-30, 150)           # de dónde salen los dibujos de la mano (tools/arte_movil.py)
+const APPS := [["guasa", "Guasa"], ["navega", "Navega"], ["mapas", "Mapas"], ["camara", "Cámara"], ["fotos", "Fotos"], ["linterna", "Linterna"], ["calendario", "Calendario"], ["tiempo", "Tiempo"], ["notas", "Notas"], ["w:corrala", "Corrala"], ["w:persiana", "Persiana"], ["w:trastero", "Trastero"]]
+const ICONOS := ["guasa", "navega", "camara", "mapas", "linterna", "calendario", "notas", "fotos", "tiempo", "ajustes"]
+const DIBUJO := preload("res://art/interfaz/movil_iconos.png")
+const DETRAS := [preload("res://art/interfaz/movil_manga.png"), preload("res://art/interfaz/movil_mano.png")]
+const DEDOS := preload("res://art/interfaz/movil_dedos.png")
 var gps: Gps
-var centro := Vector2.ZERO
-var aumento := 2
+var app: AppMovil
 var activo := true
-var _l := Control.new()           # la pantalla: lo que se sale del cristal no se ve
-var _sitio := []                  # el lugar bajo la cruz
-var _coge := false
-var _arrastra := 0.0
-var _t := 0.0
+var _a := Control.new()                   # el aparato, a su escala
+var _cristal := Control.new()
+var _barra := Control.new()
+var _dedos := Control.new()
+var _alza := 0.0                          # cuánto ha subido la mano: 0, en el bolsillo
+var _pulsa := Vector2i.ZERO               # dirección apretada, y cuánto lleva
+var _lleva := 0.0
+var _abre := ""
+var _dedo := Vector2.INF                  # dónde empezó el toque
+var _roza := 0.0
 
-func _init(g: Gps) -> void: gps = g
+func _init(g: Gps, abre := "") -> void: gps = g; _abre = abre
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
-	_l.position = CRISTAL.position; _l.size = CRISTAL.size; _l.clip_contents = true; _l.mouse_filter = MOUSE_FILTER_IGNORE; _l.draw.connect(_pantalla); add_child(_l)
-	centro = Vector2(gps.aqui()) + Vector2(0.5, 0.5); gps.calcular(); _buscar()
+	for c: Control in [_a, _cristal, _barra, _dedos]: c.mouse_filter = MOUSE_FILTER_IGNORE
+	_a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; _a.draw.connect(_aparato); add_child(_a)
+	_cristal.position = Vector2(MARCO, MARCO); _cristal.size = CRISTAL; _cristal.clip_contents = true; _a.add_child(_cristal)
+	_barra.size = CRISTAL; _barra.z_index = 1; _barra.draw.connect(_estado); _cristal.add_child(_barra)
+	_dedos.draw.connect(_delante); _a.add_child(_dedos)
+	_coloca(); inicio()
+	if _abre: abrir(_abre)
 
-func _z() -> float: return AUMENTOS[aumento]
+# --- qué se ve
+func inicio() -> void: _pon(InicioMovil.new())
 
-func _mover(d: Vector2) -> void:
-	var r := Rect2(gps.datos().region); centro = (centro + d).clamp(r.position, r.end); _buscar()
+func abrir(cual: String, con := {}) -> void:
+	match cual:
+		"guasa": _pon(GuasaMovil.new(con.get("id", ""), con.get("sin", "")))
+		"navega": _pon(NavegaMovil.new(con.get("va", "")))
+		"mapas": _pon(MapaMovil.new())
+		"camara": _pon(CamaraMovil.new())
+		"fotos": _pon(FotosMovil.new())
+		"calendario": _pon(CalendarioMovil.new())
+		"tiempo": _pon(TiempoMovil.new())
+		"notas": _pon(NotasMovil.new())
+		"linterna": Juego.i.encender_linterna()
+		_: if cual.begins_with("w:"): abrir("navega", {"va": cual.substr(2)})
 
-func _buscar() -> void:
-	## Qué hay bajo la cruz: un sitio con nombre si está cerca.
-	_sitio = []; var mejor := 9.0 / _z()
-	for s in gps.datos().ficha.lugares:
-		var q := centro.distance_to(Vector2(s[2], s[3]) + Vector2(0.5, 0.5))
-		if q < mejor: mejor = q; _sitio = s
+func _pon(a: AppMovil) -> void:
+	if app: app.cierra(); app.hide(); app.queue_free()
+	app = a; a.m = self; a.size = CRISTAL; a.clip_contents = true; a.mouse_filter = MOUSE_FILTER_IGNORE; _cristal.add_child(a); _cristal.move_child(a, 0)
 
+func atras() -> void:
+	if app.atras(): Sonido.suena("atras", -18); return
+	if app is InicioMovil: guardar()
+	else: Sonido.suena("atras", -18); inicio()
+
+func guardar() -> void:
+	## De vuelta al bolsillo.
+	if not activo: return
+	activo = false; app.cierra(); Sonido.suena("atras", -14); cerrado.emit()
+
+# --- manos
 func _process(d: float) -> void:
-	_t += d
-	if activo:
-		var v := Input.get_vector("izquierda", "derecha", "arriba", "abajo", 0.25)
-		if v: _mover(v * d * 150.0 / _z())
-	_l.queue_redraw(); queue_redraw()
+	_alza = move_toward(_alza, 1.0 if activo else 0.0, d * 5.0); _coloca()
+	if activo: _dirige(d)
+	for c: Control in [self, _a, _barra, _dedos]: c.queue_redraw()
+
+func _dirige(d: float) -> void:
+	## Las flechas, la cruceta o la palanca: un paso al pulsar y, si se mantiene, varios seguidos.
+	var v := Vector2i(Vector2(Input.get_axis("izquierda", "derecha"), Input.get_axis("arriba", "abajo")).snapped(Vector2.ONE)) if app.teclado == null or not app.teclado.escribiendo() else Vector2i.ZERO
+	if app.libre(Input.get_vector("izquierda", "derecha", "arriba", "abajo", 0.25), d): return
+	if v != _pulsa:
+		_pulsa = v; _lleva = 0.0
+		if v: app.mueve(v)
+	elif v:
+		_lleva += d
+		if _lleva > 0.36: _lleva -= 0.07; app.mueve(v)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not activo: return
-	if e is InputEventMouseMotion and _coge:
-		var r: Vector2 = make_input_local(e).relative; _arrastra += r.length(); _mover(-r / _z()); get_viewport().set_input_as_handled(); return
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		get_viewport().set_input_as_handled(); var p: Vector2 = make_input_local(e).position - CRISTAL.position
-		if e.pressed: _coge = PLANO.has_point(p); _arrastra = 0.0
-		elif _coge:                                        # un toque sin arrastrar lleva la cruz a ese punto; sobre la cruz, lo elige
-			_coge = false
-			if _arrastra < 4.0:
-				var q := (p - PLANO.get_center()) / _z()
-				if (q * _z()).length() < 8.0: _elegir()
-				else: _mover(q)
-		return
-	if e.is_echo(): return
-	for a in ["acercar", "alejar", "actuar", "correr", "vista", "atras", "menu", "movil"]:
+	if e is InputEventMouse: _raton(e); return
+	if app.teclado and app.teclado.tecla(e): get_viewport().set_input_as_handled(); return
+	for a: String in ["actuar", "correr", "vista", "acercar", "alejar", "atras", "menu", "movil"]:
 		if not e.is_action_pressed(a): continue
-		get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled(); if e.is_echo(): return
 		match a:
-			"acercar", "alejar": var n := clampi(aumento + (1 if a == "acercar" else -1), 0, AUMENTOS.size() - 1); if n != aumento: aumento = n; Sonido.suena("mover", -20); _buscar()
-			"actuar": _elegir()
-			"correr": _lista()
-			"vista": centro = Vector2(gps.aqui()) + Vector2(0.5, 0.5); _buscar(); Sonido.suena("mover", -20)
-			_: activo = false; Sonido.suena("atras", -14); cerrado.emit()
+			"movil": guardar()
+			"atras": atras()
+			"menu": guardar()
+			_: app.pulsa(a)
 		return
 
-func _elegir() -> void:
-	var d := gps.destino(); var c := Vector2i(centro.floor()); var n := gps.datos().sala(c)
-	if _sitio: c = Vector2i(int(_sitio[2]), int(_sitio[3])); n = _sitio[0]
-	if d and gps.meta().distance_to(Vector2(c) + Vector2(0.5, 0.5)) < 6.0: gps.quitar(); Sonido.suena("atras", -14); return
-	if gps.poner(c, n if n else "Punto marcado"): Sonido.suena("aceptar", -14)
-	else: Sonido.suena("atras", -14); Avisos.nota.emit("Ahí no se puede llegar andando")
+func _raton(e: InputEventMouse) -> void:
+	## El ratón o el dedo en la pantalla de la consola. Arrastrar mueve; tocar, elige.
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: get_viewport().set_input_as_handled(); app.pulsa("actuar")
+		return
+	get_viewport().set_input_as_handled(); var p: Vector2 = _cristal.get_global_transform_with_canvas().affine_inverse() * e.global_position
+	if e is InputEventMouseMotion:
+		if _dedo != Vector2.INF: var r: Vector2 = p - _dedo; _dedo = p; _roza += r.length(); app.arrastra(r)
+		elif Rect2(Vector2.ZERO, CRISTAL).has_point(p): app.apunta(p)
+	elif e is InputEventMouseButton:
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			if e.pressed: app.rueda(-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+			if Rect2(Vector2.ZERO, CRISTAL).has_point(p): _dedo = p; _roza = 0.0
+		elif e.button_index == MOUSE_BUTTON_LEFT and _dedo != Vector2.INF:
+			_dedo = Vector2.INF
+			if _roza > 5.0: return
+			if p.y > CRISTAL.y - AppMovil.PIE: (guardar if app is InicioMovil else inicio).call()
+			elif app.cabeza > 0 and p.y < AppMovil.ALTA + app.cabeza and p.x < 22: atras()
+			else: app.toca(p)
 
-func _lista() -> void:
-	## Sitios por clase y, dentro, los más cercanos primero. Al final, los otros barrios, con lo suyo.
-	activo = false; var aqui := Ciudad.de_mapa(gps.plano); var z := aqui; var yo := aqui.a_mundo(Vector2(gps.aqui()))
-	while true:
-		var por := {}
-		for s in (gps.datos().ficha.lugares if z == aqui else z.lugares): por.get_or_add(s[1], []).append(s)
-		var cl: Array = Plano.CLASES.keys().filter(func(k: String) -> bool: return por.has(k)); var ops := cl.map(func(k: String) -> Dictionary: return {"t": Plano.CLASES[k][0]})
-		var otros := Ciudad.zonas().filter(func(o: Ciudad.Zona) -> bool: return o.mapa != "" and o != aqui) if z == aqui else []
-		if z == aqui:
-			if otros: ops.append({"t": "Otros barrios"}); cl.append("otros")
-			if not por.has("casa"): ops.push_front({"t": "Tu casa"}); cl.push_front("vuelta")
-			if gps.destino(): ops.push_front({"t": "Quitar el destino"}); cl.push_front("")
-		var m := Menu.abrir(get_parent(), ops, Vector2(20, 3), {"ancho_fijo": 170}); var i := await m.esperar()
-		if i < 0:
-			if z == aqui: break
-			z = aqui; continue
-		if cl[i] == "": gps.quitar(); break
-		if cl[i] == "vuelta":
-			var c := Ciudad.de_mapa("manzana"); var t: Array = c.lugares.filter(func(q: Array) -> bool: return q[1] == "casa")[0]
-			if not gps.poner(Vector2i(int(t[2]), int(t[3])), t[0], c.mapa): Avisos.nota.emit("No se puede llegar andando")
-			break
-		if cl[i] == "otros":
-			otros.sort_custom(func(a: Ciudad.Zona, b: Ciudad.Zona) -> bool: return a.centro.distance_to(yo) < b.centro.distance_to(yo))
-			var mb := Menu.abrir(get_parent(), otros.map(func(o: Ciudad.Zona) -> Dictionary: return {"t": o.nombre}), Vector2(14, 3), {"ancho_fijo": 200}); var b := await mb.esperar()
-			if b >= 0: z = otros[b]
-			continue
-		var lejos := func(q: Array) -> float: return z.a_mundo(Vector2(q[2], q[3])).distance_to(yo)
-		var l: Array = por[cl[i]]; l.sort_custom(func(a: Array, b: Array) -> bool: return lejos.call(a) < lejos.call(b)); l = l.slice(0, 10)
-		var s := l[0] as Array
-		if l.size() > 1:
-			var m2 := Menu.abrir(get_parent(), l.map(func(q: Array) -> Dictionary: return {"t": _cabe("%s  %d m" % [q[0], roundi(lejos.call(q) / 5) * 5], 250)}), Vector2(14, 8), {"ancho_fijo": 200}); var k := await m2.esperar()
-			if k < 0: continue
-			s = l[k]
-		if z == aqui: centro = Vector2(s[2], s[3]) + Vector2(0.5, 0.5); _buscar(); _sitio = s
-		if not gps.poner(Vector2i(int(s[2]), int(s[3])), s[0], z.mapa): Avisos.nota.emit("No se puede llegar andando")
-		break
-	await get_tree().process_frame; activo = true
+# --- el aparato
+static func aumento(ventana: Vector2) -> float: return maxf(1.0, floorf(ventana.y / (CRISTAL.y + MARCO * 2 + 12)))
+
+func _coloca() -> void:
+	var pa := Juego.i.pantalla; var s := aumento(pa.ventana); var tam := (CRISTAL + Vector2(MARCO, MARCO) * 2) * s
+	var k := 1.0 - pow(1.0 - _alza, 3.0); var en := Vector2(pa.ventana.x * 0.56 - tam.x / 2.0, (pa.ventana.y - tam.y) / 2.0 + (1.0 - k) * (tam.y + 40.0 * s)).round()
+	var fuera := ((pa.ventana - Pantalla.BASE * pa.escala_ui) / 2).floor()
+	_a.scale = Vector2.ONE * s / pa.escala_ui; _a.position = (en - fuera) / pa.escala_ui
+
+func _luz() -> float: return 1.0 - 0.5 * Luces.ojos        # a oscuras, a la mano la alumbra la propia pantalla
+
+func _aparato() -> void:
+	var p := Partida.personaje; var a := Equipo.aspecto(p.aspecto, p.cosas); var l := _luz(); var piel := Color(Persona3D.entero(a).piel); var tela := piel if a.torso == "camiseta" else Color(a.camisa if a.torso == "camisa" else a.abrigo)
+	for k in 2: var c: Color = [tela, piel][k]; var t: Texture2D = DETRAS[k]; _a.draw_texture_rect(t, Rect2(MANO, t.get_size() / 2.0), false, Color(c.r * l, c.g * l, c.b * l))
+	var r := Rect2(Vector2.ZERO, CRISTAL + Vector2(MARCO, MARCO) * 2)
+	for k in 4: var c: Color = [Color("#07080d"), Color("#454a60"), Color("#1a1c28"), Color("#08090e")][k]; var q := r.grow(-k * 0.5); _redondo(_a, q, 11.0 - k * 0.5, Color(c.r * l, c.g * l, c.b * l))
+	for y in [70.0, 100.0]: _a.draw_rect(Rect2(r.end.x - 0.5, y, 1.5, 20), Color("#2a2d3c"))
+
+static func _redondo(c: CanvasItem, r: Rect2, n: float, col: Color) -> void:
+	c.draw_rect(r.grow_individual(-n, 0, -n, 0), col); c.draw_rect(r.grow_individual(0, -n, 0, -n), col)
+	for q in [Vector2(n, n), Vector2(r.size.x - n, n), Vector2(n, r.size.y - n), r.size - Vector2(n, n)]: c.draw_circle(r.position + q, n, col)
+
+func _delante() -> void:
+	var c := Color(Persona3D.entero(Equipo.aspecto(Partida.personaje.aspecto, Partida.personaje.cosas)).piel); var l := _luz(); _dedos.draw_texture_rect(DEDOS, Rect2(MANO, DEDOS.get_size() / 2.0), false, Color(c.r * l, c.g * l, c.b * l))
+
+func _estado() -> void:
+	## Hora, cobertura y batería, que aquí siempre está llena. Abajo, la raya de volver al inicio. Y las esquinas romas del cristal.
+	var c := app.tinta_barra(); var b := _barra
+	if app.fondo_barra().a > 0.0: b.draw_rect(Rect2(0, 0, CRISTAL.x, AppMovil.ALTA), app.fondo_barra())
+	Tema.escribe(b, Tiempo.hora_texto(), Vector2(9, 0), c, null, 13, false); var x := CRISTAL.x - 23.0
+	b.draw_rect(Rect2(x, 4.5, 12, 6), c, false, 0.5); b.draw_rect(Rect2(x + 1.5, 6, 9, 3), c); b.draw_rect(Rect2(x + 12.5, 6, 1, 3), c)
+	var bajo: bool = Juego.i.vista != null and Juego.i.vista.datos.id in ["cocheras", "bajada"]
+	for k in 4: b.draw_rect(Rect2(x - 15 + k * 3, 9 - k * 1.5, 2, 2 + k * 1.5), c if k < (1 if bajo else 4) else Color(c, 0.3))
+	if Juego.i.linterna: b.draw_rect(Rect2(x - 24, 4, 4, 2), Color("#f4d070")); b.draw_rect(Rect2(x - 23, 6, 2, 5), Color("#f4d070"))
+	b.draw_rect(Rect2(CRISTAL.x / 2 - 26, CRISTAL.y - 6, 52, 2), Color(c, 0.8))
+	for k in 6: var n: float = [6.0, 4.0, 3.0, 2.0, 1.0, 1.0][k]; for q in [Vector2(0, k), Vector2(CRISTAL.x - n, k), Vector2(0, CRISTAL.y - 1 - k), Vector2(CRISTAL.x - n, CRISTAL.y - 1 - k)]: b.draw_rect(Rect2(q, Vector2(n, 1)), Color("#08090e"))
+
+func _draw() -> void:
+	## Los botones se dicen fuera del aparato, a la izquierda.
+	draw_rect(Rect2(-500, -500, 1320, 1180), Color(0.03, 0.02, 0.05, 0.28 * _alza))
+	if not activo or _alza < 0.9: return
+	var l := app.ayudas(); var x := _a.position.x - 22.0 * _a.scale.x; var y := 166.0 - l.size() * 13
+	for q: Array in l:
+		var t := Ajustes.tecla(q[0]); var w := Tema.ancho(t) + 5 + Tema.ancho(q[1]); draw_rect(Rect2(x - w - 4, y + 1, w + 8, 13), Color(0.05, 0.035, 0.075, 0.8))
+		Tema.escribe(self, t, Vector2(x - w, y), Tema.SANGRE); Tema.escribe(self, q[1], Vector2(x - Tema.ancho(q[1]), y), Tema.HUESO); y += 14
+
+static func icono(c: CanvasItem, id: String, p: Vector2, lado := 26.0) -> void:
+	## El de una app o, para una web, su color y su inicial.
+	if id.begins_with("w:"):
+		var w := Catalogo.ficha("web", id.substr(2)); var col := Color(w.color); _redondo(c, Rect2(p, Vector2(lado, lado)), 6.0, col); _redondo(c, Rect2(p + Vector2(1, 1), Vector2(lado - 2, lado - 2)), 5.0, col.lightened(0.14)); _redondo(c, Rect2(p + Vector2(1, 3), Vector2(lado - 2, lado - 4)), 5.0, col)
+		var t: String = str(w.nombre).replace("La ", "").left(1); c.draw_set_transform(p + Vector2(lado / 2 - Tema.ancho(t, Tema.gotica(), 21) / 2.0, lado / 2 - 11)); Tema.escribe(c, t, Vector2.ZERO, Tema.CLARO, Tema.gotica(), 21); c.draw_set_transform(Vector2.ZERO); return
+	c.draw_texture_rect_region(DIBUJO, Rect2(p, Vector2(lado, lado)), Rect2(ICONOS.find(id) * 52, 0, 52, 52))
+	if id == "calendario": var t := str(Tiempo.partes(Tiempo.minuto).day); Tema.escribe(c, t, p + Vector2(lado / 2 - Tema.ancho(t) / 2.0, 9), Color("#3a2f38"), null, 13, false)
 
 static func _cabe(t: String, w: int) -> String:
 	if Tema.ancho(t) <= w: return t
-	while Tema.ancho(t + "…") > w: t = t.left(-1)
+	while t and Tema.ancho(t + "…") > w: t = t.left(-1)
 	return t + "…"
-
-func _draw() -> void:
-	draw_rect(Rect2(-500, -500, 1320, 1180), Color(0.03, 0.02, 0.05, 0.55))
-	for k in 3:                                            # carcasa con esquinas romas
-		draw_rect(CUERPO.grow_individual(-k, 2 - k, -k, 2 - k), Color("#0a0a12") if k < 1 else (Color("#3a3d52") if k == 1 else Color("#14151f")))
-	draw_rect(CRISTAL.grow(1), Color("#05060b")); draw_circle(Vector2(13, 90), 2, Color("#05060b")); draw_circle(Vector2(13, 90), 1, Color("#2a4a8a")); draw_rect(Rect2(305, 80, 2, 20), Color("#2a2c3c"))
-
-func _pantalla() -> void:
-	var z := _z(); var f: Dictionary = gps.datos().ficha; var px: Callable = Plano.fondo(_l, PLANO, gps, centro, z); var dentro := PLANO.grow(4)
-	for s in f.lugares:
-		if z < 1.0 and s[1] not in ["casa", "sitio"]: continue
-		var p: Vector2 = px.call(Vector2(s[2], s[3]) + Vector2(0.5, 0.5))
-		if dentro.has_point(p): Plano.marca(_l, p, Color(Plano.CLASES[s[1]][1]), z >= 2.0 or s[1] == "casa")
-	var ocupado: Array[Rect2] = [Rect2(PLANO.get_center() - Vector2(9, 9), Vector2(18, 18))]; var minimo: float = [600, 200, 60, 0][aumento]
-	for e in f.etiquetas:
-		if e[3] >= minimo: _rotulo(e[2], px.call(Vector2(e[0], e[1])), Color("#dfe5f7"), ocupado, dentro)
-	if z >= 2.0:
-		for s in f.lugares: _rotulo(_cabe(s[0], 120), px.call(Vector2(s[2], s[3])) + Vector2(0, 9), Color(Plano.CLASES[s[1]][1]), ocupado, dentro)
-	var d := gps.destino()
-	if d: Plano.chincheta(_l, px.call(gps.meta()))
-	Plano.flecha(_l, px.call(Vector2(gps.aqui()) + Vector2(0.5, 0.5)), Plano.rumbo())
-	var c := PLANO.get_center().floor()                    # la cruz
-	for q in [Rect2(c.x - 7, c.y, 5, 1), Rect2(c.x + 3, c.y, 5, 1), Rect2(c.x, c.y - 7, 1, 5), Rect2(c.x, c.y + 3, 1, 5)]: _l.draw_rect(Rect2(q.position + Vector2(1, 1), q.size), Color("#0b0d16")); _l.draw_rect(q, Color("#ffffff"))
-	# barra de arriba: hora, red y batería
-	_l.draw_rect(Rect2(0, 0, 284, 13), Color("#0d0f1a")); Tema.escribe(_l, Tiempo.hora_texto(), Vector2(5, -1), Tema.CLARO, null, 13, false); Tema.escribe(_l, Tiempo.fecha_corta(), Vector2(142 - Tema.ancho(Tiempo.fecha_corta()) / 2.0, -1), Tema.GRIS, null, 13, false)
-	for k in 4: _l.draw_rect(Rect2(246 + k * 3, 9 - k * 2, 2, 2 + k * 2), Tema.CLARO if k < 3 else Color("#4a4f66"))
-	_l.draw_rect(Rect2(264, 4, 13, 6), Tema.CLARO, false); _l.draw_rect(Rect2(277, 6, 1, 3), Tema.CLARO); _l.draw_rect(Rect2(265, 5, 8, 4), Color("#8fe06a"))
-	# barra de abajo: qué señala la cruz y qué se puede hacer
-	_l.draw_rect(Rect2(0, 138, 284, 26), Color("#141726")); _l.draw_rect(Rect2(0, 138, 284, 1), Color("#333a58"))
-	var n: String = _sitio[0] if _sitio else gps.datos().sala(Vector2i(centro.floor())); var tr := Tema.ancho("Ir aquí") + Tema.ancho(Ajustes.tecla("actuar")) + 14
-	Tema.escribe(_l, _cabe(n if n else "Sin nombre", 272 - tr), Vector2(6, 138), Color(Plano.CLASES[_sitio[1]][1]) if _sitio else Tema.CLARO)
-	var aqui_es := not d.is_empty() and gps.meta().distance_to(Vector2(_sitio[2], _sitio[3]) if _sitio else centro) < 6.0
-	_ayuda([["actuar", "Quitar" if aqui_es else "Ir aquí"]], 138)
-	if d: Tema.escribe(_l, _cabe("%d m, %s" % [gps.metros(), d[2]], 150), Vector2(6, 150), Color("#49a6ff"))
-	_ayuda([["correr", "Sitios"], ["vista", "Tú"], ["atras", "Cerrar"]] if not d else [["correr", "Sitios"], ["atras", "Cerrar"]], 150)
-
-func _ayuda(l: Array, y: float) -> void:
-	var x := 279.0
-	for k in range(l.size() - 1, -1, -1): x -= Tema.ancho(l[k][1]); Tema.escribe(_l, l[k][1], Vector2(x, y), Tema.HUESO); x -= Tema.ancho(Ajustes.tecla(l[k][0])) + 4; Tema.escribe(_l, Ajustes.tecla(l[k][0]), Vector2(x, y), Tema.SANGRE); x -= 9
-
-func _rotulo(t: String, p: Vector2, col: Color, ocupado: Array[Rect2], dentro: Rect2) -> void:
-	var r := Rect2((p - Vector2(Tema.ancho(t) / 2.0, 7)).floor(), Vector2(Tema.ancho(t), 12))
-	if not dentro.grow(-4).encloses(r): return
-	for o in ocupado: if o.intersects(r): return
-	ocupado.append(r.grow(2)); var b := Color("#0e111d")
-	for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]: Tema.escribe(_l, t, r.position + q, b, null, 13, false)
-	Tema.escribe(_l, t, r.position, col, null, 13, false)

@@ -1,6 +1,7 @@
 extends Node
 ## Capturas de control: godot --path . res://tests/capturas.tscn -- destino [nombres...]
 ## Juega con pulsaciones reales y guarda imágenes.
+var _con_luz := []               # «luz:circuito» entre lo pedido: se enciende antes de cada foto
 var j: Juego
 var destino := "/tmp/cap"
 
@@ -47,6 +48,9 @@ func lee() -> void:
 
 func pon(x: int, y: int, mira: String) -> void:
 	j.jugador.actor.colocar(Vector2i(x, y), mira); await espera(0.25)
+
+func pulsa_letra(c: String) -> void:
+	for p in [true, false]: var e := InputEventKey.new(); e.pressed = p; e.unicode = c.unicode_at(0) if c != "\n" else 0; e.keycode = KEY_ENTER if c == "\n" else KEY_NONE; Input.parse_input_event(e); await espera(0.05)
 
 func hora(f: String, h: String) -> void:
 	Partida.mundo.agenda.clear(); Partida.mundo.minuto = Tiempo.de_fecha(f, h); Avisos.minuto_cambiado.emit(0, Tiempo.minuto); await espera(0.1)
@@ -95,9 +99,11 @@ func _guion(que: PackedStringArray) -> void:
 		Ajustes.valores.color = 1; Ajustes.aplicar()
 	# primera persona: 3d:mapa:x:y:grados:fecha:hora   (0 mira al norte del mapa; 90, a la izquierda)
 	for q in que:
+		if q.begins_with("luz:"): Partida.poner_hecho(q, Tiempo.minuto + 24 if Catalogo.ficha("circuito", q.substr(4)).has("dura") else true); _con_luz.append(q.substr(4))
 		if q.begins_with("3d:"):
 			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[5], z[6].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; var t := Time.get_ticks_msec(); j.ir_a(z[1], "")
-			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); await _ciudad(); j.hud._t_sala = 0; j.hud._t_nota = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
+			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); await _ciudad(); for id in _con_luz: Luces.prende(id)
+			await espera(0.2); j.hud._t_sala = 0; j.hud._t_nota = 0; j.ojos.giro = deg_to_rad(float(z[4])); j.ojos.alza = deg_to_rad(float(OS.get_environment("ALZA"))); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
 		if q.begins_with("gente:"):                       # gente:mapa:x:y:fecha:hora: a los que hay por allí, uno de cada cosa que hacen, visto de cerca
 			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[4], z[5].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; j.ir_a(z[1], ""); await espera(8.0); await _ciudad(); var ya := {}
 			for a in j.vista.vecinos.values():                 # mientras se fotografía, alguno se va
@@ -123,14 +129,6 @@ func _guion(que: PackedStringArray) -> void:
 			await pon(10, 14, "arriba"); j.conversar("piso/tele"); await espera(0.6); var k := 0
 			while j.dialogo.abierto and j.dialogo._esperando: await foto("tele_%d_%d" % [n, k]); k += 1; await pulsa("actuar"); await espera(0.5)
 			await foto("tele_%d_menu" % n); await _callar()
-	if "guasa" in que:                                     # escribir a tres conocidos por el móvil, y que te escriba uno
-		Ajustes.valores.texto = 2; await hora("2027-01-12", "12:10"); var g := Catalogo.todas("persona").keys().filter(Webs._publico); var n := 0
-		for id in g:
-			if n == 3: break
-			if Chats.letra(id) != ["gritos", "suelto", "normal"][n] or not Chats.apuntar(id) or Chats.contesta(id, Tiempo.minuto).estado != "contesta": continue
-			j.conversar("chat/" if n else "chat/" + id, id if n else ""); await espera(0.6)
-			while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
-			await foto("guasa_%d" % n); await pulsa("actuar"); await espera(0.6); await foto("guasa_%d_b" % n); n += 1; await _callar()
 	if "charla" in que:                                    # hablar con quien haya en la calle, lo que se oye al pasar y un mensaje
 		Ajustes.valores.texto = 2; await hora("2027-01-04", "12:10"); j.ir_a("manzana", "portal"); await espera(1.0); var ya := 0
 		for id in j.vista.vecinos.keys():
@@ -216,10 +214,21 @@ func _guion(que: PackedStringArray) -> void:
 		if q.begins_with("3d:"): continue
 		var p := q.split(":"); await hora(p[3], p[4].replace(".", ":")); var t := Time.get_ticks_msec(); j.ir_a(p[0], "inicio"); print(p[0], " se monta en ", Time.get_ticks_msec() - t, " ms")
 		await pon(int(p[1]), int(p[2]), "abajo"); await espera(5.0); print("   cada fotograma cuesta %.2f ms de cálculo, con %d personas" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000, j.vista.vecinos.size()]); await foto("%s_%s_%s_%s" % [p[0], p[1], p[2], p[4]])
-	if "movil" in que:                                 # el plano a tres aumentos, la lista de sitios y el móvil pequeño en la mano
-		await hora("2027-01-08", "18:20"); j.ir_a("manzana", "portal"); await espera(0.6); await pulsa("movil"); await espera(0.3); await foto("movil_2"); await pulsa("acercar"); await foto("movil_3"); await pulsa("alejar"); await pulsa("alejar")
-		await pulsa("correr"); await espera(0.2); await foto("movil_clases"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("movil_lista"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.3); await foto("movil_ruta")
-		await pulsa("alejar"); await foto("movil_todo"); await pulsa("atras"); await espera(0.5); await foto("movil_mano"); await pulsa("vista"); await espera(1.0); await foto("movil_mano_3d"); await pulsa("vista")
+	if "movil" in que or "movil3d" in que:              # el móvil en la mano, app por app: desde arriba o en primera persona
+		Ajustes.valores.vista = int("movil3d" in que); Ajustes.valores.texto = 2; await hora("2027-01-08", "18:20"); j.ir_a("manzana", "portal"); await espera(0.6); Partida.personaje.diario = ["Toñi barre el rellano a las nueve. Siempre.", "Alguien ha llamado tres veces a la puerta y no había nadie."]
+		var g := Catalogo.todas("persona").keys().filter(func(x: String) -> bool: return Webs._publico(x) and Chats.letra(x) == "normal"); for id in g.slice(0, 4): Chats.apuntar(id)
+		Partida.mundo.mensajes = {"ya": Catalogo.todas("mensaje").keys(), "sin": ["comunidad_1", "chat/" + g[1]]}
+		for id in Movil.APPS.map(func(x: Array) -> String: return x[0]):
+			if id == "linterna": continue
+			j.sacar_movil("" if id == "guasa" else id); await espera(0.5)
+			if id == "guasa": await foto("movil_0_inicio"); await pulsa("actuar"); await espera(3.0); await foto("movil_1_mensaje"); await pulsa("atras"); await espera(0.2); await foto("movil_2_lista"); await pulsa("correr"); await foto("movil_3_agenda"); await pulsa("actuar"); await espera(3.0); await foto("movil_4_chat"); await pulsa("actuar"); await espera(2.0); await foto("movil_5_chat")
+			elif id == "navega": await foto("movil_6_navega"); await pulsa("correr"); await espera(0.1); for t in "piso": await pulsa_letra(t)
+			if id == "navega": await foto("movil_7_teclado"); await pulsa_letra("\n"); await foto("movil_8_busca")
+			elif id == "mapas": await foto("movil_9_mapa"); await pulsa("correr"); await espera(0.2); await foto("movil_9_sitios"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("movil_9_sitios_b"); await pulsa("actuar"); await espera(0.3); await foto("movil_9_ruta")
+			elif id == "camara": await pulsa("actuar"); await espera(0.5); await foto("movil_camara")
+			elif id != "guasa": await foto("movil_" + id.replace("w:", "web_"))
+			await pulsa("movil"); await espera(0.5)
+		await foto("movil_z_fuera"); Ajustes.valores.vista = 0
 	if "charla3d" in que:                                # hablar con alguien de la calle en primera persona
 		await hora("2027-01-08", "18:20"); j.ir_a("manzana", "portal"); await espera(0.6)
 		if not j.ojos.activa: await pulsa("vista")

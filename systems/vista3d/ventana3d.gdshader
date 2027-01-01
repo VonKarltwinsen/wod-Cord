@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "pixel.gdshaderinc"
 // Ventanas encendidas. COLOR: r = azar de la ventana; g, b = horario del local (en días) o, en una casa, qué tercio de la habitación es; a = 1 si tiene horario, 0.5 si es un portal.
 uniform sampler2D dibujo : filter_linear_mipmap, repeat_disable;
+uniform sampler2D finas : filter_linear_mipmap, repeat_disable;
 uniform float parte = 0.3;
 uniform float hora = 0.0;
 uniform float noche = 0.0;
@@ -17,7 +18,7 @@ varying flat vec2 cas;
 void vertex() {
 	cara = NORMAL; dato = COLOR;
 	sitio = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	cas = floor(UV * vec2(textureSize(dibujo, 0)) / 16.0) * 16.0;
+	cas = esquina_de(dibujo, finas, UV);
 	float on = 0.0;
 	if (COLOR.a > 0.9) on = (COLOR.g < COLOR.b) ? step(COLOR.g, hora) * step(hora, COLOR.b) : max(step(COLOR.g, hora), step(hora, COLOR.b));
 	else if (COLOR.a > 0.4) on = noche;
@@ -54,7 +55,7 @@ vec3 dentro(vec3 tono, vec3 ojo) {
 }
 void fragment() {
 	if (all(greaterThan(sitio, hueco_a)) && all(lessThan(sitio, hueco_b)) || all(greaterThan(sitio, dentro_a)) && all(lessThan(sitio, dentro_b))) discard;
-	vec4 c = casilla(dibujo, UV, cas);
+	vec4 c = de_hojas(dibujo, finas, UV, cas, UV.x > 1.5);
 	if (c.a < 0.5 || enciende < 0.5) discard;
 	ALPHA = mix(0.3, 1.0, noche);          // de día la luz de dentro casi no se nota
 	float cerca = 1.0 - smoothstep(22.0, 34.0, length(VERTEX));      // de lejos no se distingue nada: luz lisa, que no hierve ni cuesta

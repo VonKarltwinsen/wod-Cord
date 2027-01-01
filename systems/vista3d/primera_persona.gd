@@ -40,6 +40,7 @@ func _ready() -> void:
 	_mat_halo.shader = load("res://systems/vista3d/halo3d.gdshader")
 	_mats["objeto3d"] = _mats.mundo3d.duplicate(); _mats.objeto3d.set_shader_parameter("rejilla", false)
 	_mats.mundo3d.set_shader_parameter("dibujo", load("res://art/casillas.png")); _mats.ventana3d.set_shader_parameter("dibujo", load("res://art/casillas.png"))
+	for k in ["mundo3d", "ventana3d"]: _mats[k].set_shader_parameter("finas", load("res://art/finas.png"))
 	for k in ["objeto3d", "cartel3d"]: _mats[k].set_shader_parameter("dibujo", load("res://art/objetos3d.png"))
 	var capa := CanvasLayer.new(); capa.layer = 2; add_child(capa)
 	_lluvia.set_anchors_preset(Control.PRESET_FULL_RECT); _lluvia.mouse_filter = Control.MOUSE_FILTER_IGNORE; _lluvia.draw.connect(_llueve); capa.add_child(_lluvia)
@@ -85,7 +86,7 @@ func _tira(m: String, c: Vector2i) -> void: if _mundo and not _sitios.is_empty()
 func _vaciar() -> void:
 	for s in _sitios: if s.tarea >= 0: WorkerThreadPool.wait_for_task_completion(s.tarea)
 	if _mundo: _mundo.free(); _mundo = null      # al momento: la gráfica tiene un tope de personas
-	_mio = null; _gente.clear(); _coches.clear(); _mallas_coche.clear(); _tirados.clear(); _sitios.clear()
+	_mio = null; _otro = null; _reflejos.clear(); _gente.clear(); _coches.clear(); _mallas_coche.clear(); _tirados.clear(); _sitios.clear()
 
 func construir() -> void:
 	## Al cambiar de mapa o de vista.
@@ -119,7 +120,13 @@ func _sitio(v: MapaVista, o: Vector3, aire: bool) -> void:
 		var pon := func(malla: Mesh, k: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.mesh = malla; n.material_override = mats[k]; n.position = o; _mundo.add_child(n); return n
 		for k in 2: pon.call(_hechas[id][k], ["mundo3d", "ventana3d"][k])
 		s.cuerpos = pon.call(null, "objeto3d"); s.carteles = pon.call(null, "cartel3d")
-	_sitios.append(s)
+	_sitios.append(s); reflejar()
+
+func reflejar() -> void:
+	## Los espejos y el suelo pulido del sitio donde estás. También al quitarlos o ponerlos en las opciones.
+	for r in _reflejos: r.queue_free()
+	_reflejos.clear(); if _sitios.is_empty() or not Ajustes.valores.reflejos: return
+	for f: Dictionary in _sitios[0].v.datos.ficha.get("reflejos", []): var r := Reflejo3D.de(f); r.position += _sitios[0].o; _mundo.add_child(r); _reflejos.append(r)
 
 func _yo(s: Dictionary) -> Vector2:
 	## Dónde estoy, en casillas de ese mapa.
@@ -210,17 +217,17 @@ func raton(e: InputEvent) -> void:
 	## Lo llama Juego: esta vista vive en su propio lienzo y ahí no llegan el ratón ni las teclas.
 	if activa and juego.lid == null and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:      # el clic también vale para actuar
 		var ac := InputEventAction.new(); ac.action = "actuar"; ac.pressed = e.pressed; Input.parse_input_event(ac); return
-	if not activa or juego.ocupado or not e is InputEventMouseMotion or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless"): return
+	if not activa or (juego.ocupado and not juego.apunta) or not e is InputEventMouseMotion or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless"): return
 	var s: float = 0.0005 * Ajustes.valores.raton
 	giro -= e.screen_relative.x * s; alza = clampf(alza - e.screen_relative.y * s, -1.42, 0.75)
 
 func _process(d: float) -> void:
 	if not activa or _mundo == null or juego.jugador == null: return
 	_t += d; _d = d
-	var quiere := Input.MOUSE_MODE_VISIBLE if juego.ocupado or not get_window().has_focus() else Input.MOUSE_MODE_CAPTURED
+	var quiere := Input.MOUSE_MODE_VISIBLE if (juego.ocupado and not juego.apunta) or not get_window().has_focus() else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode != quiere: Input.mouse_mode = quiere
 	var a := juego.jugador.actor
-	if not juego.ocupado:
+	if not juego.ocupado or juego.apunta:
 		_vel_giro = move_toward(_vel_giro, Input.get_axis("giro_der", "giro_izq") * 0.42 * Ajustes.valores.giro, d * 14.0); giro += _vel_giro * d      # arranca y para con suavidad
 		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.42, 0.75)
 	elif con and is_instance_valid(con):
@@ -242,7 +249,7 @@ func _process(d: float) -> void:
 		var at := Vector2(sin(giro), cos(giro)) * _aparte
 		while at.length() > 0.05 and not juego.vista.datos.pisable(Vector2i((p + at * 1.5).floor())): at *= 0.7
 		camara.position += Vector3(at.x, 0, at.y)
-	_mio_visible(_aparte < 0.02 and _suelo < 0.05)
+	_mio_visible(_aparte < 0.02 and _suelo < 0.05 and juego.movil == null)
 	var k := fmod(_t, 7.0)
 	var luz := 0.7 if (k > 6.1 and k < 6.25) or (k > 6.4 and k < 6.75) else 1.0
 	if luz != _parpadeo:
@@ -259,7 +266,7 @@ func _process(d: float) -> void:
 	_faros.sort_custom(func(q: Vector4, w: Vector4) -> bool: return Vector2(q.x, q.y).distance_squared_to(p) < Vector2(w.x, w.y).distance_squared_to(p))
 	for i in 4: RenderingServer.global_shader_parameter_set("faro%d" % i, _faros[i] if i < _faros.size() else Vector4.ZERO)
 	for lista in [_gente, _coches]: for v in lista.keys(): if not vivos.has(v): lista[v].queue_free(); lista.erase(v)
-	_cuerpo(a, p)
+	_cuerpo(a, p); for r in _reflejos: r.mira(camara)
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
 	if _lluvia.visible: _lluvia.queue_redraw()
 
@@ -324,6 +331,8 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 		var en := (v.sitio() + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 		if not s.has_meta("libre"): s.sigue(v, _d)
 
+var _reflejos: Array[Reflejo3D] = []
+var _otro: Persona3D              # tú, entero, tal como te ven los espejos
 var _punyos := 0.0
 var _sube := 0.26               # cuánto se acercan a los ojos: en guardia, que se vean; al cubrirte, que no tapen al otro
 func _cuerpo(a: Actor, p: Vector2) -> void:
@@ -344,6 +353,15 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 			_mio.rotation.y = giro + PI + clampf(angle_difference(giro, atan2(-q.x, -q.y)), -0.5, 0.5); _mio.apunta = clampf(lerpf(ojo + (ac.alto - ojo) * 0.68 / lejos, ojo + tan(clampf(alza, -1.0, 0.5) - 0.1) * 0.68, 0.6), 0.9, 1.95)      # y cerca de donde miras
 		else: _mio.rotation.y = giro + PI; _mio.position += Vector3(r.x * 0.16, 0.16 if ac.f.pose == "luz" else 0.10, r.y * 0.16) * ac.k() * clampf(1.0 + (alza + 0.45) * 3.0, 0.0, 1.0)
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
+	if _reflejos.is_empty(): return
+	if _otro and not is_same(_otro.viste, a.aspecto): _otro.queue_free(); _otro = null
+	if _otro == null: _otro = Persona3D.de(a.aspecto); _mundo.add_child(_otro); camara.cull_mask = 0xFFFFF & ~Reflejo3D.CAPA
+	_capa(_otro, Reflejo3D.CAPA); _capa(_mio, Reflejo3D.MIA)      # y lo que lleven en la mano
+	_otro.position = Vector3(p.x, a.esfuerzo.alto if a.esfuerzo else 0.0, p.y); _otro.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b)); _otro.sigue(a, _d); _otro.rotation.y = g
+
+func _capa(n: Node, c: int) -> void:
+	if n is VisualInstance3D: n.layers = c
+	for h in n.get_children(): _capa(h, c)
 
 var _tirados := {}                # «mapa:casilla» -> lo que hay en el suelo
 func _tirado(c: Vector2i) -> void:
