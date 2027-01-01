@@ -1,0 +1,20 @@
+[
+{"id": "corriente", "orden": 0, "nombre": "Alguien corriente", "texto": "Nunca se ha pegado con nadie. Le tiemblan las manos, pero no piensa irse.", "criatura": "humano", "voluntad": 5, "arma": "punos", "temple": 2, "genio": 2,
+ "atributos": {"fuerza": 2, "destreza": 2, "resistencia": 2, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 2, "inteligencia": 3, "astucia": 2}, "habilidades": {"pelea": 0, "armas": 0, "atletismo": 1},
+ "aspecto": {"pelo": "corto", "color_pelo": "#3a2a20", "piel": "#edc3a6", "abrigo": "#4a5a6a", "camisa": "#d9d2c6", "pantalon": "#33364a"}},
+{"id": "boxeadora", "orden": 1, "nombre": "Boxeadora", "texto": "Seis tardes por semana en el gimnasio. Rápida, paciente, y sabe cuándo bloquear.", "criatura": "humano", "voluntad": 6, "arma": "punos", "temple": 4, "genio": 3,
+ "atributos": {"fuerza": 3, "destreza": 4, "resistencia": 3, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 3, "inteligencia": 2, "astucia": 3}, "habilidades": {"pelea": 3, "armas": 0, "atletismo": 3},
+ "aspecto": {"pelo": "mono", "color_pelo": "#2a1c1c", "piel": "#d3a58c", "abrigo": "#8a2f3a", "camisa": "#e2dcd2", "pantalon": "#22232e"}},
+{"id": "portero", "orden": 2, "nombre": "Portero de discoteca", "texto": "Ciento diez kilos y ninguna prisa. Aguanta mucho y pega poco, pero cuando pega, se acaba.", "criatura": "humano", "voluntad": 5, "arma": "porra", "temple": 4, "genio": 2,
+ "atributos": {"fuerza": 4, "destreza": 2, "resistencia": 4, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 2, "inteligencia": 2, "astucia": 2}, "habilidades": {"pelea": 2, "armas": 1, "atletismo": 1},
+ "aspecto": {"pelo": "rapado", "color_pelo": "#1c1a20", "piel": "#c9987c", "abrigo": "#1d1e28", "camisa": "#2a2c38", "pantalon": "#1a1b24"}},
+{"id": "navajero", "orden": 3, "nombre": "Navajero", "texto": "Flaco, nervioso y con una navaja en el bolsillo. Si le sale mal, se larga.", "criatura": "humano", "voluntad": 3, "arma": "navaja", "temple": 1, "genio": 5,
+ "atributos": {"fuerza": 2, "destreza": 3, "resistencia": 2, "carisma": 2, "manipulacion": 3, "apariencia": 1, "percepcion": 3, "inteligencia": 2, "astucia": 3}, "habilidades": {"pelea": 1, "armas": 2, "atletismo": 2},
+ "aspecto": {"pelo": "cresta", "color_pelo": "#5a4630", "piel": "#e2b797", "abrigo": "#3d4a3a", "camisa": "#7a7466", "pantalon": "#2f3240"}},
+{"id": "vigilante", "orden": 4, "nombre": "Vigilante nocturno", "texto": "Porra, linterna y muchas noches malas. No busca pelea; las termina.", "criatura": "humano", "voluntad": 6, "arma": "porra", "temple": 3, "genio": 1,
+ "atributos": {"fuerza": 3, "destreza": 3, "resistencia": 3, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 4, "inteligencia": 2, "astucia": 3}, "habilidades": {"pelea": 2, "armas": 2, "atletismo": 1},
+ "aspecto": {"pelo": "corto", "color_pelo": "#77706a", "piel": "#d9ae93", "abrigo": "#2c3f5e", "camisa": "#9fb0c4", "pantalon": "#232a3a"}},
+{"id": "jubilado", "orden": 5, "nombre": "Jubilado con bastón", "texto": "Setenta y cuatro años, treinta de ellos en el puerto. No corras hacia él.", "criatura": "humano", "voluntad": 8, "arma": "baston", "temple": 5, "genio": 2,
+ "atributos": {"fuerza": 2, "destreza": 2, "resistencia": 2, "carisma": 3, "manipulacion": 3, "apariencia": 2, "percepcion": 3, "inteligencia": 3, "astucia": 5}, "habilidades": {"pelea": 3, "armas": 3, "atletismo": 0},
+ "aspecto": {"pelo": "corto", "color_pelo": "#c9c4bc", "piel": "#e6bfa4", "abrigo": "#6a5a48", "camisa": "#cfc4ae", "pantalon": "#4a4238"}}
+]

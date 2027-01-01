@@ -1,0 +1,6 @@
+[
+{"id": "punos", "nombre": "Puños", "danyo": "contundente", "habilidad": "pelea", "base": 3.0, "por_fuerza": 1.6, "por_habilidad": 1.0, "alcance": 1.35, "peso": 1.0},
+{"id": "navaja", "nombre": "Navaja", "danyo": "letal", "habilidad": "armas", "base": 4.5, "por_fuerza": 1.5, "por_habilidad": 1.2, "alcance": 1.5, "peso": 0.95},
+{"id": "porra", "nombre": "Porra", "danyo": "contundente", "habilidad": "armas", "base": 6.0, "por_fuerza": 1.9, "por_habilidad": 1.0, "alcance": 1.75, "peso": 1.15},
+{"id": "baston", "nombre": "Bastón", "danyo": "contundente", "habilidad": "armas", "base": 5.0, "por_fuerza": 1.7, "por_habilidad": 1.0, "alcance": 1.85, "peso": 1.2}
+]
