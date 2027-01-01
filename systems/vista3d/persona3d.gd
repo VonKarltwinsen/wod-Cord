@@ -78,6 +78,7 @@ func sigue(v: Actor, d: float) -> void:
 	var hacia := Vector2(Actor.DIR[v.mira])
 	punyo = v.lucha != null; aparta = punyo and sin_cabeza and v.lucha.estado in ["libre", "bloquea"]
 	if v.lucha: _pelea(v, d); return
+	if v.que.has("con"): hacia = v.frente if v.frente else hacia
 	if v.accion: _gira_a(v, hacia, d); acciona(v.accion, d, v); return
 	if _accion: acciona(null)
 	if v.caido: haz("caida", false); rotation.y = atan2(hacia.x, hacia.y); t = minf(v.t_caida * 30.0, float(_anim.caida[1]) - 1.0); _mezcla = maxf(0.0, _mezcla - d * 8.0) if v.t_caida < 1.0 else 0.0; _pon(); return
@@ -108,6 +109,8 @@ func acciona(a: Gestos.Accion, d := 0.0, v: Actor = null) -> void:
 		if a == null or a.cosa or (_accion and _accion.cosa):
 			var mia: Dictionary = Equipo.nuevo(str(viste.en_mano)) if viste.get("en_mano", "") else {}; lleva({}, a.cosa if a and a.cosa else mia)
 		_accion = a
+	if a and a.encima and a.k() >= 0.99: _brazos(a); return
+	if _encima: _encima = null; lleva({}, a.cosa if a and a.cosa else {})
 	if a == null: piernas = ""; gesto = "quieto"; t = _reposo[1]; bucle = true; _mezcla = 0.0; _pon(); return
 	gesto = a.f.pose; bucle = false; _antes = _reposo[0]; _mezcla = 1.0 - a.k(); var ultima := float(_anim[gesto][1]) - 1.0
 	if gesto in ["alcanza", "manos"]:
@@ -115,11 +118,20 @@ func acciona(a: Gestos.Accion, d := 0.0, v: Actor = null) -> void:
 		while i < 4 and h > ALTURAS[i + 1]: i += 1
 		t = clampf(i + (h - ALTURAS[i]) / (ALTURAS[i + 1] - ALTURAS[i]), 0.0, ultima - 0.001)
 	elif gesto == "boca": t = clampf(ultima * (1.0 if not a.f.has("vaiven") else 0.62 + 0.38 * a.meneo()), 0.0, ultima - 0.001)
+	elif gesto == "hablar": t = fmod(a.t * 30.0, ultima)
 	else: t = 0.0
 	piernas = ""
 	if v and v.moviendo and Tiempo.corre:
 		var r := v._vel.length(); piernas = "correr" if r > 108.0 else "trote" if r > 80.0 else "andar"; t_piernas = v._trecho / talla / float(_anim[piernas][2]) * float(_anim[piernas][1])
 	_pon()
+
+var _encima: Gestos.Accion
+func _brazos(a: Gestos.Accion) -> void:
+	## Sentado, los brazos van a lo suyo y las piernas se quedan como estaban.
+	var u := a.encima; if u != _encima: _encima = u; lleva({}, u.cosa)
+	gesto = u.f.pose; bucle = gesto == "hablar"; _antes = float(_anim[a.f.pose][0]); _mezcla = 1.0 - u.k(); var ultima := float(_anim[gesto][1]) - 1.0
+	t = fmod(u.t * 30.0, ultima) if bucle else clampf(ultima * (1.0 if not u.f.has("vaiven") else 0.62 + 0.38 * u.meneo()), 0.0, ultima - 0.001) if gesto == "boca" else 0.0
+	piernas = a.f.pose; t_piernas = 0.0; _pon()
 
 const GOLPES := {"rapido": ["jab", 6.0], "fuerte": ["cruzado", 13.0], "fuerte_arma": ["gancho", 14.0]}      # gesto y fotograma en el que llega
 func _pelea(v: Actor, d: float) -> void:

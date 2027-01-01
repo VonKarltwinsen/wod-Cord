@@ -82,7 +82,12 @@ func donde(id: String, m: int) -> Dictionary:
 	if not cambio(id, "vivo", true) or cambio(id, "caido"): return {}
 	var ex: Variant = cambio(id, "excepcion")        # un suceso lo saca de su rutina hasta cierta hora
 	if ex and m < int(ex.hasta): return ex.bloque
-	var k := rutina(id, m); return ficha(id).rutina[k] if k >= 0 else {}
+	var k := rutina(id, m); if k < 0: return {}
+	var b: Dictionary = ficha(id).rutina[k]; return {} if se_moja(id, b, m) else b
+
+func se_moja(id: String, b: Dictionary, m: int) -> bool:
+	## Con lluvia, casi nadie sale a sentarse en la plaza o en una terraza: se queda en casa.
+	return b.get("hace", "") in Quehacer.reglas().si_no_llueve and Tiempo.llueve(m) and absi(hash([id, m / 360])) % 100 < 85
 
 func cual(id: String, m: int) -> int:
 	## El número del bloque, o -1 si no está cumpliendo su rutina.

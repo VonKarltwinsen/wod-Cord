@@ -12,6 +12,7 @@ class Accion extends RefCounted:
 	var alto := 1.2                # y a qué altura, en casillas
 	var hacia := ""                # si el cuerpo tiene que quedar mirando a un lado fijo (un sofá, una cama)
 	var desvio := Vector2.ZERO     # lo que se aparta el cuerpo de donde está, para sentarse o tumbarse
+	var encima: Accion             # lo que hacen los brazos mientras el cuerpo sigue sentado: beber, el móvil
 	var cosa := {}                 # lo que lleva en la mano mientras dura
 	var t := 0.0
 	var llega := false
@@ -20,6 +21,9 @@ class Accion extends RefCounted:
 	var _desde := 1.0
 	func _init(q: String) -> void: id = q; f = Catalogo.ficha("gesto", q); cosa = Equipo.nuevo(f.cosa) if f.has("cosa") else {}
 	func avanza(d: float) -> void:
+		if encima:
+			encima.avanza(d)
+			if encima.acaba: encima = null
 		if _vuelve >= 0.0: _vuelve += d; acaba = _vuelve >= float(f.vuelta); return
 		t += d; llega = llega or t >= float(f.ida)
 		if t >= float(f.ida) + float(f.para) and not f.get("mantiene", false): _regresa()
@@ -60,7 +64,7 @@ static func para(o: Dictionary, hacer: Array, propio := "") -> String:
 static func accion(id: String, o := {}, altura := -1.0) -> Accion:
 	## o: el objeto que se usa. Sin objeto, el gesto va hacia delante.
 	if not Catalogo.hay("gesto", id): return null
-	var a := Accion.new(id); var u := uso(o); a.alto = altura if altura >= 0.0 else float(u.get("alto", 1.1))
+	var a := Accion.new(id); var u := uso(o); a.alto = altura if altura >= 0.0 else float(a.f.get("alto", u.get("alto", 1.1)))
 	if o.has("x"):
 		var s: Array = o.get("solido", [1, 1]); a.punto = Vector2(float(o.x) + float(s[0]) / 2.0, float(o.y) + 1.0 - float(s[1]) / 2.0) * 16.0
 	if a.f.pose in ["sentado", "tumbado"]: a.hacia = str(o.get("hacia", u.get("hacia", "")))

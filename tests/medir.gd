@@ -15,7 +15,7 @@ func _guion(_q: PackedStringArray) -> void:
 	if "barrios" in OS.get_cmdline_user_args():             # lo que se dibuja en cada barrio y lo que cuesta pasar de uno a otro: xvfb-run ... -- x barrios
 		Ajustes.valores.vista = 1; await hora("2027-01-08", "20:30"); RenderingServer.render_loop_enabled = true; OS.low_processor_usage_mode_sleep_usec = 1
 		for z: Ciudad.Zona in Ciudad.zonas():
-			if z.mapa == "": continue
+			if z.mapa == "" or (OS.has_environment("ZONAS") and not z.mapa in OS.get_environment("ZONAS").split(",")): continue
 			var s: Array = z.salidas[z.salidas.size() / 2]; j.ir_a(z.mapa, "inicio"); j.ocupado = true; RenderingServer.render_loop_enabled = false
 			for _n in 1500:
 				await get_tree().process_frame; OS.delay_msec(2)

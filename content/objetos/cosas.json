@@ -9,6 +9,7 @@
 {"id": "tarjeta_bus", "nombre": "Tarjeta del bus", "clase": "papel", "icono": "tarjeta", "col": "#4a8a5a", "peso": 0.005, "bulto": 0.002, "tam": 0},
 {"id": "mechero", "nombre": "Mechero", "clase": "cosa", "icono": "mechero", "col": "#c2452d", "peso": 0.02, "bulto": 0.02, "tam": 1, "texto": "De propaganda. Le queda gas para otra semana."},
 {"id": "tabaco", "nombre": "Paquete de tabaco", "clase": "cosa", "icono": "paquete", "col": "#b8b0a0", "peso": 0.03, "bulto": 0.07, "tam": 1},
+{"id": "cigarrillo", "nombre": "Cigarrillo", "clase": "cosa", "icono": "boli", "col": "#e8e0d0", "peso": 0.001, "bulto": 0.002, "tam": 1, "junta": 20},
 {"id": "papel_liar", "nombre": "Papel de liar", "clase": "cosa", "icono": "paquete", "col": "#c9a25a", "peso": 0.01, "bulto": 0.02, "tam": 1},
 {"id": "panuelos", "nombre": "Pañuelos", "clase": "cosa", "icono": "paquete", "col": "#9ab0c0", "peso": 0.02, "bulto": 0.06, "tam": 1, "junta": 3},
 {"id": "chicles", "nombre": "Chicles", "clase": "cosa", "icono": "paquete", "col": "#4a9a7a", "peso": 0.02, "bulto": 0.03, "tam": 1},

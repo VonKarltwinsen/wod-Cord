@@ -2,11 +2,11 @@ class_name Barrio3D
 extends Node3D
 ## Un mapa grande en tres dimensiones, por trozos: lo cercano, con todo su detalle y calculado en segundo plano; el resto, en volúmenes sencillos.
 ## Cada trozo cercano tapa a su versión lejana en cuanto está listo, así que nunca queda un hueco.
-const CERCA := 72.0               # casillas: hasta aquí, con detalle
-const SOLTAR := 104.0
-const VISTA := 360.0              # más allá la bruma lo tapa todo: ni se dibuja ni se calcula
+const CERCA := 120.0               # casillas: hasta aquí, con detalle
+const SOLTAR := 150.0
+const VISTA := 500.0              # más allá la bruma lo tapa todo: ni se dibuja ni se calcula
 const A_LA_VEZ := 3
-const GUARDAR := 110              # trozos que se conservan hechos, por si se vuelve
+const GUARDAR := 230              # trozos que se conservan hechos, por si se vuelve
 ## Lo calculado de un mapa, que se conserva aunque se salga y se vuelva a entrar.
 class Obra:
 	var m: MapaDatos

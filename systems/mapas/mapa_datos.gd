@@ -120,6 +120,10 @@ func pisable(c: Vector2i) -> bool:
 	var o: Dictionary = _solido.get(c, {})
 	return o.is_empty() or (o.has("si") and not Narrativa.cumple(o.si))      # un mueble que ya no está no estorba
 
+func acera(c: Vector2i) -> bool:
+	## ¿Se puede estar ahí parado sin que pasen coches?
+	return pisable(c) and not ficha.leyenda[letra(c)].has("calzada")
+
 func se_ven(a: Vector2i, b: Vector2i) -> bool:
 	## ¿Hay línea recta sin paredes entre dos casillas? Una lámpara colgada en la pared mira hacia la habitación de debajo.
 	for _i in 4: if not es_suelo(a): a.y += 1

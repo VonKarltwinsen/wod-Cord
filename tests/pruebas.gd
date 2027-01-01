@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "gestos", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "quehacer", "gestos", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -171,6 +171,63 @@ func _gestos() -> void:
 		a.hace(g, {}, randf_range(-3.0, 9.0) if g != "pulsar" else 50.0); for _i in randi_range(1, 30): a._gesticula(0.016); p.sigue(a, 0.016)
 		ok(p._pose(8).origin.is_finite() and p._pose(8).origin.length() < 3.0, g + ": la mano sigue en su brazo")
 	p.queue_free(); v.queue_free()
+
+func _quehacer() -> void:
+	## La gente usa lo que tiene alrededor, a paso de persona, sin quitarse el asiento, sin acabar dentro de una pared y sin llegar tarde.
+	var q := Quehacer.reglas(); for t in q.paso: ok(q.paso[t][0] >= 0.38 and q.paso[t][1] < MapaVista.PASO * 2.5, "%s: ni corre ni llega tarde" % t)
+	for h: String in q.al_estar: for k: String in q.al_estar[h]: ok(q.dura.has(k), "%s: «%s» se sabe cuánto dura" % [h, k])
+	for l in [q.en_la_mesa, q.en_el_banco]: for k in l: for g: String in l[k]: ok(Catalogo.hay("gesto", g), "el gesto %s existe" % g)
+	_nueva(); Tiempo.corre = false; var visto := {}; var parados := {}; var andado := [0.0, 0.0]
+	for caso in [["manzana", Vector2i(142, 44), "2027-01-09", "13:30"], ["manzana", Vector2i(60, 82), "2027-01-08", "18:00"], ["norte", Vector2i(500, 450), "2027-01-08", "12:00"]]:
+		Partida.mundo.minuto = Tiempo.de_fecha(caso[2], caso[3]); var v := MapaVista.new(MapaDatos.de(caso[0]), caso[1]); add_child(v); v.set_process(false); Tiempo.corre = true; var malos := 0; var dobles := 0; var saltos := 0; var quietos := 0; var pegados := 0
+		for n in 2400:                                       # cuatro minutos de verdad, a diez imágenes por segundo
+			if n % 25 == 24: Partida.mundo.minuto += 1; v._poner_vecinos(false)
+			if v.trafico: v.trafico._process(0.1)
+			var sentados := {}
+			for a: Actor in v.vecinos.values():
+				var antes := a._pos; a._process(0.1); var l := a._pos.distance_to(antes); andado[0] += l; andado[1] += 0.1 if a.moviendo else 0.0; if l > 16.0 * 0.1 / 0.38 * 1.5: saltos += 1; if saltos < 4: print("    salto de ", l, " ", a.que.get("que", "-"), " ", a._dur, " ", a.andar_en, " ", a.casilla - a.destino, " ", a._ruta.slice(0, 3), a.casilla)
+				malos += int(not v.datos.pisable(a.casilla) and not v.entrada(a.casilla)); visto[a.que.get("que", "-")] = int(visto.get(a.que.get("que", "-"), 0)) + 1
+				if a.accion: visto[a.accion.id] = int(visto.get(a.accion.id, 0)) + 1; if a.accion.encima: visto[a.accion.encima.id] = int(visto.get(a.accion.encima.id, 0)) + 1
+				if not a.moviendo and not a.accion and a.que.get("que", "") in ["mirar", "movil"]: quietos += 1; pegados += int(v.vecinos.values().any(func(b: Actor) -> bool: return b != a and not b.moviendo and not b.que.has("sentado") and b.que.get("que", "") == "mirar" and b.casilla == a.casilla))
+				if a.que.has("sentado"): dobles += int(sentados.has(a.que.asiento)); sentados[a.que.asiento] = a
+				if a.parada > 0.0: parados[a.ficha_id] = true
+		ok(v.vecinos.size() > 5 and malos == 0, "%s: %d personas, %d veces donde no se puede estar" % [caso[0], v.vecinos.size(), malos]); ok(pegados * 20 <= quietos, "%s: nadie encima de nadie (%d de %d)" % [caso[0], pegados, quietos]); ok(dobles == 0, "nadie se sienta encima de otro"); ok(saltos == 0, "%s: %d saltos" % [caso[0], saltos])
+		v.queue_free(); Tiempo.corre = false
+	print("    %s; %d se paran por el camino; %.2f m/s" % [visto, parados.size(), andado[0] / 16.0 * 0.8 / maxf(andado[1], 0.1)])
+	for k in ["sentarse", "charlar", "movil", "sentar", "trago", "movil_andando"]: ok(visto.has(k), "en la calle se ve a alguien: " + k)
+	ok(andado[0] / 16.0 * 0.8 / maxf(andado[1], 0.1) < 2.1, "se anda a paso de persona")
+	var seco := [0, 0]; var moja := [0, 0]; var dia := Tiempo.de_fecha("2027-01-09", "13:30")
+	for k in 12:
+		var m := dia + k * 7 * 1440; var l := seco if not Tiempo.llueve(m) else moja; l[0] += Poblacion.presentes("manzana", m).values().filter(func(b: Dictionary) -> bool: return b.get("hace", "") in q.si_no_llueve).size(); l[1] += 1
+	ok(moja[1] == 0 or seco[1] == 0 or float(moja[0]) / moja[1] < 0.4 * seco[0] / seco[1], "con lluvia las terrazas se vacían: %s en seco, %s lloviendo" % [seco, moja])
+	# lo que puede salir mal: le cambian el puesto sentado, se va el que escucha, le quitan el banco
+	var v := MapaVista.new(MapaDatos.de("manzana"), Vector2i(142, 44)); add_child(v); v.set_process(false); var v_ids := Catalogo.todas("persona").keys().slice(40, 42); for a in v.vecinos.values(): a.queue_free()
+	v.vecinos.clear(); Tiempo.corre = true; var l: Array = v_ids; var g: Array[Actor] = []
+	for k in 2: var a := Actor.new(v, Poblacion.ficha(l[k]).aspecto); a.ficha_id = l[k]; v.orden.add_child(a); v.vecinos[l[k]] = a; a.colocar(Paso.suelo(v.datos, Vector2i(141, 44 + k * 2))); a.puesto = a.casilla; a.ronda = 2; a.bloque = {"hace": "tapear"}; g.append(a)
+	var s := Quehacer._asiento(g[0]); ok(not s.is_empty(), "hay un sitio libre en la terraza"); g[0].que = {"que": "sentarse", "para": g[0].puesto, "queda": 99.0, "cada": 1.0, "extra": ["trago"]}; g[0].que.merge(s); v.asientos[s.asiento] = g[0]
+	ok(Quehacer._asiento(g[1]).get("asiento") != s.asiento, "y ese ya no lo coge otro")
+	for _n in 200: g[0]._process(0.1)
+	ok(g[0].que.has("sentado") and g[0].accion.id == "sentar", "se sienta"); g[0].puesto += Vector2i(0, 3); for _n in 60: g[0]._process(0.1)
+	ok(not g[0].que.has("sentado") or g[0].que.para == g[0].puesto, "le toca ir a otro sitio: se levanta"); Quehacer.suelta(g[0]); Quehacer.suelta(g[1]); g[0].accion = null; g[1].accion = null
+	for a in g: a.que = {"que": "mirar", "para": a.puesto, "queda": 5.0, "cada": 1.0, "extra": []}; a.moviendo = false
+	Quehacer._charla(g[0], g[1], g[0].que); g[0].que.que = "charlar"; g[0].que.queda = 50.0; v.vecinos.erase(l[1]); g[1].queue_free(); for _n in 10: g[0]._process(0.1)
+	ok(g[0].que.get("que", "") != "charlar" or g[0].que.queda < 1.0, "si el otro se va, no se queda hablando a solas")
+	# un coche en marcha nunca deja a nadie enganchado, toque por donde toque
+	var tr := v.trafico; var yo := g[0]; v.vecinos.clear(); v.jugador = yo; var fallos_antes := fallos; var ruta: Array = v.datos.ficha.trafico.rutas[0]
+	for caso in 60:
+		for k in tr._coches: k.n.queue_free()
+		tr._coches.clear(); tr._falta = 1e9; var i := 0; while i < ruta.size() - 2 and Vector2(ruta[i][0], ruta[i][1]).distance_to(Vector2(ruta[i + 1][0], ruta[i + 1][1])) < 24: i += 1
+		var a0 := Vector2(ruta[i][0], ruta[i][1]) * 16; var b0 := Vector2(ruta[i + 1][0], ruta[i + 1][1]) * 16; var m := a0.lerp(b0, 0.5); v.foco = Vector2i(m / 16); tr._pon(ruta, i, m, "coche_util_rojo", 74.0); var k: Dictionary = tr._coches[0]
+		var donde: Vector2 = m + k.dir * randf_range(-45, 60) + k.dir.orthogonal() * randf_range(-22, 22); yo._pos = donde - Vector2(8, -5); yo.position = yo._pos.round(); v.trafico = null; var vale := yo.cabe(yo._pos); v.trafico = tr
+		if not vale: continue                                  # encima de un árbol no se empieza
+		for _n in 40: tr._process(1.0 / 60.0)
+		var libres := 0; 
+		for r: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			var ini := yo._pos; for _n in 30: tr._process(1.0 / 60.0); yo.andar(r, 72.0, 1.0 / 60.0)
+			libres += int(yo._pos.distance_to(ini) > 8.0)
+		ok(libres >= 1, "pegado a un coche, caso %d: se puede salir (%s del coche, mirando a %s; casilla %s, %s)" % [caso, yo.pies() - k.p, k.dir, yo.casilla, v.datos.pisable(yo.casilla)])
+	if fallos == fallos_antes: ok(true, "sesenta roces con coches: siempre se sale")
+	v.queue_free(); Tiempo.corre = false
 
 func _trafico() -> void:
 	## Semáforos: nunca están los dos sentidos en verde, todos llegan a estarlo, y los coches no se quedan parados para siempre.

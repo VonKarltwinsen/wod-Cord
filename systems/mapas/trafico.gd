@@ -66,6 +66,22 @@ func ocupa(c: Vector2i) -> bool:
 	for k in _coches: if _hueco(k).intersects(Rect2(c * 16, Vector2(16, 16))): return true
 	return false
 
+func corta(q: Vector2, antes: Vector2) -> bool:
+	## ¿Un coche impide poner los pies en q? Si ya lo tenías encima, alejarte se puede siempre: nadie se queda enganchado.
+	for k in _coches:
+		var r := _hueco(k).grow_individual(Actor.PIE.x, Actor.PIE.y, Actor.PIE.x, Actor.PIE.y)
+		if r.has_point(q) and (not r.has_point(antes) or q.distance_to(k.p) < antes.distance_to(k.p) - 0.001): return true
+	return false
+
+func _roza(k: Dictionary) -> bool:
+	## El coche te ha alcanzado: si es de lado, te aparta; si te tiene delante o no hay adónde apartarte, falso, y se para.
+	var a := mapa.jugador; if a == null or a.lucha: return true
+	var q := a.pies(); var r := _hueco(k).grow_individual(Actor.PIE.x, Actor.PIE.y, Actor.PIE.x, Actor.PIE.y)
+	if not r.has_point(q): return true
+	var lado := Vector2(0, 1) if k.hor else Vector2(1, 0); var g := 1.0 if (q - k.p).dot(lado) >= 0.0 else -1.0
+	var falta: float = (r.size.y if k.hor else r.size.x) / 2.0 - absf((q - k.p).dot(lado)) + 0.6
+	return (q - k.p).dot(k.dir) < k.largo / 2.0 - 2.0 and a.aparta(lado * g * falta)
+
 func _process(d: float) -> void:
 	if not Tiempo.corre: return
 	var f: Dictionary = mapa.datos.ficha.trafico
@@ -96,7 +112,9 @@ func _process(d: float) -> void:
 			k.p = meta; k.tramo += 1
 			if k.tramo >= k.ruta.size() - 1: k.n.queue_free(); _coches.erase(k); continue
 			_orienta(k)
-		else: k.p += k.dir * paso
+		else:
+			k.p += k.dir * paso
+			if not _roza(k): k.p -= k.dir * paso; k.v = 0.0
 		if _a_desmano(k.p) > mapa.alcance + 10: k.n.queue_free(); _coches.erase(k); continue
 		k.n.position = Vector2(k.p.x, k.p.y + (11 if k.hor else k.largo / 2)).round()
 		k.faro.visible = Tiempo.es_de_noche() or Tiempo.llueve(); k.luz.enabled = k.faro.visible and _a_desmano(k.p) < 40

@@ -2,7 +2,7 @@ class_name PrimeraPersona
 extends Node3D
 ## Vista en primera persona del mismo mundo. El juego sigue ocurriendo en el mapa de siempre; aquí solo se mira de otra forma.
 const OJOS := 1.85
-const LEJOS := 330.0             # a esta distancia la bruma lo tapa todo
+const LEJOS := 460.0             # a esta distancia la bruma lo tapa todo
 var juego: Juego
 var activa := false
 var giro := 0.0                  # hacia dónde se mira, en radianes: 0 es el norte del mapa
@@ -66,7 +66,7 @@ func _exit_tree() -> void:
 func poner(si: bool) -> void:
 	activa = si and juego.vista != null
 	visible = activa; camara.current = activa; juego.hud.primera = activa; juego.pantalla.ver("ojos" if activa else "mundo", juego.mirador != null)
-	if juego.vista: juego.vista.alcance = 84 if activa else 46
+	if juego.vista: juego.vista.alcance = 150 if activa else 46; juego.vista.lejos = 110 if activa else 72
 	if activa:
 		if _entorno.get_parent() == null: add_child(_entorno)
 		construir()

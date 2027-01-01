@@ -1,0 +1,15 @@
+{"id": "quehaceres",
+"si_no_llueve": ["tomar el sol", "echar la tarde", "echar el rato", "tapear", "tomar el aperitivo", "tomar algo", "estar con los colegas", "hacer botellón"],
+"paso": {"normal": [0.44, 0.56], "mayor": [0.54, 0.64], "joven": [0.42, 0.54], "trabajo": [0.40, 0.52]},
+"al_estar": {
+ "normal": {"mirar": 2, "movil": 3, "charlar": 3, "sentarse": 3, "pasear": 1, "fumar": 1},
+ "tomar el sol": {"sentarse": 9, "mirar": 1, "charlar": 2}, "echar la tarde": {"sentarse": 8, "charlar": 3, "mirar": 1}, "echar el rato": {"sentarse": 7, "charlar": 3, "movil": 1, "mirar": 1},
+ "tapear": {"sentarse": 12, "charlar": 2, "fumar": 1}, "tomar el aperitivo": {"sentarse": 12, "charlar": 2, "fumar": 1}, "tomar algo": {"sentarse": 12, "charlar": 2, "fumar": 1},
+ "estar con los colegas": {"charlar": 7, "movil": 3, "sentarse": 3, "fumar": 1, "pasear": 1}, "hacer botellón": {"charlar": 7, "fumar": 2, "sentarse": 2, "pasear": 1}, "salir de noche": {"charlar": 7, "fumar": 2, "movil": 2, "sentarse": 2},
+ "esperar el autobús": {"movil": 5, "mirar": 4, "fumar": 1}, "atender la terraza": {"pasear": 5, "mirar": 3}},
+"tipos": {"mayor": {"movil": 0.1, "sentarse": 1.5, "fumar": 0.5}, "joven": {"movil": 1.6, "sentarse": 0.8}},
+"dura": {"mirar": [3, 9], "movil": [9, 28], "charlar": [18, 60], "sentarse": [50, 200], "pasear": [1, 1], "fumar": [18, 32]},
+"en_la_mesa": {"normal": ["trago", "trago", "hablar", "movil"], "tapear": ["trago", "picar", "hablar", "picar"], "tomar el aperitivo": ["trago", "picar", "hablar"]},
+"en_el_banco": {"normal": ["movil", "hablar"], "mayor": ["hablar"], "joven": ["movil", "movil", "hablar"]},
+"andando": {"normal": 0.03, "joven": 0.07, "mayor": 0.002},
+"parar": {"escaparate": 0.3, "papelera": 0.12}}

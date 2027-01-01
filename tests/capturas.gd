@@ -98,6 +98,17 @@ func _guion(que: PackedStringArray) -> void:
 		if q.begins_with("3d:"):
 			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[5], z[6].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; var t := Time.get_ticks_msec(); j.ir_a(z[1], "")
 			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); await _ciudad(); j.hud._t_sala = 0; j.hud._t_nota = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
+		if q.begins_with("gente:"):                       # gente:mapa:x:y:fecha:hora: a los que hay por allí, uno de cada cosa que hacen, visto de cerca
+			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[4], z[5].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; j.ir_a(z[1], ""); await espera(8.0); await _ciudad(); var ya := {}
+			for a in j.vista.vecinos.values():                 # mientras se fotografía, alguno se va
+				if not is_instance_valid(a): continue
+				var k: String = a.que.get("que", "anda" if a.moviendo else "-") + ("_" + a.accion.id if a.accion else "") + ("_" + a.accion.encima.id if a.accion and a.accion.encima else "")
+				if ya.has(k) or ya.size() > 11: continue
+				for v: Vector2i in [Vector2i(2, 3), Vector2i(-2, 3), Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(2, -3)]:
+					var c: Vector2i = a.casilla + v
+					if not j.vista.datos.pisable(c) or not j.vista.datos.pisable(a.casilla + v / 2): continue
+					j.jugador.actor.colocar(c, "abajo"); j.ojos.giro = atan2(v.x, v.y); await espera(0.3); j.ojos.giro = atan2(c.x - a._pos.x / 16.0, c.y + 1 - a._pos.y / 16.0); await foto("gente_%s_%s" % [z[1], k]); ya[k] = true; break
+			print("vistos: ", ya.keys()); Ajustes.valores.vista = 0
 	if "charla" in que:                                    # hablar con quien haya en la calle, lo que se oye al pasar y un mensaje
 		Ajustes.valores.texto = 2; await hora("2027-01-04", "12:10"); j.ir_a("manzana", "portal"); await espera(1.0); var ya := 0
 		for id in j.vista.vecinos.keys():
