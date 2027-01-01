@@ -240,7 +240,7 @@ func _rodear() -> void:
 func _foto() -> void:
 	if esfuerzo: _s.position = Vector2(0, -roundf(esfuerzo.alto * 16.0))
 	if accion and accion.desvio: _s.position = ((accion.desvio + Vector2(0, 11 if accion.f.pose == "tumbado" else 0)) * accion.k()).round()
-	if _s.texture and is_inside_tree():
+	if _s.texture and is_inside_tree() and not Retratista.i.duerme:
 		var r := Retratista.i.retrata(self, get_process_delta_time())
 		if accion and accion.f.pose == "sentado" and accion.hacia == "arriba": r.size.y -= roundf(19.0 * smoothstep(0.5, 1.0, accion.k()))      # de espaldas, el respaldo tapa de los hombros para abajo
 		_s.region_rect = r
