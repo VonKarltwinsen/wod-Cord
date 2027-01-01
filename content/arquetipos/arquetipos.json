@@ -1,8 +1,8 @@
-[{"id": "cero", "orden": 0, "nombre": "Por escribir", "texto": "Nada decidido. Una persona corriente, de momento.", "voluntad": 5,
+[{"id": "cero", "orden": 0, "nombre": "Por escribir", "texto": "Una persona corriente. Todavía nadie se ha fijado en ti.", "voluntad": 5,
  "atributos": {"fuerza": 2, "destreza": 2, "resistencia": 3, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 3, "inteligencia": 3, "astucia": 3}},
-{"id": "auxiliar", "orden": 1, "nombre": "Auxiliar de clínica", "texto": "Turnos de noche cuidando enfermos. Notas síntomas.", "voluntad": 5,
+{"id": "auxiliar", "orden": 1, "nombre": "Auxiliar de clínica", "texto": "Turnos de noche. Notas el miedo antes que la fiebre.", "voluntad": 5,
  "atributos": {"fuerza": 2, "destreza": 2, "resistencia": 2, "carisma": 3, "manipulacion": 2, "apariencia": 2, "percepcion": 4, "inteligencia": 3, "astucia": 2}},
-{"id": "reparto", "orden": 2, "nombre": "Reparto en moto", "texto": "Conoces cada portal y cada atajo del barrio.", "voluntad": 5,
+{"id": "reparto", "orden": 2, "nombre": "Reparto en moto", "texto": "Conoces cada portal y a cada vecino que abre a oscuras.", "voluntad": 5,
  "atributos": {"fuerza": 2, "destreza": 4, "resistencia": 3, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 2, "inteligencia": 2, "astucia": 3}},
-{"id": "oposicion", "orden": 3, "nombre": "Oposiciones", "texto": "Estudias de madrugada y no duermes. Atas cabos.", "voluntad": 6,
+{"id": "oposicion", "orden": 3, "nombre": "Oposiciones", "texto": "Estudias de madrugada. Ves hilos donde otros ven ruido.", "voluntad": 6,
  "atributos": {"fuerza": 1, "destreza": 2, "resistencia": 3, "carisma": 2, "manipulacion": 2, "apariencia": 2, "percepcion": 3, "inteligencia": 4, "astucia": 3}}]

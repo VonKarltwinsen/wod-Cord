@@ -3,8 +3,9 @@ class_name Charla
 ## elige la pieza que mejor encaja con quién habla, cómo está, la hora, vuestro trato y lo que ha pasado, y que no se haya
 ## oído hace poco. El resultado es una ficha de diálogo normal, así que la caja de texto no sabe que no está escrita de antes.
 ##   pieza: {id, clase, si: [condiciones], t: [variantes], peso?, fijo?}    variante: una frase, una lista de frases seguidas o {t: [frases], op: [{t, r: [respuesta], trato?, rasgo?}]},
-##   donde op es lo que puedes contestarle tú a eso
-const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "p_que_tal", "p_barrio", "p_calar", "p_adios"] + Chats.CLASES
+##   donde op es lo que puedes contestarle tú a eso; con «de_noche», otra variante: de noche, la misma persona cuenta lo que de día se calla
+const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "p_que_tal", "p_barrio", "p_calar", "p_adios", "muerte_golpes", "muerte_navaja", "muerte_sangre", "muerte_hambre", "muerte_sueno", "muerte_caida", "muerte_otra"] + Chats.CLASES
+const MUERTES := ["golpes", "navaja", "sangre", "hambre", "sueno", "caida", "otra"]      # clases «muerte_…»: lo último que se lee
 const TEMAS := ["que_tal", "barrio", "oficio", "calar"]      # cada uno, con su pregunta: la de la pieza (`p`) o una de la clase «p_…»
 const RECIENTE := 260            # piezas que se recuerdan para no repetirlas
 const CABEN := 7                 # opciones que caben en pantalla
@@ -62,6 +63,12 @@ static func anotar(id: String) -> void:
 		for k in g: if vieja == "" or int(g[k][1]) < int(g[vieja][1]): vieja = k
 		g.erase(vieja)
 
+static func muerte(causa := "otra") -> String:
+	## Texto para `Juego.morir`, según de qué, la hora y el tiempo que hace.
+	return " ".join(elegir("muerte_" + (causa if causa in MUERTES else "otra"), Partida.personaje.id))
+
+static func _ahora(v: Variant) -> Variant: return v.de_noche if v is Dictionary and v.has("de_noche") and Tiempo.es_de_noche() else v
+
 static func _peso(p: Dictionary) -> int: return p.get("si", []).size() * 2 + int(p.get("peso", 0))
 
 static func elegir(clase: String, id: String) -> Array:
@@ -72,9 +79,9 @@ static func elegir(clase: String, id: String) -> Array:
 		if not Narrativa.cumple(p.get("si", [])): continue
 		var peso := _peso(p)
 		for k in ([absi(hash([p.id, id])) % p.t.size()] if p.get("fijo", false) else range(p.t.size())):      # «fijo»: dato de su vida, siempre el mismo
-			var c := hash([p.id, k]); var sitio := dicho.rfind(c)
-			if sitio < 0: nuevas.append([peso, c, p.t[k], p]); tope = maxi(tope, peso)
-			else: viejas.append([sitio, c, p.t[k], p]); grave = maxi(grave, peso)
+			var v: Variant = _ahora(p.t[k]); var c := hash([p.id, k] if is_same(v, p.t[k]) else [p.id, k, "noche"]); var sitio := dicho.rfind(c)
+			if sitio < 0: nuevas.append([peso, c, v, p]); tope = maxi(tope, peso)
+			else: viejas.append([sitio, c, v, p]); grave = maxi(grave, peso)
 	Narrativa.otro = antes
 	if clase == "saludo" and grave >= tope + 6:            # a quien le hiciste algo serio no se le pasa por haberlo dicho ya
 		nuevas = []; viejas = viejas.filter(func(x: Array) -> bool: return _peso(x[3]) >= grave - 2)
@@ -93,9 +100,9 @@ static func elegir(clase: String, id: String) -> Array:
 		viejas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); e = viejas[0]      # todo dicho: lo que hace más que no se oye
 	dicho.erase(e[1]); dicho.append(e[1])
 	if dicho.size() > RECIENTE: dicho.pop_front()
-	_pieza = e[3]; var v: Variant = e[2]
-	if v is Dictionary: _replicas = v.get("op", []); v = v.t
-	return _nombres(v if v is Array else [v], id)
+	_pieza = e[3]; var dice: Variant = e[2]
+	if dice is Dictionary: _replicas = dice.get("op", []); dice = dice.t
+	return _nombres(dice if dice is Array else [dice], id)
 
 static func montar(id: String) -> Dictionary:
 	var h := Hebras.toca(id)

@@ -70,16 +70,15 @@ func ordenes(f: Dictionary) -> Dictionary:
 	elif mio and k.has("uso") and not f.get("mano", false): r.movil = ["A la mano", a_mano.bind(f)]
 	return r
 
-func explica(f: Dictionary) -> String:
+func explica(f: Dictionary) -> String: return Equipo.clase(f.c).get("texto", "") if f.has("c") else ""
+
+func estado(f: Dictionary) -> String:
+	## Lo llena que va una cosa con bolsillos, o dónde la llevas.
 	if not f.has("c"): return ""
-	var k := Equipo.clase(f.c); var t: String = k.get("texto", "")
-	var g: Array = f.c.get("g", [])
-	if g.size():
-		var l := []
-		for i in g.size(): l.append("%s %d%%" % [str(k.guarda[i].nombre).to_lower(), roundi(100.0 * Equipo.ocupado(g[i]) / float(k.guarda[i].cabe))])
-		t = (t + " " if t else "") + "Lleno: " + ", ".join(l) + "."
-	elif f.has("s") and f.s.nombre and f.de == "yo" and not f.s.manos: t = (t + " " if t else "") + "Está en: " + str(f.s.nombre).to_lower() + "."
-	return t
+	var k := Equipo.clase(f.c); var g: Array = f.c.get("g", []); var l := []
+	for i in g.size(): l.append("%s %d%%" % [str(k.guarda[i].nombre).to_lower(), roundi(100.0 * Equipo.ocupado(g[i]) / float(k.guarda[i].cabe))])
+	if l: return "Lleno: " + ", ".join(l)
+	return "Está en: " + str(f.s.nombre).to_lower() if f.has("s") and f.s.nombre and f.de == "yo" and not f.s.manos else ""
 
 static func kilos(n: float) -> String: return ("%.1f kg" % n).replace(".", ",") if n >= 1.0 else "%d g" % roundi(n * 1000.0)
 

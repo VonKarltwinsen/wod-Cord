@@ -23,13 +23,13 @@ func _draw() -> void:
 		var todo: PackedStringArray = []
 		for n in p.diario: 
 			var l := Tema.lineas(n, 152); l[0] = "• " + l[0]; todo.append_array(l)
-		if todo.is_empty(): todo.append("Todavía en blanco.")
+		if todo.is_empty(): todo = Tema.lineas("En blanco. Todavía no ha pasado nada que quieras apuntar.", 152)
 		for l in todo.slice(maxi(todo.size() - 9, 0)): Tema.escribe(self, l, Vector2(138, y)); y += 13
 		return
 	if conocidos:
 		Tema.escribe(self, "Conocidos", Vector2(138, 11), Tema.SANGRE, Tema.gotica(), 21); y = 38
 		var ids: Array = Poblacion.conocidos(p.id)
-		if ids.is_empty(): Tema.escribe(self, "Aún no has hablado con nadie.", Vector2(138, y))
+		if ids.is_empty(): Tema.escribe(self, "Nadie sabe todavía quién eres.", Vector2(138, y))
 		for id in ids.slice(0, 4):
 			Tema.escribe(self, Poblacion.ficha(id).nombre, Vector2(160, y), Tema.ORO)
 			Tema.escribe(self, Poblacion.trato(Poblacion.relacion(id, p.id, "confianza")), Vector2(160, y + 13)); y += 32

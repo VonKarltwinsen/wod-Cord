@@ -112,6 +112,8 @@ func _draw() -> void:
 	if f:
 		var tx: String = aviso if aviso and _cae < 3.5 else t.explica(f); var col := Tema.ORO if aviso and _cae < 3.5 else Tema.GRIS
 		var n := Equipo.nombre(f.c); Tema.escribe(self, n, Vector2(12, 139), Tema.CLARO); var w := Trasiego.kilos(Equipo.peso(f.c)); Tema.escribe(self, w, Vector2(308 - Tema.ancho(w), 139), Tema.GRIS)
+		var est := t.estado(f); var xe := 22.0 + Tema.ancho(n)
+		if est: Tema.escribe(self, Movil._cabe(est, 298 - Tema.ancho(w) - xe), Vector2(xe, 139), Tema.GRIS)
 		if not tx.is_empty(): Tema.escribe(self, Movil._cabe(tx, 296), Vector2(12, 151), col)
 		var o := t.ordenes(f)
 		for b in ["actuar", "correr", "movil"]:

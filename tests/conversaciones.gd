@@ -3,7 +3,7 @@ extends "res://tests/pruebas.gd"
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_charla"
-	for p in ["charlas", "rumores", "hebras", "mensajes", "webs", "chats"]:
+	for p in ["charlas", "rumores", "hebras", "mensajes", "webs", "chats", "tono"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... conversaciones.tscn -- webs
 		var t := Time.get_ticks_msec(); var antes := fallos
 		call("_" + p); print("%-11s %s  (%d ms)" % [p, "bien" if fallos == antes else "MAL", Time.get_ticks_msec() - t])
@@ -34,7 +34,9 @@ func _charlas() -> void:
 			if c.has("barrio"): for x in c.barrio: ok(Ciudad.zonas().any(func(z: Ciudad.Zona) -> bool: return z.id == x), id + ": no existe el barrio " + x)
 			if c.has("cerca"): ok(Catalogo.hay("hebra", c.cerca), id + ": no existe la historia " + c.cerca)
 			if c.has("hebra"): for x in c.hebra.slice(1): ok(_estados(c.hebra[0]).has(x), id + ": punto «%s»" % x)
-		for v in p.t:
+		var todas: Array = p.t.duplicate()
+		for v in p.t: if v is Dictionary and v.has("de_noche"): todas.append(v.de_noche); ok(not p.clase.begins_with("p_") and str(v.t) + str(v.op) != str(v.de_noche.t if v.de_noche is Dictionary else v.de_noche) + str(v.de_noche.get("op", []) if v.de_noche is Dictionary else []), id + ": de noche cuenta lo mismo")
+		for v in todas:
 			total += 1; ok(not vistos.has(str(v)), id + ": frase repetida " + str(v)); vistos[str(v)] = true
 			var l: Array = v if v is Array else (v.t if v is Dictionary else [v])
 			if v is Dictionary:
@@ -280,3 +282,30 @@ func _rumores() -> void:
 		if c and c.f == "propio": ok(s.find("a " + Hebras.nombre(id) + " ") < 0, id + " habla de sí en tercera persona: " + s)
 		if c and ejemplos.size() < 6 and (Hebras.nombre(c.a) in s or Hebras.nombre(c.quien) in s): ejemplos.append("      %s (%s): %s" % [Hebras.nombre(id), Voces.conducta(id), s])
 	print("   a los diez días, %d de %d tienen algo que contar de otro. Por ejemplo:\n%s" % [hay, n, "\n".join(ejemplos)]); ok(ejemplos.size() > 3, "los cotilleos de verdad no salen")
+
+func _tono() -> void:
+	## Ambiente: de día, normalidad; de noche, otra cosa. Nada sin texto, nada cortado y nada que recuerde que esto es un juego a medias.
+	_nueva(5); var M := Narrativa.CONDICIONES
+	for id in Catalogo.todas("objeto"):
+		var t: String = Catalogo.ficha("objeto", id).get("texto", ""); ok(t != "", id + ": sin texto"); ok(Tema.ancho(t) <= 296, id + ": no cabe en el inventario: " + t); _callado(t, id)
+	for id in Catalogo.todas("arquetipo"): ok(Tema.ancho(Catalogo.ficha("arquetipo", id).texto) <= 292, id + ": no cabe en la creación")
+	for id in Catalogo.todas("dialogo"):
+		for n in Catalogo.ficha("dialogo", id).inicio: _verbos(n.get("si", []), M, id)
+		for f in _frases(Catalogo.ficha("dialogo", id)):
+			for x in ["próximas versiones", "más adelante", "aún no se puede", "todavía no se puede"]: ok(not x in f.to_lower(), id + ": habla del juego, no del mundo: " + f)
+	for causa in Charla.MUERTES + ["una que no existe"]:
+		for h in ["12:00", "02:00"]:
+			Partida.mundo.minuto = Tiempo.de_fecha("2027-01-12", h); ok(Charla.muerte(causa) != "", causa + ": muerte sin texto")
+	# la misma persona y la misma página, a las doce de la mañana y a la una de la madrugada
+	var quien := ""; var distinto := 0
+	for id in Catalogo.todas("persona"):
+		if not str(Poblacion.ficha(id).dialogo).begins_with("vecino/") or id == "nadie" or Hebras.de(id): continue
+		quien = id; var l := []
+		for h in ["12:00", "23:00"]: Partida.mundo.minuto = Tiempo.de_fecha("2027-02-10", h); Partida.mundo.erase("charla"); l.append(str(Charla.elegir("oficio", quien)) + str(Charla._replicas))
+		if l[0] != l[1]: distinto += 1
+	ok(distinto > 10, "casi nadie cuenta otra cosa de noche: %d" % distinto)
+	for s in ["banco", "cita", "foro", "persiana", "que", "corrala"]:
+		var l := []
+		for h in ["12:00", "23:00"]: Partida.mundo.minuto = Tiempo.de_fecha("2027-02-10", h); l.append(str(Webs.ver(s + "/inicio").cuerpo))
+		ok(l[0] != l[1], s + ": de noche es igual que de día")
+	Partida.mundo.minuto = Tiempo.de_fecha("2027-02-10", "12:00"); ok(not "banco/noche" in str(Webs.ver("banco/inicio")), "la banca nocturna abre de día")
