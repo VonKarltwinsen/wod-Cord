@@ -20,6 +20,8 @@
 - **Primera persona** (carlos, 1-1-2027): es otra forma de mirar el mismo mundo, no otro juego. El 3D se levanta solo desde las fichas de los mapas; un mapa nuevo no exige nada más.
 - **Música según la criatura** (carlos, 1-1-2027): humano, melancólica sin ser alegre ni muy oscura; vampiro, oscura y nocturna en el tono de Bloodlines. Carlos dará la definitiva: se cambia el archivo y ya está.
 - **Diálogos y Mascarada**: cada ficha que nombre lo sobrenatural declarará qué conocimiento exige, y una prueba buscará esas palabras en las que no lo hagan (con la 0.3.0).
+- **Charlas montadas con frases enteras** (carlos, 1-1-2027: «un cierto componente de proceduralidad»): se elige qué se dice según quién habla y qué ha pasado, pero cada frase está escrita a mano. Las escenas importantes se escriben enteras.
+- **Las opciones que abre tu ficha se ven con el rasgo delante y sin números.** El personaje no tiene sexo en los textos hasta que se pueda elegir.
 - **Un solo mapa continuo para el barrio** (0.4.0), cargado por trozos, en vez de zonas con fundido: la casilla (0,0) no se mueve, así que las partidas y las rutinas siguen valiendo.
 - **El mapa del juego vive en el móvil del personaje**, como un GPS (carlos, 1-1-2027). No muestra a la gente: un móvil no la ve.
 - **La gente prefiere la acera**: cruzar cuesta. Los vecinos de un portal comparten tiendas y bancos cercanos, para que se crucen.

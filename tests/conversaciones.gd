@@ -32,11 +32,17 @@ func _charlas() -> void:
 			if c.has("hebra"): for x in c.hebra.slice(1): ok(_estados(c.hebra[0]).has(x), id + ": punto «%s»" % x)
 		for v in p.t:
 			total += 1; ok(not vistos.has(str(v)), id + ": frase repetida " + str(v)); vistos[str(v)] = true
-			for f: String in (v if v is Array else [v]):
+			var l: Array = v if v is Array else (v.t if v is Dictionary else [v])
+			if v is Dictionary:
+				ok(v.op.size() in [1, 2, 3], id + ": de una a tres réplicas")
+				for r in v.op:
+					l = l + r.r + [r.t]; ok(r.keys().all(func(k: String) -> bool: return k in ["t", "r", "trato", "rasgo"]) and r.r is Array and r.r.size() > 0, id + ": réplica mal hecha"); ok(Tema.ancho(Dialogo.titulo(r)) < 280, id + ": réplica larga " + r.t)
+			for f: String in l:
 				var con := str(p.get("si", []))      # un nombre solo se usa si la pieza exige que exista
 				if "{quien}" in f or "{a}" in f: ok('"rumor"' in con, id + ": nombra a alguien sin rumor")
 				if "{pareja}" in f: ok('"pareja": true' in con, id + ": nombra a la pareja sin tenerla")
 				_texto(f.replace("{quien}", "").replace("{a}", "").replace("{pareja}", ""), id); _callado(f, id)
+	for c in ["p_que_tal", "p_barrio", "p_calar", "p_adios", "corta"]: ok(Charla.piezas(c).any(func(p: Dictionary) -> bool: return p.get("si", []).is_empty()), c + ": falta una que valga para cualquiera")
 	for id in Catalogo.todas("dialogo"): for f in _frases(Catalogo.ficha("dialogo", id)): _callado(f, id)
 	print("   %d frases sueltas de calle" % total)
 	# la charla montada con cada persona de la ciudad, a horas y en épocas distintas, es siempre una ficha correcta
@@ -58,7 +64,7 @@ func _charlas() -> void:
 		Partida.mundo.minuto += 1440; var f := Charla.montar(quien); var s := str(f.nodos.hola.t) if f.nodos.has("hola") else ""
 		if ultimo.has(s) and d - ultimo[s] < 6: seguidas += 1
 		ultimo[s] = d; Charla.anotar(quien)
-		if f.nodos.has("oficio"): for v in Catalogo.ficha("charla", "oficio/" + Voces.tipo(quien)).t: if str([v]) == str(f.nodos.oficio.t): oficios[v] = true
+		if f.nodos.has("oficio"): for v in Catalogo.ficha("charla", "oficio/" + Voces.tipo(quien)).t: if str(v.t if v is Dictionary else [v]) == str(f.nodos.oficio.t): oficios[str(v)] = true
 	ok(seguidas == 0, "%s repite saludo en menos de seis días (%d veces)" % [quien, seguidas]); ok(oficios.size() <= 1, quien + " cambia de oficio: " + str(oficios.keys()))
 	for id in ids: Charla.anotar(id); Charla.elegir("oida", id); Charla.elegir("saludo", id)
 	var l: Dictionary = Partida.mundo.charla
@@ -72,6 +78,7 @@ func _ficha_montada(f: Dictionary, id: String) -> void:
 	ok(not f.is_empty(), id + ": no dice nada"); if f.is_empty(): return
 	for n in f.nodos:
 		var q: Dictionary = f.nodos[n]; ok(q.get("t", []).size() > 0 or q.has("segun") or q.has("prueba") or q.has("op"), "%s: «%s» se queda en blanco a las %s" % [id, n, Tiempo.hora_texto()])
+		if f.has("paciencia"): ok(q.get("op", []).size() <= Charla.CABEN and (q.get("op", []).is_empty() or q.op[-1].ir == "adios"), id + ": opciones que no caben, o sin forma de irse")
 		for o in q.get("op", []):
 			ok(o.has("va") or not o.has("ir") or f.nodos.has(o.ir), id + ": opción sin destino " + o.t); ok(Tema.ancho(Dialogo.titulo(o)) < 280, id + ": opción larga " + o.t)
 		if q.has("ir"): ok(f.nodos.has(q.ir), id + ": camino roto")

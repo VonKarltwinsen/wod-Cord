@@ -4,6 +4,11 @@ extends Node
 var j: Juego
 var destino := "/tmp/cap"
 
+func _callar() -> void:
+	for _k in 80:
+		if not j.ocupado: return
+		await pulsa("arriba"); await pulsa("actuar"); await espera(0.1)
+
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); RenderingServer.render_loop_enabled = false      # solo se dibuja al fotografiar; exige --fixed-fps 60
 	if a.size() > 0: destino = a[0]
@@ -68,6 +73,30 @@ func _guion(que: PackedStringArray) -> void:
 		if q.begins_with("3d:"):
 			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[5], z[6].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; var t := Time.get_ticks_msec(); j.ir_a(z[1], "")
 			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); await _ciudad(); j.hud._t_sala = 0; j.hud._t_nota = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
+	if "charla" in que:                                    # hablar con quien haya en la calle, lo que se oye al pasar y un mensaje
+		Ajustes.valores.texto = 2; await hora("2027-01-04", "12:10"); j.ir_a("manzana", "portal"); await espera(1.0); var ya := 0
+		for id in j.vista.vecinos.keys():
+			if ya == 3 or not is_instance_valid(j.vista.vecinos.get(id)): continue
+			var v: Actor = j.vista.vecinos[id]; await pon(v.casilla.x + 1, v.casilla.y, "izquierda"); j.conversar(v.habla, id); await espera(0.6)
+			while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
+			await foto("charla_%d" % ya); await pulsa("actuar"); await espera(0.6); await foto("charla_%d_b" % ya); ya += 1
+			for _k in 60:
+				if not j.ocupado: break
+				await pulsa("arriba"); await pulsa("actuar"); await espera(0.1)
+		j.ocupado = false; var o: Oidas = j.hud.get_parent().get_children().filter(func(q: Node) -> bool: return q is Oidas)[0]; o._falta = 0.0; await espera(0.3)
+		if o._cola.is_empty() and j.vista.vecinos: o._empieza(j.vista.vecinos.values()[0], Charla.elegir("al_pasar", j.vista.vecinos.keys()[0]))
+		await espera(0.1); await foto("oida")
+		Partida.mundo.mensajes = {"ya": ["comunidad_1"], "sin": ["comunidad_1"]}      # un mensaje del móvil
+		j.sacar_movil(); await espera(1.5); await foto("mensaje"); await _callar()
+		j.conversar("hebra/lazaro/veinte", Partida.mundo.hebras.lazaro.p if Hebras._todas().has("lazaro") else ""); await espera(1.5); await foto("historia"); await _callar()
+		var una := ""; var f := {}; var tema := ""            # contestar a algo que te cuentan
+		for id in Catalogo.todas("persona"):
+			if tema != "" or not str(Poblacion.ficha(id).dialogo).begins_with("vecino/"): continue
+			una = id; f = Charla.montar(id)
+			for c in Charla.TEMAS: if f.nodos.has(c + "_0"): tema = c
+		f["inicio"] = [{"ir": tema}]; f["id"] = "charla/muestra"; Catalogo.fichas.dialogo["charla/muestra"] = f; j.conversar("charla/muestra", una); await espera(0.6)
+		while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
+		await foto("replica"); await _callar(); Catalogo.fichas.dialogo.erase("charla/muestra")
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:x:y:ancho:alto:fecha:hora   un trozo grande del mapa en una imagen, en casillas

@@ -1,0 +1,13 @@
+[
+{"id": "p/que_tal", "clase": "p_que_tal", "t": ["¿Qué tal?", "¿Cómo lo llevas?", "¿Todo bien?", "¿Cómo va el día?"]},
+{"id": "p/que_tal_usted", "clase": "p_que_tal", "si": [{"tipo": ["mayor"]}], "t": ["¿Cómo está usted?", "¿Cómo se encuentra hoy?", "¿Qué tal esos huesos?"], "peso": 2},
+{"id": "p/que_tal_amigo", "clase": "p_que_tal", "si": [{"tipo": ["joven", "trabajo", "recados", "noche", "camarero"]}, {"trato": [10, 100]}], "t": ["¿Cómo estás, de verdad?", "Venga, ¿qué te pasa?", "Cuéntame"], "peso": 2},
+{"id": "p/que_tal_amigo_usted", "clase": "p_que_tal", "si": [{"tipo": ["mayor"]}, {"trato": [10, 100]}], "t": ["¿Cómo anda usted, de verdad?", "¿Ha comido hoy?"], "peso": 2},
+{"id": "p/barrio", "clase": "p_barrio", "t": ["¿Se cuenta algo por el barrio?", "¿Qué se dice por ahí?", "¿Alguna novedad?", "¿Ha pasado algo estos días?"]},
+{"id": "p/barrio_amigo", "clase": "p_barrio", "si": [{"trato": [10, 100]}], "t": ["Venga, ¿de qué se habla?", "Ponme al día"]},
+{"id": "p/barrio_noche", "clase": "p_barrio", "si": [{"noche": true}], "t": ["¿Está tranquila la noche?"]},
+{"id": "p/calar", "clase": "p_calar", "t": ["Fijarte bien", "Dejar que hable y observar", "Fijarte en lo que no dice"]},
+{"id": "p/adios", "clase": "p_adios", "t": ["Dejarlo ahí", "Me voy, que llevo prisa", "Nada más"]},
+{"id": "p/adios_amigo", "clase": "p_adios", "si": [{"trato": [10, 100]}], "t": ["Hasta luego", "Cuídate mucho", "Nos vemos por aquí"]},
+{"id": "p/adios_noche", "clase": "p_adios", "si": [{"noche": true}], "t": ["Buenas noches", "Me subo ya"]}
+]

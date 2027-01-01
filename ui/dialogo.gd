@@ -39,7 +39,8 @@ func hablar(id: String, con := "") -> void:
 		for o in nodo.get("op", []):
 			if gastadas.has(o.get("clave", "")) or (o.has("rasgo") and not Narrativa.cumple([{"rasgo": o.rasgo}])): continue
 			if Narrativa.cumple(o.get("si", [])): ops.append(o)
-		if f.has("paciencia") and gastadas.size() >= int(f.paciencia): ops = []      # no da más de sí: se despide
+		if f.has("paciencia") and gastadas.keys().filter(func(c: String) -> bool: return not c.begins_with("r_")).size() >= int(f.paciencia):      # no da más de sí: como mucho te deja contestar
+			ops = ops.filter(func(o: Dictionary) -> bool: return o.has("replica") or not o.has("clave")) if ops.any(func(o: Dictionary) -> bool: return o.has("replica")) else []
 		var t: Array = nodo.get("t", [])
 		for k in t.size():
 			var x := Narrativa.texto(t[k]); var habla: String = nodo.get("quien", f.get("quien", ""))

@@ -2,12 +2,16 @@ class_name Charla
 ## Monta la charla del día a día con piezas escritas a mano (content/charlas). Nunca se rellenan huecos en una frase: se
 ## elige la pieza que mejor encaja con quién habla, cómo está, la hora, vuestro trato y lo que ha pasado, y que no se haya
 ## oído hace poco. El resultado es una ficha de diálogo normal, así que la caja de texto no sabe que no está escrita de antes.
-##   pieza: {id, clase, si: [condiciones], t: [variantes], peso?, fijo?}    variante: una frase o una lista de frases seguidas
-const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar"]
-const PREGUNTAS := ["que_tal", "barrio", "oficio"]
-const RECIENTE := 160            # piezas que se recuerdan para no repetirlas
+##   pieza: {id, clase, si: [condiciones], t: [variantes], peso?, fijo?}    variante: una frase, una lista de frases seguidas o {t: [frases], op: [{t, r: [respuesta], trato?, rasgo?}]},
+##   donde op es lo que puedes contestarle tú a eso
+const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "p_que_tal", "p_barrio", "p_calar", "p_adios"]
+const TEMAS := ["que_tal", "barrio", "oficio", "calar"]      # cada uno, con su pregunta: la de la pieza (`p`) o una de la clase «p_…»
+const RECIENTE := 260            # piezas que se recuerdan para no repetirlas
+const CABEN := 7                 # opciones que caben en pantalla
 const GENTE := 300               # personas con las que se recuerda haber hablado; se olvida la más antigua
 static var _por_clase := {}
+static var _pieza := {}          # la última elegida
+static var _replicas := []        # y las réplicas de su variante
 static var memoria := Callable() # solo para las pruebas: sustituye a lo que recuerda Vida
 
 static func piezas(clase: String) -> Array:
@@ -17,9 +21,7 @@ static func piezas(clase: String) -> Array:
 
 static func recuerdo(id: String) -> Dictionary:
 	## Lo peor que recuerda de ti: {h: qué hiciste, f: "propio" (se lo hiciste), "vio" u "oyo"}, o vacío.
-	if memoria.is_valid(): return memoria.call(id)
-	var t := Vida.c.t; var i := Vida.n(id); var j := Vida.n(Partida.personaje.id); var s := -1 if i < 0 or j < 0 else t.peor(i, j, Tiempo.minuto)
-	return {} if s < 0 else {"h": t.hechos[t.r_hecho[s]], "f": _fuente(t, i, s)}
+	return memoria.call(id) if memoria.is_valid() else Vida.de_que_hablar(id)
 
 static func _fuente(t: Trato, i: int, s: int) -> String:
 	return "propio" if t.r_a[s] == i else ("vio" if t.r_fuente[s] == Trato.VIO or t.r_fuente[s] == i else "oyo")
@@ -69,9 +71,10 @@ static func elegir(clase: String, id: String) -> Array:
 		var peso: int = p.get("si", []).size() * 2 + int(p.get("peso", 0))
 		for k in ([absi(hash([p.id, id])) % p.t.size()] if p.get("fijo", false) else range(p.t.size())):      # «fijo»: dato de su vida, siempre el mismo
 			var c := hash([p.id, k]); var sitio := dicho.rfind(c)
-			if sitio < 0: nuevas.append([peso, c, p.t[k]]); tope = maxi(tope, peso)
-			else: viejas.append([sitio, c, p.t[k]])
+			if sitio < 0: nuevas.append([peso, c, p.t[k], p]); tope = maxi(tope, peso)
+			else: viejas.append([sitio, c, p.t[k], p])
 	Narrativa.otro = antes
+	_pieza = {}; _replicas = []
 	if nuevas.is_empty() and viejas.is_empty(): return []
 	var e: Array
 	if nuevas:
@@ -86,32 +89,34 @@ static func elegir(clase: String, id: String) -> Array:
 		viejas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); e = viejas[0]      # todo dicho: lo que hace más que no se oye
 	dicho.erase(e[1]); dicho.append(e[1])
 	if dicho.size() > RECIENTE: dicho.pop_front()
-	return _nombres(e[2] if e[2] is Array else [e[2]], id)
+	_pieza = e[3]; var v: Variant = e[2]
+	if v is Dictionary: _replicas = v.get("op", []); v = v.t
+	return _nombres(v if v is Array else [v], id)
 
 static func montar(id: String) -> Dictionary:
 	var h := Hebras.toca(id)
 	if h and h.paso.get("aborda", false): return Catalogo.ficha("dialogo", h.paso.dialogo)      # tiene algo que decirte y viene a decírtelo
-	var per: int = Poblacion.relacion(id, Partida.personaje.id, "confianza")
-	var hace := Tiempo.minuto - ultima(id)
-	var nodos := {"hola": {"antes": [{"charlado": id}], "t": elegir("otra_vez" if hace < 90 else "saludo", id)},
+	var nodos := {"hola": {"antes": [{"charlado": id}], "t": elegir("otra_vez" if Tiempo.minuto - ultima(id) < 90 else "saludo", id)},
 		"corta": {"t": elegir("corta", id)}, "adios": {"t": elegir("despedida", id)}}
-	var ops := []
+	var ops := []; var suyas := {}
 	if h: ops.append({"t": h.paso.op, "va": h.paso.dialogo, "clave": "hebra"})
-	for c in PREGUNTAS:
+	for c in TEMAS:
+		if c == "calar" and int(Partida.personaje.atributos.percepcion) < 3: continue
 		var l := elegir(c, id)
 		if l.is_empty(): continue
-		nodos[c] = {"t": l}; ops.append({"t": _pregunta(c, id, per), "ir": c, "clave": c})
-	var ve := elegir("calar", id) if int(Partida.personaje.atributos.percepcion) >= 3 else []
-	if ve: nodos.calar = {"quien": "", "t": ve}; ops.append({"t": "Fijarte bien en su cara" if per < 10 else "Fijarte en cómo está", "rasgo": ["percepcion", 3], "ir": "calar", "clave": "calar"})
-	ops.append({"t": "Dejarlo ahí" if per < 10 else "Hasta luego", "ir": "adios"})
-	for n in ["hola", "calar"] + PREGUNTAS:
-		if nodos.has(n): nodos[n].op = ops; nodos[n].ir = "corta"
+		var p: Array = _pieza.get("p", []); suyas[c] = []
+		nodos[c] = {"t": l}; var o := {"t": p[absi(hash([id, Tiempo.minuto])) % p.size()] if p else "", "ir": c, "clave": c}
+		for r in _replicas:                            # lo que puedes contestar a eso en concreto
+			var n := "%s_%d" % [c, suyas[c].size()]; var q := {"t": r.t, "ir": n, "replica": true, "clave": "r_" + c}
+			if r.has("rasgo"): q["rasgo"] = r.rasgo
+			nodos[n] = {"t": _nombres(r.r, id)}; if r.has("trato"): nodos[n]["antes"] = [{"trato": r.trato}]
+			suyas[c].append(q); suyas[n] = []
+		if p.is_empty(): o.t = elegir("p_" + c, id)[0]
+		if c == "calar": nodos.calar["quien"] = ""; o["rasgo"] = ["percepcion", 3]
+		ops.append(o)
+	ops.append({"t": elegir("p_adios", id)[0], "ir": "adios"}); suyas["hola"] = []
+	for n in suyas:
+		var resto := ops.filter(func(o: Dictionary) -> bool: return o.get("clave", "") != n)
+		while suyas[n].size() + resto.size() > CABEN: resto.remove_at(resto.size() - 2)      # lo que no cabe vuelve en cuanto contestas
+		nodos[n].op = suyas[n] + resto; nodos[n].ir = "corta"
 	return {"id": "charla/" + id, "quien": Hebras.nombre(id), "inicio": [{"ir": "hola"}], "nodos": nodos, "paciencia": Voces.paciencia(id)}
-
-static func _pregunta(clase: String, id: String, per: int) -> String:
-	## Lo que dices tú también cambia con la confianza. A los mayores, de usted.
-	var usted := Voces.tipo(id) == "mayor"
-	match clase:
-		"que_tal": return ("¿Cómo está usted?" if usted else "¿Qué tal?") if per < 10 else ("¿Cómo va eso, de verdad?" if not usted else "¿Cómo anda usted, de verdad?")
-		"barrio": return "¿Se cuenta algo por el barrio?" if per < 10 else "Venga, ¿de qué se habla por ahí?"
-	return "¿Viene mucho por aquí?" if usted else ("¿Vienes de trabajar?" if Voces.tipo(id) in ["trabajo", "noche", "camarero"] else "¿Y tú a qué te dedicas?")

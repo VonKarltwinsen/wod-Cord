@@ -32,6 +32,14 @@ Cómo usarlo desde una escena o un golpe:
 
 Límites conocidos: nadie nace, envejece hasta morir ni se muda; una pareja nueva sigue en dos casas; las condiciones `si` de una rutina se miran a la hora actual, no a la del momento que se calcula. Al saltar mucho tiempo de golpe solo se calcula el último tramo (21 días con 1.500 personas). Lo que pesa con 20.000 personas no es esto, son sus fichas en JSON (unos 370 MB): antes de crecer tanto, habrá que guardar las rutinas más apretadas.
 
+## Conversaciones (`systems/dialogos/`)
+- `charla.gd` monta la charla diaria con piezas escritas (`content/charlas`) y devuelve una ficha de diálogo normal. `juego.conversar(ficha, id)` necesita el id de la persona: sin él no hay charla.
+- `voces.gd` calcula cómo es y cómo está cada uno (conducta, humor, lo que le pasa, paciencia). No guarda nada.
+- Lo que recuerda de ti sale de `Vida.de_que_hablar`; lo que cuenta de otros, de sus recuerdos en `Trato`. Solo habla de cosas que han pasado.
+- `hebras.gd`: historias de barrio de una sola persona, repartidas con la semilla de la partida. `mensajes.gd`: los del móvil. `ui/oidas.gd`: lo que se oye al pasar.
+- Se guarda `mundo.charla` (las últimas 260 piezas dichas y 300 personas), `mundo.hebras` y `mundo.mensajes`, con tope los tres. Si faltan, se crean: las partidas antiguas valen.
+- Cómo escribir: `docs/GUIA_DE_VOZ.md`.
+
 ## Mapas
 Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se levantan solos. `origen` dice qué coordenada tiene la primera letra: así un mapa crece hacia el norte o el oeste sin mover lo que ya había. Cada lugar declara `planos` y `barreras` (espíritus y muertos): hoy solo son datos.
 
