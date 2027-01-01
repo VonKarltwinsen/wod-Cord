@@ -45,7 +45,8 @@ func _una(n: int) -> void:
 	for x in papeles: suma("testigo " + papeles[x])
 	await espera(0.1)
 	if Partida.en_juego and Partida.personaje.vivo and Salud.nivel(p) < 7:
-		_sano(); ok(not Vida.recuerda(id, p.id).is_empty() or Cuerpos.estado(id) == "muerto" or j.pendencia._papel.has(id), "%s se acuerda: %s" % [id, Vida.recuerda(id, p.id)]); suma("víctima " + Cuerpos.estado(id))
+		_sano(); if not j.pendencia.se_puede(id): suma("menor"); ok(Cuerpos.estado(id) == "bien" and not j.vista.tendidos.has(id), id + " no es mayor de edad y sale herido")
+		else: ok(not Vida.recuerda(id, p.id).is_empty() or Cuerpos.estado(id) == "muerto" or j.pendencia._papel.has(id), "%s se acuerda: %s" % [id, Vida.recuerda(id, p.id)]); suma("víctima " + Cuerpos.estado(id))
 		await espera(16.0); await libre(); ok(j.pendencia._papel.is_empty(), "a los dieciséis segundos cada uno sigue a lo suyo: %s" % [j.pendencia._papel]); ok(not j.vista.vecinos.values().any(func(v: Actor) -> bool: return v.mandado), "y nadie se queda plantado")
 		if j.lid == null and not j.ocupado:
 			var lejos := 0.0; var de := j.jugador.actor.pies()

@@ -50,6 +50,19 @@ def patio(v):       # baldosa de barro del patio
     for x in(0,8):
         for y in(0,8): l.r(x,y,8,8,q[(x//8+y//8*2+v)%3]); l.hl(x,y+7,8,'#8f7565'); l.vl(x+7,y,8,'#8f7565')
     l.ruido(0,0,16,16,'#a08270',.10,v+90); return l
+def porche(v):      # el suelo del pórtico: barro oscuro con cercos blancos de cal
+    l=L(16,16,'#7f6350'); [l.hl(0,y,16,'#5f4a3c') or l.vl(x,0,16,'#5f4a3c') for x,y in((7,7),(15,15))]; l.ruido(0,0,16,16,'#8f7360',.14,v+90); v and l.ruido(2,2,11,11,'#c9beb0',.16*v,v); return l
+def franja(v): l=L(16,16,'#b0837a'); [l.hl(0,y,16,'#8a6058') or l.vl(x,0,16,'#8a6058') for x,y in((7,7),(15,15))]; l.ruido(0,0,16,16,'#bd9188',.12,v+92); return l
+def murete(v): l=L(16,16,'#e2dfd6'); l.ruido(0,0,16,16,'#d2cec3',.12,v+94); return l
+def jardin(v):      # seto recortado, visto desde arriba
+    l=L(16,16,'g2'); l.ruido(0,0,16,16,'g1',.25,v+95); l.ruido(0,0,16,16,'g3',.22,v+96); v==2 and [l.p(x,y,c) for x,y,c in((4,5,'r4'),(5,5,'r3'),(11,10,'r4'),(10,3,'#c9b04a'))]; return l
+def poyete(m):      # la jardinera de obra: canto blanco y, hacia el sur, la cara albero
+    l=L(16,16)
+    if m&1: l.r(0,0,16,3,'#ece9e0'); l.hl(0,3,16,'#a8a498')
+    if m&2: l.r(13,0,3,16,'#dedbd1'); l.vl(12,0,16,'#a8a498')
+    if m&8: l.r(0,0,3,16,'#f2efe7'); l.vl(3,0,16,'#a8a498')
+    if m&4: l.r(0,6,16,4,'#ece9e0'); l.r(0,10,16,6,'#c2a578'); l.hl(0,10,16,'#a8a498'); l.hl(0,15,16,'#8a7352')
+    return l
 def cesped(v):
     l=L(16,16,'g2'); l.ruido(0,0,16,16,'g1',.22,v+100); l.ruido(0,0,16,16,'g3',.16,v+101); R=R_(v)
     for _ in range(5): x,y=R.randrange(16),R.randrange(14); l.vl(x,y,2,'g3')
@@ -207,45 +220,6 @@ def piedra(l,x=0,y=0,w=48,h=48,sem=3):
             n=R.randint(9,16); c=R.choice(['b1','b2','#b08a66','#a87a58','b1']); l.r(max(x,x+k),y+j,min(n,w-k),8,c); l.vl(x+k+n-1,y+j,8,'b0') if k+n-1<w else None; k+=n
         l.hl(x,y+j+7,w,'b0')
     l.ruido(x,y,w,h,'b0',.06,sem); l.r(0,46,48,2,'w0') if h==48 else None
-def bajo(tipo,v):
-    l=L(48,48); z=L(48,48)
-    if tipo=='piedra':
-        piedra(l,sem=3+v)
-        if v==1: l.ln(8,18,14,34,'r3'); l.ln(14,34,20,18,'r3'); l.ln(20,18,26,34,'r3'); l.hl(10,28,14,'r3')      # pintada
-        if v==2: l.caja(18,14,12,16,'w2','w3','w0'); l.hl(20,20,8,'k2'); l.p(28,24,'r3')
-    if tipo=='portal':
-        piedra(l,sem=8); l.r(7,8,34,40,'n0'); l.r(8,9,32,39,'m1'); l.r(9,10,30,7,CRIS); z.r(10,11,28,5,'#ffffff'); l.hl(9,17,30,'m3')
-        for x in(9,25):
-            l.r(x,18,14,29,CRIS); z.r(x+1,19,12,27,'#ffffff')
-            for k in(0,3,6,9,13): l.vl(x+k,18,29,'m2'); z.vl(x+k,18,29,(0,0,0,0))
-            for y in(18,31,46): l.hl(x,y,14,'m3'); z.hl(x,y,14,(0,0,0,0))
-        l.vl(23,18,30,'m3'); l.vl(24,18,30,'n0'); l.r(21,30,2,5,'s3'); l.r(42,24,4,9,'k4'); [l.p(43+i%2,26+i,'k1') for i in range(6)]; l.r(7,46,34,2,'w3')
-    if tipo=='escaparate':     # v: 0 madera, 1 blanco y morado, 2 verde, 3 rojo de bar, 4 azul
-        ma,ma2,fo=[('m2','m4','h1'),('p1','#9a5ab0','b4'),('g2','g3','b3'),('r2','r3','b2'),('a2','a3','w3')][v]
-        if v==1: ma='#5b2a78'
-        l.r(0,0,48,48,fo); l.ruido(0,0,48,48,'w2',.04,v); l.caja(2,14,26,30,ma,ma2); l.r(4,17,22,24,CRIS); l.caja(29,14,17,34,ma,ma2); l.r(31,17,13,18,CRIS); l.r(31,37,13,9,ma2); l.r(42,28,2,6,'k5')
-        z.r(4,17,22,24,'#ffffff'); z.r(31,17,13,18,'#ffffff'); l.ln(6,38,16,19,'#45596b'); l.ln(33,33,40,19,'#45596b'); l.r(0,46,28,2,'w0')
-        if v==0: [l.r(x,33,4,8,c) or z.r(x,33,4,8,(0,0,0,0)) for x,c in((6,'r3'),(12,'a3'),(18,'h2'))]
-        if v==1: l.el(15,28,6,6,'#9a5ab0'); l.el(15,28,4,4,CRIS); l.ln(11,22,19,34,'#9a5ab0'); l.ln(19,22,11,34,'#9a5ab0')
-        if v==2: l.r(13,21,4,14,'g4'); l.r(8,26,14,4,'g4')
-        if v==3: [l.r(x,30,3,11,c) or z.r(x,30,3,11,(0,0,0,0)) for x,c in((6,'g1'),(10,'s1'),(14,'g2'),(18,'m1'),(22,'s2'))]; l.hl(4,41,22,'m4')
-        if v==4: l.r(8,22,14,10,'b4'); l.hl(10,25,10,'a2'); l.hl(10,28,7,'a2')
-    if tipo=='cierre':         # persiana metálica echada
-        l.r(0,0,48,48,'b2'); l.ruido(0,0,48,48,'b1',.06,v); l.r(3,10,42,37,'n0'); l.r(4,11,40,35,'k4')
-        for y in range(11,46,3): l.hl(4,y,40,'k5'); l.hl(4,y+2,40,'k2')
-        l.r(4,8,40,3,'k2')
-        if v==0: [l.ln(a,b,c,d,q) for a,b,c,d,q in((8,38,14,18,'p2'),(14,18,20,36,'p2'),(20,36,27,20,'p2'),(27,20,33,38,'p2'),(9,39,15,19,'p1'),(33,38,40,16,'p2'))]
-        if v==1: l.ln(8,20,20,40,'a4'); l.ln(20,40,38,18,'a4'); l.hl(10,30,26,'a3')
-        if v==2: l.r(18,22,12,10,'h3'); l.hl(20,25,8,'r3'); l.hl(20,28,6,'n0')
-    if tipo=='garaje':
-        l.r(0,0,48,48,'b2'); l.r(1,9,46,39,'n0'); l.r(2,10,44,37,'g1')
-        for x in range(2,46,6): l.vl(x,10,37,'g2'); l.vl(x+5,10,37,'n1')
-        l.r(16,3,16,5,'a2'); l.hl(19,5,10,'h3'); l.hl(2,28,44,'n1'); l.r(36,24,5,8,'s3')
-    if tipo=='rejilla':
-        l.r(0,0,48,48,'b2'); l.ruido(0,0,48,48,'b1',.08,v); l.r(6,18,36,26,'n0')
-        for y in range(19,43,3): l.hl(7,y,34,'k3'); l.hl(7,y+1,34,'k2')
-        l.r(0,46,48,2,'w0')
-    l.hl(0,0,48,'b0'); l.hl(0,1,48,'b3'); return l,z
 def centro(v,alto):  # fachada del centro comercial: ladrillo anaranjado y franja
     l=L(16,16,'c2')
     for j in range(0,16,4): l.hl(0,j+3,16,'c1'); [l.vl(x+(4 if j//4%2 else 0),j,3,'c1') for x in(0,8)]
@@ -267,14 +241,14 @@ def luz_modulo(z,col):
     return l
 def casillas():
     it=[(f'suelo/agua/{f}',agua(f)) for f in range(4)]
-    for n,f in dict(asfalto=asfalto,cebra=cebra,cebra_v=cebra_v,adoquin=adoquin,acera=acera,losa=losa,rojizo=rojizo,rosa=rosa,patio=patio,cesped=cesped,hierba=hierba,balasto=balasto,albero=albero,pista=pista,teja=teja,caballete=caballete,caballete_v=caballete_v,cubierta=cubierta,rasilla=rasilla,placas=placas,hormigon=hormigon,raya=raya).items():
+    for n,f in dict(asfalto=asfalto,cebra=cebra,cebra_v=cebra_v,adoquin=adoquin,acera=acera,losa=losa,rojizo=rojizo,rosa=rosa,patio=patio,cesped=cesped,hierba=hierba,balasto=balasto,albero=albero,pista=pista,teja=teja,caballete=caballete,caballete_v=caballete_v,cubierta=cubierta,rasilla=rasilla,placas=placas,hormigon=hormigon,raya=raya,porche=porche,franja=franja,murete=murete,jardin=jardin).items():
         for v in range(3): it.append((f'suelo/{n}/{v}',f(v)))
     for v in range(3): it.append((f'suelo/negro/{v}',L(16,16,'n1')))
     for k in range(5):
         for v in range(3): it.append((f'suelo/centro{k}/{v}',centro(v,k)))
     for k in range(2):
         for v in range(3): it.append((f'suelo/tapia{k}/{v}',muro_ciego(k)))
-    for m in range(1,16): it.append((f'bordillo/{m}',bordillo(m))); it.append((f'orilla/{m}',orilla(m))); it.append((f'alero/{m}',alero(m)))
+    for m in range(1,16): it.append((f'bordillo/{m}',bordillo(m))); it.append((f'orilla/{m}',orilla(m))); it.append((f'poyete/{m}',poyete(m))); it.append((f'alero/{m}',alero(m)))
     def trocea(n,l):
         for y in range(l.h//16):
             for x in range(3): it.append((f'{n}/{x}/{y}',recorte(l,x*16,y*16)))
@@ -286,22 +260,6 @@ def casillas():
                 for c in('calida','blanca','tele'):
                     q=luz_modulo(z,c)
                     if q and est!='crema': trocea(f'luz/{est}/{t}/{v}/{c}',q)
-    for t,n in(('piedra',3),('portal',1),('escaparate',5),('cierre',3),('garaje',1),('rejilla',1)):
-        for v in range(n):
-            l,z=bajo(t,v); trocea(f'bajo/{t}/{v}',l); q=luz_modulo(z,'blanca' if t=='portal' else 'calida')
-            if q: trocea(f'luz/bajo/{t}/{v}/calida',q)
     import arte_fachadas
     def t2(n,l): return [(f'{n}/{x}/{y}',recorte(l,x*16,y*16)) for y in range(l.h//16) for x in range(3)]
     return it+arte_fachadas.casillas(t2,luz_modulo)
-if __name__=='__main__':
-    W=L(48*9,32*3+48+16*3+8,'n0')
-    for i,e in enumerate(('beis','ladrillo')):
-        for k,t in enumerate(('ventana','balcon','ciega')):
-            for v in range(3):
-                l,z=modulo(e,t,v); W.pega(l,(k*3+v)*48,i*32)
-                if v==0 and k<2: W.pega(luz_modulo(z,'calida'),(k*3+v)*48,i*32)
-    for i,(t,v) in enumerate((('piedra',1),('portal',0),('escaparate',0),('escaparate',1),('escaparate',3),('escaparate',2),('cierre',0),('garaje',0),('rejilla',0))): W.pega(bajo(t,v)[0],i*48,64)
-    for i,f in enumerate((asfalto,cebra,adoquin,acera,losa,rojizo,patio,cesped,albero,pista,agua,teja,cubierta,rasilla,placas,hormigon)):
-        for x in range(2):
-            for y in range(3): W.pega(f((x+y)%3 if f is not agua else 0),(i*26)+x*16-x*3,116+y*16)
-    W.im.resize((W.w*3,W.h*3),0).save('/tmp/c.png')

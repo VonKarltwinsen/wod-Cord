@@ -2,7 +2,7 @@ extends "res://tests/recorrido.gd"
 ## Un mono con el mando: pulsa de todo, sin sentido y muy deprisa, en sitios y a horas al azar. El juego nunca se bloquea, ni deja a nadie dentro
 ## de una pared, ni llega a un estado imposible. Uso (con --fixed-fps 60): tests/mono.tscn -- destino [minutos de juego real] [semilla]
 const BOTONES := ["arriba", "abajo", "izquierda", "derecha", "actuar", "actuar", "actuar", "atras", "menu", "correr", "saltar", "vista", "movil", "linterna", "inventario", "soltar", "pegar", "cubrirse", "pensar", "acercar", "alejar", "lado_izq", "lado_der", "giro_izq", "giro_der"]
-const SITIOS := [["piso", "inicio"], ["rellano", "puerta"], ["portal", "ascensor"], ["cocheras", "ascensor"], ["azotea", "ascensor"], ["manzana", "portal"]]
+const SITIOS := [["piso", "inicio"], ["rellano", "puerta"], ["portal", "ascensor"], ["bajada", "inicio"], ["cocheras", "ascensor"], ["azotea", "ascensor"], ["manzana", "portal"]]
 
 func _donde() -> String: return "%s %s, %s, vista %s, diálogo %s, menús %s" % [j.vista.datos.id if j.vista else "-", j.jugador.actor.casilla if j.jugador else "-", Tiempo.hora_texto(), Ajustes.valores.vista, j.dialogo.abierto, j.capa_ui.get_children().filter(func(c: Node) -> bool: return c.visible and not c.is_queued_for_deletion())]
 

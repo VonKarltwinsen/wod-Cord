@@ -227,11 +227,12 @@ func _process(_d: float) -> void:
 	Informe.cuadro(_d)
 	if vista == null: return
 	pantalla.lugar(_altura()); _trama(); _camara(); vista.cerca(camara.position)
-	jugador.activo = not ocupado; Tiempo.corre = not ocupado and (lid == null or lid.en_la_calle)
+	jugador.activo = not ocupado; Tiempo.corre = (not ocupado or movil != null) and (lid == null or lid.en_la_calle)
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
 	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
 	_ver_en_lo_oscuro(_d); _sonar()
+	if movil and movil.activo and (lid or cuerpo.mal() or _pendiente != ""): movil.guardar()      # algo no puede esperar
 	if not ocupado and lid == null: var q := paso.atender(_d); if q: await _otro_barrio(q); return
 	if not ocupado and lid == null and cuerpo.mal(): await cuerpo.cae(); return
 	if not ocupado and lid == null and _pendiente != "":
@@ -241,6 +242,8 @@ func _process(_d: float) -> void:
 var cuerpo: MiCuerpo
 var pendencia: Pendencia
 var linterna := false            # la luz del móvil
+var movil: Movil                 # mientras lo miras
+var apunta := false              # con la cámara: se puede mirar alrededor sin soltarlo
 var _cada := 0.0
 var _hay_luz := 1.0
 var _pulsado := -1.0             # cuánto lleva apretado el botón del móvil: corto, el móvil; largo, la linterna
@@ -368,12 +371,14 @@ func recoger(c: Vector2i) -> void:
 	if await gesto("coger", {"x": c.x, "y": c.y}, 0.08) == null or vista == null or Objetos.suelo(vista.datos.id, c).lista.is_empty(): return
 	Avisos.nota.emit(_trasiego().coge({"c": s.lista[-1], "s": s, "de": "suelo", "casilla": c})); Sonido.suena("aceptar", -18)
 
-func sacar_movil() -> void:
-	ocupado = true; Sonido.suena("aceptar", -18)
-	var leer := Mensajes.siguiente()
-	if leer: await conversar(leer); return                 # primero, lo que te han escrito
-	var ac := jugador.actor.hace("movil"); var m := Movil.new(gps); capa_ui.add_child(m); await m.cerrado
-	m.queue_free(); deja_gesto(ac); await get_tree().process_frame; ocupado = false
+func sacar_movil(abre := "") -> void:
+	## Con el móvil en la mano el mundo sigue, y un minuto es un minuto.
+	if not Equipo.busca(Partida.personaje.cosas, "movil"): Avisos.nota.emit("No llevas el móvil"); ocupado = false; return
+	ocupado = true; Sonido.suena("aceptar", -18); Tiempo.a_ritmo_real = true; var a := jugador.actor
+	var ac := a.hace("movil"); movil = Movil.new(gps, abre); capa_ui.add_child(movil); await movil.cerrado
+	var m := movil; movil = null; apunta = false; if lid == null: Tiempo.a_ritmo_real = false
+	if is_instance_valid(a): deja_gesto(ac)
+	get_tree().create_timer(0.35).timeout.connect(m.queue_free); await get_tree().process_frame; ocupado = false
 
 func cambiar_vista() -> void:
 	Ajustes.poner("vista", 1 - int(Ajustes.valores.vista)); ojos.poner(Ajustes.valores.vista == 1); _trama()
@@ -554,10 +559,11 @@ func _opciones_ojos() -> void:
 		{"t": "Velocidad del mando", "valor": func() -> String: return str(v.giro), "cambia": func(d: int) -> void: pon.call("giro", 1, 10, d)},
 		{"t": "Píxeles", "valor": func() -> String: return ["Finos", "Medios", "Retro"][v.pixelado], "cambia": func(d: int) -> void: Ajustes.poner("pixelado", posmod(v.pixelado + d, 3))},
 		{"t": "Luces de la noche", "valor": func() -> String: return "Completas" if v.noche else "Sencillas", "cambia": func(_d: int) -> void: Ajustes.poner("noche", 1 - int(v.noche)); ojos.rehacer_luces()},
+		{"t": "Espejos y suelos pulidos", "valor": func() -> String: return "Sí" if v.reflejos else "No", "cambia": func(_d: int) -> void: Ajustes.poner("reflejos", not v.reflejos); ojos.reflejar()},
 		{"t": "Sacudida de los golpes", "valor": func() -> String: return "Normal" if v.sacudida else "Suave", "cambia": func(_d: int) -> void: Ajustes.poner("sacudida", not v.sacudida)},
 		{"t": "Vibración del mando", "valor": func() -> String: return "Sí" if v.vibra else "No", "cambia": func(_d: int) -> void: Ajustes.poner("vibra", not v.vibra)},
 		{"t": "Volver"}]
-	var m := Menu.abrir(capa_ui, ops, Vector2(50, 30), {"ancho_fijo": 220, "titulo": "Primera persona"})
+	var m := Menu.abrir(capa_ui, ops, Vector2(50, 7), {"ancho_fijo": 220, "titulo": "Primera persona"})
 	while true:
 		var k: int = await m.elegido
 		if k == -1 or k == ops.size() - 1: break

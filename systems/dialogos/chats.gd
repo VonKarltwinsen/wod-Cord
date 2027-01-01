@@ -11,7 +11,26 @@ const GRAVE := ["golpe", "paliza", "robo", "amenaza", "muerte", "chivatazo"]
 
 static func _libro() -> Dictionary: return Partida.mundo.get_or_add("telefonos", {})
 static func tiene(id: String) -> bool: return Partida.mundo.get("telefonos", {}).has(id)
-static func borrar(id: String) -> void: _libro().erase(id)
+static func borrar(id: String) -> void: _libro().erase(id); Partida.mundo.get("guasa", {}).erase(id)
+
+# --- lo ya hablado: mundo.guasa = {clave: {n: nombre, m: minuto, l: [[de, texto]…]}}. La clave es la persona o, si no está en la agenda, «m:» y quien firma.
+const HILOS := 14                # conversaciones que se guardan; al empezar otra, se va la más vieja
+const RENGLONES := 12            # y lo último que se dijo en cada una
+static func anota(k: String, n: String, de: String, t: String) -> void:
+	var g: Dictionary = Partida.mundo.get_or_add("guasa", {})
+	if not g.has(k):
+		g[k] = {"n": n, "m": 0, "l": []}
+		while g.size() > HILOS:
+			var viejo := ""
+			for x: String in g: if x != k and (viejo == "" or int(g[x].m) < int(g[viejo].m)): viejo = x
+			g.erase(viejo)
+	var h: Dictionary = g[k]; h.m = Tiempo.minuto; h.l.append([de, t]); while h.l.size() > RENGLONES: h.l.pop_front()
+
+static func hablado(k: String) -> Dictionary: return Partida.mundo.get("guasa", {}).get(k, {})
+static func hablados() -> Array:
+	## [{k, n, m, l}], lo más reciente primero.
+	var g: Dictionary = Partida.mundo.get("guasa", {}); var r := []; for k: String in g: if g[k].l: r.append({"k": k, "n": g[k].n, "m": g[k].m, "l": g[k].l})
+	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.m > b.m if a.m != b.m else a.k < b.k); return r
 
 static func apuntar(id: String) -> bool:
 	if id == "" or not Catalogo.hay("persona", id) or (_libro().size() >= TOPE and not tiene(id)): return false
@@ -121,4 +140,11 @@ static func revisar() -> PackedStringArray:
 	if not d is Dictionary: Partida.mundo.telefonos = {}; r.append("agenda ilegible: vacía"); return r
 	for vale in [func(id: Variant) -> bool: return Catalogo.hay("persona", str(id)), func(_id: Variant) -> bool: return d.size() <= TOPE]:
 		for id in d.keys(): if not vale.call(id): d.erase(id); r.append("número de «%s», retirado" % id)
+	var g: Variant = Partida.mundo.get("guasa", {})
+	if not g is Dictionary: Partida.mundo.guasa = {}; r.append("conversaciones ilegibles: ninguna"); return r
+	for k in g.keys():
+		var h: Variant = g[k]
+		if not h is Dictionary or not h.get("n") is String or not Repaso.num(h.get("m")) or not h.get("l") is Array or not h.l.all(func(x: Variant) -> bool: return x is Array and x.size() == 2 and x[0] is String and x[1] is String): g.erase(k); r.append("conversación con «%s» que no se entiende, fuera" % k)
+		elif h.l.size() > RENGLONES: h.l = h.l.slice(-RENGLONES)
+	while g.size() > HILOS: g.erase(g.keys()[0])
 	return r

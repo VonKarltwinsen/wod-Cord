@@ -38,7 +38,7 @@
 "objetos": [
 {"t": "ascensor_limpio", "x": 6, "y": 2, "dx": 4, "capa": "pared", "nombre": "Ascensor del portal 3", "habla": "ascensor", "toca": [6, 2, 2, 1]},
 {"t": "numero_3", "x": 6, "y": 1, "dx": 42, "dy": 6, "capa": "pared", "brilla": true},
-{"t": "puerta_metal", "x": 2, "y": 2, "dx": 2, "capa": "pared", "nombre": "Escalera del portal 3", "pasa": ["portal", "baja"], "sonido": "escalera", "toca": [2, 2, 2, 1]},
+{"t": "puerta_metal", "x": 2, "y": 2, "dx": 2, "capa": "pared", "nombre": "Escalera del portal 3", "pasa": ["bajada", "sube"], "sonido": "escalera", "toca": [2, 2, 2, 1]},
 {"t": "puerta_rampa", "x": 36, "y": 2, "capa": "pared", "dx": 0, "nombre": "Rampa de salida a la calle", "pasa": ["manzana", "rampa"], "toca": [36, 2, 5, 1]},
 {"t": "ascensor_limpio", "x": 23, "y": 2, "dx": 4, "capa": "pared", "nombre": "Ascensor del portal 7", "habla": "cocheras/otro", "toca": [23, 2, 2, 1]},
 {"t": "numero_7", "x": 23, "y": 1, "dx": 42, "dy": 6, "capa": "pared"},

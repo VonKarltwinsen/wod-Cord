@@ -1,7 +1,7 @@
 extends "res://tests/capturas.gd"
 ## ¿Se queda memoria por el camino? Repite muchas veces todo lo que crea y destruye cosas y mira si la cuenta deja de subir.
 ## Se pasa en el juego exportado de verdad: tests/memoria.sh [vueltas]
-const INTERIORES := [["piso", "inicio"], ["rellano", "puerta"], ["portal", "ascensor"], ["cocheras", "ascensor"], ["azotea", "ascensor"]]
+const INTERIORES := [["piso", "inicio"], ["rellano", "puerta"], ["portal", "ascensor"], ["bajada", "inicio"], ["cocheras", "ascensor"], ["azotea", "ascensor"]]
 var notas: Array[Dictionary] = []
 var mal := 0
 
@@ -54,6 +54,35 @@ func _barrios(n: int) -> void:
 		var q := o.de_mundo(z.a_mundo(p)); var c := Paso.suelo(MapaDatos.de(o.mapa), Vector2i(q.floor()))
 		if c.x != 99999 and not j.ocupado: await j._otro_barrio([o.mapa, c, Ciudad.gira(z, o), q]); await cuadros(20); await dibuja()
 
+func _telefono() -> void:
+	## Sacar y guardar el móvil con cada aplicación abierta: unas veces desde dentro, otras de golpe, y una charla a medias.
+	for k in Movil.APPS.size() + 1:
+		j.sacar_movil(Movil.APPS[k][0] if k < Movil.APPS.size() else ""); await cuadros(3)
+		if j.movil == null: await cuadros(3)
+		for ac in ["abajo", "actuar", "abajo", "actuar"] if k % 2 == 0 else ["actuar", "correr", "atras"]: if j.movil: await pulsa(ac); await cuadros(2)
+		await dibuja(); if j.movil: await pulsa("movil")
+		await cuadros(30); await cierra()
+	if j.movil != null or j.apunta or Tiempo.a_ritmo_real: mal += 1; print("  FALLO: el móvil se queda a medias")
+
+func _peleas(n: int) -> void:
+	## Una detrás de otra con quien pase: unas se acaban solas, otras se cortan al irse del sitio.
+	var hechas := 0; var p := Partida.personaje
+	for k in 5:
+		p.erase("salud"); p.vivo = true; Partida.en_juego = true; Partida.mundo.erase("patrulla"); p.casilla = [[104, 31], [60, 31], [44, 82], [100, 34]][(n + k) % 4]; j.ir_a("manzana", ""); await cuadros(40); await cierra()
+		var a: Actor = null; var l := 1e9
+		for v: Actor in j.vista.vecinos.values(): var r := v.pies().distance_to(j.jugador.actor.pies()); if r < l and v.caido == "" and not v.mandado and j.pendencia.se_puede(v.ficha_id): a = v; l = r
+		if a == null: continue
+		var q := a.casilla + Vector2i(-1, 0); if not j.vista.datos.pisable(q): q = a.casilla + Vector2i(1, 0)
+		j.jugador.actor.colocar(q if j.vista.datos.pisable(q) else a.casilla); await pulsa("cubrirse"); if j.lid == null: mal += 1; print("  FALLO: no se sube la guardia"); continue
+		j.pendencia.mete(a); hechas += 1
+		for _k in 8: if j.lid: await pulsa("pegar"); await cuadros(14); await dibuja(1)
+		if k % 2 and j.lid: j.ir_a("piso", "inicio"); await cuadros(6)
+		for _k in 90: if j.lid: if j.lid.yo.en_pie(): j.lid.idea("rinde"); await cuadros(10)
+		if j.lid: j.pendencia.corta()
+		await cuadros(20); await cierra()
+		if j.lid != null or Tiempo.a_ritmo_real or not j.pendencia._papel.is_empty() and j.vista.datos.id == "piso": mal += 1; print("  FALLO: una pelea se queda a medias")
+	p.erase("salud"); p.vivo = true; Partida.en_juego = true; Partida.mundo.erase("patrulla"); if hechas < 3: mal += 1; print("  FALLO: solo %d peleas" % hechas)
+
 func vuelta(n: int) -> void:
 	j.ir_a("manzana", "portal"); await cuadros(3)
 	if Ajustes.valores.vista == 0: await pulsa("vista")
@@ -65,6 +94,7 @@ func vuelta(n: int) -> void:
 		for i in INTERIORES: j.ir_a(i[0], i[1]); await cuadros(6); await dibuja()
 		await pulsa("vista")
 	for _k in 3: j.ir_a("manzana", "portal"); j.gps.poner(Vector2i(-100, 60), "lejos"); await pulsa("movil"); await dibuja(); await cierra(); j.gps.quitar(); await pulsa("menu"); await dibuja(); await cierra(); await pulsa("inventario"); await dibuja(); await cierra()
+	j.ir_a("manzana", "portal"); await cuadros(3); var d := Time.get_ticks_msec(); await _telefono(); var f := Time.get_ticks_msec(); await _peleas(n); print("  móvil %d ms, peleas %d" % [f - d, Time.get_ticks_msec() - f]); j.ir_a("piso", "inicio")
 	j.conversar("escena/despertar"); await cuadros(20)
 	while j.dialogo.abierto: await pulsa("actuar")
 	for k in 4: Tiempo.avanzar(95); await cuadros(3)      # cambia la gente, la luz y las tiendas

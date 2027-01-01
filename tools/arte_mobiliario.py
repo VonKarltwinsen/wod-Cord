@@ -282,19 +282,6 @@ def cruz_farmacia():
 def grafiti_a(): l=L(40,20); pts=[(2,16,7,3),(7,3,12,16),(4,11,10,11),(16,3,16,16),(16,16,23,15),(27,4,27,16),(27,4,34,4),(27,10,33,10),(27,16,35,16)]; [l.ln(a,b,c,d,'#6f3f88') or l.ln(a+1,b,c+1,d,'#9a5ab0') for a,b,c,d in pts]; return l
 # --- verjas y pérgola ---
 @obj
-def verja():             # 96 px de ancho: dos tramos con puerta de dos hojas en el centro
-    l=L(96,54)
-    for x in(0,90): l.caja(x,0,6,54,'b1','b3','b0')
-    l.r(0,0,96,8,'b1'); l.hl(0,0,96,'b3'); l.hl(0,7,96,'b0')
-    for x0,x1 in((6,29),(30,47),(49,66),(67,90)):        # cerrada: solo pasan los vecinos, con llave
-        for x in range(x0,x1,4): l.vl(x,8,45,'#4a2f26'); l.vl(x+1,8,45,'#2e1c18')
-        for y in(8,28,50): l.hl(x0,y,x1-x0,'#5f3d30'); l.hl(x0,y+1,x1-x0,'#2e1c18')
-    for x in(29,47,66): l.r(x,8,2,46,'#5f3d30'); l.vl(x+1,8,46,'#2e1c18')
-    l.r(45,28,6,6,'#9a8a5a'); l.p(48,31,'n0')
-    return l
-@obj
-def pergola(): l=L(96,7); l.r(0,0,96,5,'b2'); l.hl(0,0,96,'b4'); l.hl(0,4,96,'b0'); l.hl(0,5,96,(10,7,16,110)); l.hl(0,6,96,(10,7,16,60)); return l
-@obj
 def aplique(): l=L(7,9); l.r(2,0,3,2,'k2'); l.r(1,2,5,5,'#ffe2a6'); l.vl(3,2,5,'#fff4d6'); l.borde(); return l
 @obj
 def raya_v(): l=L(3,20,'w3'); l.ruido(0,0,3,20,'q2',.25,3); return l
@@ -316,8 +303,6 @@ def columpio():
     l=L(58,44); [l.ln(a,b,c,d,'#b04a3a') for a,b,c,d in((2,42,8,2),(14,42,8,2),(44,42,50,2),(56,42,50,2))]; l.r(7,1,45,3,'a2'); l.hl(7,1,45,'a3')
     for x in(18,34): l.vl(x,4,26,'k3'); l.vl(x+8,4,26,'k3'); l.r(x-1,29,11,3,'n1'); l.hl(x-1,29,11,'k2')
     l.borde(); return l
-@obj
-def tobogan(): l=L(48,40); l.poli([(14,4),(20,4),(44,34),(40,38),(34,36)],'#b8923a'); l.ln(15,4,42,36,'#d9b75a'); l.vl(8,2,37,'a2'); l.vl(15,2,37,'a2'); [l.hl(8,y,8,'a3') for y in range(6,38,5)]; l.borde(); return l
 @obj
 def caballito(): l=L(20,24); l.poli([(2,8),(8,6),(13,1),(17,3),(15,8),(14,14),(4,14)],'r3'); l.hl(4,8,8,'r4'); l.p(14,4,'n0'); [l.p(9+(i%2),15+i,'k3') or l.p(10-(i%2),15+i,'k2') for i in range(7)]; l.r(6,22,8,2,'k1'); l.borde(); return l
 @obj
@@ -377,13 +362,6 @@ def buzones():
     l=L(52,26); l.caja(0,0,52,26,'m3','m4','m1')
     for i in range(10): x,y=2+(i%5)*10,2+(i//5)*12; l.r(x,y,9,10,'s1'); l.hl(x,y,9,'s3'); l.hl(x+2,y+3,5,'n0'); l.p(x+4,y+7,'n0'); 
     l.r(23,5,6,3,'h3'); l.r(33,4,5,5,'h2'); return l
-@obj
-def espejo_portal(): l=L(40,26); l.caja(0,0,40,26,'s1','s3','s0'); l.r(2,2,36,22,'a3'); [l.ln(a,22,a+12,3,'a4') for a in(5,7,18)]; l.r(2,18,36,6,'a2'); return l
-@obj
-def puerta_calle():      # puerta del portal por dentro
-    l=L(44,38); l.r(0,0,44,38,'n0'); l.r(1,1,42,37,'m1')
-    for x in(3,23): l.r(x,3,18,35,CR:='#3a4f63'); l.ln(x+2,30,x+14,8,'#6d8798'); [l.vl(x+k,3,35,'m3') for k in(0,6,12,17)]; l.hl(x,20,18,'m3'); l.hl(x,3,18,'m4')
-    l.r(20,18,4,6,'s3'); return l
 @obj
 def luz_suelo():         # claridad que entra por la puerta de la calle
     l=L(48,26)
