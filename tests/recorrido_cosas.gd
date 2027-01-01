@@ -35,6 +35,10 @@ func _duelos() -> void:
 	await pulsa("actuar")
 	# 1: azotea, a puñetazos hasta que acabe; menú rápido, pausa y las dos vistas por el camino
 	await duelo(0); var m0 := Tiempo.minuto; var x0 := j.jugador.actor.position.x; await anda("izquierda", 0.3); ok(j.jugador.actor.position.x < x0 - 4, "te mueves mientras peleas: %.0f" % (j.jugador.actor.position.x - x0))
+	for v in 2:
+		var tira := [false, false]; var ver := func(que: String, q: Dictionary) -> void: if que == "prepara" and j.lid.yo in [q.get("a"), q.get("de")]: tira[0] = true
+		j.lid.reglas.suceso.connect(ver); await espera(1.0); await raton(MOUSE_BUTTON_LEFT, 0.06); await espera(0.1); await raton(MOUSE_BUTTON_RIGHT, 0.5, func() -> void: tira[1] = j.lid.yo.estado == "bloquea" or not j.lid.yo.en_pie())
+		ok(tira[0], "el clic izquierdo pega, vista %d" % v); ok(tira[1], "y el derecho cubre (%s)" % j.lid.yo.estado); j.lid.reglas.suceso.disconnect(ver); await pulsa("vista"); await espera(0.3)
 	await pulsa("pensar"); await espera(0.2); ok(menu() != null and j.lid.lento, "el menú rápido frena el tiempo"); await pulsa("atras"); await espera(0.2); ok(j.lid == null or not j.lid.lento, "y lo suelta al cerrarlo")
 	await pulsa("menu"); await espera(0.2); var t0 := j.lid.yo.aliento; var p0: Vector2 = j.vista.rivales.values()[0].position if j.vista.rivales.size() else Vector2.ZERO; await espera(1.0); ok(menu() != null and j.lid.yo.aliento == t0 and (j.vista.rivales.is_empty() or j.vista.rivales.values()[0].position == p0), "la pausa lo para todo"); await pulsa("actuar"); await espera(0.3)
 	await pulsa("vista"); await espera(0.3); ok(j.ojos.activa, "cambia de vista en plena pelea")
@@ -47,6 +51,13 @@ func _duelos() -> void:
 		await pulsa("pegar"); await espera(0.5); await pulsa("pensar"); await elige("Rendirte"); await espera(3.0); ok(menu() != null and menu().ops[0].t == "Otra vez", "rendirse acaba el duelo")
 	await elige("Volver"); await espera(1.5); ok(menu() != null and menu().ops[1].t == "Nueva partida" and j.lid == null and not Partida.suelta and not j.hud.visible, "vuelve a la portada")
 	ok((DirAccess.get_files_at(Guardado.carpeta) if DirAccess.dir_exists_absolute(Guardado.carpeta) else PackedStringArray()) == antes, "y no ha guardado nada")
+
+func raton(b: int, s: float, antes_de_soltar := Callable()) -> void:
+	## Un clic de verdad, por el mismo camino que el del jugador: si algo de la pantalla se lo queda, se nota.
+	for p in [true, false]:
+		var e := InputEventMouseButton.new(); e.button_index = b; e.pressed = p; e.position = Vector2(640, 360); e.global_position = e.position; e.button_mask = (1 << (b - 1)) if p else 0; Input.parse_input_event(e)
+		await espera(s if p else 0.05)
+		if p and antes_de_soltar.is_valid(): antes_de_soltar.call()
 
 func inv() -> Inventario:
 	for c in j.capa_ui.get_children(): if c is Inventario and not c.is_queued_for_deletion(): return c

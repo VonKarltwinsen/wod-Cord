@@ -4,7 +4,7 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 ## Antes de tocar nada
 - Motor fijado en Godot 4.7.2. Menús a 320x180 y mundo a la escala entera que pida el zoom (`systems/pantalla.gd`), casillas de 16, personajes de 16x32.
 - Lee `docs/TECHNICAL_ARCHITECTURE.md` y `docs/DECISIONS.md`. El plan vive en el documento enlazado en `docs/ROADMAP.md`.
-- Pruebas: `tests/probar.sh` (30 s). Capturas: `tests/capturas.sh /tmp/cap salon rellano` (mira la lista en `tests/capturas.gd`). En la calle: `manzana:x:y:fecha:hora.min`; en primera persona: `3d:manzana:x:y:grados:fecha:hora.min`; un trozo grande: `plano:manzana:x:y:ancho:alto:fecha:hora.min`; el móvil: `movil`. Coste: `tests/medir.tscn`. Memoria, antes de cada entrega y en el juego exportado: `tests/memoria.sh` (5 min).
+- Pruebas: `tests/probar.sh` (1 min; una parte: `pruebas.tscn -- pelea`). Capturas: `tests/capturas.sh /tmp/cap salon rellano` (mira la lista en `tests/capturas.gd`). En la calle: `manzana:x:y:fecha:hora.min`; en primera persona: `3d:manzana:x:y:grados:fecha:hora.min`; un trozo grande: `plano:manzana:x:y:ancho:alto:fecha:hora.min`; el móvil: `movil`. Coste: `tests/medir.tscn`. Memoria, antes de cada entrega y en el juego exportado: `tests/memoria.sh` (5 min).
 - Tras añadir o regenerar imágenes, sonidos o scripts con `class_name`: `godot --headless --import`.
 
 ## Reglas
@@ -16,9 +16,10 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 - Textos: lee `docs/GUIA_DE_VOZ.md` (tono aprobado por carlos). Nada sobrenatural nombrado, ni sexo para el jugador.
 - El barrio, el portal y la gente se generan (`tools/barrio.py`, que usa `manzana.py`; `portal.py`; `paseantes.py`): cambia el programa, no el JSON. Tras `barrio.py`: `arte.py`, `paseantes.py` e importar.
 - La gente en 3D sale de `tools/gente3d.py` (piezas de cuerpo y ropa) y `tools/mocap_trozos.py` (movimientos). Muestrario: `tests/muestra3d.tscn` y `tests/gestos3d.tscn`; en la calle y en movimiento: `tests/muestra_calle.tscn`. El aspecto de cada vecino lo decide `viste()` en `paseantes.py`.
-- Los dibujos y sonidos se generan con `tools/arte.py` , `tools/sonidos.py` y `tools/musica.py`. No edites los PNG/WAV a mano: se sobrescriben.
+- Los dibujos y sonidos se generan con `tools/arte.py` , `tools/objetos.py`, `tools/sonidos.py` y `tools/musica.py`. No edites los PNG/WAV a mano: se sobrescriben.
 - Guardado: si cambia el formato, sube `VERSION`, añade un conversor en `core/guardado.gd` y deja una partida de muestra en `tests/partidas/`.
 - Relaciones, recuerdos, rumores y objetivos: solo a través de `Vida` (ver «Trato entre personas» en la arquitectura). No los guardes en otro sitio.
+- Cosas: solo se mueven con `Trasiego`/`Equipo`. Inconscientes y muertos: solo con `Cuerpos`. Nada encima del combate hasta que carlos lo pruebe en Duelos.
 - Nada que crezca sin límite en `Partida.mundo`: lo calculable (rutinas, sol, clima, necesidades) se calcula, no se guarda.
 - En 3D, un objeto sin modelo en `systems/vista3d/modelos3d.gd` sale como silueta o cartel: los que se miran de cerca o desde arriba necesitan modelo.
 - Las fuentes se precargan (`preload`); cargarlas dentro de `_draw` pinta bloques.

@@ -76,8 +76,18 @@ La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienz
 ## Guardado
 Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. `mundo.vida` va comprimido en un texto; si falta (partidas anteriores) se crea de la semilla. El autoguardado saca una foto y escribe en otro hilo: quien lea el archivo, antes `Guardado.esperar()`. Al cargar se revisa y repara lo que falte.
 
+## Cosas (`rules/equipo.gd`, `systems/objetos/`)
+- Una cosa es `{"o": id, "n": cuántas, "col": tinte, "g": [[...] por bolsillo]}`; su clase está en `content/objetos/`. `Equipo` es cuenta pura: puesto, manos, bolsillos, peso y volumen. `Equipo.repasa` arregla lo imposible al cargar.
+- `Objetos` (autoload) sabe qué hay en el suelo, en los muebles (`content/muebles/`) y encima de cada vecino. Lo no tocado se calcula; `mundo.cosas` solo guarda cambios, con tope.
+- Todo movimiento pasa por `Trasiego`; `ui/inventario.gd` solo pinta y manda. Dibujos: `tools/objetos.py`. En 3D y en la mano: `Cosa3D`.
+
+## Cuerpos y combate
+- `Cuerpos` (autoload) lleva a los inconscientes y muertos: dónde están, quién los encuentra y cuándo se los llevan.
+- `Salud`, `Combatiente`, `Pelea` y `Cerebro` (`rules/`) son las reglas, sin dibujo: se pueden simular cientos de peleas sin pantalla (`pruebas.tscn -- pelea`).
+- `Lid` (`systems/combate/`) une esas reglas con los personajes, los botones, el sonido y la cámara. `ui/duelos.gd` es la pantalla de elegir; los luchadores, `content/duelistas/`.
+
 ## Pendiente a propósito
-Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate. La base los admite, pero no están hechos.
+Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate dentro de la partida (en Duelos ya está). La base los admite, pero no están hechos.
 
 ## La gente en 3D
 - `tools/gente3d.py` escribe `art/gente3d/{el,ella}`: `.json` (todas las piezas en una malla, con su tramo en `piezas`), `.png` (lámina; el alfa dice de qué material es cada punto y el juego lo tiñe) y `.bin` (huesos de cada fotograma).

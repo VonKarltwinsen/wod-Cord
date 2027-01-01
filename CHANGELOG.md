@@ -1,4 +1,11 @@
 # Cambios
+## 0.6.0 (1 de enero de 2027)
+- Duelos, en la portada: un combate en directo contra la máquina, aparte de tus partidas. Seis luchadores, puños, navaja, porra y bastón, cinco sitios y tres horas. Golpe rápido y fuerte, bloqueo, parada a tiempo, esquiva y aire que se acaba. Un menú rápido frena el tiempo para sacar o guardar el arma, pedirle que pare o rendirte.
+- Heridas por niveles, según las reglas del juego de rol: duelen, te frenan y se ven.
+- Inventario: la ropa que llevas son prendas de verdad, con sus bolsillos; peso, volumen, manos y mochila. Se guardan cosas en los muebles, se dejan en el suelo y siguen ahí. Lo que llevas en la mano se ve.
+- La gente puede quedar inconsciente o muerta: se queda donde cae, se le registran los bolsillos y los servicios de emergencia se la llevan. De momento nada en la partida lo provoca; llegará cuando el combate esté aprobado.
+- Las partidas anteriores se abren y se convierten solas.
+- Pruebas nuevas: cientos de combates de la máquina contra sí misma, objetos que ni aparecen ni desaparecen, y un recorrido con pulsaciones de los duelos y el inventario.
 ## 0.5.0 (1 de enero de 2027)
 - Todo el mundo tiene cuerpo en 3D, a la manera de los juegos de finales de los noventa: 1.500 personas con su cara, su peinado, su ropa de invierno, su estatura y su peso. Andan, corren, saltan, esperan y hablan con movimientos captados de personas de verdad.
 - Las mismas personas, vistas desde arriba: giran hacia cualquier lado y se mueven igual en las dos vistas.

@@ -277,6 +277,7 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 		if not s.has_meta("libre"): s.sigue(v, _d)
 
 var _punyos := 0.0
+var _sube := 0.26               # cuánto se acercan a los ojos: en guardia, que se vean; al cubrirte, que no tapen al otro
 func _cuerpo(a: Actor, p: Vector2) -> void:
 	## Lo que ves de ti al mirar abajo. Va un poco por detrás de los ojos para que el cuello no tape la vista.
 	if _mio and not is_same(_mio.viste, a.aspecto): _mio.queue_free(); _mio = null
@@ -284,8 +285,9 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 	var r := rumbo(); var gira := angle_difference(_mio.rotation.y, giro + PI)
 	if a.moviendo or absf(gira) > 0.9 or alza < -0.5: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
 	_mio.position = Vector3(p.x - r.x * 0.12, a.esfuerzo.alto if a.esfuerzo else 0.0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
+	_sube = lerpf(_sube, 0.06 if a.lucha and a.lucha.estado == "bloquea" else 0.23, minf(1.0, _d * 12.0))
 	if a.lucha:                                          # en guardia, los punyos tienen que entrar en la vista
-		_punyos = move_toward(_punyos, clampf(1.0 + (alza + 0.35) * 3.0, 0.0, 1.0), _d * 4.0); _mio.position += Vector3(r.x * 0.16, 0.17, r.y * 0.16) * _punyos; _mio.rotation.y = giro + PI
+		_punyos = move_toward(_punyos, clampf(1.0 + (alza + 0.35) * 3.0, 0.0, 1.0), _d * 4.0); _mio.position += Vector3(r.x * 0.14, _sube, r.y * 0.14) * _punyos; _mio.rotation.y = giro + PI
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
 
 var _tirados := {}                # «mapa:casilla» -> lo que hay en el suelo

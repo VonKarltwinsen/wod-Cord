@@ -31,3 +31,8 @@
 - **Movimientos captados** de la base de la Universidad Carnegie Mellon (uso libre; ver `tools/mocap/LICENCIA.md`).
 - **El espacio salta en la calle y pasa los diálogos en las conversaciones**; con mando, el botón B.
 - **Al hablar en primera persona la cámara busca la cara** de la otra persona y la deja a la izquierda del texto.
+- **Combate en directo con tempo** (carlos, 1-1-2027): cada golpe tiene preparación, impacto y recuperación (`content/pelea/tempo.json`), y el menú rápido casi para el tiempo. Nada se construye encima hasta que carlos lo pruebe en Duelos.
+- **Los duelos no tocan las partidas**: crean un mundo aparte con `Partida.suelta`, que nunca se escribe en disco.
+- **Casi nadie pelea hasta morir**: la gente se rinde según su temple y sus heridas. Morir en un duelo es rarísimo; de la simulación sale uno de cada varios cientos.
+- **Inventario realista** (carlos, 1-1-2027: «a lo Project Zomboid»): bolsillos reales en cada prenda. Lo que hay en un mueble sin abrir se calcula de la semilla y no ocupa sitio en la partida.
+- **Inconsciente y muerto son estados que duran** (carlos): nadie reaparece. No se retira un cuerpo mientras el jugador está cerca.

@@ -15,6 +15,8 @@ var talla := 1.0
 var grosor := 0.0                 # de -0.02 a 0.05: lo que abulta de más el cuerpo
 var piernas := ""                 # qué hacen las piernas por su cuenta; vacío, lo mismo que el resto
 var t_piernas := 0.0
+var aparta := false              # en guardia y en primera persona, tu hombro no tapa al otro
+var punyo := false               # peleando, las manos van cerradas
 var _yo: Dictionary
 var _cosas: Array = [null, null]  # lo que lleva en la mano izquierda y en la derecha
 var _anim: Dictionary
@@ -71,6 +73,7 @@ static func _guarda(donde: Dictionary, k: String, r: RefCounted) -> void:
 func sigue(v: Actor, d: float) -> void:
 	## Hace lo que hace esa persona en el mundo: se gira poco a poco y da los pasos al ritmo de lo que avanza.
 	var hacia := Vector2(Actor.DIR[v.mira])
+	punyo = v.lucha != null; aparta = punyo and sin_cabeza and v.lucha.estado in ["libre", "bloquea"]
 	if v.lucha: _pelea(v, d); return
 	if v.caido: haz("caida", false); rotation.y = atan2(hacia.x, hacia.y); t = minf(v.t_caida * 30.0, float(_anim.caida[1]) - 1.0); _mezcla = maxf(0.0, _mezcla - d * 8.0) if v.t_caida < 1.0 else 0.0; _pon(); return
 	if v.moviendo and v != v.mapa.jugador: hacia = Vector2(v.destino - v.casilla) if v.destino != v.casilla else hacia
@@ -116,7 +119,7 @@ func _init(id: String, piezas: PackedStringArray, colores: Array) -> void:
 		m = ShaderMaterial.new(); m.shader = load("res://systems/vista3d/persona3d.gdshader"); var l := PackedVector3Array([Vector3.ONE])
 		for q in colores: var h := Color(q); l.append(Vector3(h.r, h.g, h.b))
 		while l.size() < 12: l.append(Vector3(0.4, 0.3, 0.3))
-		m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); m.set_shader_parameter("cadera", c.cadera); _guarda(_mats, k, m)
+		m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); m.set_shader_parameter("cadera", c.cadera); m.set_shader_parameter("munyeca", c.manos[1].origin); m.set_shader_parameter("antebrazo", c.manos[1].basis.y); _guarda(_mats, k, m)
 	material_override = m; _pon()
 
 func haz(g: String, en_bucle := true) -> void:
@@ -160,4 +163,4 @@ func _pon() -> void:
 	if piernas: var g := _gesto(piernas, t_piernas); set_instance_shader_parameter("piernas", Vector4(g.x, g.y, g.z, 1.0))
 	else: set_instance_shader_parameter("piernas", Vector4.ZERO)
 	_cuelga()
-	set_instance_shader_parameter("cuadro", Vector4(_fila(0), _fila(1), t - floorf(t), _mezcla)); set_instance_shader_parameter("antes", Vector3(_antes, 1.0 if sin_cabeza else 0.0, grosor))
+	set_instance_shader_parameter("cuadro", Vector4(_fila(0), _fila(1), t - floorf(t), _mezcla)); set_instance_shader_parameter("antes", Vector3(_antes, (1.0 if sin_cabeza else 0.0) + (2.0 if punyo else 0.0) + (4.0 if aparta else 0.0), grosor))

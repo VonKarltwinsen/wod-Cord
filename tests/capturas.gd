@@ -13,7 +13,7 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); RenderingServer.render_loop_enabled = false      # solo se dibuja al fotografiar; exige --fixed-fps 60
 	if a.size() > 0: destino = a[0]
 	DirAccess.make_dir_recursive_absolute(destino)
-	Ajustes.valores.vista = 0; Guardado.carpeta = "user://partidas_prueba"
+	Ajustes.valores.vista = 0; Guardado.carpeta = "user://partidas_" + get_script().resource_path.get_file().get_basename()
 	for f in DirAccess.get_files_at(Guardado.carpeta) if DirAccess.dir_exists_absolute(Guardado.carpeta) else []: DirAccess.remove_absolute(Guardado.carpeta + "/" + f)
 	j = load("res://systems/juego.tscn").instantiate(); add_child(j)
 	await _guion(a.slice(1))
@@ -53,6 +53,13 @@ func _duelo() -> void:
 	## Un duelo entero con pulsaciones de verdad: pantalla de elegir, pelea en las dos vistas, menú rápido y final.
 	await pulsa("abajo"); await pulsa("actuar"); await espera(1.0); await foto("duelo_elegir"); var d: Duelos = j.capa_ui.get_children().filter(func(n: Node) -> bool: return n is Duelos)[0]
 	d.i = [3, 0, 2, 0, 1, 0] if "cocheras" in OS.get_cmdline_user_args() else [1, 0, 3, 0, 0, 0]; await pulsa("actuar"); await espera(1.6); await foto("duelo_ya")
+	if "manos" in OS.get_cmdline_user_args():
+		await pulsa("vista"); j.lid.cerebros.clear(); await espera(1.0); await foto("manos_guardia"); Input.action_press("cubrirse"); await espera(0.4); await foto("manos_cubre"); Input.action_release("cubrirse"); await espera(0.5)
+		for g in ["rapido", "fuerte"]:
+			j.lid.yo.pide(g)
+			for n in 5: await espera(0.09 if g == "rapido" else 0.16); await foto("manos_%s_%d" % [g, n])
+			await espera(1.5)
+		return
 	for k in 2:
 		if k == 1: await pulsa("vista"); await espera(0.3)
 		for n in 5:

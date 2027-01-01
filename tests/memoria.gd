@@ -13,8 +13,8 @@ func dibuja(n := 2) -> void:
 func cierra() -> void:
 	for _n in 80:
 		if not j.ocupado: return
-		await pulsa("atras")
-	mal += 1; print("  FALLO: se queda un menú abierto")
+		await pulsa("actuar" if j.dialogo.abierto else "atras")      # a veces, a su hora, salta un mensaje o una escena
+	mal += 1; print("  FALLO: se queda un menú abierto: %s, diálogo %s, lid %s, %s, %s" % [j.capa_ui.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion() and c.visible), j.dialogo.abierto, j.lid, j.vista.datos.id if j.vista else "", Tiempo.hora_texto()])
 
 func cruza() -> void:
 	## Un paseo rápido que rodea el barrio entero: carga y suelta trozos sin parar.
@@ -25,6 +25,21 @@ func cruza() -> void:
 			j.jugador.actor.colocar(c, "abajo"); await cuadros(10)
 			if n % 8 == 0: await _ciudad(); await dibuja()
 
+func _elige(i: int) -> void:
+	## Espera a que haya un menú abierto y elige esa opción.
+	for _n in 200:
+		for c in j.capa_ui.get_children(): if c is Menu and c.activo: c.i = i; await pulsa("actuar"); await cuadros(3); return
+		await cuadros(2)
+	mal += 1; print("  FALLO: no sale el menú")
+
+func _un_duelo(n: int) -> void:
+	await _elige(3); await cuadros(20)
+	for c in j.capa_ui.get_children(): if c is Duelos: c.i = [n % 6, 0, (n + 1) % 6, 0, n % 5, n % 3]
+	await pulsa("actuar"); await cuadros(70)
+	for k in 12: await pulsa("pegar"); await cuadros(8); await dibuja()
+	if j.lid and j.lid.yo and j.lid.yo.en_pie(): j.lid.idea("rinde")
+	await cuadros(130); await _elige(2); await cuadros(60)
+
 func vuelta(n: int) -> void:
 	j.ir_a("manzana", "portal"); await cuadros(3)
 	if Ajustes.valores.vista == 0: await pulsa("vista")
@@ -34,13 +49,13 @@ func vuelta(n: int) -> void:
 	for v in 2:
 		for i in INTERIORES: j.ir_a(i[0], i[1]); await cuadros(6); await dibuja()
 		await pulsa("vista")
-	for _k in 3: j.ir_a("manzana", "portal"); j.gps.poner(Vector2i(-100, 60), "lejos"); await pulsa("movil"); await dibuja(); await cierra(); j.gps.quitar(); await pulsa("menu"); await dibuja(); await cierra()
+	for _k in 3: j.ir_a("manzana", "portal"); j.gps.poner(Vector2i(-100, 60), "lejos"); await pulsa("movil"); await dibuja(); await cierra(); j.gps.quitar(); await pulsa("menu"); await dibuja(); await cierra(); await pulsa("inventario"); await dibuja(); await cierra()
 	j.conversar("escena/despertar"); await cuadros(20)
 	while j.dialogo.abierto: await pulsa("actuar")
 	for k in 4: Tiempo.avanzar(95); await cuadros(3)      # cambia la gente, la luz y las tiendas
 	Partida.personaje.vivo = true; Partida.en_juego = true
 	j.guardar("1"); for _k in 4: await j.cargar("1")
-	j.portada(); await cuadros(30); await dibuja(); await pulsa("actuar")      # de vuelta a la portada y «Continuar»
+	j.portada(); await cuadros(30); await dibuja(); await _un_duelo(n); await pulsa("actuar")      # de vuelta a la portada y «Continuar»
 	for _n in 300:
 		if j.vista != null and not j.ocupado: break
 		await cuadros(1)
