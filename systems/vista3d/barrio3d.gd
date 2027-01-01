@@ -21,6 +21,7 @@ class Obra:
 	var cerrojo := Mutex.new()
 	var deja := false                 # se va a soltar: lo que quede por calcular ya no hace falta
 	func dejar(k: Variant, l: Variant) -> void: cerrojo.lock(); listos[k] = l; cerrojo.unlock()
+	func espera_alguno(k: Variant = null) -> bool: cerrojo.lock(); var r := not listos.is_empty() if k == null else listos.has(k); cerrojo.unlock(); return r      # otro hilo puede estar dejando algo: nunca se mira sin cerrojo
 	func recoger(k: Variant) -> Variant: cerrojo.lock(); var l: Variant = listos.get(k); listos.erase(k); cerrojo.unlock(); return l
 	func esperar(k: Variant) -> void: if tareas.has(k): WorkerThreadPool.wait_for_task_completion(tareas[k]); tareas.erase(k)
 	func terminar() -> void:
@@ -67,12 +68,12 @@ static func adelantar(id: String, p := Vector2.INF) -> void:
 
 static func _alrededor(t: Obra, p: Vector2) -> void:
 	if p == Vector2.INF: return
-	for q in t.plan: if _dist(q, p) < 34.0 and not t.hechos.has(q) and not t.tareas.has(q) and not t.listos.has(q): t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), true, "trozo de barrio")
+	for q in t.plan: if _dist(q, p) < 34.0 and not t.hechos.has(q) and not t.tareas.has(q) and not t.espera_alguno(q): t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), true, "trozo de barrio")
 
 static func subir(id: String) -> void:
 	## Una vez por fotograma mientras te acercas: pasa a la gráfica, poco a poco, lo que ya está calculado. Así al cruzar solo hay que enseñarlo.
 	var t: Obra = _obras.get(id)
-	if t == null or t.listos.is_empty(): return
+	if t == null or not t.espera_alguno(): return
 	t.cerrojo.lock(); var l := t.listos.keys().slice(0, 4); t.cerrojo.unlock()
 	for k in l:
 		var x: Variant = t.recoger(k)
