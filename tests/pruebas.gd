@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "soltar"]:
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
 		call("_" + p)
@@ -18,6 +18,14 @@ func _ready() -> void:
 	_limpia()
 	print("%d comprobaciones, %d fallos" % [hechas, fallos])
 	get_tree().quit(1 if fallos else 0)
+
+func _soltar() -> void:
+	## Nada se queda en memoria cuando ya nadie lo usa (la prueba larga, con el juego entero: tests/memoria.sh).
+	var w: Array[WeakRef] = []
+	for id in ["piso", "manzana"]: var o := Constructor3D.new(MapaDatos.de(id), Rect2i(64, 0, 32, 32) if id == "manzana" else Rect2i()); o.obra_fija(); w.append(weakref(o)); o = null
+	for k in w.size(): ok(w[k].get_ref() == null, "el constructor 3D n.º %d no se borra" % k)
+	for n in Actor.ROPERO + 30: Actor.vestir({"pelo": "corto", "camisa": "#%06x" % (n * 999)})
+	ok(Actor._ropero.size() <= Actor.ROPERO, "el ropero crece sin límite: %d" % Actor._ropero.size())
 
 func _limpia() -> void:
 	if DirAccess.dir_exists_absolute(Guardado.carpeta):

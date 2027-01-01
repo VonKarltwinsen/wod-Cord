@@ -5,7 +5,7 @@ const DIAS := ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", 
 const MESES := ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 const LAT := 37.88
 const LON := -4.79
-const SEGUNDOS_POR_MINUTO := [2.0, 1.0, 0.5]   # opción «reloj»: lento, normal, rápido
+const SEGUNDOS_POR_MINUTO := [4.0, 2.5, 1.25]  # opción «reloj»: lento, normal (un día dura una hora de verdad), rápido
 var corre := false
 var _resto := 0.0
 

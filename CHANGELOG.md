@@ -4,6 +4,7 @@
 - Arreglado: luces de los coches cambiadas de lado en los laterales.
 - Arreglado: cada trozo de barrio cargado en primera persona dejaba memoria sin soltar. Prueba nueva en el juego exportado: `tests/memoria.sh`.
 - El mundo se para del todo durante las conversaciones, los menús y el móvil.
+- Un día del juego dura una hora de verdad (antes, 24 minutos). Se sigue pudiendo cambiar en Opciones.
 - Primera persona por defecto en instalaciones nuevas. Opción para ver las imágenes por segundo; F8 apunta también memoria y fluidez de la sesión.
 ## 0.4.0 (1 de enero de 2027)
 - El barrio crece de 180 a 660 metros de lado: de Escriba Lubna a Manolete y de la plaza de toros a Juan Felipe Vilela, con sus calles reales, unos 160 negocios con su nombre y su tipo de edificio. Sin pantallas de carga.

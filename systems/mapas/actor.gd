@@ -8,6 +8,7 @@ const VEL_ANDAR := 72.0          # píxeles por segundo del jugador
 const VEL_CORRER := 128.0
 const PIE := Vector2(5, 3)       # media huella: lo que choca con las cosas
 static var _ropero := {}         # aspecto -> textura ya teñida (se comparte entre personas iguales)
+const ROPERO := 120              # se guardan las últimas; quien esté en pantalla conserva la suya
 var mapa: MapaVista
 var aspecto: Dictionary
 var casilla := Vector2i.ZERO
@@ -43,7 +44,7 @@ func _ready() -> void:
 
 static func vestir(a: Dictionary) -> ImageTexture:
 	var k := JSON.stringify(a)
-	if _ropero.has(k): return _ropero[k]
+	if _ropero.has(k): var ya: ImageTexture = _ropero[k]; _ropero.erase(k); _ropero[k] = ya; return ya      # la última usada, al final
 	var im: Image = load("res://art/personajes/cuerpo.png").get_image().duplicate()
 	var pelo: Image = load("res://art/personajes/pelo_%s.png" % a.pelo).get_image()
 	im.convert(Image.FORMAT_RGBA8); pelo = pelo.duplicate(); pelo.convert(Image.FORMAT_RGBA8)
@@ -60,6 +61,7 @@ static func vestir(a: Dictionary) -> ImageTexture:
 		var c := im.get_pixel(x, y)
 		if c.a > 0 and cambio.has(c.to_rgba32()): im.set_pixel(x, y, cambio[c.to_rgba32()])
 	_ropero[k] = ImageTexture.create_from_image(im)
+	if _ropero.size() > ROPERO: _ropero.erase(_ropero.keys()[0])
 	return _ropero[k]
 
 func colocar(c: Vector2i, hacia := "") -> void:
