@@ -7,7 +7,7 @@ static var _ritmo := [0, 0.0, 0.0, 0]
 const MAXIMO := 20               # los más viejos se borran
 
 static func guardar(imagen: Image) -> String:
-	DirAccess.make_dir_recursive_absolute(CARPETA)
+	DirAccess.make_dir_recursive_absolute(CARPETA); Guardado.esperar()      # el autoguardado va de fondo
 	var hay := Array(DirAccess.get_files_at(CARPETA)).filter(func(f: String) -> bool: return f.begins_with("informe-") and f.ends_with(".zip")); hay.sort()
 	while hay.size() >= MAXIMO: DirAccess.remove_absolute(CARPETA + "/" + hay.pop_front())
 	var ruta := "%s/informe-%s.zip" % [CARPETA, Time.get_datetime_string_from_system().replace(":", "").replace("T", "-")]

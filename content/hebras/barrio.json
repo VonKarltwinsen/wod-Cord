@@ -1,0 +1,33 @@
+[
+{"id": "lazaro", "nombre": "Lázaro", "sexo": "m", "tipo": ["recados", "trabajo"], "conducta": "martir", "oficio": {"p": ["¿Y tú a qué te dedicas?"], "t": ["Arreglaba lavadoras. Ahora arreglo lo mío, que va más lento."]}, "pasos": {
+ "0": {"dialogo": "hebra/lazaro/veinte", "aborda": true, "caduca": [60, "perdido"]},
+ "dados": {"dialogo": "hebra/lazaro/devuelve", "aborda": true, "dias": 3, "caduca": [25, "perdido"]},
+ "negado": {"caduca": [12, "perdido"]},
+ "acompanado": {"dialogo": "hebra/lazaro/chapa", "aborda": true, "dias": 4, "caduca": [40, "sale"]},
+ "comprado": {"dialogo": "hebra/lazaro/cobrar", "aborda": true, "dias": 2, "caduca": [30, "perdido"]},
+ "vigila": {"dialogo": "hebra/lazaro/vigia", "aborda": true, "dias": 5, "caduca": [45, "perdido"]}}},
+{"id": "virtudes", "nombre": "Virtudes", "sexo": "f", "tipo": ["mayor"], "conducta": "tradicionalista", "oficio": {"p": ["¿Y usted, de joven, qué hacía?"], "t": ["Telefonista. De las de clavija. He oído nacer y morir a media provincia, y siempre decía lo mismo: «Le paso».", "Fui telefonista. Las voces no se me olvidan. Las caras, todas."]}, "pasos": {
+ "0": {"dialogo": "hebra/virtudes/fijo", "op": "¿Ha dormido bien?"},
+ "habla": {"dialogo": "hebra/virtudes/pregunta", "aborda": true, "dias": 2},
+ "desconecta": {"dialogo": "hebra/virtudes/cable", "aborda": true, "dias": 2},
+ "encargo": {"dialogo": "hebra/virtudes/encargo", "op": "¿Le dio mi recado?", "dias": 2},
+ "calla": {"dialogo": "hebra/virtudes/calla", "op": "¿Sigue llamando?", "dias": 6}}},
+{"id": "jessi", "nombre": "Jessi", "sexo": "f", "tipo": ["joven"], "conducta": "rebelde", "oficio": {"p": ["¿Estudias?"], "t": ["Un grado de cocina. Me dejan los cuchillos. Qué cosas."]}, "pasos": {
+ "0": {"dialogo": "hebra/jessi/bolsa", "aborda": true, "si": [{"veces": [1, 999]}]},
+ "tienes": {"dialogo": "hebra/jessi/lunes", "aborda": true, "dias": 3, "caduca": [20, "guardada"]}}},
+{"id": "fulgencio", "nombre": "Fulgencio", "sexo": "m", "tipo": ["mayor"], "conducta": "hosco", "oficio": {"p": ["¿Y usted a qué se dedicaba?"], "t": ["Carpintero. Le hice la mesa del dominó a Matías. Y la caja. Las dos del mismo pino."]}, "pasos": {
+ "0": {"dialogo": "hebra/fulgencio/fichas", "op": "¿Con quién juega usted?"},
+ "1": {"dialogo": "hebra/fulgencio/seis_doble", "op": "¿Echamos la partida?", "dias": 2},
+ "2": {"dialogo": "hebra/fulgencio/ultima", "op": "¿Echamos la partida?", "dias": 3}}},
+{"id": "telmo", "nombre": "Telmo", "sexo": "m", "tipo": ["noche"], "conducta": "solitario", "oficio": {"p": ["¿Trabajas de noche?"], "t": ["De celador, en el hospital. Turno de noche. Abajo del todo."]}, "pasos": {
+ "0": {"dialogo": "hebra/telmo/noche", "op": "Traes mala cara", "si": [{"veces": [1, 999]}]},
+ "borrada": {"caduca": [9, "olvido"]},
+ "foto": {"dialogo": "hebra/telmo/nada", "aborda": true, "dias": 2, "caduca": [12, "olvido"]},
+ "denuncia": {"caduca": [4, "olvido"]},
+ "olvido": {"dialogo": "hebra/telmo/que_fotos", "op": "¿Y lo de las fotos?"}}},
+{"id": "conchi", "nombre": "Conchi", "sexo": "f", "tipo": ["recados"], "conducta": "confabulador", "oficio": {"p": ["¿Tú qué haces, en general?"], "t": ["¿Yo? Estar pendiente. Alguien tendrá que estarlo."]}, "pasos": {
+ "0": {"dialogo": "hebra/conchi/papel", "aborda": true, "si": [{"veces": [1, 999]}]},
+ "sospechas": {"dialogo": "hebra/conchi/tinta", "op": "Lo del papel del ascensor…", "dias": 1},
+ "dictada": {"dialogo": "hebra/conchi/socia", "aborda": true, "dias": 6},
+ "descubierta": {"dialogo": "hebra/conchi/sola", "op": "¿Cómo lo lleva, Conchi?", "dias": 4}}}
+]

@@ -3,7 +3,8 @@ extends Node
 const CARPETAS := {
 	"persona": "res://content/personas", "dialogo": "res://content/dialogos", "suceso": "res://content/sucesos",
 	"criatura": "res://content/criaturas", "reglas": "res://content/reglas", "arquetipo": "res://content/arquetipos", "mapa": "res://maps", "calendario": "res://content/calendario",
-	"pelea": "res://content/pelea", "arma": "res://content/armas", "duelista": "res://content/duelistas"}
+	"pelea": "res://content/pelea", "arma": "res://content/armas", "duelista": "res://content/duelistas",
+	"charla": "res://content/charlas", "hebra": "res://content/hebras", "mensaje": "res://content/mensajes"}
 var fichas := {}          # tipo -> id -> ficha
 var errores: PackedStringArray = []
 

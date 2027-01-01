@@ -77,7 +77,9 @@ func _contenido() -> void:
 				_verbos(o.get("si", []), C, id); _verbos(o.get("hacer", []), E, id); _texto(o.t, id)
 				for x in o.get("hacer", []): _efecto(x, id)
 				ok(Tema.ancho(o.t) < 280, id + ": opción demasiado larga: " + o.t)
-				if not o.has("si"): libre = true
+				if not o.has("si") and not o.has("rasgo"): libre = true
+				if o.has("rasgo"): ok(o.rasgo[0] in Ficha.ATRIBUTOS, id + ": rasgo desconocido " + str(o.rasgo)); ok(Tema.ancho(Dialogo.titulo(o)) < 280, id + ": opción demasiado larga con su rasgo: " + o.t)
+				if o.has("va"): ok(Catalogo.hay("dialogo", o.va), id + ": no existe " + o.va)
 				if o.has("ir"): destinos.append(o.ir)
 			ok(not q.has("op") or libre, id + "/" + n + ": podría quedarse sin opciones")
 			for t in q.get("t", []): _texto(t, id)
@@ -116,6 +118,7 @@ func _contenido() -> void:
 	for id in Catalogo.todas("arquetipo"): ok(Tema.ancho(Catalogo.ficha("arquetipo", id).texto) < 290, id + ": texto largo")
 
 func _efecto(x: Dictionary, id: String) -> void:
+	if x.has("hebra"): ok(Catalogo.hay("hebra", x.hebra[0]) and _estados(x.hebra[0]).has(x.hebra[1]), "%s: la historia %s no tiene el punto «%s»" % [id, x.hebra[0], x.hebra[1]])
 	if x.has("sonido"): ok(ResourceLoader.exists("res://audio/%s.wav" % x.sonido), id + ": sonido " + x.sonido)
 	if x.has("ascensor"):
 		for p in x.ascensor: ok(Catalogo.hay("mapa", p[1]) and Catalogo.ficha("mapa", p[1]).entradas.has("ascensor"), "el ascensor no para en " + p[1])
@@ -323,6 +326,7 @@ func _gd(c: String) -> Array:
 
 func _larga() -> void:
 	## Cincuenta años de partida, guardando y cargando cada mes.
+	var real: Dictionary = Catalogo.fichas.persona; Catalogo.fichas.persona = {"toni": real.toni}      # con el barrio entero tardaría minutos: eso lo prueba tests/gente.gd
 	_limpia(); _nueva(77); Partida.poner_hecho("golpes_vividos"); Partida.mundo.agenda.clear()
 	Catalogo.fichas.suceso["_diario"] = {"id": "_diario", "si": [], "siempre": true, "repetir_min": 1440}
 	Tiempo.apuntar(Tiempo.minuto + 60, "_diario"); var mem := OS.get_static_memory_usage(); var tam := 0
@@ -336,4 +340,14 @@ func _larga() -> void:
 	var fin := FileAccess.get_file_as_string(Guardado.ruta("larga")).length()
 	print("    50 años: %s; el guardado pasa de %d a %d bytes; memoria %+.1f MB" % [Tiempo.fecha_larga(), tam, fin, (OS.get_static_memory_usage() - mem) / 1e6])
 	ok(Tiempo.minuto == t0 + 600 * 30 * 1440, "no se pierde ni un minuto"); ok(Partida.mundo.agenda.size() == 1, "la agenda no crece"); ok(fin < tam + 100, "el guardado no crece")
-	Catalogo.fichas.suceso.erase("_diario")
+	Catalogo.fichas.suceso.erase("_diario"); Catalogo.fichas.persona = real
+
+func _estados(h: String) -> Dictionary:
+	## Todos los puntos a los que puede llegar una historia: los que tienen paso y los finales que se nombran.
+	var r := {}
+	for e in Catalogo.ficha("hebra", h).pasos: r[e] = true; for c in [Catalogo.ficha("hebra", h).pasos[e].get("caduca", [])]: if c: r[c[1]] = true
+	for e in FINALES.get(h, []): r[e] = true
+	return r
+const FINALES := {"lazaro": ["sale", "perdido"], "jessi": ["policia", "devuelta", "guardada"], "fulgencio": ["acaba"], "conchi": ["amiga"],
+	"obdulia": ["diez", "once", "tejados"], "jairo": ["bailaor", "tirados"], "amador": ["foto", "iguales"], "fina": ["paga", "perdonada", "reza"], "evaristo": ["libre"], "quino": ["entregado", "paseado"],
+	"berta": ["blanco", "diez_ya"], "cayetano": ["abuelo", "solo"], "sandra": ["alumna", "callado", "duo_ya"]}

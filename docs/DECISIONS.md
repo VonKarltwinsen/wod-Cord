@@ -13,10 +13,15 @@
 - **Jugable entero en cualquiera de las dos vistas** (carlos): nada importante depende de una sola.
 - **Libertad con consecuencias** (carlos, 1-1-2027), para la 0.3.0: se podrá golpear a cualquiera. Nada de «un tanto por ciento de que pase algo»: un suceso crea un recuerdo; carácter y naturaleza lo convierten en objetivo; hace falta saber (dónde vives) y ocasión; el azar solo decide cuándo y cómo. El conocimiento se adquiere (siguiéndote, preguntando, de oídas), se sopesa y se transmite con fuente y confianza, también a quien manda sobre un ghoul. Que te sigan debe verse y poder evitarse. Vale igual entre vecinos.
 - **Límites de esa memoria**: tope de recuerdos por persona, los leves se funden en la relación, un solo objetivo activo, y se piensa por sucesos y agenda, nunca de continuo.
+- **Recuerdos y relaciones en listas de números, no en diccionarios** (1-1-2027): con 20.000 personas, los diccionarios ocupaban 730 MB y guardar paraba el juego 4 segundos; así ocupan 39 MB y no lo para.
+- **Romance solo entre adultos de edad conocida** y sin parentesco: lo impide `Trato`, no el guion.
+- **Una infidelidad no se sabe por arte de magia**: alguien tiene que verla y contarla.
 - **La Mascarada se respeta** (carlos, 1-1-2027): empiezas siendo humano y sin saber nada. Ningún texto nombra lo sobrenatural antes de que tu personaje lo sepa. Convertirte en vampiro puede salir del propio juego: un vampiro de la ciudad se fija en ti.
 - **Primera persona** (carlos, 1-1-2027): es otra forma de mirar el mismo mundo, no otro juego. El 3D se levanta solo desde las fichas de los mapas; un mapa nuevo no exige nada más.
 - **Música según la criatura** (carlos, 1-1-2027): humano, melancólica sin ser alegre ni muy oscura; vampiro, oscura y nocturna en el tono de Bloodlines. Carlos dará la definitiva: se cambia el archivo y ya está.
 - **Diálogos y Mascarada**: cada ficha que nombre lo sobrenatural declarará qué conocimiento exige, y una prueba buscará esas palabras en las que no lo hagan (con la 0.3.0).
+- **Charlas montadas con frases enteras** (carlos, 1-1-2027: «un cierto componente de proceduralidad»): se elige qué se dice según quién habla y qué ha pasado, pero cada frase está escrita a mano. Las escenas importantes se escriben enteras.
+- **Las opciones que abre tu ficha se ven con el rasgo delante y sin números.** El personaje no tiene sexo en los textos hasta que se pueda elegir.
 - **Un solo mapa continuo para el barrio** (0.4.0), cargado por trozos, en vez de zonas con fundido: la casilla (0,0) no se mueve, así que las partidas y las rutinas siguen valiendo.
 - **El mapa del juego vive en el móvil del personaje**, como un GPS (carlos, 1-1-2027). No muestra a la gente: un móvil no la ve.
 - **La gente prefiere la acera**: cruzar cuesta. Los vecinos de un portal comparten tiendas y bancos cercanos, para que se crucen.

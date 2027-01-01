@@ -1,0 +1,39 @@
+[
+{"id": "hebra/lazaro/veinte", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["*Está parado en mitad de la acera, como si se le hubiera olvidado adónde iba. Lleva el abrigo abrochado en el ojal que no es.", "Perdona. Tú eres del tres, ¿no? Yo soy del nueve. No es por nada malo.", "Mi niña está con fiebre y en la farmacia no me fían. Veinte euros. Mañana te los echo al buzón."], "op": [
+  {"t": "Darle los veinte", "ir": "dar"}, {"t": "¿Cómo se llama tu hija?", "ir": "nombre", "clave": "nombre"}, {"t": "Mirarle las manos", "rasgo": ["percepcion", 3], "ir": "manos", "clave": "manos"}, {"t": "No llevo suelto", "ir": "no"}]},
+ "nombre": {"t": ["Elena.", "*Lo ha dicho sin pensar y con la voz entera. Eso es verdad. Lo demás, no sabes."], "op": [
+  {"t": "Darle los veinte", "ir": "dar"}, {"t": "Mirarle las manos", "rasgo": ["percepcion", 3], "ir": "manos"}, {"t": "No llevo suelto", "ir": "no"}]},
+ "manos": {"t": ["*Tiene las yemas negras de tocar monedas. Ese color no lo deja una farmacia.", "Tú: Vienes de las máquinas.", "…Llevaba tres años. Tres años y dos meses. Me dieron hasta una chapa.", "Lo de la niña es verdad. Lo de la fiebre, no. Tiene treinta y uno y vive en Bilbao."], "op": [
+  {"t": "Te acompaño a casa", "ir": "casa"}, {"t": "Toma los veinte, y que te aprovechen", "ir": "dar2"}, {"t": "Te doy cincuenta, pero me debes una", "rasgo": ["manipulacion", 2], "ir": "compra"}, {"t": "No cuentes conmigo", "ir": "no2"}]},
+ "dar": {"antes": [{"hebra": ["lazaro", "dados"]}, {"trato": 6}], "t": ["Dios te lo pague. Mañana. En el buzón.", "*Se va deprisa, y no hacia la farmacia."]},
+ "dar2": {"antes": [{"hebra": ["lazaro", "dados"]}, {"trato": -2}], "t": ["*Coge el billete. Tarda en cerrar la mano, para que te dé tiempo a arrepentirte.", "*No te arrepientes. Él, a lo mejor, sí."]},
+ "casa": {"antes": [{"hebra": ["lazaro", "acompanado"]}, {"trato": 14}, {"pasar": 15}], "t": ["*Camináis sin hablar. Delante de cada bar mira al suelo, y tú haces como que no lo notas.", "Aquí es. No subas, que está todo manga por hombro.", "Oye. Hoy ha sido hoy, ¿eh? Mañana ya es otra cosa."], "hacer": [{"diario": "Acompañé a casa a Lázaro, el del portal 9. Llevaba tres años sin jugar."}]},
+ "compra": {"antes": [{"hebra": ["lazaro", "comprado"]}], "t": ["¿Una qué?", "Tú: Ya te lo diré.", "*Tarda en decir que sí mucho menos de lo que debería. Se guarda el billete en el bolsillo del pecho, como una estampita.", "*Acabas de comprar a un hombre por cincuenta euros. Lo peor es que te ha parecido barato."], "hacer": [{"diario": "Lázaro, el del portal 9, me debe un favor. Sabe que se lo voy a pedir."}]},
+ "no": {"antes": [{"hebra": ["lazaro", "negado"]}], "t": ["Nada, nada. Perdona. Ni te he dicho nada.", "*Ya está mirando por encima de tu hombro, a ver quién viene detrás."]},
+ "no2": {"antes": [{"hebra": ["lazaro", "negado"]}, {"trato": -4}], "t": ["No. Claro. Si yo tampoco contaría."]}}},
+{"id": "hebra/lazaro/devuelve", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["¡Contigo quería yo hablar! Toma. Veinte. Lo prometido.", "*Trae un billete nuevo y los ojos brillantes. Huele a tabaco de otros.", "Y mira lo que son las cosas: estoy en racha. Si me dejaras cien, el domingo te doy doscientos."], "op": [
+  {"t": "Dejarle los cien", "ir": "cien"}, {"t": "¿Cuándo fue la última vez que llamaste a Elena?", "rasgo": ["carisma", 3], "ir": "elena"}, {"t": "No. Y cómprate algo de comer", "ir": "no"}]},
+ "cien": {"antes": [{"hebra": ["lazaro", "perdido"]}, {"trato": 2}], "t": ["El domingo. Doscientos. ¡Por mis muertos!", "*El domingo no viene. El lunes tampoco."], "hacer": [{"diario": "Le dejé cien euros a Lázaro para que siguiera jugando. Yo ya sabía lo que era."}]},
+ "elena": {"antes": [{"hebra": ["lazaro", "acompanado"]}, {"trato": 12}], "t": ["*La sonrisa se le queda puesta un rato, ya sin nadie dentro.", "En agosto. Me dijo: «Papá, no me llames cuando ganes».", "*Rompe un boleto en cuatro trozos. Luego en ocho. Se guarda los pedazos, por no tirarlos al suelo."]},
+ "no": {"antes": [{"hebra": ["lazaro", "negado"]}], "t": ["Comer. Sí. Luego como."]}}},
+{"id": "hebra/lazaro/chapa", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Mira.", "*Abre la mano. Una chapa de plástico blanco. Es la más fea que has visto en tu vida.", "La del primer día. Te dan la misma que la otra vez. Como en el parchís.", "He quedado en llamar a Elena. Tengo el número marcado desde esta mañana. Solo hay que darle al verde."], "op": [
+  {"t": "Darle tú al botón verde", "ir": "verde"}, {"t": "Quedarte a su lado, sin decir nada", "ir": "lado"}, {"t": "Cuando estés preparado", "ir": "luego"}]},
+ "verde": {"antes": [{"hebra": ["lazaro", "sale"]}, {"trato": 15}], "t": ["¡Pero qué haces!", "*Da un tono. Da dos. Te mira como si lo hubieras empujado a una piscina.", "…¿Elena? Soy papá. No. No, no he ganado nada."]},
+ "lado": {"antes": [{"hebra": ["lazaro", "sale"]}, {"trato": 20}], "t": ["*Pasan dos autobuses. Al tercero, aprieta.", "…¿Elena? No pasa nada, hija. Que no pasa nada. Solo quería oírte."], "hacer": [{"diario": "Lázaro llamó a su hija. Me quedé a su lado hasta que dejó de temblarle la mano."}]},
+ "luego": {"antes": [{"hebra": ["lazaro", "sale"]}, {"trato": 5}], "t": ["Preparado no voy a estar nunca. Pero gracias por no reírte de la chapa."]}}},
+{"id": "hebra/lazaro/cobrar", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["*No te mira a la cara. Te mira el bolsillo donde guardas el dinero.", "¿Ya sabes lo que quieres? Porque esto de deber sin saber el qué no me deja dormir."], "op": [
+  {"t": "Que vigiles quién entra en mi portal", "ir": "vigila"}, {"t": "Que no vuelvas a pisar un salón de juego", "ir": "deja"}, {"t": "Nada. Estamos en paz", "ir": "paz"}, {"t": "Todavía no lo sé", "ir": "nose"}]},
+ "vigila": {"antes": [{"hebra": ["lazaro", "vigila"]}], "t": ["¿Solo eso? Eso lo hago yo gratis. Bueno, gratis no.", "*Parece aliviado. No pregunta a quién esperas. Tú tampoco lo tienes claro."]},
+ "deja": {"antes": [{"hebra": ["lazaro", "acompanado"]}, {"trato": 18}], "t": ["Eso no vale.", "Tú: Me debes una. Es esta.", "*Se ríe. Luego se le tuerce la risa y tiene que sentarse en el bordillo.", "Hijos de puta. Tú y tus cincuenta euros."], "hacer": [{"diario": "Me cobré el favor de Lázaro: que no vuelva a jugar. Veremos."}]},
+ "paz": {"antes": [{"hebra": ["lazaro", "negado"]}, {"trato": 8}], "t": ["En paz. Mira qué bien suena.", "*Te da la mano. La tiene helada, y las yemas, otra vez negras."]},
+ "nose": {"antes": [{"hebra": ["lazaro", "comprado"]}], "t": ["Pues no tardes. Que uno se acostumbra a deber, y entonces ya sí que no hay manera."]}}},
+{"id": "hebra/lazaro/vigia", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Te cuento. El del gas, dos repartidores y un señor de los Testigos.", "Y el jueves, a las cuatro de la mañana, una mujer. Arreglada. Se paró delante de los buzones.", "Los leyó todos muy rápido, menos uno. En uno se paró."], "op": [
+  {"t": "¿En cuál?", "ir": "cual"}, {"t": "¿Le viste la cara?", "ir": "cara", "clave": "cara"}]},
+ "cara": {"t": ["Le di los buenos días. Me los devolvió. Muy amable, me acuerdo de que pensé: qué amable.", "Y de la cara… Pues mira, ahora que lo dices."], "op": [{"t": "¿En qué buzón se paró?", "ir": "cual"}]},
+ "cual": {"antes": [{"hebra": ["lazaro", "acompanado"]}, {"trato": 6}], "t": ["¿Cuál va a ser? Si fuera otro, no te lo contaría así, aquí, en voz baja.", "Con esto ya estamos en paz, ¿no? Es que no quiero estar más noches ahí."], "hacer": [{"diario": "Lázaro vigiló mi portal. Una mujer leyó los buzones a las cuatro de la mañana y se paró en el mío. Él no recuerda su cara."}]}}}
+]

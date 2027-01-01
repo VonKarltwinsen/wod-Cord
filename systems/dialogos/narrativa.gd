@@ -1,7 +1,9 @@
 extends Node
 ## Condiciones y efectos de la narrativa. El contenido solo usa estos verbos; nunca lleva código.
-const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar"]
-const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion"]
+const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar",
+	"rasgo", "tipo", "conducta", "sexo", "humor", "le_pasa", "haciendo", "trato", "veces", "hace_dias", "recuerda", "hebra", "dia", "hasta", "rumor", "pareja"]      # estas, sobre quien habla contigo (`otro`), tu ficha o una historia de barrio
+const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato"]
+var otro := ""                  # la persona con la que trata la escena actual
 
 func cumple(lista: Array) -> bool:
 	for c in lista:
@@ -24,6 +26,22 @@ func _una(c: Dictionary) -> bool:
 		"epoca": return Tiempo.epoca(c.epoca)
 		"estacion": return Tiempo.estacion() == c.estacion
 		"relacion": return Poblacion.relacion(c.relacion[0], Partida.personaje.id, c.relacion[1]) >= int(c.relacion[2])
+		"rasgo": return int(Partida.personaje.atributos.get(c.rasgo[0], 0)) >= int(c.rasgo[1])
+		"dia": return float(Tiempo.partes(m).weekday) in c.dia                 # 0 = domingo
+		"hebra": return Hebras.estado(c.hebra[0]) in c.hebra.slice(1)
+		"tipo": return Voces.tipo(otro) in c.tipo
+		"conducta": return Voces.conducta(otro) in c.conducta
+		"sexo": return Voces.sexo(otro) == c.sexo
+		"humor": return Voces.humor(otro) in c.humor
+		"le_pasa": return Voces.le_pasa(otro) in c.le_pasa
+		"haciendo": return Poblacion.donde(otro, m).get("hace", "") in c.haciendo
+		"trato": var v := Poblacion.relacion(otro, Partida.personaje.id, "confianza"); return v >= int(c.trato[0]) and v <= int(c.trato[1])
+		"veces": return Charla.veces(otro) >= int(c.veces[0]) and Charla.veces(otro) <= int(c.veces[1])
+		"hace_dias": return Charla.veces(otro) > 0 and m - Charla.ultima(otro) >= int(c.hace_dias) * 1440
+		"recuerda": var r := Charla.recuerdo(otro); return r.get("h", "") == c.recuerda[0] and (c.recuerda.size() < 2 or r.get("f", "") in c.recuerda.slice(1))
+		"rumor": var q := Charla.rumor(otro); return q.get("h", "") == c.rumor[0] and (c.rumor.size() < 2 or q.f in c.rumor.slice(1))
+		"pareja": return (Charla.pareja(otro) != "") == c.pareja
+		"hasta": return m < Tiempo.de_fecha(c.hasta[0], c.hasta[1])
 		"desde": return m >= Tiempo.de_fecha(c.desde[0], c.desde[1])
 	push_error("Condición desconocida: %s" % c); return false
 
@@ -40,6 +58,9 @@ func aplicar(lista: Array) -> void:
 				if not (e.diario in Partida.personaje.diario):
 					Partida.personaje.diario.append(e.diario); Avisos.nota.emit("Anotado en el diario")
 			"relacion": Poblacion.cambiar_relacion(e.relacion[0], Partida.personaje.id, e.relacion[1], int(e.relacion[2]))
+			"charlado": Charla.anotar(e.charlado)
+			"hebra": Hebras.poner(e.hebra[0], e.hebra[1])
+			"trato": Poblacion.cambiar_relacion(otro, Partida.personaje.id, "confianza", int(e.trato))
 			"nota": Avisos.nota.emit(e.nota)
 			_: push_error("Efecto no inmediato o desconocido: %s" % e)
 

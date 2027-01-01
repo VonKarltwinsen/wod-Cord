@@ -1,0 +1,22 @@
+[
+{"id": "corta/normal", "clase": "corta", "t": ["Bueno, que me lías. Hala.", "Te dejo, que no he hecho nada en todo el día.", ["*Ha dejado de escucharte hace dos frases.", "Pues eso. Hasta luego."], "Ya seguimos."]},
+{"id": "corta/prisa", "clase": "corta", "si": [{"le_pasa": ["prisa"]}], "t": ["¡Que lo pierdo!", ["*Ya está a diez metros. Levanta una mano sin volverse."]]},
+{"id": "corta/mal", "clase": "corta", "si": [{"humor": ["mal"]}], "t": ["Mira, otro día. Otro año.", "Ya está bien por hoy, ¿no?"]},
+{"id": "corta/hosco", "clase": "corta", "si": [{"conducta": ["hosco", "solitario"]}], "t": ["Ya.", "Se acabó."]},
+{"id": "corta/mayor", "clase": "corta", "si": [{"tipo": ["mayor"]}], "t": ["Déjame un rato con mis cosas, anda.", "Me voy subiendo, que el ascensor y yo tardamos."]},
+{"id": "corta/joven", "clase": "corta", "si": [{"tipo": ["joven"]}], "t": ["Que me están esperando.", "Vale. Ya. Adiós."]},
+{"id": "corta/hambre", "clase": "corta", "si": [{"le_pasa": ["hambre"]}], "t": ["El arroz. Hostia, el arroz."]},
+{"id": "corta/aprecio", "clase": "corta", "si": [{"trato": [20, 100]}], "t": ["Me tengo que ir. No porque quiera, ¿eh?"]},
+{"id": "despedida/normal", "clase": "despedida", "t": ["Venga. Cuídate.", "Hasta luego.", "Hala, con Dios.", "Ya nos vemos."]},
+{"id": "despedida/noche", "clase": "despedida", "si": [{"noche": true}], "t": ["Derecho a casa, ¿eh?", "Echa la llave. Las dos vueltas.", "Buenas noches. Lo que quede de ellas."]},
+{"id": "despedida/lluvia", "clase": "despedida", "si": [{"llueve": true}], "t": ["Pégate a la pared, que gotean los balcones."]},
+{"id": "despedida/protector", "clase": "despedida", "si": [{"conducta": ["protector"]}], "t": ["Come algo caliente. Prométemelo.", "Si oyes algo raro, me llamas. Aunque sea una tontería."]},
+{"id": "despedida/hosco", "clase": "despedida", "si": [{"conducta": ["hosco"]}], "t": ["Por fin.", ["*No contesta. Cuando ya te has ido, oyes un «adiós»."]]},
+{"id": "despedida/bufon", "clase": "despedida", "si": [{"conducta": ["bufon"]}], "t": ["Recuerdos a los tuyos. Si te quedan.", "No te mueras, que luego hay que ponerse elegante."]},
+{"id": "despedida/confabulador", "clase": "despedida", "si": [{"conducta": ["confabulador"]}], "t": ["Tú a mí no me has visto.", "De esto, ni media. Bueno, media sí."]},
+{"id": "despedida/bravucon", "clase": "despedida", "si": [{"conducta": ["bravucon"]}], "t": ["Cuando quieras. Donde quieras."]},
+{"id": "despedida/mayor", "clase": "despedida", "si": [{"tipo": ["mayor"]}], "t": ["Mañana, a la misma hora, si Dios quiere. Y si no quiere, también.", "Anda, ve, que tú tienes cosas que hacer."]},
+{"id": "despedida/joven", "clase": "despedida", "si": [{"tipo": ["joven"]}], "t": ["Dale.", "Chao."]},
+{"id": "despedida/aprecio", "clase": "despedida", "si": [{"trato": [20, 100]}], "t": ["Gracias por pararte. La gente ya no se para.", "Oye. Que me ha venido bien."]},
+{"id": "despedida/mal", "clase": "despedida", "si": [{"trato": [-100, -10]}], "peso": 3, "t": ["Eso. Vete.", ["*Espera a que te des la vuelta. Notas que no se mueve hasta que doblas la esquina."]]}
+]
