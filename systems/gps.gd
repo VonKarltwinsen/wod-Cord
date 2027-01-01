@@ -3,13 +3,13 @@ extends RefCounted
 ## Dónde está el personaje en el plano de la ciudad y por dónde se va a su destino. El destino viaja con el personaje.
 const METROS := 0.8              # cada casilla
 const LLEGA := 4.0               # casillas
-var plano := ""                  # el mapa que tiene plano para el móvil
+var plano := "":                 # el mapa que tiene plano para el móvil; se busca al usarlo, con las fichas ya leídas
+	get:
+		if plano == "": for id in Catalogo.todas("mapa"): if Catalogo.ficha("mapa", id).has("lugares"): plano = id
+		return plano
 var ruta: Array[Vector2i] = []
 var _i := 0                      # por qué punto de la ruta va
 var _t := 0.0
-
-func _init() -> void:
-	for id in Catalogo.todas("mapa"): if Catalogo.ficha("mapa", id).has("lugares"): plano = id
 
 func datos() -> MapaDatos: return MapaDatos.de(plano)
 

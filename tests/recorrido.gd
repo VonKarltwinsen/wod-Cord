@@ -69,6 +69,11 @@ func _movil() -> void:
 	ok(j.gps.poner(Vector2i(-100, 60), "lejos") and j.gps.ruta.size() > 150, "y sabe ir a la otra punta del barrio: %d casillas" % j.gps.ruta.size())
 	j.ir_a("piso", "inicio"); await espera(0.4); ok(j.gps.aqui().distance_to(Vector2i(109, 34)) < 30, "en casa, el móvil te sitúa en tu portal: %s" % j.gps.aqui()); j.gps.quitar()
 
+func _informe() -> void:
+	## El archivo que carlos puede mandar cuando vea algo raro.
+	var r := Informe.guardar(Image.create(4, 4, false, Image.FORMAT_RGB8)); var z := ZIPReader.new(); ok(z.open(r) == OK, "guarda un informe"); var f := z.get_files()
+	ok("informe.txt" in f and "pantalla.png" in f and "auto.wod" in f and z.read_file("informe.txt").get_string_from_utf8().contains("Sitio: "), "con la pantalla, la partida y dónde estabas: %s" % [f]); z.close(); DirAccess.remove_absolute(r)
+
 func _portal() -> void:
 	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "planta1", "baja por las escaleras: " + j.vista.datos.id)
@@ -108,6 +113,7 @@ func _guion(_q: PackedStringArray) -> void:
 	await _pasillos()
 	await _ojos()
 	await _movil()
+	_informe()
 	# leer el mensaje del móvil
 	await pon(27, 14, "arriba"); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "ve el móvil"); await pulsa("actuar"); await elige("Escucharlo"); await libre(); ok(Partida.hecho("llamada_oida", false), "escucha el mensaje")
 	# hablar con Toñi

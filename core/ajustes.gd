@@ -43,7 +43,7 @@ func _controles() -> void:
 	var t := {
 		"arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT],
 		"actuar": [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "atras": [KEY_ESCAPE, KEY_BACKSPACE], "menu": [KEY_ESCAPE, KEY_TAB],
-		"correr": [KEY_SHIFT], "pantalla": [KEY_F11], "vista": [KEY_V], "movil": [KEY_M],
+		"correr": [KEY_SHIFT], "pantalla": [KEY_F11], "informe": [KEY_F8], "vista": [KEY_V], "movil": [KEY_M],
 		"lado_izq": [KEY_A], "lado_der": [KEY_D], "giro_izq": [KEY_LEFT], "giro_der": [KEY_RIGHT], "alza_vista": [KEY_PAGEUP], "baja_vista": [KEY_PAGEDOWN], "acercar": [KEY_PLUS, KEY_KP_ADD], "alejar": [KEY_MINUS, KEY_KP_SUBTRACT]}
 	var b := {
 		"arriba": [JOY_BUTTON_DPAD_UP], "abajo": [JOY_BUTTON_DPAD_DOWN], "izquierda": [JOY_BUTTON_DPAD_LEFT], "derecha": [JOY_BUTTON_DPAD_RIGHT],

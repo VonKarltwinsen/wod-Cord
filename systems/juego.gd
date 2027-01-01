@@ -188,6 +188,14 @@ func _sonar() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	ojos.raton(e)
+	if e.is_action_pressed("informe") and not e.is_echo():
+		get_viewport().set_input_as_handled()
+		if Partida.en_juego and vista and not ocupado: autoguardar()
+		await RenderingServer.frame_post_draw
+		var r := Informe.guardar(get_viewport().get_texture().get_image())
+		Avisos.nota.emit("Informe guardado" if r else "No se ha podido guardar el informe")
+		if r and not Ajustes.valores.pantalla_completa: OS.shell_show_in_file_manager(ProjectSettings.globalize_path(r))
+		return
 	if ocupado or vista == null or e.is_echo(): return
 	if e.is_action_pressed("actuar") and jugador.objetivo:
 		get_viewport().set_input_as_handled()

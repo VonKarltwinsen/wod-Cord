@@ -8,6 +8,7 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 - Tras añadir o regenerar imágenes, sonidos o scripts con `class_name`: `godot --headless --import`.
 
 ## Reglas
+- carlos quiere cero fallos raros: todo sistema nuevo lleva prueba, también de estados imposibles. F8 en el juego guarda un informe (`core/informe.gd`).
 - La base (`core`, `systems`, `rules`, `ui`) no nombra criaturas: van en `splats/<id>/`. Una prueba lo vigila.
 - El contenido son fichas JSON en `content/` y `maps/`, sin código. Verbos permitidos: `CONDICIONES` y `EFECTOS` en `systems/dialogos/narrativa.gd`.
 - El barrio, el portal y la gente se generan (`tools/barrio.py`, que usa `manzana.py`; `portal.py`; `paseantes.py`): cambia el programa, no el JSON. Tras `barrio.py`: `arte.py`, `paseantes.py` e importar.

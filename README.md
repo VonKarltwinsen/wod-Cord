@@ -17,8 +17,9 @@ Juego de rol en pixel art ambientado en Córdoba, 1 de enero de 2027. Proyecto p
 | Cambiar entre vista desde arriba y primera persona | V | Select o pulsar la palanca derecha |
 | Mirar (primera persona) | Ratón, o flechas izquierda y derecha | Palanca derecha |
 | Pantalla completa | F11 | |
+| Guardar un informe si algo sale raro | F8 | |
 
-Las partidas se guardan en `%APPDATA%\MundoDeTinieblasCordoba\partidas` (Windows) y `~/.local/share/MundoDeTinieblasCordoba/partidas` (Steam Deck). Son intercambiables.
+Las partidas se guardan en `%APPDATA%\MundoDeTinieblasCordoba\partidas` (Windows) y `~/.local/share/MundoDeTinieblasCordoba/partidas` (Steam Deck). Son intercambiables. Los informes de F8 van al lado, en `informes`.
 
 ## Desarrollo
 Abrir con Godot 4.7.2. Pruebas: `tests/probar.sh`. Créditos y licencias: `licenses/`.
