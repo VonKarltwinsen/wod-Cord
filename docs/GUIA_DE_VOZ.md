@@ -1,5 +1,18 @@
 # Guía de voz
-Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nadie explica**. Ni más crudo, ni más guasa, ni menos literario.
+Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nadie explica**. Ni más crudo, ni más guasa, ni menos literario. Y por encima de todo, suyo también: **el tono es el de Mundo de Tinieblas**.
+
+## Mundo de Tinieblas es horror personal
+- Lo que da miedo no es el monstruo: es lo que hace la gente corriente, lo que uno se descubre haciendo y lo fácil que resulta mirar a otro lado. «Todo el mundo sube la tele.»
+- Las cosas que deberían proteger están podridas con buenas maneras: la empresa manda una corona con su logotipo.
+- Quien se aprovecha de otro es educado, paga al contado y pregunta por tus hijos.
+- El chiste abre la puerta; lo que queda al cerrarla es inquietud o pena. Si una pieza solo hace gracia, que sea una de cada cuatro. Vale también para webs y chats.
+- Siempre alguien que paga por algo bueno. Por eso importa.
+
+## De día, de noche y de vampiro (regla de carlos)
+- **De día, normalidad.** Vida de barrio, con sus miserias. Lo raro no asoma, o tiene explicación de sobra.
+- **De noche, misterio.** La misma persona, la misma calle y la misma web cuentan otra cosa.
+- **De vampiro, más aún.** Cuando exista, sus textos irán en `splats/vampiro/`: lo que de día era normal ya no lo es.
+- Cómo se hace: `{"noche": true}` en la pieza, el bloque de la web o el `inicio` del diálogo. En una variante de charla, `"de_noche": {"t": [...], "op": [...]}`: es la misma persona con el mismo oficio, que de noche dice lo que de día se calla.
 
 ## Cómo suena
 - Gente de barrio de Córdoba, en castellano: «la muchacha», «vaya tela», «ea». Un toque, no un disfraz. Nada de faltas a propósito.
@@ -15,6 +28,8 @@ Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nad
 - Nombres reales de vecinos, o negocios reales metidos en algo turbio.
 - La historia principal y los vecinos del portal 3: son de carlos.
 - Frases con huecos. Solo se rellenan nombres de gente del juego: `{quien}`, `{a}`, `{pareja}`.
+- Hablar del juego: ni «próximas versiones» ni «todavía no se puede». Si algo está cerrado, está cerrado por algo.
+- Que un texto caduque. Lo de Nochevieja lleva `{"hasta": ["2027-01-03", "00:00"]}` y otra cosa para después.
 - Prometer lo que el juego no hace todavía. Hoy no hay dinero: los billetes de las historias son solo texto.
 
 ## Piezas de la charla (`content/charlas/`)
@@ -39,7 +54,22 @@ De una sola persona, en tres o cuatro encuentros separados por días. Avanza aun
 - El último encuentro pasa a un estado sin diálogo, para que nadie repita su historia.
 - Cada final deja un comentario en `content/charlas/barrio.json` o `poniente.json` (`barrio/<historia>_<final>`).
 
+## Cosas, avisos y muerte
+- Cada objeto lleva `texto`: una línea (296 puntos de ancho; lo mide la prueba). Cuenta quién lo usó o para qué podría servir, no lo que ya se ve.
+- Avisos, menús y opciones: claros y cortos. Ahí no se hace literatura.
+- Muerte (`content/charlas/muertes.json`): `Charla.muerte("navaja")` da el texto para `morir`, según la causa (`Charla.MUERTES`), la hora y la lluvia. Nada heroico: lo último que se ve, o lo que queda después.
+
 ## Mensajes del móvil (`content/mensajes/`)
 Cortos, con un remitente creíble. Llegan una vez.
 
-Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (20 s).
+## Chats del móvil, «Guasa» (`content/charlas/guasa.json`)
+Mismas piezas que en la calle, con clases `tel_…` (te da el teléfono, te da largas o no) y `g_…`. Escríbelas en castellano normal: cada persona las teclea a su manera (`Chats.letra`: en mayúsculas, sin tildes, con puntos suspensivos). `*` es lo que se ve en la pantalla: fotos, audios, «escribiendo…». Más cortas que hablando.
+
+## Webs (`content/webs`, una por archivo) y sus piezas (`content/noticias`)
+Todo inventado: nombres, marcas y direcciones (acaban en `.cdb`). Párrafos de 220 letras como mucho; enlaces, de 60.
+- Bloques de página: `{"t"}` subtítulo, `{"p"}` párrafo, `{"a", "va": "sitio/pagina", "op"?: [efectos]}` enlace, `{"lista"}`, `{"foto": "lo que se ve"}`. Cualquiera puede llevar `si`.
+- `{"saca": "noticia", "n": 3}` pone piezas de esa clase: cambian cada día (o cada `cada` días); con `enlace`, solo el titular. `{"prevision": 5}` es el tiempo que va a hacer, y `{"esquelas": 6}`, quién ha muerto en la partida.
+- Pieza: `{"id": "clase/nombre", "clase", "si"?, "peso"?, "t"?, "cuerpo": [bloques]}`. Con `firma`, la publica un vecino que cumpla el `si`. Con `suceso: ["golpe"]`, solo sale si ha pasado: `{quien}`, `{a}`, `{dia}`, `{barrio}`. Con `tuyo`, si lo hiciste tú; el periódico nunca sabe tu nombre.
+- `{barrio:petra}`: donde vive Petra en esta partida. Así una web puede llevar hasta una historia.
+
+Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (30 s; solo una parte: `-- webs`, `-- chats`).

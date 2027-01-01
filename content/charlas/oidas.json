@@ -11,5 +11,6 @@
 {"id": "al_pasar/mayor", "clase": "al_pasar", "si": [{"tipo": ["mayor"]}], "t": [["—Cuarenta y uno, cuarenta y dos… Ayer eran cuarenta pasos."], ["—Ya voy, Antonia, ya voy. Qué prisa tienes siempre."], ["*Saluda con la cabeza a una ventana cerrada."]]},
 {"id": "al_pasar/joven", "clase": "al_pasar", "si": [{"tipo": ["joven"]}], "t": [["—Bro, que no. Que lo he borrado. Que lo he borrado, te digo."], ["—Ponle que estoy contigo. Por si pregunta, ponle que estoy contigo."]]},
 {"id": "al_pasar/trabajo", "clase": "al_pasar", "si": [{"tipo": ["trabajo"]}], "t": [["—Te lo mando ahora. Lo tengo casi. Está casi. Sí, desde ayer."], ["—Buenos días, don Ramiro. Buenos días, don Ramiro. No. Hola, Ramiro."]]},
-{"id": "al_pasar/noche", "clase": "al_pasar", "si": [{"noche": true}], "t": [["—Háblame hasta que llegue al portal. De lo que sea. Tú háblame."], ["—No hay nadie. No hay nadie. No hay nadie."]]}
+{"id": "al_pasar/noche", "clase": "al_pasar", "si": [{"noche": true}], "t": [["—Háblame hasta que llegue al portal. De lo que sea. Tú háblame."], ["—No hay nadie. No hay nadie. No hay nadie."]]},
+{"id": "oida/noche_dos", "clase": "oida", "si": [{"noche": true}], "t": [["—¿Adónde vas tan tarde?", "—A ver a un amigo.", "—¿Qué amigo?", "—No me ha dicho cómo se llama."], ["—Estás helada.", "—Qué va.", "—Dame las dos manos.", "—Que no. Que estoy bien así."], ["—Me ha dicho que puedo volver cuando quiera.", "—¿Y tú quieres?", "—Eso es lo raro. Que no me lo ha preguntado."]]}
 ]

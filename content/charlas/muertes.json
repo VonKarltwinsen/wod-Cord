@@ -1,0 +1,13 @@
+[
+{"id": "muerte_golpes/g", "clase": "muerte_golpes", "t": ["El último golpe ya no lo sentiste. Alguien dijo «para» cuando no hacía falta.", "Te dio tiempo a pensar que te levantabas. Te viste levantándote. Desde el suelo.", "Tres ventanas se abrieron y dos se volvieron a cerrar. Mañana las tres dirán que no oyeron nada."]},
+{"id": "muerte_golpes/noche", "clase": "muerte_golpes", "si": [{"noche": true}], "t": ["Las farolas siguen encendidas. Durante un rato largo no pasa nadie. Luego pasa alguien, y cruza de acera."]},
+{"id": "muerte_navaja/g", "clase": "muerte_navaja", "t": ["No dolió. Fue un empujón, y luego calor, y luego frío. Te miraste la mano como si fuera de otra persona.", "Lo que más se te quedó fue su cara. Estaba más asustado que tú.", "Querías decir algo importante. Dijiste «mi abrigo»."]},
+{"id": "muerte_navaja/noche", "clase": "muerte_navaja", "si": [{"noche": true}], "t": ["Andas veinte pasos. Te parecieron muchos más. En el rastro se ve que ibas hacia casa."]},
+{"id": "muerte_sangre/g", "clase": "muerte_sangre", "t": ["Te sentaste un momento. Solo un momento. Hacía rato que ya no tenías frío.", "El corazón fue bajando la voz, como quien cuenta un secreto, hasta que dejó de contarlo.", "Apretabas con las dos manos. Hiciste todo lo que pudiste. Nadie te lo va a poder decir."]},
+{"id": "muerte_sangre/lluvia", "clase": "muerte_sangre", "si": [{"llueve": true}], "t": ["La lluvia se lo va llevando calle abajo. Por la mañana solo quedará la forma seca de donde estabas."]},
+{"id": "muerte_hambre/g", "clase": "muerte_hambre", "t": ["No fue de golpe. Fue una cosa que dejaste para mañana, todos los días.", "En la nevera quedaba un limón. Lo encontrarán igual que tú: pequeño y entero."]},
+{"id": "muerte_sueno/g", "clase": "muerte_sueno", "t": ["Cerraste los ojos de pie. Por primera vez en mucho tiempo no soñaste con nada."]},
+{"id": "muerte_caida/g", "clase": "muerte_caida", "t": ["Te dio tiempo a entenderlo. Nadie debería tener tiempo.", "Desde abajo alguien gritó tu nombre. O el de otra persona. Ya no lo sabrás."]},
+{"id": "muerte_otra/g", "clase": "muerte_otra", "t": ["Mañana alguien dirá que te vio ayer y que tenías buena cara.", "El grifo sigue goteando. Tu teléfono suena cuatro veces y se cansa.", "Alguien se quedará con tus llaves y no sabrá qué abre la quinta."]},
+{"id": "muerte_otra/noche", "clase": "muerte_otra", "si": [{"noche": true}], "t": ["Todavía no se ha enterado nadie. Durante unas horas, para todos los demás, sigues en alguna parte."]}
+]

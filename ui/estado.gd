@@ -42,15 +42,15 @@ func _draw() -> void:
 	var y := 16
 	if diario:
 		Tema.escribe(self, "Diario", Vector2(138, 11), Tema.SANGRE, Tema.gotica(), 21); y = 36
-		var todo := _renglones(); var fin := todo.size() - _desde
-		if todo.is_empty(): todo.append("Todavía en blanco.")
+		var todo := _renglones(); if todo.is_empty(): todo.append_array(Tema.lineas("En blanco. Todavía no ha pasado nada que quieras apuntar.", 152))
+		var fin := todo.size() - _desde
 		for l in todo.slice(maxi(fin - LINEAS, 0), maxi(fin, 1)): Tema.escribe(self, l, Vector2(138, y)); y += 13
 		_flechas(fin > LINEAS, _desde > 0)
 		return
 	if conocidos:
 		Tema.escribe(self, "Conocidos", Vector2(138, 11), Tema.SANGRE, Tema.gotica(), 21); y = 38
 		var ids := _gente
-		if ids.is_empty(): Tema.escribe(self, "Aún no has hablado con nadie.", Vector2(138, y))
+		if ids.is_empty(): Tema.escribe(self, "Nadie sabe todavía quién eres.", Vector2(138, y))
 		_flechas(_desde > 0, _desde + CABEN < ids.size())
 		for id in ids.slice(_desde, _desde + CABEN):
 			Tema.escribe(self, Poblacion.ficha(id).nombre, Vector2(160, y), Tema.ORO)

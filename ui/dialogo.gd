@@ -18,8 +18,10 @@ func _ready() -> void:
 
 func hablar(id: String, con := "") -> void:
 	## con: la persona con quien hablas. Los vecinos sin escena propia («vecino/…») montan la charla sobre la marcha.
+	var escribe := id.begins_with("chat/") and con == ""      # «chat/persona»: te ha escrito; «chat/» y la persona aparte: le escribes tú
+	if escribe: con = id.substr(5)
 	Narrativa.otro = con
-	var f: Dictionary = Charla.montar(con) if con != "" and id.begins_with("vecino/") else Catalogo.ficha("dialogo", id)
+	var f: Dictionary = Chats.montar(con, escribe) if id.begins_with("chat/") else Charla.montar(con) if con != "" and id.begins_with("vecino/") else Catalogo.ficha("dialogo", id)
 	if f.is_empty(): return
 	abierto = true
 	var gastadas := {}             # opciones con «clave»: cada una, una vez por charla

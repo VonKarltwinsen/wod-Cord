@@ -38,6 +38,8 @@ Límites conocidos: nadie nace, envejece hasta morir ni se muda; una pareja nuev
 - `voces.gd` calcula cómo es y cómo está cada uno (conducta, humor, lo que le pasa, paciencia). No guarda nada.
 - Lo que recuerda de ti sale de `Vida.de_que_hablar`; lo que cuenta de otros, de sus recuerdos en `Trato`. Solo habla de cosas que han pasado.
 - `hebras.gd`: historias de barrio de una sola persona, repartidas con la semilla de la partida. Las que llevan `barrio` se reparten en `Hebras.llega(mapa)`, que llama `Juego.ir_a`: nunca se recorre la gente de toda la ciudad. `Voces.barrio(id)` dice dónde vive alguien sin leer su ficha. `mensajes.gd`: los del móvil. `ui/oidas.gd`: lo que se oye al pasar.
+- `webs.gd`: el internet del juego. `Webs.ver("sitio/pagina")` devuelve `{sitio, nombre, direccion, color, titulo, cuerpo}` con solo cinco clases de bloque ya resueltas; `Webs.buscar(texto)`, resultados; `Webs.pulsa(bloque)`, los efectos de un enlace y a dónde lleva. No guarda nada: sale del día, la semilla y los recuerdos de `Trato` (`Webs.sucesos`). Una página que ya no toca es `que/nada`.
+- `chats.gd`: `Chats.contactos()`, `Chats.contesta(id, minuto)` (`contesta`, `visto`, `bloqueo`, `nada` o `delante`, y cuándo) y `Chats.montar(id)`, una ficha de diálogo. Se abre con `conversar("chat/", id)`; con `conversar("chat/" + id)`, empieza la otra persona. Se guarda `mundo.telefonos` (persona → minuto en que te lo dio, 60 como mucho).
 - Se guarda `mundo.charla` (las últimas 260 piezas dichas y 300 personas), `mundo.hebras` y `mundo.mensajes`, con tope los tres. Si faltan, se crean: las partidas antiguas valen.
 - Cómo escribir: `docs/GUIA_DE_VOZ.md`.
 

@@ -14,12 +14,15 @@ static func mirar() -> String:
 		var m: Dictionary = Catalogo.ficha("mensaje", id)
 		if not Narrativa.cumple(m.si): continue
 		l.ya.append(id); l.sin.append(id); return m.de
-	return ""
+	return Chats.escriben(l)
 
 static func siguiente() -> String:
 	## El diálogo del mensaje más antiguo sin leer. Queda leído.
 	var l := _libro()
 	while l.sin:
 		var id: String = l.sin.pop_front()
+		if id.begins_with("chat/"):                        # de alguien de tu agenda: la conversación se monta al abrirla
+			if Chats.tiene(id.substr(5)): return id
+			continue
 		if Catalogo.hay("mensaje", id): return Catalogo.ficha("mensaje", id).dialogo
 	return ""
