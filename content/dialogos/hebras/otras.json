@@ -1,0 +1,81 @@
+[
+{"id": "hebra/jessi/bolsa", "quien": "Jessi", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Eh. Tú. Tú no hablas con nadie, ¿no?", "*Lleva una bolsa de deporte abrazada contra el pecho. No parece pesar mucho. Parece quemar.", "¿Me guardas esto hasta el lunes? Sin abrirlo. Te doy veinte pavos."], "op": [
+  {"t": "Vale. Sin preguntas", "ir": "vale"}, {"t": "¿De quién es?", "ir": "quien"}, {"t": "Ni hablar", "ir": "no"}]},
+ "quien": {"t": ["De mi hermano.", "Tú: ¿Y él sabe que la tienes?", "*Se mira las zapatillas. Cuando habla, lo hace mucho más bajo.", "Mi padre sale el sábado. Y mi hermano la ha comprado para el sábado. ¿Lo pillas o te lo dibujo?"], "op": [
+  {"t": "Dámela", "ir": "vale2"}, {"t": "Esto hay que contárselo a la policía", "ir": "policia"}, {"t": "No quiero saber nada", "ir": "no"}]},
+ "vale": {"antes": [{"hebra": ["jessi", "tienes"]}, {"trato": 10}], "t": ["Joder. Vale. Gracias.", "*Dentro hay algo largo envuelto en una camiseta. No lo abres. Por la noche tampoco lo abres. Sabes dónde tiene el filo."], "hacer": [{"diario": "Le guardo una bolsa a la Jessi hasta el lunes. Prometí no abrirla."}]},
+ "vale2": {"antes": [{"hebra": ["jessi", "tienes"]}, {"trato": 18}], "t": ["*Te la da con las dos manos, como se da un bebé.", "Si pregunta, tú no me conoces. Y si me ve a mí contigo, tampoco."], "hacer": [{"diario": "La Jessi me ha dado a guardar un cuchillo de su hermano. El padre sale de la cárcel el sábado."}]},
+ "policia": {"antes": [{"hebra": ["jessi", "policia"]}, {"trato": -30}], "t": ["¿A la policía? ¿Con diecinueve años que tiene, y con lo que ya tiene encima?", "*Da dos pasos atrás. Entiende antes que tú que lo vas a hacer de todas formas.", "Para eso me habría callado."], "hacer": [{"diario": "Conté a la policía lo del hermano de la Jessi. Era lo correcto. Ella no lo cree."}]},
+ "no": {"antes": [{"hebra": ["jessi", "devuelta"]}, {"trato": -4}], "t": ["Ya. Normal.", "*Vuelve a abrazar la bolsa y echa a andar hacia su casa. No hay nadie más en la calle a quien pedírselo."]}}},
+{"id": "hebra/jessi/lunes", "quien": "Jessi", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Ya es lunes. Bueno, ya ha pasado el lunes.", "Mi hermano sabe que la tengo yo. Dice que si no aparece, compra otra. Dámela."], "op": [
+  {"t": "Devolvérsela", "ir": "dar"}, {"t": "Ya no la tengo. La he tirado al río", "ir": "rio"}, {"t": "Que venga él a pedírmela", "rasgo": ["fuerza", 3], "ir": "venga"}]},
+ "dar": {"antes": [{"hebra": ["jessi", "devuelta"]}], "t": ["*La coge. Nota que no la has abierto, y por la cara que pone habría preferido que sí.", "Bueno. Pues ya está."], "hacer": [{"diario": "Le devolví la bolsa a la Jessi."}]},
+ "rio": {"antes": [{"hebra": ["jessi", "guardada"]}, {"trato": 20}], "t": ["¿Al río? ¿A qué río, si no lleva agua?", "*Te mira. Entiende. Se le llenan los ojos y se los limpia con la manga, con rabia.", "Le voy a decir que se la quedó la policía. Si te pregunta, la policía."], "hacer": [{"diario": "Le dije a la Jessi que tiré la bolsa. Sigue en mi casa."}]},
+ "venga": {"antes": [{"hebra": ["jessi", "guardada"]}, {"trato": 12}, {"hecho": "hermano_jessi_busca"}], "t": ["No sabes lo que dices.", "*Pero por primera vez en toda la conversación ha dejado de mirar hacia atrás."], "hacer": [{"diario": "El hermano de la Jessi sabe que tengo su cuchillo. Que venga."}]}}},
+{"id": "hebra/hilario/fichas", "quien": "Hilario", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Con Matías.", "*Saca una caja de dominó del bolsillo. Reparte dos manos sobre el banco. Juega una, da la vuelta y juega la otra.", "Se murió en marzo. Pero la partida iba por cuarenta tantos, y eso no se deja así."], "op": [
+  {"t": "¿Le juego yo las suyas?", "ir": "juega"}, {"t": "¿Y quién va ganando?", "ir": "gana", "clave": "gana"}, {"t": "Le dejo, entonces", "ir": "no"}]},
+ "gana": {"t": ["Él. Vivo era malísimo."], "op": [{"t": "¿Le juego yo las suyas?", "ir": "juega"}, {"t": "Le dejo, entonces", "ir": "no"}]},
+ "juega": {"antes": [{"hebra": ["hilario", "1"]}, {"trato": 15}, {"pasar": 20}], "t": ["¿Tú? …Bueno. Pero no se habla. Matías no hablaba.", "*Coges las fichas del muerto. Están tibias, del bolsillo. Tiene que ser del bolsillo.", "*Pierdes. Hilario gruñe, recoge y te guarda el sitio con la boina.", "Muy bien. Igual de mal que él."]},
+ "no": {"t": ["Déjanos, sí. Que le toca."]}}},
+{"id": "hebra/hilario/seis_doble", "quien": "Hilario", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"antes": [{"pasar": 20}], "t": ["Siéntate en su lado. No, en su lado. Ese es el mío.", "*Juegas sin pensar, hablando de otra cosa por dentro. De pronto Hilario suelta las fichas.", "¿Por qué has hecho eso?", "*Has cerrado con el seis doble, puesto de canto, con dos golpecitos en la madera. No sabes por qué. Te ha salido así."], "op": [
+  {"t": "¿El qué?", "ir": "que"}, {"t": "Me ha salido solo", "ir": "solo"}]},
+ "que": {"t": ["Los dos golpes. Los dos golpes los daba él."], "ir": "fin"},
+ "solo": {"t": ["Solo. Sí."], "ir": "fin"},
+ "fin": {"antes": [{"hebra": ["hilario", "2"]}, {"trato": 12}], "t": ["*Guarda las fichas una a una. Cuenta veintiocho. Las vuelve a contar.", "Pasado mañana, si puedes. Y si no puedes tú, que venga él."], "hacer": [{"diario": "Jugué al dominó con las fichas de Matías, que murió en marzo. Di dos golpes en la madera sin saber por qué."}]}}},
+{"id": "hebra/hilario/ultima", "quien": "Hilario", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"antes": [{"pasar": 20}], "t": ["Le faltan tres tantos. Si cierras tú, se acaba.", "*Ves la jugada. La tienes en la mano. Él también la ha visto, y espera mirando a otro lado."], "op": [
+  {"t": "Cerrar, y que gane Matías", "ir": "cierra"}, {"t": "Pasar, aunque lleves ficha", "ir": "pasa"}]},
+ "cierra": {"antes": [{"hebra": ["hilario", "acaba"]}, {"trato": 20}], "t": ["*Dos golpes en la madera. Hilario se queda mirando la mesa mucho rato.", "Cabrón. Al final me has ganado.", "*No te lo dice a ti.", "*Después guarda la caja y mira alrededor, como si acabara de llegar. «¿Tú sabes si en el centro de mayores falta uno?»"], "hacer": [{"diario": "Terminamos la partida de Matías. Ganó él."}]},
+ "pasa": {"antes": [{"hebra": ["hilario", "1"]}, {"trato": 10}], "t": ["¿Pasas?", "*Sabe que mientes. Se le aflojan los hombros.", "Pues seguimos otro día. No corre prisa, ¿verdad? No corre ninguna prisa."]}}},
+{"id": "hebra/fede/noche", "quien": "Fede", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Soy celador. Bajo a los que ya no suben. Uno se acostumbra, y yo llevo once años.", "El martes trajeron a uno de la estación, sin papeles. La forense pidió una analítica. Le dieron tres veces con la aguja.", "En el papel pone «muestra insuficiente». Un hombre de ochenta kilos."], "op": [
+  {"t": "¿Qué quieres decir?", "ir": "que"}, {"t": "Habría perdido mucha sangre", "ir": "sangre"}]},
+ "sangre": {"t": ["¿Dónde? Yo lo lavé. No tenía ni un arañazo."], "ir": "que"},
+ "que": {"t": ["Le hice fotos. No debería. Las tengo aquí y no sé qué hacer con ellas."], "op": [
+  {"t": "Bórralas y olvídalo", "ir": "borra"}, {"t": "Mándamelas", "ir": "foto"}, {"t": "Llévalas a la policía", "ir": "poli"}]},
+ "borra": {"antes": [{"hebra": ["fede", "borrada"]}, {"trato": 4}], "t": ["Borrarlas. Sí. Si es lo que iba a hacer.", "*Saca el móvil, lo mira y lo vuelve a guardar sin tocarlo."]},
+ "foto": {"antes": [{"hebra": ["fede", "foto"]}, {"trato": 10}, {"hecho": "fotos_fede"}], "t": ["¿Para qué las quieres? No, no me lo digas.", "*Te llega un aviso al bolsillo. Cuatro imágenes. Ahora ya sois dos."], "hacer": [{"diario": "Fede, el celador, me ha mandado fotos de un muerto de la estación. No le encontraron sangre y no tenía heridas."}]},
+ "poli": {"antes": [{"hebra": ["fede", "denuncia"]}, {"trato": 6}], "t": ["Eso. Como Dios manda. Mañana, en cuanto salga del turno, voy.", "*Se le ha quitado un peso de encima. Se le nota hasta en cómo anda."]}}},
+{"id": "hebra/fede/nada", "quien": "Fede", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["¿Las has mirado? ¿Le has mirado el cuello?", "Tú: No tiene nada.", "Eso. Nada. Ni un lunar. Once años viendo cuellos y no he visto ninguno así. Como recién hecho.", "Hoy ha venido alguien preguntando por él. Muy correcto. Ha firmado, se lo ha llevado, y el nombre de la firma es el mismo que puso el muerto."], "op": [
+  {"t": "Pide que te cambien de turno", "ir": "turno"}, {"t": "¿Le dijiste lo de las fotos?", "ir": "dijiste"}]},
+ "turno": {"antes": [{"hebra": ["fede", "borrada"]}, {"trato": 8}], "t": ["¿De día? De día no sabría ni por dónde se entra.", "Pero mira, sí. Voy a pedirlo."]},
+ "dijiste": {"antes": [{"hebra": ["fede", "borrada"]}], "t": ["No. Bueno. Me preguntó si alguien más lo había visto, y yo…", "*Se para. Frunce el ceño. Está buscando algo que tenía en la mano hace un momento.", "No me acuerdo de qué le dije."], "hacer": [{"diario": "Alguien se llevó al muerto de la estación. Fede no recuerda lo que le contó."}]}}},
+{"id": "hebra/fede/que_fotos", "quien": "Fede", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["¿Qué fotos?", "*Sonríe. Está descansado, afeitado, con buen color. No le habías visto nunca los dientes."], "op": [
+  {"t": "Las del hombre de la estación", "ir": "b"}, {"t": "Nada. Me habré confundido", "ir": "c"}]},
+ "b": {"t": ["No sé de qué me hablas. Me acordaría, ¿no?", "*Lo dice exactamente en el mismo tono que antes. Hasta la pausa es la misma."], "hacer": [{"diario": "Fede no recuerda las fotos ni al muerto. Sonríe mucho."}]},
+ "c": {"t": ["Pasa mucho. Hay que dormir más.", "*Te lo dice con cariño. Por un momento crees que es un consejo suyo."]}}},
+{"id": "hebra/conchi/papel", "quien": "Conchi", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["¿A ti también te ha llegado?", "*Te enseña un papel doblado. Letras recortadas de un folleto de supermercado: «LA DEL CUARTO NO ES VIUDA».", "Aparecen en el ascensor. Yo, angustiada, claro. Angustiadísima."], "op": [
+  {"t": "¿Quién crees que los hace?", "ir": "quien"}, {"t": "Mirarle los dedos", "rasgo": ["percepcion", 3], "ir": "dedos"}, {"t": "No me interesa", "ir": "no"}]},
+ "quien": {"antes": [{"hebra": ["conchi", "sospechas"]}], "t": ["Uy. Yo no soy quién para decir nombres.", "*Espera. Espera un poco más. Está deseando que se los preguntes."]},
+ "dedos": {"antes": [{"hebra": ["conchi", "sospechas"]}, {"hecho": "conchi_pegamento"}], "t": ["*Tiene pegamento seco en las yemas. Y, pegada en la manga, una «A» diminuta del mismo folleto.", "*No le dices nada. Ella tampoco, pero esconde las manos."], "hacer": [{"diario": "Los anónimos del ascensor los hace Conchi. Lleva el pegamento en los dedos."}]},
+ "no": {"antes": [{"hebra": ["conchi", "sospechas"]}], "t": ["Ya te interesará cuando te toque."]}}},
+{"id": "hebra/conchi/tinta", "quien": "Conchi", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["¿Has sabido algo? Porque yo no duermo. Ayer salió otro: «EL DEL PRIMERO CUENTA BILLETES»."], "op": [
+  {"t": "Los haces tú", "si": [{"hecho": "conchi_pegamento"}], "ir": "tu"}, {"t": "¿Y es verdad lo que ponen?", "ir": "verdad"}, {"t": "Pues a mí no me ha tocado ninguno", "ir": "nada"}]},
+ "verdad": {"t": ["Todo. Eso es lo que tiene a la gente mala. Si fueran mentiras, nos reiríamos.", "*Lo dice con un orgullo que no le da tiempo a esconder."], "hacer": [{"hecho": "conchi_pegamento"}]},
+ "nada": {"t": ["Todavía."]},
+ "tu": {"t": ["*Se le va el color. Mira el portal, mira la calle, te mira a ti.", "Es que nadie me cuenta nada a la cara. Cuando sale un papel, hablan. Se juntan en el rellano y hablan. Hasta conmigo.", "¿Qué vas a hacer?"], "op": [
+  {"t": "Contárselo a todo el mundo", "ir": "contar"}, {"t": "Nada, si el próximo lo escribo yo", "rasgo": ["manipulacion", 2], "ir": "dicta"}, {"t": "Déjalo ya, Conchi. Y sube a tomar café", "ir": "cafe"}]},
+ "contar": {"antes": [{"hebra": ["conchi", "descubierta"]}, {"trato": -40}], "t": ["Claro. Es lo que haría yo.", "*Se quita la «A» de la manga y te la pone en la mano."], "hacer": [{"diario": "Conté que los anónimos eran de Conchi."}]},
+ "dicta": {"antes": [{"hebra": ["conchi", "dictada"]}, {"trato": 15}], "t": ["¿Tú?", "*Tarda un segundo en entenderlo y otro en disfrutarlo.", "Dime qué ponemos."], "ir": "pone"},
+ "pone": {"t": ["*Tiene ya las tijeras en la mano. Las llevaba en el bolso."], "op": [
+  {"t": "«QUIEN ESCRIBE ESTO ESTÁ SOLO»", "ir": "p1"}, {"t": "«EN EL TERCERO SÍ HAY ALGUIEN»", "ir": "p2"}]},
+ "p1": {"antes": [{"hecho": "anonimo_solo"}], "t": ["…", "*Recorta las letras una por una, sin mirarte. La «S» le cuesta."]},
+ "p2": {"antes": [{"hecho": "anonimo_tercero"}], "t": ["Uy. ¿Eso es verdad?", "Tú: Eso es lo que quiero saber. Fíjate en quién lo arranca.", "Virgen santa. Tú vales para esto."], "hacer": [{"diario": "Conchi va a colgar un anónimo que le he dictado: «En el tercero sí hay alguien». A ver quién lo arranca."}]},
+ "cafe": {"antes": [{"hebra": ["conchi", "amiga"]}, {"trato": 25}], "t": ["¿Café? ¿En mi casa o en la tuya?", "*Se echa a reír y de pronto no se ríe. Se busca un pañuelo.", "Es que no tengo tazas para dos. Las tendré que comprar."]}}},
+{"id": "hebra/conchi/socia", "quien": "Conchi", "inicio": [{"si": [{"hecho": "anonimo_tercero"}], "ir": "t"}, {"ir": "s"}], "nodos": {
+ "t": {"antes": [{"hebra": ["conchi", "amiga"]}, {"trato": 8}], "t": ["Lo puse. Y me quedé en la escalera, con la luz apagada.", "No lo arrancó nadie. A la mañana siguiente seguía allí, pero alguien había añadido una palabra debajo. A pluma. Con una letra preciosa.", "Ponía: «Dos»."], "hacer": [{"diario": "Alguien contestó al anónimo sobre el tercero. Escribió «Dos», a pluma."}]},
+ "s": {"antes": [{"hebra": ["conchi", "amiga"]}, {"trato": 12}], "t": ["Lo puse. Y han bajado tres a preguntar en el portal quién era y si le hacía falta algo.", "Tres. Con un bizcocho.", "No voy a poner más."]}}},
+{"id": "hebra/conchi/sola", "quien": "Conchi", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Como me merezco. Subo por la escalera, para no coincidir.", "¿Sabes lo peor? Que me sé lo de todos, y ahora no se lo puedo contar a nadie."], "op": [
+  {"t": "Cuéntamelo a mí", "rasgo": ["carisma", 2], "ir": "mi"}, {"t": "Ya se les pasará", "ir": "pasa"}]},
+ "mi": {"antes": [{"hebra": ["conchi", "amiga"]}, {"trato": 45}], "t": ["¿Después de lo que me has hecho?", "*Mira a los dos lados. Se acerca. No puede evitarlo.", "El del cuarto lleva desde octubre cobrando la pensión de su madre."]},
+ "pasa": {"t": ["A mí no se me habría pasado."]}}}
+]

@@ -1,0 +1,33 @@
+[
+{"id": "mensaje/lazaro_noche", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Estas despierto", "Da igual. Era por si me decias que no fuera"], "op": [
+  {"t": "«No vayas»", "ir": "no"}, {"t": "«¿Dónde estás?»", "ir": "donde"}, {"t": "No contestar", "ir": "nada"}]},
+ "no": {"t": ["ok", "*Tarda un minuto en escribir lo siguiente.", "Gracias"]},
+ "donde": {"t": ["En la puerta. No he entrado. Estoy mirando las luces", "Ya me voy a casa. Te lo juro. Mira, te mando foto de mi portal"]},
+ "nada": {"t": ["*«Escribiendo…». Deja de escribir. No vuelve a escribir."]}}},
+{"id": "mensaje/lazaro_perdido", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Si te llama una tal Elena dile que estoy bien", "Que estoy trabajando fuera", "*No ha puesto punto final en ninguno de los tres mensajes. El tercero es una ubicación. Es un aparcamiento."]}}},
+{"id": "mensaje/oculto", "quien": "Número oculto", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["*Un mensaje de voz. Al principio solo hay chasquidos, como clavijas entrando en un panel.", "Buenas noches. Me han dicho que usted tampoco duerme.", "No quisiera molestar. Es solo que el otro día empezó a contarle algo a alguien, por teléfono, y colgó. ¿Y qué pasó después?"], "op": [
+  {"t": "Borrarlo", "ir": "b"}, {"t": "Volver a escucharlo", "ir": "c"}]},
+ "b": {"t": ["*Lo borras. El contador sigue marcando un mensaje."], "hacer": [{"diario": "Un número oculto me dejó un mensaje. Sabe de qué hablé por teléfono."}]},
+ "c": {"t": ["*Esta vez, al final, hay una frase que antes no estaba.", "Tómese su tiempo."], "hacer": [{"diario": "Un número oculto me dejó un mensaje. La segunda vez que lo escuché decía algo más."}]}}},
+{"id": "mensaje/jessi", "quien": "Jessi", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["mi padre ha venido. ha comido y se ha ido", "no ha pasado nada", "nunca habia escrito eso", "borra este chat"]}}},
+{"id": "mensaje/fede", "quien": "Fede", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Hola! Perdona, me sale que te mandé unas fotos. ¿Me las puedes borrar? Es que no sé de qué son"], "op": [
+  {"t": "«Ya las he borrado»", "ir": "b"}, {"t": "«¿Quién eres?»", "ir": "c"}]},
+ "b": {"t": ["Gracias! De verdad que te lo agradecemos mucho", "*Te agradecemos. Lo lees otra vez. Te lo agradecemos."], "hacer": [{"hecho": "fotos_negadas"}, {"diario": "Alguien escribe desde el móvil de Fede y quiere que borre las fotos. Dijo «agradecemos»."}]},
+ "c": {"t": ["Fede. El celador. Soy Fede, el celador", "*No vuelve a contestar. La foto de perfil desaparece mientras la miras."], "hacer": [{"diario": "Alguien escribe desde el móvil de Fede. No creo que sea Fede."}]}}},
+{"id": "mensaje/comunidad_1", "quien": "Comunidad Portal 3", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Feliz año a todos los vecinos!!", "Quien se llevó el pastor del belén, que lo devuelva. No pasa nada", "Sí pasa", "*Cuarenta y tres mensajes sin leer. El último es una foto borrosa del belén, hecha de noche. Falta el pastor. Y sobra una figura."]}}},
+{"id": "mensaje/comunidad_2", "quien": "Comunidad Portal 3", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Se recuerda que no se puede subir a la azotea después de las 23 h", "¿Y quién ha subido?", "Nadie. Por eso lo recuerdo"]}}},
+{"id": "mensaje/equivocado_1", "quien": "Desconocido", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Rosa soy yo. Ya he encontrado tu anillo. Estaba en la chaqueta azul"], "op": [
+  {"t": "«Se ha equivocado de número»", "ir": "b"}, {"t": "«Qué bien. Gracias»", "ir": "c"}, {"t": "No contestar", "ir": "d"}]},
+ "b": {"t": ["Perdone. Este era el de mi mujer", "Se ve que ya se lo han dado a otra persona", "Cuídelo"]},
+ "c": {"t": ["*Está mucho rato «escribiendo…».", "Yo sé que no eres ella. Murió en octubre. Pero gracias por contestar"], "hacer": [{"hecho": "equivocado_sigue"}]},
+ "d": {"t": ["*A la hora llega otro: «Te lo guardo»."]}}},
+{"id": "mensaje/equivocado_2", "quien": "Desconocido", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Hoy he hecho lentejas. Me han salido para dos", "No hace falta que contestes. Es por decírselo a alguien"], "op": [
+  {"t": "«¿Con chorizo?»", "ir": "b"}, {"t": "No contestar", "ir": "c"}]},
+ "b": {"t": ["Ella no me dejaba", "Hoy sí", "Gracias, quien seas"]},
+ "c": {"t": ["*Te quedas mirando la pantalla hasta que se apaga sola."]}}}
+]

@@ -2,7 +2,8 @@ extends Node
 ## Catálogo: carga todas las fichas de contenido (JSON) y las valida por su identificador.
 const CARPETAS := {
 	"persona": "res://content/personas", "dialogo": "res://content/dialogos", "suceso": "res://content/sucesos",
-	"criatura": "res://content/criaturas", "reglas": "res://content/reglas", "arquetipo": "res://content/arquetipos", "mapa": "res://maps", "calendario": "res://content/calendario"}
+	"criatura": "res://content/criaturas", "reglas": "res://content/reglas", "arquetipo": "res://content/arquetipos", "mapa": "res://maps", "calendario": "res://content/calendario",
+	"charla": "res://content/charlas", "hebra": "res://content/hebras", "mensaje": "res://content/mensajes"}
 var fichas := {}          # tipo -> id -> ficha
 var errores: PackedStringArray = []
 

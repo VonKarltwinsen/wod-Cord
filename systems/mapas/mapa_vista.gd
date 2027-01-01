@@ -251,7 +251,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 				donde = c[clampi(int(h * 60 / 0.27), 0, c.size() - 1)]
 				if _lejos(donde): continue
 		var f := Poblacion.ficha(id); var a := Actor.new(self, f.aspecto)
-		a.ficha_id = id; a.nombre = f.nombre; a.habla = f.dialogo
+		a.ficha_id = id; a.nombre = Hebras.nombre(id); a.habla = f.dialogo
 		orden.add_child(a); vecinos[id] = a
 		a.colocar(donde, b.get("mira", "abajo"))
 		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso and not b.get("queda", false); a.via.assign(va[1] if va else []); a.bloque = b; a.salida = sale

@@ -1,0 +1,22 @@
+[
+{"id": "calar/normal", "clase": "calar", "t": ["Mira el reloj sin ver la hora. Solo quería dejar de mirarte.", "Lleva un botón cosido con hilo de otro color. Se lo ha cosido deprisa, o se lo ha cosido alguien que ya no se fija.", "Se ha puesto colonia encima de algo. No sabes de qué.", "Tiene una cicatriz pequeña en el labio. Cuando la miras, se la tapa con la lengua."]},
+{"id": "calar/mal", "clase": "calar", "si": [{"humor": ["mal"]}], "t": ["Se ha maquillado los ojos hoy, pero el cuello se le ha quedado de ayer. No ha dormido en su casa, o no ha dormido.", "Sonríe un poco tarde, como si alguien se lo recordara.", "Tiene los nudillos blancos de apretar las llaves. No se ha dado cuenta."]},
+{"id": "calar/bien", "clase": "calar", "si": [{"humor": ["bien"]}], "t": ["Hoy está bien de verdad. Te das cuenta por lo raro que se te hace.", "Tararea entre frase y frase. Para cuando nota que lo has oído."]},
+{"id": "calar/sueno", "clase": "calar", "si": [{"le_pasa": ["sueno"]}], "t": ["Se duerme un segundo entero, de pie, con los ojos abiertos. Vuelve y sigue la frase por donde no era.", "Ojeras de semanas. En un paciente apuntarías la fecha."]},
+{"id": "calar/hambre", "clase": "calar", "si": [{"le_pasa": ["hambre"]}], "t": ["Le suenan las tripas y habla más alto para taparlo. Lleva el cinturón en un agujero hecho con un clavo."]},
+{"id": "calar/frio", "clase": "calar", "si": [{"le_pasa": ["frio"]}], "t": ["Los zapatos son de verano. Ha metido papel de periódico para rellenarlos."]},
+{"id": "calar/prisa", "clase": "calar", "si": [{"le_pasa": ["prisa"]}], "t": ["No llega tarde. Ha mirado el móvil dos veces y las dos era pronto. Lo que quiere es que no lo paren los pensamientos."]},
+{"id": "calar/bufon", "clase": "calar", "si": [{"conducta": ["bufon"]}], "t": ["Hace la broma y te mira enseguida, a ver si ha funcionado. Cuando te ríes, respira."]},
+{"id": "calar/hosco", "clase": "calar", "si": [{"conducta": ["hosco"]}], "t": ["Protesta por todo, pero ha recogido del suelo un guante de niño y lo ha puesto en la verja, bien visible."]},
+{"id": "calar/protector", "clase": "calar", "si": [{"conducta": ["protector"]}], "t": ["Lleva dos bocadillos en el bolso y no tiene hijos. Alguien del barrio come gracias a eso."]},
+{"id": "calar/confabulador", "clase": "calar", "si": [{"conducta": ["confabulador"]}], "t": ["Repite tus palabras en voz baja un momento después de que las digas. Se las está aprendiendo."]},
+{"id": "calar/bravucon", "clase": "calar", "si": [{"conducta": ["bravucon"]}], "t": ["Saca el pecho, pero cuando ha sonado un portazo se ha encogido antes que nadie. Eso se aprende de pequeño."]},
+{"id": "calar/vividor", "clase": "calar", "si": [{"conducta": ["vividor"]}], "t": ["Huele a vino bueno y lleva la tarjeta metida en una funda, para no ver lo gastada que está."]},
+{"id": "calar/martir", "clase": "calar", "si": [{"conducta": ["martir"]}], "t": ["Lleva el peso en el brazo malo. Si lo llevara en el bueno, no lo notaría nadie."]},
+{"id": "calar/tradicionalista", "clase": "calar", "si": [{"conducta": ["tradicionalista"]}], "t": ["Lleva dos anillos de boda en el mismo dedo. El de dentro es el suyo. El otro le baila."]},
+{"id": "calar/solitario", "clase": "calar", "si": [{"conducta": ["solitario"]}], "t": ["Te ha contado cuatro cosas y luego se ha tocado la garganta. Hacía días que no usaba la voz."]},
+{"id": "calar/rebelde", "clase": "calar", "si": [{"conducta": ["rebelde"]}], "t": ["Debajo de la manga asoma una pulsera de hospital. No la ha escondido: no la ha cortado."]},
+{"id": "calar/pedagogo", "clase": "calar", "si": [{"conducta": ["pedagogo"]}], "t": ["Explica las cosas mirando un poco por encima de tu cabeza, donde antes había una clase entera."]},
+{"id": "calar/te_teme", "clase": "calar", "si": [{"recuerda": ["golpe", "propio", "vio"]}], "peso": 8, "t": ["Te mira las manos. Habla contigo, pero les habla a tus manos."]},
+{"id": "calar/noche", "clase": "calar", "si": [{"hora": [1, 6]}], "t": ["Se ha puesto de espaldas a la pared. No contra ti. Contra la calle."]}
+]

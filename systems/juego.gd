@@ -30,7 +30,7 @@ func _ready() -> void:
 	var m := ShaderMaterial.new(); m.shader = load("res://ui/filtro.gdshader"); filtro.material = m; cf.add_child(filtro)
 	capa_ui.layer = 10; add_child(capa_ui)
 	var ch := CanvasLayer.new(); ch.layer = 6; add_child(ch)
-	hud.visible = false; hud.camara = camara; ch.add_child(hud); capa_ui.add_child(dialogo)
+	hud.visible = false; hud.camara = camara; ch.add_child(hud); ch.add_child(Oidas.new()); capa_ui.add_child(dialogo)
 	for c in [capa_ui, ch]: pantalla.interfaz(c)
 	pantalla.ajustar()
 	var cn := CanvasLayer.new(); cn.layer = 8; add_child(cn)      # el negro tapa el mundo, no los diálogos
@@ -40,6 +40,9 @@ func _ready() -> void:
 		var d: String = Catalogo.ficha("suceso", id).get("dialogo", "")
 		if d != "": _pendiente = d)
 	Avisos.minuto_cambiado.connect(func(antes: int, ahora: int) -> void:      # autoguardado cada hora de juego
+		if ahora / 60 != antes / 60 and Partida.en_juego:
+			var de := Mensajes.mirar()
+			if de: Avisos.nota.emit("Mensaje de " + de); Sonido.suena("telefono", -20)
 		if ahora / 60 != antes / 60 and not ocupado and _pendiente == "" and vista: autoguardar())
 	var tm := Timer.new(); tm.wait_time = 300; tm.autostart = true; tm.ignore_time_scale = true; tm.timeout.connect(Informe.anotar); add_child(tm); Informe.anotar()
 	portada()
@@ -206,7 +209,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			var v: Actor = o.actor
 			v.quieto = true; var r := jugador.actor.pies() - v.pies()
 			v.mirar(("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"))
-			await conversar(o.habla)
+			await conversar(o.habla, v.ficha_id)
 			if is_instance_valid(v): v.quieto = false
 		elif o.pasa: await pasar(o.objeto)
 		else: await conversar(o.habla)
@@ -222,6 +225,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func sacar_movil() -> void:
 	ocupado = true; Sonido.suena("aceptar", -18)
+	var leer := Mensajes.siguiente()
+	if leer: await conversar(leer); return                 # primero, lo que te han escrito
 	var m := Movil.new(gps); capa_ui.add_child(m); await m.cerrado
 	m.queue_free(); await get_tree().process_frame; ocupado = false
 
@@ -245,9 +250,9 @@ func _cruzar(o: Dictionary) -> void:
 		await get_tree().process_frame
 	await fundido(0.0, 0.18)
 
-func conversar(id: String) -> void:
+func conversar(id: String, con := "") -> void:
 	ocupado = true
-	dialogo.hablar(id)
+	dialogo.hablar(id, con)
 	await _terminar_dialogo()
 
 func _terminar_dialogo() -> void:

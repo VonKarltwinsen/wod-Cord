@@ -1,0 +1,33 @@
+[
+{"id": "lazaro", "nombre": "Lázaro", "sexo": "m", "tipo": ["recados", "trabajo"], "conducta": "martir", "pasos": {
+ "0": {"dialogo": "hebra/lazaro/veinte", "aborda": true, "caduca": [60, "perdido"]},
+ "dados": {"dialogo": "hebra/lazaro/devuelve", "aborda": true, "dias": 3, "caduca": [25, "perdido"]},
+ "negado": {"caduca": [12, "perdido"]},
+ "acompanado": {"dialogo": "hebra/lazaro/chapa", "aborda": true, "dias": 4, "caduca": [40, "sale"]},
+ "comprado": {"dialogo": "hebra/lazaro/cobrar", "aborda": true, "dias": 2, "caduca": [30, "perdido"]},
+ "vigila": {"dialogo": "hebra/lazaro/vigia", "aborda": true, "dias": 5, "caduca": [45, "perdido"]}}},
+{"id": "virtudes", "nombre": "Virtudes", "sexo": "f", "tipo": ["mayor"], "conducta": "tradicionalista", "pasos": {
+ "0": {"dialogo": "hebra/virtudes/fijo", "op": "¿Ha dormido bien?"},
+ "habla": {"dialogo": "hebra/virtudes/pregunta", "aborda": true, "dias": 2},
+ "desconecta": {"dialogo": "hebra/virtudes/cable", "aborda": true, "dias": 2},
+ "encargo": {"dialogo": "hebra/virtudes/encargo", "op": "¿Le dio mi recado?", "dias": 2},
+ "calla": {"dialogo": "hebra/virtudes/calla", "op": "¿Sigue llamando?", "dias": 6}}},
+{"id": "jessi", "nombre": "Jessi", "sexo": "f", "tipo": ["joven"], "conducta": "rebelde", "pasos": {
+ "0": {"dialogo": "hebra/jessi/bolsa", "aborda": true, "si": [{"veces": [1, 999]}]},
+ "tienes": {"dialogo": "hebra/jessi/lunes", "aborda": true, "dias": 3, "caduca": [20, "guardada"]}}},
+{"id": "hilario", "nombre": "Hilario", "sexo": "m", "tipo": ["mayor"], "conducta": "hosco", "pasos": {
+ "0": {"dialogo": "hebra/hilario/fichas", "op": "¿Con quién juega usted?"},
+ "1": {"dialogo": "hebra/hilario/seis_doble", "op": "¿Echamos la partida?", "dias": 2},
+ "2": {"dialogo": "hebra/hilario/ultima", "op": "¿Echamos la partida?", "dias": 3}}},
+{"id": "fede", "nombre": "Fede", "sexo": "m", "tipo": ["noche"], "conducta": "solitario", "pasos": {
+ "0": {"dialogo": "hebra/fede/noche", "op": "Traes mala cara", "si": [{"veces": [1, 999]}]},
+ "borrada": {"caduca": [9, "olvido"]},
+ "foto": {"dialogo": "hebra/fede/nada", "aborda": true, "dias": 2, "caduca": [12, "olvido"]},
+ "denuncia": {"caduca": [4, "olvido"]},
+ "olvido": {"dialogo": "hebra/fede/que_fotos", "op": "¿Y lo de las fotos?"}}},
+{"id": "conchi", "nombre": "Conchi", "sexo": "f", "tipo": ["recados"], "conducta": "confabulador", "pasos": {
+ "0": {"dialogo": "hebra/conchi/papel", "aborda": true, "si": [{"veces": [1, 999]}]},
+ "sospechas": {"dialogo": "hebra/conchi/tinta", "op": "Lo del papel del ascensor…", "dias": 1},
+ "dictada": {"dialogo": "hebra/conchi/socia", "aborda": true, "dias": 6},
+ "descubierta": {"dialogo": "hebra/conchi/sola", "op": "¿Cómo lo lleva, Conchi?", "dias": 4}}}
+]

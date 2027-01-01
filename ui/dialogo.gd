@@ -2,6 +2,7 @@ class_name Dialogo
 extends Control
 ## Caja de texto. Lee las fichas de diálogo nodo a nodo: condiciones, pruebas, efectos y opciones.
 signal _sigue
+const RASGOS := {"percepcion": "Percepción", "manipulacion": "Manipulación"}
 const VEL := [28.0, 55.0, 400.0]
 var _lin: PackedStringArray = []
 var _quien := ""
@@ -14,10 +15,13 @@ var abierto := false
 func _ready() -> void:
 	visible = false; position = Vector2(6, 112); size = Vector2(308, 62)
 
-func hablar(id: String) -> void:
-	var f: Dictionary = Catalogo.ficha("dialogo", id)
+func hablar(id: String, con := "") -> void:
+	## con: la persona con quien hablas. Los vecinos sin escena propia («vecino/…») montan la charla sobre la marcha.
+	Narrativa.otro = con
+	var f: Dictionary = Charla.montar(con) if con != "" and id.begins_with("vecino/") else Catalogo.ficha("dialogo", id)
 	if f.is_empty(): return
 	abierto = true
+	var gastadas := {}             # opciones con «clave»: cada una, una vez por charla
 	var n := ""
 	for e in f.inicio:
 		if Narrativa.cumple(e.get("si", [])): n = e.ir; break
@@ -33,28 +37,47 @@ func hablar(id: String) -> void:
 		if not await _efectos(nodo.get("antes", [])): break
 		var ops := []
 		for o in nodo.get("op", []):
+			if gastadas.has(o.get("clave", "")) or (o.has("rasgo") and not Narrativa.cumple([{"rasgo": o.rasgo}])): continue
 			if Narrativa.cumple(o.get("si", [])): ops.append(o)
+		if f.has("paciencia") and gastadas.size() >= int(f.paciencia): ops = []      # no da más de sí: se despide
 		var t: Array = nodo.get("t", [])
 		for k in t.size():
-			await decir(Narrativa.texto(t[k]), nodo.get("quien", f.get("quien", "")), ops.is_empty() or k < t.size() - 1)
+			var x := Narrativa.texto(t[k]); var habla: String = nodo.get("quien", f.get("quien", ""))
+			if x.begins_with("*"): x = x.substr(1); habla = ""                       # «*»: lo cuenta el narrador
+			elif x.begins_with("Tú: "): x = x.substr(4); habla = "Tú"
+			await decir(x, habla, ops.is_empty() or k < t.size() - 1)
 		if ops:
 			var lista := []
-			for o in ops: lista.append({"t": Narrativa.texto(o.t)})
+			for o in ops: lista.append({"t": titulo(o)})
 			var m := Menu.new(); m.ops = lista
 			var tam := m.medida(); m.free()
 			var menu := Menu.abrir(get_parent(), lista, Vector2(314 - tam.x, 110 - tam.y), {"cancelable": false})
 			var o: Dictionary = ops[await menu.esperar()]
 			if not await _efectos(o.get("hacer", [])): break
 			n = o.get("ir", "")
+			if o.has("clave"): gastadas[o.clave] = true
+			if o.has("va"):                                  # sigue en otra ficha
+				f = Catalogo.ficha("dialogo", o.va)
+				for e in f.inicio:
+					if Narrativa.cumple(e.get("si", [])): n = e.ir; break
+				continue
 		if not await _efectos(nodo.get("hacer", [])): break
 		if n == "": n = nodo.get("ir", "")
 	visible = false
 	abierto = false
 
+static func titulo(o: Dictionary) -> String:
+	## Lo que abre tu ficha se ve, sin números: «[Percepción] …»
+	var t := Narrativa.texto(o.t)
+	return "[%s] %s" % [RASGOS.get(o.rasgo[0], str(o.rasgo[0]).capitalize()), t] if o.has("rasgo") else t
+
 func _prueba(p: Dictionary) -> String:
 	var per := Partida.personaje
 	var dif: int = Ficha.modulo(per).voluntad(per, Tiempo.minuto) if p.contra is String else int(p.contra)
-	var r := Reglas.tirada(int(p.reserva), dif)
+	var dados := 0
+	if p.reserva is Array: for a in p.reserva: dados += int(per.atributos.get(a, 0))      # cuenta tu ficha
+	else: dados = int(p.reserva)
+	var r := Reglas.tirada(dados, dif)
 	return p.si_vence if r.exitos >= int(p.get("exitos", 1)) else p.si_no
 
 func _efectos(lista: Array) -> bool:

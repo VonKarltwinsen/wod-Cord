@@ -66,6 +66,7 @@ func revisar() -> PackedStringArray:
 			mundo.personas.erase(id); r.append("persona desconocida «%s», retirada" % id)
 	if not Catalogo.hay("mapa", str(personaje.get("lugar", ""))):
 		r.append("lugar desconocido «%s»: vuelves a casa" % personaje.get("lugar", "")); personaje.lugar = "piso"; personaje.casilla = null
+	Hebras.revisar()
 	for p in Ficha.problemas(personaje): r.append("ficha: " + p)
 	for x in r: push_warning("Partida reparada: " + x)
 	return r

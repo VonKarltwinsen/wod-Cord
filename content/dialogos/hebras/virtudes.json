@@ -1,0 +1,30 @@
+[
+{"id": "hebra/virtudes/fijo", "quien": "Virtudes", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Hasta las tres, como todas las noches. Me llaman al fijo y no habla nadie.", "Mi hijo dice que es una máquina, para venderme la luz. Pero una máquina no espera. Esta espera."], "op": [
+  {"t": "Desconéctelo", "ir": "cable"}, {"t": "A usted le gusta que llamen", "rasgo": ["carisma", 2], "ir": "gusta"}, {"t": "¿Y usted qué hace?", "ir": "hace"}]},
+ "cable": {"antes": [{"hebra": ["virtudes", "desconecta"]}], "t": ["Quitarle el cable. Pues no se me había ocurrido.", "*Lo dice como quien acepta un consejo del médico. Como quien no piensa tomárselo."]},
+ "hace": {"t": ["Yo, nada. Digo «diga», y «diga», y me quedo.", "*Se pone colorada. A los setenta y nueve años.", "Y le cuento cosas. ¿A quién se las voy a contar, si no?"], "ir": "hermano"},
+ "gusta": {"antes": [{"trato": 8}], "t": ["*Se pone colorada. A los setenta y nueve años.", "Pues le cuento cosas. ¿Qué quieres? A mi hijo le aburro, y los muertos ya se las saben."], "ir": "hermano"},
+ "hermano": {"t": ["El martes le conté lo de mi hermano, cuando lo del río. A la mitad me entró la pena y colgué.", "Volvió a sonar en el acto. Y habló. Una mujer, muy educada. Me dijo: «¿Y lo encontraron?»."], "op": [
+  {"t": "¿Y se lo contó?", "ir": "conto"}, {"t": "No vuelva a cogerlo", "ir": "nocoja"}]},
+ "conto": {"antes": [{"hebra": ["virtudes", "habla"]}, {"trato": 5}], "t": ["Claro. Con lo sola que tiene que estar, para llamar a esas horas.", "Me dio las gracias. Dijo que no soporta dejar una historia a medias."], "hacer": [{"diario": "A Virtudes la llaman al fijo a las tres de la madrugada. Una mujer que quiere saber cómo acaban las historias."}]},
+ "nocoja": {"antes": [{"hebra": ["virtudes", "habla"]}], "t": ["Ay, criatura. Si anoche ya no me preguntó por él.", "Me preguntó quién vive ahora en el segundo uno."], "hacer": [{"hecho": "virtudes_segundo_uno"}, {"diario": "A Virtudes la llama de madrugada una mujer. Anoche le preguntó quién vive en mi piso."}]}}},
+{"id": "hebra/virtudes/pregunta", "quien": "Virtudes", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Siéntate. Siéntate, que esta noche hemos hablado de ti.", "Quería saber si duermes. Le dije que se te ve la luz hasta las tantas. ¿He hecho mal?"], "op": [
+  {"t": "¿Qué más le ha contado?", "ir": "mas", "clave": "mas"}, {"t": "Dígale que me llame a mí", "ir": "recado"}, {"t": "Dígale que me he mudado", "rasgo": ["astucia", 3], "ir": "mudado"}, {"t": "No le cuente nada más de mí", "ir": "nada"}]},
+ "mas": {"t": ["Poca cosa. Cómo te llamas. A qué hora sales. Que tienes cara de buena persona y de no tener a nadie.", "*Lo último lo dice como un piropo."], "op": [
+  {"t": "Dígale que me llame a mí", "ir": "recado"}, {"t": "Dígale que me he mudado", "rasgo": ["astucia", 3], "ir": "mudado"}, {"t": "No le cuente nada más de mí", "ir": "nada"}]},
+ "recado": {"antes": [{"hebra": ["virtudes", "encargo"]}, {"trato": 4}], "t": ["¿De verdad? Ay, qué alegría le vas a dar. Como tú no tienes fijo, le daré el móvil.", "*Ya lo tiene apuntado en la mano. Con tu nombre al lado. Lo tenía apuntado antes de que te sentaras."], "hacer": [{"diario": "Le dije a Virtudes que, si quiere saber de mí, me llame a mí. Ya veremos quién es."}]},
+ "mudado": {"antes": [{"hebra": ["virtudes", "calla"]}], "t": ["¿Que mienta? ¿A ella?", "*Se lo piensa. Se le escapa una sonrisa de niña que va a robar fruta.", "Le diré que te fuiste a Málaga. A Málaga se va todo el mundo."], "hacer": [{"hecho": "virtudes_mintio"}]},
+ "nada": {"antes": [{"hebra": ["virtudes", "calla"]}, {"trato": -3}], "t": ["No, no. Si yo no cuento nada.", "*Se alisa la falda. Hoy no vuelve a mirarte."]}}},
+{"id": "hebra/virtudes/cable", "quien": "Virtudes", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Te hice caso. Mira.", "*Abre el bolso. Dentro, enrollado con mucho cuidado y atado con una goma, está el cable del teléfono.", "A las tres sonó."], "op": [
+  {"t": "Eso no puede ser", "ir": "no"}, {"t": "¿Y lo cogió?", "ir": "cogio"}]},
+ "no": {"t": ["Eso mismo dije yo. En voz alta. «Esto no puede ser.»", "*Mira a los lados y baja la voz."], "ir": "cogio"},
+ "cogio": {"antes": [{"hebra": ["virtudes", "habla"]}, {"trato": 6}], "t": ["¿Qué iba a hacer? Con lo que había insistido.", "Me preguntó quién me había dado la idea. Y yo no sé mentir."], "hacer": [{"hecho": "virtudes_segundo_uno"}, {"diario": "Virtudes desconectó el teléfono y a las tres sonó igual. La mujer quiso saber quién le había dado la idea."}]}}},
+{"id": "hebra/virtudes/encargo", "quien": "Virtudes", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"antes": [{"hebra": ["virtudes", "calla"]}], "t": ["Se lo di. Me dijo que ya lo tenía.", "Y que no me preocupase, que contigo no hay prisa. ¿Qué querrá decir con eso?", "*Te da dos palmaditas en la mano. Las suyas están calientes. Las tuyas, no."]}}},
+{"id": "hebra/virtudes/calla", "quien": "Virtudes", "inicio": [{"si": [{"hecho": "virtudes_mintio"}], "ir": "m"}, {"ir": "a"}], "nodos": {
+ "a": {"t": ["Todas las noches. Ya le he contado la guerra, la mili de mi marido y lo de la vecina del entresuelo.", "Me quedan pocas. ¿Tú crees que, cuando se me acaben, dejará de llamar?"]},
+ "m": {"t": ["Le dije lo de Málaga. Se quedó callada mucho rato.", "Luego se rio. Una risa muy bonita, como de película antigua. Y me dijo: «Virtudes, usted no me había mentido nunca».", "No me ha vuelto a contestar. Pero sigue sonando."]}}}
+]
