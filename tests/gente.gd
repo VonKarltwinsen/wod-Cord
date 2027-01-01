@@ -158,7 +158,7 @@ func _ms(t: int) -> float: return (Time.get_ticks_usec() - t) / 1000.0
 
 func _medir(n: int, dias: int, semilla: int) -> void:
 	var m0 := OS.get_static_memory_usage(); _gente(n); print("FICHAS  %d personas: %.0f MB" % [n, (OS.get_static_memory_usage() - m0) / 1e6])
-	m0 = OS.get_static_memory_usage(); var t := Time.get_ticks_usec(); _nueva(semilla); print("CREAR   %.0f ms, %.1f MB" % [_ms(t), (OS.get_static_memory_usage() - m0) / 1e6])
+	m0 = OS.get_static_memory_usage(); var t := Time.get_ticks_usec(); _nueva(semilla); print("CREAR   %.0f ms, %.1f MB" % [_ms(t), (OS.get_static_memory_usage() - m0) / 1e6]); print("PAREJAS %d" % ((Vida.c.t.total() - Vida.c.t.pareja.count(-1)) / 2))
 	var c := Vida.c; var foto := []
 	for k in 5:
 		t = Time.get_ticks_usec()
@@ -167,7 +167,7 @@ func _medir(n: int, dias: int, semilla: int) -> void:
 		t = Time.get_ticks_usec(); Guardado.guardar("m"); var g := _ms(t); var tam := FileAccess.get_file_as_bytes(Guardado.ruta("m")).size() / 1e6
 		var llenos := 0; for x in c.t.r_grav: if x: llenos += 1
 		var mal := c.t.revisar(c.minuto); ok(mal.is_empty(), "contradicciones: %s" % [mal.slice(0, 5)])
-		print("DÍA %5d  %.1f ms por hora de juego, %.1f MB, guardar %.0f ms, archivo %.2f MB, lazos %.1f y recuerdos %.1f por persona" % [(k + 1) * dias / 5, s / (dias / 5.0) / 24.0, (OS.get_static_memory_usage() - m0) / 1e6, g, tam, 24.0 - c.t.l_quien.count(-1) / float(n), llenos / float(n)])
+		print("DÍA %5d  %.1f ms por hora de juego, %.1f MB, guardar %.0f ms, archivo %.2f MB, lazos %.1f y recuerdos %.1f por persona, %d parejas" % [(k + 1) * dias / 5, s / (dias / 5.0) / 24.0, (OS.get_static_memory_usage() - m0) / 1e6, g, tam, 24.0 - c.t.l_quien.count(-1) / float(n), llenos / float(n), (n - c.t.pareja.count(-1)) / 2])
 	print("SUCESOS %s" % c.cuenta)
 	var h := c.t.huella(); t = Time.get_ticks_usec(); Guardado.cargar("m"); print("CARGAR  %.0f ms; igual: %s" % [_ms(t), Vida.c.t.huella() == h]); ok(Vida.c.t.huella() == h, "cargado igual")
 	# fotogramas: un rato de juego normal con un autoguardado en medio

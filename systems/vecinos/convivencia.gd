@@ -205,18 +205,18 @@ func _coqueteo(i: int, j: int, a: int, b: int, m: int, c: int) -> void:
 	var dia := m / 1440
 	if t.pareja[i] == j:
 		for s: int in [a, b]: if t.l_v[s * 6 + Trato.DESEO] < 160 and az.randi() % 5 == 0: t.suma(s, Trato.DESEO, 1)
-		if t.l_v[a * 6] < 85 and az.randi() % 100 < 4: _deja(i, m, c)
+		if t.l_v[a * 6] < 75 and az.randi() % 100 < 4: _deja(i, m, c)
 		return
-	if atraccion(i, j) < 75 or t.l_v[a * 6] < 110 or not t.pueden_quererse(i, j, dia) or absi(t.nace[i] - t.nace[j]) > 14 * 365: return
+	if atraccion(i, j) < 65 or t.l_v[a * 6] < 110 or not t.pueden_quererse(i, j, dia) or absi(t.nace[i] - t.nace[j]) > 14 * 365: return
 	if t.pareja[i] >= 0:                        # con pareja, solo si la cosa va mal o no es de fiar
 		var p := t.busca(i, t.pareja[i])
 		if rasgo[i * R + FIDELIDAD] > 2 and (p < 0 or t.l_v[p * 6] > 90): return
 	t.suma(a, Trato.DESEO, 2)
 	if atraccion(j, i) > 60: t.suma(b, Trato.DESEO, 2)
 	if t.pareja[i] < 0 and t.o_que[i] == Trato.NADA and t.l_v[a * 6 + Trato.DESEO] > 120: t.proponer(i, Trato.CONQUISTAR, j, m + 60 * 1440)
-	if t.l_v[a * 6 + Trato.DESEO] < 135 or t.l_v[b * 6 + Trato.DESEO] < 135: return
+	if t.l_v[a * 6 + Trato.DESEO] < 125 or t.l_v[b * 6 + Trato.DESEO] < 125: return
 	if t.emparejar(i, j, dia): _apunta("pareja nueva"); if t.o_que[i] == Trato.CONQUISTAR: t.soltar(i); return
-	if az.randi() % 100 < 12:
+	if az.randi() % 100 < 4:
 		for x: Array in [[i, j], [j, i]]:
 			var p := t.pareja[x[0]]
 			if p >= 0 and p != x[1]: _engana(x[0], x[1], p, m, c)
@@ -232,7 +232,7 @@ func _engana(i: int, con: int, p: int, m: int, c: int) -> void:
 func _deja(i: int, m: int, c: int) -> void:
 	var p := t.pareja[i]
 	if p < 0: return
-	t.romper(i, m / 1440); _apunta("ruptura"); sucede(i, H_RUPTURA, p, [], m, c)
+	t.romper(i, m / 1440); sucede(i, H_RUPTURA, p, [], m, c)
 
 # --- algo ha pasado (lo usan igual los vecinos entre sí y el jugador) ---
 func sucede(quien: int, h: int, a: int, testigos: Array, m: int, c := CAMINO) -> void:

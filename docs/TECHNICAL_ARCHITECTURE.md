@@ -25,6 +25,7 @@ Cuatro piezas. El resto del juego solo habla con `Vida` (o con `Poblacion.relaci
 Cómo usarlo desde una escena o un golpe:
 - `Vida.sucede("jugador", "golpe", id, testigos)`: la víctima y los testigos lo recuerdan, cambian de opinión, lo cuentan y deciden. Los testigos los da quien llama: los que lo ven de verdad.
 - `Vida.recuerda(id, "jugador")`: lo peor que recuerda de ti y qué ha decidido; para escoger el saludo.
+- `Vida.de_que_hablar(id)`: `{h, f}`, lo mismo en corto para las conversaciones (`Charla.memoria = Vida.de_que_hablar`).
 - `Vida.sabe(id, Trato.D_CASA, "jugador", "piso", certeza, fuente)`: alguien te ha seguido o se lo han dicho.
 - Señal `Vida.asunto(que, quien, contra, hecho)`: `busca` (no sabe dónde vives: que te siga), `ronda`, `visita` (va a tu puerta) y `denuncia`. Hoy nadie la escucha: es lo que falta por conectar.
 - `ModuloCriatura.sopesar(ficha, hecho, opciones)`: cada criatura cambia el peso de las decisiones. `responde_a` en una ficha: le cuenta lo que sabe a esa persona.
