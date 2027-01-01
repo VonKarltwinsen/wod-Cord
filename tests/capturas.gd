@@ -170,6 +170,12 @@ func _guion(que: PackedStringArray) -> void:
 				if Catalogo.ficha("circuito", z[4]).has("dura"): Partida.poner_hecho("luz:" + z[4], null)
 				elif Luces.encendida(z[4]): Luces.pulsa(z[4])
 				await espera(0.3); await foto("luces_%d_%s_0" % [v, z[0] + z[4].get_slice(":", 1)]); j.linterna = true; await espera(0.4); await foto("luces_%d_%s_1" % [v, z[0] + z[4].get_slice(":", 1)]); j.linterna = false; Luces.pulsa(z[4]); await espera(0.3); await foto("luces_%d_%s_2" % [v, z[0] + z[4].get_slice(":", 1)])
+	if "reloj" in que:                                     # la hora en la muñeca: de día en la calle y a oscuras en casa, en las dos vistas
+		for v in 2:
+			Ajustes.valores.vista = v
+			for z in [["manzana", 108, 31, "2027-01-08", "17:42", 1.0], ["piso", 15, 17, "2027-01-08", "23:30", 0.0]]:
+				await hora(z[3], z[4]); Partida.personaje.casilla = [z[1], z[2]]; j.ir_a(z[0], ""); await espera(0.4); if z[5] == 0.0: Luces.pulsa("piso:salon"); await espera(2.0)
+				j.mirar_hora(); await espera(0.8); await foto("reloj_%d_%s" % [v, z[0]]); j.mirar_hora(); await espera(0.5)
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:x:y:ancho:alto:fecha:hora   un trozo grande del mapa en una imagen, en casillas

@@ -76,10 +76,11 @@ def _dos(q,x=2.6): return dict(q,gh=0.,i=q['d']*V(0,1,1)+V(-x,0,-.6),d=q['d']*V(
 MANOS=[_dos(ALCANZA[q]) for q in(0,1,2,3,4,5)]
 BOCA=[dict(DEPIE,d=V(1.6,20.5,6.4),gh=-.08),dict(DEPIE,inc=-.02,d=V(.7,26.6,3.9),gh=-.05)]
 MOVIL=[dict(DEPIE,ag=.34,d=V(1.3,22.0,6.6)),dict(DEPIE,ag=.34,d=V(1.3,22.0,6.6),i=V(-.9,21.2,6.0))]
+HORA=[dict(DEPIE,ag=.30,i=V(.6,22.4,6.4))]*2             # la muñeca izquierda delante de los ojos
 LUZ=[dict(DEPIE,d=V(3.9,22.2,7.6))]*2                 # el móvil por delante, alumbrando
 SENTADO=[dict(DEPIE,baja=8.6,inc=-.10,cz=-1.,ag=.05,i=V(-3.4,11.4,5.0),d=V(3.4,11.4,5.0),pi=V(-2.2,0,7.6),pd=V(2.2,0,7.0))]*2
 TUMBADO=[dict(DEPIE,baja=7.2,inc=-1.50,cz=-2.,ag=-.9,i=V(-3.6,10.2,-2.),d=V(3.6,10.2,-2.),pi=V(-1.5,7.6,11.6),pd=V(1.5,7.6,11.6))]*2
-POSES=dict(bloqueo=[BLOQUEO]*2,rendido=[RENDIDO]*2,alcanza=ALCANZA,manos=MANOS,boca=BOCA,movil=MOVIL,luz=LUZ,sentado=SENTADO,tumbado=TUMBADO,acusa_cara=ACUSA_CARA,acusa_tripa=ACUSA_TRIPA)
+POSES=dict(bloqueo=[BLOQUEO]*2,rendido=[RENDIDO]*2,alcanza=ALCANZA,manos=MANOS,boca=BOCA,movil=MOVIL,luz=LUZ,sentado=SENTADO,tumbado=TUMBADO,hora=HORA,acusa_cara=ACUSA_CARA,acusa_tripa=ACUSA_TRIPA)
 # los puños propios, en primera persona: rectos y a la altura de los ojos. Los captados se ven bien en los demás, pero se salen de la vista
 DIRECTO=[(0,GUARDIA),(.26,dict(GUARDIA,baja=1.3,inc=.08,gc=.38,gh=.60,cz=-.3,i=V(-2.6,24.6,4.2))),(.42,dict(JAB,i=V(-.3,26.6,14.4),d=V(3.0,24.6,4.0))),(.52,dict(JAB,i=V(-.3,26.6,14.0),d=V(3.0,24.6,4.0))),(1,GUARDIA)]
 CROSS=[(0,GUARDIA),(.34,dict(CARGA,d=V(5.0,24.2,.2))),(.50,dict(CRUZADO,i=V(-3.0,24.2,3.6),d=V(.2,26.8,14.8))),(.62,dict(CRUZADO,i=V(-3.0,24.2,3.6),d=V(-.8,26.2,14.0))),(1,GUARDIA)]
@@ -294,6 +295,9 @@ def p_rizo(a,v): T=tela(a,v,'pelo',.34); T[...,:3]*=(1.10-.25*v)[...,None]; retu
 def extra(M,q):
     c=M.c; kx=.93 if c.tipo=='f' else 1.0; CY=2.85; AL=7.5+c.alto*.3-2.6; otro=lambda a,v: tela(a,v,q if q in MAT else 'gorro',.07); cab=lambda a: ('cab',None,0,a); pe=lambda a: ('pecho',None,0,a)
     f=lambda y,k: [(x,CY+y,z) for x,_,z in vuelta([(a*kx,b) for a,b in next(m for yy,m in PERF if yy<=y+.01)],k,1,0,.25)]
+    if q=='reloj':
+        L2=float(np.linalg.norm(M.M['ante0'][1]-M.M['mano0'][1])); r=(.62 if c.tipo=='f' else .74)*.98; an=lambda y,k: ('ante0','mano0',.5,elip(8,r*k,r*k*1.06,r*k*1.06,0,-L2+y,0))
+        M.tubo([an(.42,.9),an(.36,1.12),an(-.10,1.12),an(-.16,.9)],lambda a,v: np.where(((np.abs(a-.25)<.13)&(np.abs(v-.5)<.22))[...,None],np.array([.62,.70,.58,0]),np.array([.15,.16,.19,0])))      # esfera por fuera de la muñeca
     if q=='gafas':
         m=lambda a,v: np.stack([np.full(a.shape,.13)]*3+[np.zeros(a.shape)],2); ve=lambda a,v: np.where((np.minimum(np.minimum(a,1-a)*6,np.minimum(v,1-v)*4)<1)[...,None],np.array([.12,.11,.13,0]),np.array([.55,.62,.68,0]))
         for sg in(-1,1):
@@ -377,7 +381,7 @@ def torso(M,q):
 TORSOS=dict(abrigo=lambda M: (torso(M,'abrigo'),brazos(M,'abrigo',1.16)),sudadera=lambda M: (torso(M,'sudadera'),brazos(M,'abrigo',1.20)),cazadora=lambda M: (torso(M,'cazadora'),brazos(M,'abrigo',1.17)),plumas=lambda M: (torso(M,'plumas'),brazos(M,'abrigo',1.34,None,p_acolchada)),
  jersey=lambda M: (torso(M,'jersey'),brazos(M,'abrigo',1.12)),camisa=lambda M: (torso(M,'camisa'),brazos(M,'camisa',1.10)),camiseta=lambda M: (torso(M,'camiseta'),brazos(M,'camisa',1.02,None,None,.36)))
 PIERNAS=dict(pantalon=lambda M: piernas(M,.97),vaquero=lambda M: piernas(M,.94,p_vaquero),chandal=lambda M: piernas(M,1.03,p_chandal),falda=lambda M: (falda(M),piernas(M,.84,p_medias)),medias=lambda M: piernas(M,.84,p_medias),calzon=lambda M: piernas(M,.86,p_calzon))
-PELOS=('corto','rapado','cresta','calvo','rizado','largo','media','mono','coleta'); EXTRAS=('gafas','gorro','bufanda','mochila','bolso'); PIES=('zapatos','zapatillas','botas','calcetines')
+PELOS=('corto','rapado','cresta','calvo','rizado','largo','media','mono','coleta'); EXTRAS=('gafas','gorro','bufanda','mochila','bolso','reloj'); PIES=('zapatos','zapatillas','botas','calcetines')
 def monta(nombre,tipo):
     """Todas las piezas de un cuerpo en la misma lámina: el juego junta las que lleva cada uno en una sola malla."""
     c=AG.Cuerpo(tipo); M=Malla(c); pz={}

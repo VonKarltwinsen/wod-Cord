@@ -612,6 +612,9 @@ func _guardado() -> void:
 	# revisión al cargar
 	Partida.mundo.agenda = [[1.0, "no_existe"]]; Partida.personaje.lugar = "borrado"; Partida.mundo.personas = {"nadie": {}}
 	ok(Partida.revisar().size() == 3 and Partida.personaje.lugar == "piso", "repara referencias a contenido que ya no existe")
+	# a la versión 4: la sangre en puntos, y el reloj en la muñeca
+	var v3 := {"mundo": {"personas": {"toni": {"salud": {"letal": 20, "contundente": 0, "agravado": 0, "fecha": 9, "sangra": true, "medico": false}}, "nadie": 4}}, "personaje": {"salud": {"sangra": false}, "cosas": {"puesto": {}, "manos": []}}}
+	v3 = Guardado._a_la_4(v3); ok(v3.mundo.personas.toni.salud.sangra > 0.0 and v3.mundo.personas.toni.salud.falta == 0.0 and v3.personaje.salud.sangra == 0.0 and v3.personaje.cosas.puesto.muneca.o == "reloj", "no convierte bien las heridas o el reloj")
 	# partidas reales de versiones publicadas
 	for f in DirAccess.get_files_at("res://tests/partidas"):
 		if not f.ends_with(".wod"): continue

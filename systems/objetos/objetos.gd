@@ -79,7 +79,7 @@ func tocado(s: Equipo.Sitio) -> void:
 
 static func _tono(o: String, az: RandomNumberGenerator) -> String:
 	var f := Catalogo.ficha("objeto", o)
-	return "" if f.clase != "ropa" or o == "gafas" else ["#3a4258", "#5a1826", "#26242c", "#6a6a72", "#3f5d4a", "#c9c0b4", "#7d8f9a", "#8a6a44", "#33506f"][az.randi() % 9]
+	return "" if f.clase != "ropa" or o in ["gafas", "reloj"] else ["#3a4258", "#5a1826", "#26242c", "#6a6a72", "#3f5d4a", "#c9c0b4", "#7d8f9a", "#8a6a44", "#33506f"][az.randi() % 9]
 
 # --- lo que lleva la gente ---
 func de(id: String) -> Dictionary:
@@ -112,7 +112,7 @@ static func de_partida(aspecto: Dictionary) -> Dictionary:
 	var r := Equipo.vestir(aspecto)
 	for o in ["llaves", "movil", "cartera", "mechero", "panuelos"]: _encima(r, Equipo.nuevo(o))
 	for o in ["dni", "tarjeta_banco", "tarjeta_bus"]: _encima(r, Equipo.nuevo(o))
-	_encima(r, Equipo.nuevo("billetes", 35)); return r
+	_encima(r, Equipo.nuevo("billetes", 35)); Equipo.pon(r, Equipo.nuevo("reloj")); return r
 
 # --- limpieza ---
 func _minuto(antes: int, ahora: int) -> void:

@@ -1,10 +1,11 @@
 class_name Hud
 extends Control
-## Reloj, nombre de la sala, aviso de interacción y notas breves.
+## La hora no está: se mira en el reloj o en el móvil. Aquí, nombre de la sala, aviso de interacción y notas breves.
 var objetivo := {}
 var lid: Lid                      # si hay pelea, lo que se ve es otra cosa
 var camara: Camera2D
 var primera := false              # en primera persona, el aviso va al centro
+var muneca := 0.0                # cuánto ha subido el brazo con el reloj: 0, abajo; 1, delante de los ojos
 var _sala := ""
 var _t_sala := 0.0
 var _nota := ""
@@ -24,9 +25,7 @@ func _process(d: float) -> void:
 func _draw() -> void:
 	if not visible: return
 	if lid: _pelea(); return
-	var t := "%s  %s" % [Tiempo.fecha_corta(), Tiempo.hora_texto()]
-	var w := Tema.ancho(t) + 16
-	draw_style_box(Tema.marco(), Rect2(316 - w, 4, w, 18)); Tema.escribe(self, t, Vector2(324 - w, 6), Tema.HUESO)
+	if muneca > 0.0: _reloj(Vector2(0, roundf((1.0 - muneca) * 62.0)))
 	if Ajustes.valores.fps: var f := "%d" % Engine.get_frames_per_second(); Tema.escribe(self, f, Vector2(6, 164), Tema.ORO)
 	if _t_sala > 0:
 		var c := Tema.HUESO; c.a = clampf(_t_sala, 0, 1); Tema.escribe(self, _sala, Vector2(7, 2), c, Tema.gotica(), 21, c.a >= 1)
@@ -75,6 +74,28 @@ func _aire(e: Esfuerzo) -> void:
 	var k := e.aliento / e.tope(); if k > 0.97: return
 	var c := Color("#8a2b3a") if e.ahogado else Color("#c9b27a"); c.a = clampf((0.97 - k) * 12.0, 0.0, 0.9)
 	draw_rect(Rect2(139, 173, 42, 3), Color(0.05, 0.035, 0.075, c.a * 0.9)); draw_rect(Rect2(140, 174, roundf(40 * k), 1), c)
+
+const SIETE := [0x77, 0x24, 0x5d, 0x6d, 0x2e, 0x6b, 0x7b, 0x25, 0x7f, 0x6f]      # qué trazos enciende cada cifra
+func _cifra(p: Vector2, n: int, c: Color) -> void:
+	## Una cifra de reloj digital, de 9 por 17.
+	var q := [Rect2(1, 0, 7, 2), Rect2(0, 1, 2, 7), Rect2(7, 1, 2, 7), Rect2(1, 8, 7, 2), Rect2(0, 9, 2, 7), Rect2(7, 9, 2, 7), Rect2(1, 15, 7, 2)]
+	for k in 7: if SIETE[n] >> k & 1: draw_rect(Rect2(p + q[k].position, q[k].size), c)
+
+func _reloj(de: Vector2) -> void:
+	## La muñeca izquierda: la manga que lleves puesta, la piel y un reloj digital. A oscuras solo se ve la pantalla.
+	var p := Partida.personaje; var a := Equipo.aspecto(p.aspecto, p.cosas); var l := 1.0 - 0.72 * Luces.ojos; var luz := func(c: Color, k: float) -> Color: return Color(c.r * k * l, c.g * k * l, c.b * k * l)
+	var piel := Color(Persona3D.entero(a).piel); var tela := Color(a.camisa if a.torso in ["camisa", "camiseta"] else a.abrigo); var o := de + Vector2(0, 122)
+	if a.torso == "camiseta": tela = piel
+	for k in 3: var t: float = [0.72, 1.0, 1.16][k]; var h: Array = [[0, 50], [3, 38], [7, 14]][k]; draw_rect(Rect2(o + Vector2(0, h[0]), Vector2(34, h[1])), luz.call(tela, t)); draw_rect(Rect2(o + Vector2(34, h[0] + 6 - k), Vector2(74, maxf(4, h[1] - 12 + k * 2))), luz.call(piel, t))
+	draw_rect(Rect2(o + Vector2(31, 0), Vector2(3, 50)), luz.call(tela, 0.55))      # el puño de la manga
+	for k in 3: var m: Rect2 = [Rect2(104, 4, 22, 42), Rect2(104, 5, 25, 36), Rect2(104, 7, 23, 10)][k]; draw_rect(Rect2(o + m.position, m.size), luz.call(piel, [0.78, 0.98, 1.12][k]))      # el dorso de la mano y los nudillos
+	for k in 3: draw_rect(Rect2(o + Vector2(117, 14 + k * 9), Vector2(12, 1)), luz.call(piel, 0.66))
+	var g := Color("#23252e"); draw_rect(Rect2(o + Vector2(58, -3), Vector2(26, 56)), luz.call(g, 0.9)); draw_rect(Rect2(o + Vector2(61, -3), Vector2(20, 56)), luz.call(g, 1.25))      # la correa
+	draw_rect(Rect2(o + Vector2(38, 2), Vector2(66, 46)), luz.call(g, 0.6)); draw_rect(Rect2(o + Vector2(39, 3), Vector2(64, 44)), luz.call(g, 1.5)); draw_rect(Rect2(o + Vector2(42, 6), Vector2(58, 38)), luz.call(g, 0.8))
+	var fondo := Color("#a9b596").lerp(Color("#8fe0c0"), Luces.ojos); var tinta := Color("#1b211c"); draw_rect(Rect2(o + Vector2(44, 8), Vector2(54, 34)), fondo)
+	var h := Tiempo.hora_texto(); for k in 4: _cifra(o + Vector2([47, 58, 74, 85][k], 22), int(h[k + int(k > 1)]), tinta)
+	if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5: draw_rect(Rect2(o + Vector2(70, 26), Vector2(2, 2)), tinta); draw_rect(Rect2(o + Vector2(70, 33), Vector2(2, 2)), tinta)
+	var f := Tiempo.fecha_corta(); Tema.escribe(self, f, Vector2(roundf(71 - Tema.ancho(f) / 2.0), o.y + 7), tinta, null, 13, false)
 
 func _guia(g: Gps) -> void:
 	## El móvil en la mano mientras sigues un camino: lo que te rodea, hacia dónde y cuánto falta.

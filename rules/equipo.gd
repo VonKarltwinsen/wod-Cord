@@ -2,7 +2,7 @@ class_name Equipo
 ## Lo que una persona lleva encima: ropa por partes del cuerpo, las manos y lo que guarda en bolsillos y bolsos. Las mismas reglas para todos.
 ## Una cosa es {"o": clase} y, si hace falta: "n" cuántas (las que se amontonan), "col" su color, "g" lo que tiene dentro, una lista por
 ## compartimento. Las fichas de cada clase están en content/objetos. Aquí solo hay cuentas: nada de dibujo ni de mapas.
-const PARTES := ["cabeza", "cara", "cuello", "hombro", "espalda", "fuera", "encima", "debajo", "piernas", "pies"]
+const PARTES := ["cabeza", "cara", "cuello", "hombro", "espalda", "fuera", "encima", "debajo", "piernas", "pies", "muneca"]
 const MUDAS := ["piernas", "debajo"]           # lo que, si falta, deja ver la ropa interior
 const HONDO := 4                               # bolsas dentro de bolsas: más allá no se mira
 const CAPAS := 10                              # ni se meten unas en otras más veces que estas: un archivo no admite cualquier profundidad
@@ -171,7 +171,7 @@ static func aspecto(cuerpo: Dictionary, cosas: Dictionary) -> Dictionary:
 	elif r.torso in ["camisa", "camiseta"]: r.camisa = r.abrigo
 	r.piernas = clase(p.piernas).pieza if p.has("piernas") else "calzon"; r.pantalon = color(p.piernas) if p.has("piernas") else "#3a3f4c"
 	r.pies = clase(p.pies).pieza if p.has("pies") else "calcetines"; r.zapatos = color(p.pies) if p.has("pies") else "#b8b4ac"
-	for k in [["cara", ""], ["cabeza", "gorro"], ["cuello", "bufanda"], ["espalda", "mochila"], ["hombro", "bolso"]]:
+	for k in [["cara", ""], ["cabeza", "gorro"], ["cuello", "bufanda"], ["espalda", "mochila"], ["hombro", "bolso"], ["muneca", ""]]:
 		if not p.has(k[0]): continue
 		x.append(clase(p[k[0]]).pieza)
 		if k[1]: r["col_" + k[1]] = color(p[k[0]])

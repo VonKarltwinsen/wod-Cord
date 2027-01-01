@@ -246,9 +246,21 @@ func _ver_en_lo_oscuro(d: float) -> void:
 	if linterna and lid == null and ya == null: jugador.actor.hace("linterna")
 	elif not linterna and ya and ya.id == "linterna": ya.suelta()
 	RenderingServer.global_shader_parameter_set("ojos", Luces.ojos); RenderingServer.global_shader_parameter_set("linterna", 1.0 if linterna else 0.0)
+	_lleva_hora(d)
 	if _pulsado >= 0.0:
 		_pulsado += d
 		if _pulsado > 0.35: _pulsado = -1.0; encender_linterna()
+
+var _hora := 0.0                 # segundos que le quedan al brazo en alto
+func mirar_hora() -> void:
+	## Levanta la muñeca. Pulsando otra vez, la baja.
+	if not Partida.personaje.cosas.puesto.has("muneca"): Avisos.nota.emit("No llevas reloj. Queda el móvil" if Equipo.busca(Partida.personaje.cosas, "movil") else "No llevas reloj"); return
+	if _hora > 0.0: _hora = 0.0; return
+	_hora = 3.5; if jugador.actor.accion == null: jugador.actor.hace("hora")
+
+func _lleva_hora(d: float) -> void:
+	_hora = maxf(0.0, _hora - d) if not ocupado and lid == null else 0.0; hud.muneca = move_toward(hud.muneca, 1.0 if _hora > 0.0 else 0.0, d * 5.0)
+	var ya := jugador.actor.accion if jugador else null; if ya and ya.id == "hora" and _hora <= 0.0: ya.suelta()
 
 func gesto(id: String, o := {}, altura := -1.0) -> Gestos.Accion:
 	## Hace el gesto y espera a que la mano llegue. Si te pones a andar o te caes antes, se queda sin hacer: devuelve null.
@@ -315,6 +327,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); _pulsado = 0.0
 	elif e.is_action_released("movil") and _pulsado >= 0.0:
 		get_viewport().set_input_as_handled(); _pulsado = -1.0; await sacar_movil()
+	elif e.is_action_pressed("reloj"): get_viewport().set_input_as_handled(); mirar_hora()
 	elif e.is_action_pressed("linterna"): get_viewport().set_input_as_handled(); encender_linterna()
 	elif e.is_action_pressed("inventario"):
 		get_viewport().set_input_as_handled(); await inventario()

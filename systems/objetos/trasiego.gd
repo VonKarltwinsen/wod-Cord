@@ -39,7 +39,7 @@ func _de_alguien(cosas: Dictionary, de: String) -> Array:
 	var r := [{"t": "Manos", "vacio": cosas.manos.is_empty()}]; var m := Equipo.manos(cosas)
 	for c in cosas.manos: _fila(r, {"c": c, "s": m, "de": de, "sangra": 0, "mano": true})
 	r.append({"t": "Puesto", "vacio": cosas.puesto.is_empty()})
-	for p in ["fuera", "encima", "debajo", "piernas", "espalda", "hombro", "cabeza", "cara", "cuello", "pies"]:
+	for p in ["fuera", "encima", "debajo", "piernas", "espalda", "hombro", "cabeza", "cara", "cuello", "muneca", "pies"]:
 		if cosas.puesto.has(p): _fila(r, {"c": cosas.puesto[p], "p": p, "de": de, "sangra": 0})
 	return r
 

@@ -1,13 +1,13 @@
 extends Node
 ## Guardado seguro: se escribe aparte, se comprueba y solo entonces sustituye al anterior.
 ## Formato: 1.ª línea cabecera JSON (versión, resumen, firma de los datos y, al final, sello de la propia cabecera); 2.ª línea datos JSON.
-const VERSION := 3
+const VERSION := 4
 const COPIAS := 3
 const SELLO := ",\"sello\":\""
 var carpeta := "user://partidas"
 var ultimo_error := ""
 ## versión antigua -> función que convierte los datos a la siguiente
-var conversores := {1: _a_la_2, 2: _a_la_3}
+var conversores := {1: _a_la_2, 2: _a_la_3, 3: _a_la_4}
 
 static func _a_la_2(d: Dictionary) -> Dictionary:
 	## La manzana y el portal se giraron (norte arriba): las posiciones de antes ya no valen; apareces en la entrada.
@@ -17,6 +17,16 @@ static func _a_la_2(d: Dictionary) -> Dictionary:
 static func _a_la_3(d: Dictionary) -> Dictionary:
 	## La ropa pasa de ser un dibujo a ser prendas, con sus bolsillos y lo de todos los días dentro.
 	d.personaje.cosas = Objetos.de_partida(d.personaje.get("aspecto", {})); d.mundo.cosas = {}
+	return d
+
+static func _a_la_4(d: Dictionary) -> Dictionary:
+	## La sangre pasa de «sangra o no» a puntos que se pierden, y todo el que no lo tenía lleva su reloj: la hora ya no está en la pantalla.
+	var gente: Array = d.mundo.get("personas", {}).values() if d.mundo.get("personas") is Dictionary else []
+	for p in [d.personaje] + gente:
+		var s: Variant = p.get("salud") if p is Dictionary else null
+		if s is Dictionary: s.sangra = 0.05 if s.get("sangra") is bool and s.sangra else 0.0; s.falta = 0.0; s.pulso = s.get("fecha", 0)
+	var c: Variant = d.personaje.get("cosas")
+	if c is Dictionary and c.get("puesto") is Dictionary and not c.puesto.has("muneca"): c.puesto.muneca = Equipo.nuevo("reloj")
 	return d
 
 func ruta(ranura: String) -> String:
