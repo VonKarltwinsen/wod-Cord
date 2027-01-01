@@ -1,4 +1,4 @@
-{"id": "piso", "nombre": "Tu piso, 2.º 1", "planos": ["fisico"], "barreras": {"espiritus": 6, "muertos": 7}, "fondo": [-24, 12], "noche": "#5a5078", "dia": "#aaa5b0",
+{"id": "piso", "nombre": "Tu piso, 2.º 1", "planos": ["fisico"], "barreras": {"espiritus": 6, "muertos": 7}, "fondo": [-24, 12], "vista": "patio", "noche": "#585668", "dia": "#adabb0",
 "celdas": [
 "                                ",
 "                                ",
@@ -40,7 +40,7 @@
  {"t": "barandilla", "x": 12, "y": 8, "dy": -11, "capa": "suelo"}, {"t": "barandilla", "x": 13, "y": 8, "dy": -11, "capa": "suelo"},
  {"t": "barandilla", "x": 14, "y": 8, "dy": -11, "capa": "suelo"}, {"t": "barandilla", "x": 15, "y": 8, "dy": -11, "capa": "suelo"},
  {"t": "barandilla", "x": 16, "y": 8, "dy": -11, "capa": "suelo"}, {"t": "barandilla", "x": 17, "y": 8, "dy": -11, "capa": "suelo"},
- {"t": "barandilla", "x": 18, "y": 8, "dy": -11, "capa": "suelo", "nombre": "Mirar la calle", "habla": "piso/calle", "toca": [12, 7, 7, 1]},
+ {"t": "barandilla", "x": 18, "y": 8, "dy": -11, "capa": "suelo", "nombre": "Mirar el patio", "habla": "piso/calle", "toca": [12, 7, 7, 1]},
  {"t": "barandilla_lado", "x": 12, "y": 9, "capa": "suelo"}, {"t": "barandilla_lado", "x": 18, "y": 9, "dx": 13, "capa": "suelo"},
  {"t": "aire", "x": 12, "y": 9, "dy": -2, "solido": [2, 1], "nombre": "Aire acondicionado", "habla": "piso/aire"},
  {"t": "tendedero", "x": 17, "y": 9, "dx": -4, "solido": [2, 1], "nombre": "Tendedero", "habla": "piso/tendedero"},

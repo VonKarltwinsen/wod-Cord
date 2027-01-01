@@ -7,12 +7,18 @@ static var _idx: Dictionary
 static var _piezas: Dictionary
 var datos: MapaDatos
 var capa: TileMapLayer
+var edificios: Edificios         # fachadas y ventanas, si es un mapa de exterior
+var trafico: Trafico
+var lluvia: Lluvia
 var orden := Node2D.new()        # lo que se ordena por profundidad: personajes y muebles
 var ambiente := CanvasModulate.new()
 var fondo: FondoCiudad
+var jugador: Actor
 var vecinos := {}                # id -> Actor
+var _pasaron := {}               # id -> bloque de rutina en el que ya salió de aquí
 var _conds: Array = []           # [nodo, condiciones]
 var _luces: Array = []
+var _halo: PointLight2D
 var _anim: Array = []
 var _t := 0.0
 
@@ -36,27 +42,40 @@ func _ready() -> void:
 		_idx = Catalogo.leer_json("res://art/casillas.json")
 		_tiles = TileSet.new(); _tiles.tile_size = Vector2i(C, C)
 		var s := TileSetAtlasSource.new(); s.texture = load("res://art/casillas.png"); s.texture_region_size = Vector2i(C, C)
-		for k in _idx: s.create_tile(Vector2i(_idx[k][0], _idx[k][1]))
+		for k in _idx:
+			var at := Vector2i(_idx[k][0], _idx[k][1])
+			if k.begins_with("suelo/agua/"):                # un solo azulejo animado de cuatro fotogramas seguidos
+				if not k.ends_with("/0"): continue
+				s.create_tile(at); s.set_tile_animation_frames_count(at, 4)
+				for f in 4: s.set_tile_animation_frame_duration(at, f, 0.45)
+			else: s.create_tile(at)
 		_tiles.add_source(s, 0)
 	if datos.ficha.has("fondo"):
-		fondo = FondoCiudad.new(); fondo.z_index = -10; fondo.position = Vector2(datos.ficha.fondo[0], datos.ficha.fondo[1]); add_child(fondo)
+		fondo = FondoCiudad.new(); fondo.tipo = datos.ficha.get("vista", "barrio"); fondo.z_index = -10; fondo.position = Vector2(datos.ficha.fondo[0], datos.ficha.fondo[1]); add_child(fondo)
 	capa = TileMapLayer.new(); capa.tile_set = _tiles; capa.z_index = -5; add_child(capa)
+	if datos.ficha.get("exterior", false):
+		edificios = Edificios.new(_tiles, _idx); edificios.z_index = -5; add_child(edificios)
+		for e in datos.ficha.get("edificios", []): edificios.levantar(e)
+		lluvia = Lluvia.new(); add_child(lluvia)
 	pintar(Rect2i(0, 0, datos.ancho, datos.alto))
 	orden.y_sort_enabled = true; add_child(orden)
 	add_child(ambiente)
 	for o in datos.ficha.objetos: _objeto(o)
 	for l in datos.ficha.get("luces", []): _luz(l)
-	_sombras()
+	if datos.ficha.has("trafico"): trafico = Trafico.new(self); add_child(trafico)
+	if edificios == null: _sombras()
 	Avisos.minuto_cambiado.connect(_minuto)
 	Avisos.hecho_cambiado.connect(func(_k: String) -> void: refrescar())
 	refrescar()
 	_poner_vecinos(true)
 
 func pintar(r: Rect2i) -> void:
-	## Por trozos: en los mapas grandes de la ciudad se pintará solo lo que rodea a la cámara.
+	## Por trozos: cuando la ciudad crezca se pintará solo lo que rodea a la cámara.
 	for y in range(r.position.y, r.end.y): for x in range(r.position.x, r.end.x):
 		var n := datos.casilla(Vector2i(x, y))
 		if n != "": capa.set_cell(Vector2i(x, y), 0, Vector2i(_idx[n][0], _idx[n][1]))
+		var b := datos.orla(Vector2i(x, y))
+		if b != "" and edificios: edificios.orla.set_cell(Vector2i(x, y), 0, Vector2i(_idx[b][0], _idx[b][1]))
 
 func _objeto(o: Dictionary) -> void:
 	var n: int = int(o.get("fotos", 1))
@@ -71,6 +90,8 @@ func _objeto(o: Dictionary) -> void:
 		"encima":                       # apoyado sobre otro mueble: comparte su profundidad
 			s.position = Vector2(base.x, (o.y + 1) * C + 0.5); s.offset.y += o.get("dy", 0); orden.add_child(s)
 		_: s.position = base; orden.add_child(s)
+	if o.get("espejo", false): s.flip_h = true
+	if o.get("capa", "") == "techo": s.z_index = 5
 	if o.get("brilla", false):
 		var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; s.material = m
 	if o.has("tinte"): s.modulate = Color(o.tinte)
@@ -105,11 +126,25 @@ func _sombras() -> void:
 func refrescar() -> void:
 	for c in _conds: c[0].visible = Narrativa.cumple(c[1])
 	var alt := Tiempo.altura_sol()
-	var noche := Color(datos.ficha.get("noche", "#47405f")); var dia := Color(datos.ficha.get("dia", "#a7a2ad")); var alba := Color("#6f5a72")
+	var noche := Color(datos.ficha.get("noche", "#47405f")); var dia := Color(datos.ficha.get("dia", "#a7a2ad")); var alba := Color(datos.ficha.get("alba", "#6f5a72"))
 	ambiente.color = noche.lerp(alba, smoothstep(-9, -1, alt)).lerp(dia, smoothstep(-1, 12, alt))
 	for l in _luces:
 		if l[1] == "sol": l[0].energy = l[2] * smoothstep(-5, 10, alt); l[0].color = Color("#ff9a6b").lerp(Color("#dfe2ea"), smoothstep(0, 14, alt))
+	if _halo: _halo.visible = ambiente.color.v < 0.55
+	if edificios: edificios.ajustar(Tiempo.hora(), Tiempo.minuto / 1440, Tiempo.es_de_noche())
+	if lluvia: lluvia.visible = Tiempo.llueve()
 	if fondo: fondo.ajustar(alt, Tiempo.hora(), Tiempo.llueve(), Tiempo.luna())
+
+func cerca(p: Vector2) -> void:
+	## Lo que queda lejos de la cámara no se calcula.
+	if edificios == null: return
+	lluvia.position = p - Vector2(160, 90)
+	for l in _luces: l[0].enabled = absf(l[0].position.x - p.x) < 250 and absf(l[0].position.y - p.y) < 180
+
+func alumbrar() -> void:
+	## Claridad mínima alrededor del jugador: en lo oscuro hay que intuir, no quedarse a ciegas.
+	var l := PointLight2D.new(); l.texture = load("res://art/interfaz/luz_grande.png"); l.color = Color("#b9c4e0"); l.energy = 0.3; l.position = Vector2(8, -12); l.range_z_min = -6; l.range_z_max = 10
+	jugador.add_child(l); _halo = l; refrescar()
 
 func _process(d: float) -> void:
 	_t += d
@@ -132,25 +167,46 @@ func _minuto(antes: int, ahora: int) -> void:
 
 func _poner_vecinos(de_golpe: bool) -> void:
 	var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
-	var puerta := Vector2i(datos.ficha.entrada_vecinos[0], datos.ficha.entrada_vecinos[1]) if datos.ficha.has("entrada_vecinos") else Vector2i.ZERO
 	for id in hay:
-		if vecinos.has(id): continue
-		var b: Dictionary = hay[id]
-		var a := Actor.new(self, Poblacion.ficha(id).aspecto)
-		var sitio := Vector2i(b.casilla[0], b.casilla[1])
-		a.ficha_id = id; a.nombre = Poblacion.ficha(id).nombre; a.habla = Poblacion.ficha(id).dialogo
+		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)
+		var sale := _puerta(id, b.get("sale", ""))
+		var sitio := sale if de_paso else Vector2i(b.casilla[0], b.casilla[1])
+		if vecinos.has(id):                            # sigue aquí, pero quizá le toca estar en otro sitio
+			var v: Actor = vecinos[id]
+			if v.puesto != Vector2i(-1, -1): v.puesto = sitio; v.ronda = int(b.get("ronda", 0)); v.se_va = de_paso; v.bloque = b; v.salida = sale
+			continue
+		if is_same(_pasaron.get(id), b): continue      # ya ha cruzado y se ha ido
+		var entra := _puerta(id, b.get("entra", ""))
+		var donde := entra
+		if de_golpe or entra.x < 0:
+			donde = sitio
+			if de_paso:                                # va a medio camino
+				var c := datos.camino(entra, sale); var h := fposmod(Tiempo.hora() - b.desde, 24.0)
+				if c.is_empty() or h * 60 > c.size() * 0.27: _pasaron[id] = b; continue
+				donde = c[clampi(int(h * 60 / 0.27), 0, c.size() - 1)]
+		var f := Poblacion.ficha(id); var a := Actor.new(self, f.aspecto)
+		a.ficha_id = id; a.nombre = f.nombre; a.habla = f.dialogo
 		orden.add_child(a); vecinos[id] = a
-		a.colocar(sitio if de_golpe else puerta, b.get("mira", "abajo"))
-		a.puesto = sitio; a.ronda = int(b.get("ronda", 0))
+		a.colocar(donde, b.get("mira", "abajo"))
+		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso; a.bloque = b; a.salida = sale
 	for id in vecinos.keys():
 		if not hay.has(id):
-			if de_golpe or not datos.ficha.has("entrada_vecinos"): vecinos[id].queue_free(); vecinos.erase(id)
-			else: vecinos[id].puesto = puerta; vecinos[id].se_va = true
+			var v: Actor = vecinos[id]
+			if de_golpe or v.salida.x < 0: v.queue_free(); vecinos.erase(id)
+			else: v.puesto = v.salida; v.se_va = true
+
+func _puerta(id: String, cual := "") -> Vector2i:
+	## Por dónde entra y sale cada vecino: la que diga su rutina, la suya si la tiene en este mapa, o la común.
+	var e: Dictionary = datos.ficha.entradas
+	if cual == "": cual = Poblacion.ficha(id).get("puerta", "")
+	var p: Array = e[cual] if e.has(cual) else datos.ficha.get("entrada_vecinos", [-1, -1])
+	return Vector2i(p[0], p[1])
 
 func actor_en(c: Vector2i) -> Actor:
-	for a in orden.get_children():
-		if a is Actor and (a.casilla == c or a.destino == c): return a
+	if jugador and (jugador.casilla == c or jugador.destino == c): return jugador
+	for a in vecinos.values():
+		if a.casilla == c or a.destino == c: return a
 	return null
 
 func quitar(a: Actor) -> void:
-	vecinos.erase(a.ficha_id); a.queue_free()
+	_pasaron[a.ficha_id] = a.bloque; vecinos.erase(a.ficha_id); a.queue_free()

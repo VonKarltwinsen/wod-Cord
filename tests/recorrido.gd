@@ -34,12 +34,48 @@ func libre() -> void:
 func anda(dir: String, s: float) -> void:
 	Input.action_press(dir); await espera(s); Input.action_release(dir); await espera(0.3)
 
+func _pasillos() -> void:
+	## Movimiento libre: diagonales, resbalar por las esquinas y pasar por puertas de una casilla sin atinar al píxel.
+	await pon(13, 15, "abajo"); var a := j.jugador.actor; var p0 := a.position
+	Input.action_press("abajo"); Input.action_press("derecha"); await espera(0.35); Input.action_release("abajo"); Input.action_release("derecha"); await espera(0.1)
+	var r := a.position - p0; ok(r.x > 8 and r.y > 8 and absf(r.x - r.y) < 3, "anda en diagonal: %s" % r)
+	await pon(9, 15, "izquierda"); a._pos.y -= 8
+	await anda("izquierda", 1.2); ok(a.casilla.x < 8, "entra en la cocina rozando el marco: %s" % a.casilla)
+	p0 = a.position; await espera(0.3); ok(a.position == p0, "se para al soltar")
+
+func _portal() -> void:
+	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
+	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "planta1", "baja por las escaleras: " + j.vista.datos.id)
+	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "llega al portal")
+	await pon(10, 7, "abajo"); await anda("abajo", 0.8); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana" and j.vista.datos.sala(j.jugador.actor.casilla) == "Rafael Pérez de Guzmán", "sale a la calle")
+	# la imagen no tiembla: el personaje ocupa siempre el mismo píxel de la pantalla
+	await pon(50, 88, "derecha"); Input.action_press("derecha"); Input.action_press("correr"); await espera(0.3); var dif := {}
+	for _n in 60: await get_tree().process_frame; dif[(j.jugador.actor.position - j.vista.get_viewport().get_camera_2d().get_screen_center_position()).round()] = true
+	Input.action_release("derecha"); Input.action_release("correr"); ok(dif.size() == 1, "la cámara sigue sin temblar: %s" % [dif.keys()])
+	await pon(78, 82, "arriba"); await anda("arriba", 7.0); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Patio de la comunidad", "cruza la verja de la calle: %s" % j.jugador.actor.casilla)
+	await pon(78, 45, "arriba"); await anda("arriba", 7.5); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "El callejón", "y la del callejón: %s" % j.jugador.actor.casilla)
+	# la gente cruza la calle sin atascarse
+	var antes: Array = [Partida.mundo.minuto, Partida.mundo.agenda.duplicate(true)]; Partida.mundo.agenda.clear()
+	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", "07:30"); j.ir_a("manzana", "portal"); await espera(1.0); var n := j.vista.vecinos.size(); var andan := 0
+	var sitios := {}
+	for id in j.vista.vecinos: sitios[id] = j.vista.vecinos[id].position
+	await espera(2.0)
+	for id in j.vista.vecinos: if sitios.has(id) and j.vista.vecinos[id].position != sitios[id]: andan += 1
+	ok(n > 2 and andan > 1, "hay gente de camino al trabajo: %d, andando %d" % [n, andan])
+	Partida.mundo.minuto = antes[0]; Partida.mundo.agenda = antes[1]
+	await pon(44, 62, "abajo"); await anda("abajo", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "entra al portal por el patio")
+	await pon(9, 3, "arriba"); await pulsa("actuar"); await elige("Cocheras"); await espera(2.2); await libre(); ok(j.vista.datos.id == "cocheras", "baja a las cocheras en ascensor")
+	await pon(38, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana", "sale por la rampa")
+	j.ir_a("cocheras", "ascensor"); await espera(0.3); await pon(7, 3, "arriba"); await pulsa("actuar"); await elige("Azotea"); await espera(2.2); await libre(); ok(j.vista.datos.id == "azotea", "sube a la azotea")
+	await pon(17, 12, "arriba"); await pulsa("actuar"); await elige("Segunda"); await espera(2.2); await libre(); ok(j.vista.datos.id == "rellano", "y vuelve a la segunda planta")
+
 func _guion(_q: PackedStringArray) -> void:
 	await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6); await libre()
 	ok(j.vista.datos.id == "piso" and Partida.personaje.nombre == "Alex", "empieza la partida en el piso")
 	var c0 := j.jugador.actor.casilla
 	await anda("abajo", 1.0); ok(j.jugador.actor.casilla.y > c0.y and j.vista.datos.pisable(j.jugador.actor.casilla), "anda con pulsaciones")
 	await anda("abajo", 2.0); ok(j.jugador.actor.casilla.y == 18, "se detiene en la pared")
+	await _pasillos()
 	# leer el mensaje del móvil
 	await pon(27, 14, "arriba"); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "ve el móvil"); await pulsa("actuar"); await elige("Escucharlo"); await libre(); ok(Partida.hecho("llamada_oida", false), "escucha el mensaje")
 	# hablar con Toñi
@@ -54,6 +90,7 @@ func _guion(_q: PackedStringArray) -> void:
 	await pulsa("menu"); await elige("Diario"); await espera(0.2); await pulsa("actuar"); await espera(0.2); await elige("Conocidos"); await espera(0.2); await pulsa("atras"); await espera(0.2)
 	await elige("Guardar"); await elige("Partida 1"); await espera(0.2); await elige("Seguir"); await espera(0.2); ok(not j.ocupado and not Guardado.cabecera("1").is_empty(), "pausa, diario, conocidos y guardar")
 	# a casa, echar la cadena y dormir hasta los golpes
+	await _portal()
 	await pon(5, 3, "arriba"); await pulsa("actuar"); await elige("Entrar"); await libre(); ok(j.vista.datos.id == "piso", "vuelve a casa")
 	await pon(5, 22, "arriba"); await pulsa("actuar"); await elige("Echar la cadena"); await libre()
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-02", "01:00")

@@ -18,8 +18,16 @@
 ## Mapas
 Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se levantan solos. `MapaVista.pintar(rect)` pinta por trozos para poder cargar la ciudad por zonas (datos reales en los archivos del proyecto, `datos-cordoba/`). Cada lugar declara `planos` y `barreras` (espíritus y muertos): hoy solo son datos.
 
+### Exteriores
+- Los mapas de la manzana y del edificio **se generan**: `tools/manzana.py`, `tools/portal.py` y `tools/paseantes.py` (gente). No se editan sus JSON a mano.
+- `exterior: true` activa sol, lluvia y luz de ventanas. `zonas` da nombre a los sitios para las rutinas. `edificios` son fachadas por semilla (`edificios.gd`). `trafico.gd` mueve coches sin guardar nada.
+- `pasa: [mapa, entrada]` en un objeto lo convierte en puerta, verja o escalera.
+- Rutinas: `de_paso` (cruza de un sitio a otro en el tiempo del bloque), `entra` y `sale`. Una prueba exige que dé tiempo a llegar.
+- Movimiento: `Actor.andar/cabe/pies`. El juego se procesa después que los actores, para que la cámara no tiemble.
+- Coste medido de la lógica en la calle: 0,3 ms por fotograma con 27 personas a la vista (sin contar el dibujo), en la máquina de pruebas: `tests/medir.tscn`.
+
 ## Guardado
 Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. Al cargar se revisa y repara lo que falte.
 
 ## Pendiente a propósito
-Simulación resumida de quien no está cerca (encuentros, conflictos entre vecinos), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate. La base los admite, pero no están hechos.
+Acciones libres con consecuencias (recuerdos, conocimiento, objetivos; hoy los sucesos de la agenda no llevan datos), simulación resumida de quien no está cerca (encuentros, conflictos entre vecinos), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate. La base los admite, pero no están hechos.

@@ -1,8 +1,14 @@
 # Decisiones
 - **Godot 4.7.2**: la 4.8 salió en diciembre de 2026 y aún no tiene versión de mantenimiento (1-1-2027).
-- **Movimiento por casillas en cuatro direcciones**, como en los Pokémon clásicos: choques baratos y miles de vecinos sin motor de físicas.
+- **Movimiento libre del jugador** en ocho direcciones (carlos, 1-1-2027: «no tan pokemon»). Las casillas siguen debajo para choques y caminos: sin motor de físicas. Los vecinos siguen rutas por casillas, con diagonales.
 - **Muerte = fin de partida** por ahora (carlos, 1-1-2027).
 - **Fuente propia** («Poniente»), dibujada para que se lean bien tildes, ñ y º a 320x180.
 - **Filtro de estilo** aparte de los dibujos: se puede cambiar todo el color del juego sin redibujar nada.
 - **El suceso de los golpes, Toñi y Samuel son provisionales**, hasta que carlos defina a los vecinos.
-- **La vista del balcón es inventada**. La calle real, según la foto de carlos, tiene enfrente un muro largo; se corregirá al hacer la calle.
+- **En la calle, el sur está arriba**: así se ve de frente la fachada de carlos. La avenida queda a la izquierda y el centro comercial a la derecha. Escala: unos 0,8 m por casilla.
+- **Estilo «Neón enfermo» suave** (carlos, 1-1-2027), tirando a colores reales. Cada criatura declara su `mirada`.
+- **Genérico hasta que carlos dé datos**: tiendas, paseantes, fachadas y textos son provisionales. Mandará planos y fotos.
+- **El 2.º 1 da al patio por el balcón** (supuesto). Las dos verjas están siempre abiertas (provisional).
+- **Libertad con consecuencias** (carlos, 1-1-2027), para la 0.3.0: se podrá golpear a cualquiera. Nada de «un tanto por ciento de que pase algo»: un suceso crea un recuerdo; carácter y naturaleza lo convierten en objetivo; hace falta saber (dónde vives) y ocasión; el azar solo decide cuándo y cómo. El conocimiento se adquiere (siguiéndote, preguntando, de oídas), se sopesa y se transmite con fuente y confianza, también a quien manda sobre un ghoul. Que te sigan debe verse y poder evitarse. Vale igual entre vecinos.
+- **Límites de esa memoria**: tope de recuerdos por persona, los leves se funden en la relación, un solo objetivo activo, y se piensa por sucesos y agenda, nunca de continuo.
+- **La Mascarada se respeta** (carlos, 1-1-2027): empiezas siendo humano y sin saber nada. Ningún texto nombra lo sobrenatural antes de que tu personaje lo sepa. Convertirte en vampiro puede salir del propio juego: un vampiro de la ciudad se fija en ti.

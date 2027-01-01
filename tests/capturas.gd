@@ -21,11 +21,11 @@ func pulsa(ac: String, s := 0.05) -> void:
 		var e := InputEventAction.new(); e.action = ac; e.pressed = p; Input.parse_input_event(e)
 		await espera(s if p else 0.05)
 
-func foto(n: String) -> void:
+func foto(n: String, k := 4) -> void:
 	RenderingServer.render_loop_enabled = true
 	for _i in 5: await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
-	im.resize(im.get_width() * 4, im.get_height() * 4, Image.INTERPOLATE_NEAREST); im.save_png("%s/%s.png" % [destino, n])
+	im.resize(im.get_width() * k, im.get_height() * k, Image.INTERPOLATE_NEAREST); im.save_png("%s/%s.png" % [destino, n])
 	RenderingServer.render_loop_enabled = false      # exige --fixed-fps 60; quitar si algún día hay partículas de GPU
 
 func lee() -> void:
@@ -52,10 +52,22 @@ func _guion(que: PackedStringArray) -> void:
 	if que.is_empty() or "dia" in que:
 		await hora("2027-01-01", "12:30")
 		await pon(13, 16, "abajo"); await foto("dia_salon"); await pon(25, 16, "abajo"); await foto("dia_dormitorio"); await pon(15, 8, "arriba"); await foto("dia_balcon")
-	if que.is_empty() or "estilos" in que:
+	if "color" in que:
 		await hora("2027-01-01", "07:10")
-		for n in 3: Ajustes.valores.estilo = n; Ajustes.aplicar(); await pon(13, 16, "abajo"); await foto("estilo_%d" % n); await pon(25, 16, "izquierda"); await foto("estilo_%d_b" % n)
-		Ajustes.valores.estilo = 0; Ajustes.aplicar()
+		for n in 3: Ajustes.valores.color = n; Ajustes.aplicar(); await pon(13, 16, "abajo"); await foto("color_%d" % n)
+		Ajustes.valores.color = 1; Ajustes.aplicar()
+	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
+	for q in que:
+		if q.begins_with("plano:"):                       # plano:mapa:fecha:hora   el mapa entero en una imagen
+			var z := q.split(":"); await hora(z[2], z[3].replace(".", ":")); j.ir_a(z[1], "inicio"); await espera(4.0)
+			j.hud.visible = false; get_window().content_scale_size = Vector2i(j.vista.datos.ancho, j.vista.datos.alto) * 16; await espera(0.3)
+			j.set_process(false); j.camara.position = Vector2(get_window().content_scale_size) / 2
+			for l in j.vista._luces: l[0].enabled = true
+			if j.vista.lluvia: j.vista.lluvia.visible = false
+			await foto("plano_" + z[1] + "_" + z[3], 1); j.set_process(true); get_window().content_scale_size = Vector2i(320, 180); j.hud.visible = true
+		if q.count(":") < 4: continue
+		var p := q.split(":"); await hora(p[3], p[4].replace(".", ":")); var t := Time.get_ticks_msec(); j.ir_a(p[0], "inicio"); print(p[0], " se monta en ", Time.get_ticks_msec() - t, " ms")
+		await pon(int(p[1]), int(p[2]), "abajo"); await espera(5.0); print("   cada fotograma cuesta %.2f ms de cálculo, con %d personas" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000, j.vista.vecinos.size()]); await foto("%s_%s_%s_%s" % [p[0], p[1], p[2], p[4]])
 	if "pausa" in que:
 		await pulsa("menu"); await espera(0.3); await foto("pausa"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("diario"); await pulsa("actuar"); await espera(0.2)
 		for _k in 4: await pulsa("abajo")

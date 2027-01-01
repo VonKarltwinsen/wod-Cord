@@ -100,17 +100,18 @@ def remate(mask):            # cara superior del muro; mask: lados con hueco N=1
     if mask&8: l.vl(0,0,16,'v1'); l.vl(1,0,16,'n2')
     return l
 def genera(d):
-    it=[]
+    import arte_calle
+    it=arte_calle.casillas()          # primero: las animadas necesitan ir seguidas en la misma fila
     for n,f,k in[('parquet',suelo_parquet,4),('hidraulico',suelo_hidraulico,3),('bano',suelo_bano,3),('terrazo',suelo_terrazo,3),('balcon',suelo_balcon,2),
                  ('marmol',suelo_marmol,3)]:
         for v in range(k): it.append((f'suelo/{n}/{v}',f(v)))
-    for n,f in[('damasco',pared_damasco),('yeso',pared_yeso),('cocina',pared_azulejo),('bano',lambda v:pared_azulejo(v,'a3','a2','r2',5)),('portal',pared_portal)]:
+    for n,f in[('damasco',pared_damasco),('yeso',pared_yeso),('cocina',pared_azulejo),('bano',lambda v:pared_azulejo(v,'a3','a2','r2',5)),('portal',pared_portal),('hormigon',arte_calle.pared_hormigon),('cal',arte_calle.pared_cal)]:
         for v in range(3):
             l=f(v)
             for i,p in enumerate(('alta','baja')):
                 t=L(16,16); t.pega(l.im.crop((0,i*16,16,i*16+16)),0,0); it.append((f'pared/{n}/{p}/{v}',t))
     for m in range(16): it.append((f'remate/{m}',remate(m)))
-    W=16; H=(len(it)+W-1)//W; A=Image.new('RGBA',(W*16,H*16),(0,0,0,0)); idx={}
+    W=32; H=(len(it)+W-1)//W; A=Image.new('RGBA',(W*16,H*16),(0,0,0,0)); idx={}
     for i,(n,t) in enumerate(it): A.paste(t.im,(i%W*16,i//W*16)); idx[n]=[i%W,i//W]
     A.save(f'{d}/casillas.png'); json.dump(idx,open(f'{d}/casillas.json','w'),indent=0); return A
 if __name__=='__main__':

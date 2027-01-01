@@ -35,6 +35,11 @@ if __name__=='__main__':
     c=np.zeros(int(S*.5)); 
     for k in range(9): g=banda(ruido(.05),2200,6500)*dec(.05,110); i=int(S*(.01+k*.045)); c[i:i+len(g)]+=g*R.uniform(.4,1)
     graba('cadena',c,.6); graba('telefono',banda(ruido(1.2),300,2600)*(.4+.6*np.abs(np.sin(2*np.pi*1.3*t(1.2))))*np.minimum(1,(1.2-t(1.2))*4),.5)
+    graba('motor',banda(ruido(2.6),40,420)*np.sin(np.pi*t(2.6)/2.6)**2,.7); graba('claxon',(np.sign(np.sin(2*np.pi*392*t(.35)))+np.sign(np.sin(2*np.pi*494*t(.35))))*np.minimum(1,(.35-t(.35))*12),.4)
+    graba('ascensor',(banda(ruido(1.1),50,300)*.6+np.sin(2*np.pi*92*t(1.1))*.5)*np.minimum(1,np.minimum(t(1.1)*8,(1.1-t(1.1))*6)),.6); graba('timbre',(np.sin(2*np.pi*880*t(.7))+.4*np.sin(2*np.pi*1760*t(.7)))*dec(.7,7),.5)
+    g=np.zeros(int(S*.7)); 
+    for k in range(4): q=banda(ruido(.09),90,700)*dec(.09,60); i=int(S*(.02+k*.16)); g[i:i+len(q)]+=q*(1-.15*k)
+    graba('escalera',g,.7)
     s=3.2; x=np.sin(2*np.pi*(110*np.exp(-t(s)*.5))*t(s))*dec(s,1.1)+banda(ruido(s),40,300)*dec(s,1.6)*.8
     for k in(0,.9,2.0): g=np.sin(2*np.pi*48*t(.3))*dec(.3,14); i=int(S*k); x[i:i+len(g)]+=g*1.6
     graba('muerte',x,.9); print('Sonidos generados')

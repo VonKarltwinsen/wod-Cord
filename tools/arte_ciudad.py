@@ -13,7 +13,7 @@ def texto_v(l,x,y,s,c):
         y+=10
 def sierra():
     l=L(W,H); R=random.Random(2); h=[0]*W
-    for x in range(W): h[x]=int(44+9*math.sin(x/61+1)+6*math.sin(x/23)+2*math.sin(x/7.3))
+    for x in range(W): h[x]=int(36+5*math.sin(x/83+1)+3*math.sin(x/37))      # campiña: lomas suaves hacia el sur
     for x in range(W): l.vl(x,H-h[x]-46,h[x]+46,'#1b1a33'); l.p(x,H-h[x]-46,'#2b2a4a')
     for _ in range(26): x=R.randrange(W); l.p(x,H-46-R.randint(4,24),'#c98a45')
     for x in(300,301): l.vl(x,H-h[x]-58,13,'#1b1a33')       # antena
@@ -52,9 +52,25 @@ def genera(d):
     for x,w,p in((-6,64,5),(66,76,6),(150,52,4),(232,84,5),(322,60,7),(388,78,5),(474,92,6)): bloque(l,m,x,H-6,w,p,R.choice(ton),R,True)
     l.r(305,44,13,66,'#0a0710'); l.r(317,50,6,2,'#26232f'); l.r(317,100,6,2,'#26232f')
     l.im.save(f'{d}/ciudad/cerca.png'); m.im.save(f'{d}/ciudad/cerca_ventanas.png')
+    # el otro lado del patio, visto desde el balcón del 2.º 1
+    l=L(W,H); m=L(W,H); R=random.Random(33); y0=36; pie=121
+    l.r(0,y0,W,9,'#7d4634'); [l.vl(x,y0,9,'#61342a') for x in range(0,W,4)]; l.hl(0,y0,W,'#9c5e47'); l.r(0,y0+9,W,pie-y0-9,'#a8916c'); l.ruido(0,y0+9,W,pie-y0-9,'#97805d',.1,3); l.hl(0,y0+9,W,'#c6ae87'); l.hl(0,y0+10,W,'#6b573f')
+    for k in range(0,W,17):
+        t=['v','b','b','v'][k//17%4]
+        for p in range(5):
+            yy=y0+13+p*15; x=k+3; l.hl(k,yy+11,17,'#85704f'); w=10 if t=='v' else 13; x=k+(17-w)//2; l.r(x,yy,w,8 if t=='v' else 10,'#0d0c18'); m.r(x,yy,w,8 if t=='v' else 7,(R.randint(1,255),R.randint(0,255),0,255)); pe=R.choice([0,0,2,3,6]); l.r(x,yy,w,pe,'#b9ab97'); m.r(x,yy,w,pe,(0,0,0,0))
+            if t=='b':
+                l.r(k,yy+6,17,5,'#4c5c62'); l.hl(k,yy+6,17,'#8d979a'); m.r(k,yy+6,17,5,(0,0,0,0))
+                if R.random()<.2: l.r(k+1,yy-1,15,4,R.choice(['#2f4f3c','#7c674c'])); m.r(k+1,yy-1,15,4,(0,0,0,0))
+    l.r(0,pie,W,H-pie,'#6a4334'); l.ruido(0,pie,W,H-pie,'#59382c',.15,4); l.r(20,pie+6,190,23,'#2c4232'); l.r(44,pie+9,104,13,'#a59f92'); l.r(46,pie+11,100,10,'#1f5f68'); [l.hl(R.randrange(48,134),R.randrange(pie+12,pie+20),R.randint(4,9),'#4b9a9b') for _ in range(14)]
+    for x in list(range(8,W,46)): 
+        if 40<x<150: continue
+        l.r(x,pie+2,2,12,'#33211d'); l.el(x,pie-3,9,8,'#243a2c'); l.el(x-2,pie-5,5,4,'#35523a'); [l.p(x+R.randint(-7,7),pie-3+R.randint(-5,5),'#c9782c') for _ in range(5)]
+    l.im=Image.blend(Image.new('RGBA',(W,H),(4,4,16,255)),l.im,.42); [l.im.putpixel((x,y),(0,0,0,0)) for y in range(y0) for x in range(W)]      # el motor lo aclara de día
+    l.im.save(f'{d}/ciudad/enfrente.png'); m.im.save(f'{d}/ciudad/enfrente_ventanas.png')
     n=L(13,66); [n.vl(x,0,66,'#5a1020') for x in(0,12)]; n.hl(0,0,13,'#5a1020'); n.hl(0,65,13,'#5a1020'); texto_v(n,4,5,'HOSTAL','#ff5a78'); n.im.save(f'{d}/ciudad/neon.png')
     # luces (radiales, en escalones para que parezcan pixel art)
-    for nom,t in(('luz_grande',160),('luz_media',96),('luz_chica',48)):
+    for nom,t in(('luz_farola',256),('luz_grande',160),('luz_media',96),('luz_chica',48)):
         im=Image.new('RGBA',(t,t)); px=im.load()
         for y in range(t):
             for x in range(t):

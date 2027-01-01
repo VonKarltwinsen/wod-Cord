@@ -49,6 +49,10 @@ func presentes(lugar: String, m: int) -> Dictionary:
 func desviar(id: String, bloque: Dictionary, hasta: int) -> void:
 	cambiar(id, "excepcion", {"bloque": bloque, "hasta": hasta})
 
+static func ventanas_encendidas(h: float) -> float:
+	## Qué parte de las ventanas del barrio tiene luz a cada hora.
+	return 0.06 if h < 6 else (0.06 + (h - 6) * 0.11 if h < 9 else (0.12 if h < 17 else (0.62 if h < 23 else 0.3)))
+
 # --- relaciones: entre dos personas cualesquiera, no solo con el jugador. Van de -100 a 100.
 func relacion(de: String, hacia: String, que: String) -> int:
 	return int(Partida.mundo.relaciones.get(de + ">" + hacia, {}).get(que, ficha(de).get("relaciones", {}).get(hacia, {}).get(que, 0) if Catalogo.hay("persona", de) else 0))

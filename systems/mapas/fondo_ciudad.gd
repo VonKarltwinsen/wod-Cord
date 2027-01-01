@@ -1,6 +1,6 @@
 class_name FondoCiudad
 extends Node2D
-## Vista norte desde el balcón: bloques del barrio, campanario, sierra, luna, neón y lluvia.
+## Vistas: «barrio» (portada), «patio» (el bloque de enfrente, desde el balcón) y «azotea» (tejados y campiña).
 const ANCHO := 560
 const ALTO := 150
 var _mats: Array[ShaderMaterial] = []
@@ -12,17 +12,20 @@ var _lluvia := 0.0
 var _t := 0.0
 var _gotas := Node2D.new()
 var _fase := 0.0
+var tipo := "barrio"
 var desplazar := 0.0              # la portada lo usa para la profundidad
 
 func _ready() -> void:
 	var g := GradientTexture2D.new(); g.gradient = _grad; g.width = 4; g.height = 200; g.fill_from = Vector2(0, 0); g.fill_to = Vector2(0, 1)
 	_cielo.texture = g; _cielo.centered = false; _cielo.scale.x = ANCHO / 4.0 + 20; _cielo.position = Vector2(-20, -50); _cielo.material = _unsh(); add_child(_cielo)
 	_luna.material = _unsh(); _luna.draw.connect(_dibuja_luna); _luna.position = Vector2(262, 8); add_child(_luna)
-	for n in ["sierra", "lejos", "lejos_ventanas", "cerca", "cerca_ventanas"]:
+	_neon = Sprite2D.new(); _neon.texture = load("res://art/ciudad/neon.png"); _neon.centered = false; _neon.position = Vector2(305, 44 if tipo == "barrio" else -6); _neon.material = _unsh()
+	for n in ["sierra", "lejos", "lejos_ventanas"] + {"barrio": ["cerca", "cerca_ventanas"], "patio": ["enfrente", "enfrente_ventanas"], "azotea": []}[tipo]:
+		if n == "enfrente": add_child(_neon)
 		var s := Sprite2D.new(); s.texture = load("res://art/ciudad/%s.png" % n); s.centered = false
 		var m := ShaderMaterial.new(); m.shader = load("res://systems/mapas/fondo.gdshader"); m.set_shader_parameter("ventanas", n.ends_with("ventanas"))
 		s.material = m; _mats.append(m); add_child(s)
-	_neon = Sprite2D.new(); _neon.texture = load("res://art/ciudad/neon.png"); _neon.centered = false; _neon.position = Vector2(305, 44); _neon.material = _unsh(); add_child(_neon)
+	if _neon.get_parent() == null: add_child(_neon)
 	_gotas.material = _unsh(); _gotas.draw.connect(_dibuja_lluvia); add_child(_gotas)
 
 func _unsh() -> CanvasItemMaterial:
@@ -36,7 +39,7 @@ func ajustar(alt: float, hora: float, llueve: bool, luna: float) -> void:
 		Color("#0c0b1e").lerp(Color("#5a5f74") if llueve else Color("#5d7fa3"), l),
 		Color("#1a1733").lerp(Color("#767686") if llueve else Color("#8fb0c4"), l).lerp(Color("#7a3a55"), alba * 0.7),
 		Color("#3b2344").lerp(Color("#8d8a92") if llueve else Color("#c9d2cc"), l).lerp(Color("#e0794a"), alba * 0.8)])
-	var oc := 0.06 if hora < 6 else (0.06 + (hora - 6) * 0.11 if hora < 9 else (0.12 if hora < 17 else (0.62 if hora < 23 else 0.3)))
+	var oc: float = Poblacion.ventanas_encendidas(hora)
 	for m in _mats: m.set_shader_parameter("luz", l); m.set_shader_parameter("ocupacion", oc)
 	_neon.visible = alt < 2.0
 	_lluvia = 1.0 if llueve else 0.0

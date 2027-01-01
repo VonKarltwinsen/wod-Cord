@@ -1,7 +1,7 @@
 extends Node
 ## Condiciones y efectos de la narrativa. El contenido solo usa estos verbos; nunca lleva código.
-const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion"]
-const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "muere", "guardar", "nota", "relacion"]
+const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar"]
+const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion"]
 
 func cumple(lista: Array) -> bool:
 	for c in lista:
@@ -17,6 +17,7 @@ func _una(c: Dictionary) -> bool:
 		"necesidad": return Ficha.modulo(Partida.personaje).nivel(Partida.personaje, c.necesidad[0], m) >= int(c.necesidad[1])
 		"arquetipo": return Partida.personaje.arquetipo == c.arquetipo
 		"lugar": return Partida.personaje.lugar == c.lugar
+		"otro_lugar": return Partida.personaje.lugar != c.otro_lugar
 		"noche": return Tiempo.es_de_noche() == c.noche
 		"llueve": return Tiempo.llueve() == c.llueve
 		"persona_en": return Poblacion.donde(c.persona_en[0], m).get("lugar", "") == c.persona_en[1]

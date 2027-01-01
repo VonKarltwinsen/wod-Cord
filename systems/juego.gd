@@ -17,7 +17,7 @@ var _portada: Portada
 var _hueco := 0.0
 
 func _ready() -> void:
-	i = self
+	i = self; process_priority = 10      # después de mover a la gente: si no, la cámara va un paso por detrás y la imagen tiembla
 	add_child(mundo); add_child(camara)
 	var cf := CanvasLayer.new(); cf.layer = 5; add_child(cf)
 	filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,7 +36,9 @@ func _ready() -> void:
 	portada()
 
 func _estilo() -> void:
-	filtro.material.set_shader_parameter("estilo", Ajustes.valores.estilo)
+	## La mirada depende de lo que seas: la ficha de cada criatura dice con qué color ve el mundo.
+	var f: Dictionary = Catalogo.ficha("criatura", Partida.personaje.criatura).get("mirada", Ajustes.MIRADA) if Partida.personaje.has("criatura") else Ajustes.MIRADA
+	filtro.material.set_shader_parameter("estilo", int(f.estilo)); filtro.material.set_shader_parameter("fuerza", clampf(f.fuerza * Ajustes.valores.color, 0, 1))
 	filtro.material.set_shader_parameter("tramado", Ajustes.valores.tramado)
 
 func fundido(a: float, dur := 0.4) -> void:
@@ -115,9 +117,9 @@ func ir_a(mapa: String, entrada: String) -> void:
 		var e: Array = d.ficha.entradas[entrada if entrada else "inicio"]
 		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
 	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
-	var a := Actor.new(vista, p.aspecto); vista.orden.add_child(a); a.colocar(c, p.mira)
+	var a := Actor.new(vista, p.aspecto); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)
-	p.lugar = mapa; _anotar_sitio()
+	p.lugar = mapa; _anotar_sitio(); _estilo()
 	camara.position_smoothing_enabled = false
 	_camara(); hud.visible = true; hud._sala = ""
 	Avisos.mapa_cambiado.emit(mapa)
@@ -128,7 +130,7 @@ func _anotar_sitio() -> void:
 
 func _camara() -> void:
 	var w := vista.datos.ancho * 16; var h := vista.datos.alto * 16
-	var p := jugador.actor.position + Vector2(8, -14)
+	var p := jugador.actor.position + Vector2(8, -42 if vista.edificios else -14)      # en la calle, más fachada
 	p.x = w / 2.0 if w < 320 else clampf(p.x, 160, w - 160)
 	p.y = h / 2.0 if h < 180 else clampf(p.y, 90, h - 90)
 	# si el diálogo taparía al personaje, la cámara baja un poco
@@ -138,17 +140,17 @@ func _camara() -> void:
 
 func _process(_d: float) -> void:
 	if vista == null: return
-	_camara()
+	_camara(); vista.cerca(camara.position)
 	jugador.activo = not ocupado; Tiempo.corre = not ocupado
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
 	_sonar()
-	if not ocupado and _pendiente != "" and not jugador.actor.moviendo:
+	if not ocupado and _pendiente != "":
 		var d := _pendiente; _pendiente = ""
 		await conversar(d)
 
 func _sonar() -> void:
-	var fuera: bool = vista.datos.ficha.leyenda.get(vista.datos.letra(jugador.actor.casilla), {}).get("aire", false)
+	var fuera := vista.datos.al_aire(jugador.actor.casilla)
 	Sonido.ambiente("lluvia", (-9.0 if fuera else -24.0) if Tiempo.llueve() else -60.0)
 	Sonido.ambiente("zumbido", -24.0 if Tiempo.es_de_noche() else -40.0)
 	Sonido.ambiente("casa", -26.0)
@@ -160,12 +162,21 @@ func _unhandled_input(e: InputEvent) -> void:
 		var o := jugador.objetivo
 		if o.has("actor"):
 			var v: Actor = o.actor
-			v.quieto = true; v.mirar({"abajo": "arriba", "arriba": "abajo", "izquierda": "derecha", "derecha": "izquierda"}[jugador.actor.mira])
+			v.quieto = true; var r := jugador.actor.pies() - v.pies()
+			v.mirar(("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"))
 			await conversar(o.habla)
 			if is_instance_valid(v): v.quieto = false
+		elif o.pasa: await pasar(o.objeto)
 		else: await conversar(o.habla)
 	elif e.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled(); await pausa()
+
+func pasar(o: Dictionary) -> void:
+	## Puertas y escaleras: se usan andando contra ellas o con «actuar».
+	if ocupado: return
+	ocupado = true
+	await efecto({"viaja": o.pasa, "sonido": o.get("sonido", "puerta")})
+	ocupado = false
 
 func conversar(id: String) -> void:
 	ocupado = true
@@ -191,8 +202,17 @@ func efecto(e: Dictionary) -> bool:
 			if seguido or _pendiente == "": await fundido(0.0, 0.8); return true
 			return false                         # algo te ha despertado
 		"viaja":
-			await fundido(1.0, 0.3); Sonido.suena("puerta", -12)
+			await fundido(1.0, 0.3); Sonido.suena(e.get("sonido", "puerta"), -12)
 			ir_a(e.viaja[0], e.viaja[1]); autoguardar(); await fundido(0.0, 0.3)
+			return false
+		"ascensor":
+			var ops := []
+			for p in e.ascensor: ops.append({"t": p[0], "apagada": p[1] == Partida.personaje.lugar})
+			var m := Menu.abrir(capa_ui, ops, Vector2(104, 14), {"titulo": "Ascensor", "ancho_fijo": 112, "i": maxi(0, ops.find_custom(func(o: Dictionary) -> bool: return o.apagada))})
+			var k := await m.esperar()
+			if k < 0: return true
+			await fundido(1.0, 0.3); Sonido.suena("ascensor", -10); await get_tree().create_timer(0.9).timeout
+			ir_a(e.ascensor[k][1], "ascensor"); Sonido.suena("timbre", -14); autoguardar(); await fundido(0.0, 0.3)
 			return false
 		"guardar":
 			var s := await ranuras(true)
@@ -269,7 +289,7 @@ func opciones() -> void:
 	var v := Ajustes.valores
 	var rota := func(k: String, n: int, d: int) -> void: Ajustes.poner(k, posmod(v[k] + d, n))
 	var ops := [
-		{"t": "Estilo de color", "valor": func() -> String: return Ajustes.ESTILOS[v.estilo], "cambia": func(d: int) -> void: rota.call("estilo", 3, d)},
+		{"t": "Color", "valor": func() -> String: return Ajustes.COLOR[v.color], "cambia": func(d: int) -> void: rota.call("color", 3, d)},
 		{"t": "Tramado retro", "valor": func() -> String: return "Sí" if v.tramado else "No", "cambia": func(_d: int) -> void: Ajustes.poner("tramado", not v.tramado)},
 		{"t": "Volumen", "valor": func() -> String: return str(v.volumen), "cambia": func(d: int) -> void: Ajustes.poner("volumen", clampi(v.volumen + d, 0, 10))},
 		{"t": "Texto", "valor": func() -> String: return ["Lento", "Normal", "Al instante"][v.texto], "cambia": func(d: int) -> void: rota.call("texto", 3, d)},

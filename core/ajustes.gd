@@ -1,8 +1,9 @@
 extends Node
 ## Opciones del jugador (fuera de la partida) y controles de teclado y mando.
 const RUTA := "user://ajustes.cfg"
-const ESTILOS := ["Sodio y violeta", "Sangre y plata", "Neón enfermo"]
-var valores := {"volumen": 7, "pantalla_completa": true, "estilo": 0, "tramado": true, "texto": 1, "reloj": 1}
+const COLOR := ["Real", "Suave", "Marcado"]
+const MIRADA := {"estilo": 2, "fuerza": 0.22}       # la de una persona; cada criatura trae la suya en su ficha
+var valores := {"volumen": 7, "pantalla_completa": true, "color": 1, "tramado": true, "texto": 1, "reloj": 1}
 var con_mando := false
 
 func _ready() -> void:

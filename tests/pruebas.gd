@@ -2,6 +2,7 @@ extends Node
 ## Pruebas automáticas: tests/probar.sh
 var fallos := 0
 var hechas := 0
+var _mapas_leidos := {}
 
 func ok(c: bool, que: String) -> void:
 	hechas += 1
@@ -11,6 +12,7 @@ func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
 	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga"]:
 		var t := Time.get_ticks_msec(); var antes := fallos
+		if p == "contenido": _nueva()
 		call("_" + p)
 		print("%-11s %s  (%d ms)" % [p, "bien" if fallos == antes else "MAL", Time.get_ticks_msec() - t])
 	_limpia()
@@ -63,6 +65,18 @@ func _contenido() -> void:
 		var p: Dictionary = Catalogo.ficha("persona", id)
 		ok(Ficha.problemas(p).is_empty(), id + ": " + ", ".join(Ficha.problemas(p)))
 		ok(Catalogo.hay("dialogo", p.dialogo), id + ": diálogo")
+		for h in 96:
+			var n := 0
+			for b in p.rutina: if Tiempo.entre(b.desde, b.hasta, h * 15): n += 1
+			ok(n == 1, "%s: a las %.2f está en %d sitios" % [id, h / 4.0, n])
+		for b in p.rutina:
+			if b.lugar.begins_with("~"): continue
+			if not _mapas_leidos.has(b.lugar): _mapas_leidos[b.lugar] = MapaDatos.de(b.lugar)
+			var m: MapaDatos = _mapas_leidos[b.lugar]
+			if not b.get("de_paso", false): ok(m.pisable(Vector2i(int(b.casilla[0]), int(b.casilla[1]))), "%s: su sitio %s está ocupado" % [id, b.casilla]); continue
+			var e: Array = m.ficha.entradas[b.entra]; var s: Array = m.ficha.entradas[b.sale]
+			var c := m.camino(Vector2i(int(e[0]), int(e[1])), Vector2i(int(s[0]), int(s[1])))
+			ok(c.size() > 1 and c.size() * 0.27 < 48, "%s: no llega de %s a %s a tiempo" % [id, b.entra, b.sale])
 	for id in Catalogo.todas("suceso"):
 		var s: Dictionary = Catalogo.ficha("suceso", id)
 		_verbos(s.get("si", []), C, id); ok(Catalogo.hay("dialogo", s.dialogo), id)
@@ -70,10 +84,12 @@ func _contenido() -> void:
 
 func _efecto(x: Dictionary, id: String) -> void:
 	if x.has("sonido"): ok(ResourceLoader.exists("res://audio/%s.wav" % x.sonido), id + ": sonido " + x.sonido)
+	if x.has("ascensor"):
+		for p in x.ascensor: ok(Catalogo.hay("mapa", p[1]) and Catalogo.ficha("mapa", p[1]).entradas.has("ascensor"), "el ascensor no para en " + p[1])
 	if x.has("viaja"): ok(Catalogo.hay("mapa", x.viaja[0]) and Catalogo.ficha("mapa", x.viaja[0]).entradas.has(x.viaja[1]), id + ": viaje")
 
 func _mapas() -> void:
-	_nueva()
+	_nueva(); var dibujos: Dictionary = Catalogo.leer_json("res://art/casillas.json")
 	for id in Catalogo.todas("mapa"):
 		var m := MapaDatos.de(id)
 		ok(m.ficha.has("planos") and m.ficha.has("barreras"), id + ": faltan planos o barreras")
@@ -84,17 +100,20 @@ func _mapas() -> void:
 			var c: Vector2i = cola.pop_back()
 			for d in Actor.DIR.values():
 				if m.pisable(c + d) and not vistas.has(c + d): vistas[c + d] = true; cola.append(c + d)
+		for k in m.ficha.entradas: ok(vistas.has(Vector2i(int(m.ficha.entradas[k][0]), int(m.ficha.entradas[k][1]))), "%s: no se llega a la entrada «%s»" % [id, k])
+		var alcance := {}                                # lo que se puede tocar desde donde se puede pisar
+		for c in vistas:
+			for d in Actor.DIR.values(): alcance[m.objeto_en(c + d).get("nombre", "") + "|" + m.objeto_en(c + d).get("habla", "") + str(m.objeto_en(c + d).get("pasa", ""))] = true
 		for o in m.ficha.objetos:
 			ok(MapaVista.existe_pieza(o.t), id + ": no hay dibujo de " + o.t)
+			if o.has("pasa"):
+				ok(Catalogo.hay("mapa", o.pasa[0]) and Catalogo.ficha("mapa", o.pasa[0]).entradas.has(o.pasa[1]), "%s: «%s» no lleva a ningún sitio" % [id, o.nombre])
+				ok(alcance.has(o.nombre + "|" + o.get("habla", "") + str(o.pasa)), "%s: no se puede llegar a «%s»" % [id, o.nombre])
 			if not o.has("habla"): continue
 			ok(Catalogo.hay("dialogo", o.habla), id + ": no existe " + o.habla)
-			var llega := false
-			for c in vistas:
-				for d in Actor.DIR.values():
-					if m.objeto_en(c + d).get("habla", "") == o.habla: llega = true
-			ok(llega, "%s: no se puede llegar a «%s»" % [id, o.habla])
+			ok(alcance.has(o.get("nombre", "") + "|" + o.habla + str(o.get("pasa", ""))), "%s: no se puede llegar a «%s»" % [id, o.habla])
 		for y in m.alto: for x in m.ancho:
-			var n := m.casilla(Vector2i(x, y)); ok(n == "" or Catalogo.leer_json("res://art/casillas.json").has(n) if (x + y) % 7 == 0 else true, id + ": casilla " + n)
+			var n := m.casilla(Vector2i(x, y)); if n != "" and not dibujos.has(n): ok(false, id + ": casilla " + n)
 	var piso := MapaDatos.de("piso")
 	ok(not piso.pisable(Vector2i(17, 13)), "el árbol estorba en Navidad")
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-07", "12:00")

@@ -60,7 +60,7 @@ func _prueba(p: Dictionary) -> String:
 func _efectos(lista: Array) -> bool:
 	## false = la conversación se corta aquí (muerte o viaje)
 	for e in lista:
-		if e.has("dormir") or e.has("pasar") or e.has("viaja") or e.has("muere") or e.has("guardar"):
+		if e.has("dormir") or e.has("pasar") or e.has("viaja") or e.has("ascensor") or e.has("muere") or e.has("guardar"):
 			visible = false
 			if not await Juego.i.efecto(e): return false
 		else: Narrativa.aplicar([e])

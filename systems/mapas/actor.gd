@@ -1,9 +1,12 @@
 class_name Actor
 extends Node2D
-## Cuerpo en el mapa de cualquier persona, jugador incluido. Se mueve casilla a casilla en cuatro direcciones.
+## Cuerpo en el mapa de cualquier persona, jugador incluido. El jugador se mueve libre, al píxel; los vecinos siguen
+## un camino por casillas (también en diagonal), que cuesta mucho menos y permite llenar la calle.
 const DIR := {"abajo": Vector2i.DOWN, "arriba": Vector2i.UP, "izquierda": Vector2i.LEFT, "derecha": Vector2i.RIGHT}
-const ANDAR := 0.23
-const CORRER := 0.13
+const ANDAR := 0.23              # segundos por casilla de un vecino
+const VEL_ANDAR := 72.0          # píxeles por segundo del jugador
+const VEL_CORRER := 128.0
+const PIE := Vector2(5, 3)       # media huella: lo que choca con las cosas
 static var _ropero := {}         # aspecto -> textura ya teñida (se comparte entre personas iguales)
 var mapa: MapaVista
 var aspecto: Dictionary
@@ -17,11 +20,16 @@ var habla := ""
 var puesto := Vector2i(-1, -1)   # adónde quiere ir un vecino
 var ronda := 0                   # casillas que pasea alrededor de su puesto
 var se_va := false
+var bloque := {}                 # tramo de rutina que está cumpliendo
+var salida := Vector2i(-1, -1)
 var quieto := false              # conversando
 var _dur := ANDAR
+var _pos := Vector2.ZERO         # posición exacta, con decimales
+var _vel := Vector2.ZERO
+var _trecho := 0.0               # píxeles andados: marca el paso de la animación
 var _t := 0.0
-var _ciclo := 0
 var _espera := 0.0
+var _ruta: Array[Vector2i] = []  # camino ya calculado: solo se rehace si cambia el destino o algo estorba
 var _s := Sprite2D.new()
 
 func _init(m: MapaVista, a: Dictionary) -> void:
@@ -56,47 +64,112 @@ static func vestir(a: Dictionary) -> ImageTexture:
 func colocar(c: Vector2i, hacia := "") -> void:
 	casilla = c; destino = c; moviendo = false
 	if hacia != "": mira = hacia
-	position = Vector2(c * MapaDatos.C) + Vector2(0, MapaDatos.C)
+	position = Vector2(c * MapaDatos.C) + Vector2(0, MapaDatos.C); _pos = position; _vel = Vector2.ZERO
 	_foto()
 
 func mirar(d: String) -> void:
 	mira = d; _foto()
 
-func libre(c: Vector2i) -> bool:
-	return mapa.datos.pisable(c) and mapa.actor_en(c) == null
+func pies() -> Vector2:
+	return position + Vector2(8, -5)
 
-func mover(d: String, corriendo := false) -> bool:
+func cabe(p: Vector2) -> bool:
+	## ¿Puedo poner los pies aquí? Mira las cuatro esquinas de la huella y a la gente cercana.
+	var q := p + Vector2(8, -5)
+	for e in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var c := Vector2i(((q + PIE * e) / 16.0).floor())
+		if not mapa.datos.pisable(c) or (mapa.trafico and mapa.trafico.ocupa(c)): return false
+	for v: Actor in mapa.vecinos.values():
+		var r := (v.pies() - q).abs()
+		if r.x < 10 and r.y < 7 and (v.pies() - q).length() < (v.pies() - _pos - Vector2(8, -5)).length(): return false
+	return true
+
+func andar(dir: Vector2, rapidez: float, d: float) -> bool:
+	## Movimiento libre del jugador. Devuelve true si algo le corta el paso.
+	_vel = _vel.move_toward(dir * rapidez, d * (900.0 if dir else 1100.0))
+	if dir:
+		var eje := "derecha" if dir.x > 0 else "izquierda"; var otro := "abajo" if dir.y > 0 else "arriba"
+		if absf(dir.x) > absf(dir.y) * 1.3: mira = eje
+		elif absf(dir.y) > absf(dir.x) * 1.3: mira = otro
+		elif mira != eje and mira != otro: mira = eje      # en diagonal se conserva hacia dónde ya mirabas
+	var choca := false; var antes := _pos
+	var paso := _vel * d; var trozos := maxi(1, ceili(maxf(absf(paso.x), absf(paso.y)) / 3.0))
+	for _i in trozos:
+		for eje in [Vector2(paso.x, 0), Vector2(0, paso.y)]:
+			var s: Vector2 = eje / trozos
+			if s == Vector2.ZERO: continue
+			if cabe(_pos + s): _pos += s; continue
+			choca = true
+			# en una esquina o una puerta estrecha, resbala hacia el hueco en vez de pararse en seco
+			var lado := Vector2(s.y, s.x).normalized().abs()
+			if (dir.x == 0.0) != (dir.y == 0.0):
+				for k in [3, 6, 9]:
+					var libra := false
+					for g in [1, -1]:
+						if cabe(_pos + s + lado * k * g) and cabe(_pos + lado * g): _pos += lado * g * minf(1.0, s.length()); libra = true; choca = false; break
+					if libra: break
+	if choca and _pos.is_equal_approx(antes): _vel = Vector2.ZERO
+	var hecho := _pos.distance_to(antes)
+	moviendo = hecho > 0.05
+	if moviendo:
+		var t := int(_trecho / 15.0); _trecho += hecho
+		if int(_trecho / 15.0) != t: Sonido.suena("paso", -20, randf_range(0.9, 1.1))
+	else: _trecho = 0.0
+	position = _pos.round()
+	casilla = Vector2i((pies() / 16.0).floor()); destino = casilla
+	_foto()
+	return choca
+
+func libre(c: Vector2i) -> bool:
+	if mapa.jugador and mapa.jugador != self and (mapa.jugador.pies() - Vector2(c * 16) - Vector2(8, 11)).length() < 13: return false
+	return mapa.datos.pisable(c) and mapa.actor_en(c) == null and not (mapa.trafico and mapa.trafico.ocupa(c))
+
+func mover(d: Vector2i) -> bool:
 	if moviendo: return false
-	mira = d
-	var c: Vector2i = casilla + DIR[d]
+	if d.x == 0 or d.y == 0: mira = DIR.find_key(d)
+	elif mira in ["arriba", "abajo"]: mira = "abajo" if d.y > 0 else "arriba"
+	else: mira = "derecha" if d.x > 0 else "izquierda"
+	var c: Vector2i = casilla + d
 	if not libre(c): _foto(); return false
-	destino = c; moviendo = true; _t = 0.0; _dur = CORRER if corriendo else ANDAR
-	_ciclo = (_ciclo + 1) % 2
+	destino = c; moviendo = true; _t = maxf(_t - _dur, 0.0); _dur = ANDAR * Vector2(d).length()
 	return true
 
 func _process(d: float) -> void:
+	if self == mapa.jugador: return                    # lo mueve Jugador
 	if moviendo:
 		_t += d
 		var k := minf(_t / _dur, 1.0)
+		_trecho += d / ANDAR * 16.0
 		position = (Vector2(casilla).lerp(Vector2(destino), k) * MapaDatos.C + Vector2(0, MapaDatos.C)).round()
-		if k >= 1.0: casilla = destino; moviendo = false
-	elif puesto.x >= 0 and not quieto: _rutina(d)
+		if k >= 1.0:
+			casilla = destino; moviendo = false
+			if puesto.x >= 0 and not quieto and _ruta.size() > 1: _rutina(0.0)      # enlaza con el paso siguiente sin pararse
+	elif puesto.x >= 0 and not quieto: _t = 0.0; _dur = 0.0; _rutina(d)
 	_foto()
 
 func _rutina(d: float) -> void:
 	_espera -= d
 	if _espera > 0: return
 	if casilla != puesto and (se_va or ronda == 0 or casilla.distance_squared_to(puesto) > ronda * ronda):
-		var c := mapa.datos.camino(casilla, puesto)
-		if c.size() > 1 and not mover(DIR.find_key(c[1] - casilla)): _espera = 0.6
+		if _ruta.size() < 2 or _ruta[0] != casilla or _ruta[-1] != puesto: _ruta = mapa.datos.camino(casilla, puesto)
+		if _ruta.size() < 2:
+			_espera = 2.0
+			if se_va: mapa.quitar(self)
+		elif mover(_ruta[1] - casilla): _ruta.pop_front()
+		else: _espera = 0.5; _ruta.clear(); _rodear()
 	elif se_va: mapa.quitar(self)
 	elif ronda > 0:
 		_espera = randf_range(0.5, 2.2)
-		mover(DIR.keys().pick_random())
+		mover(DIR.values().pick_random())
+
+func _rodear() -> void:
+	## Alguien corta el paso: un paso al lado para que dos personas no se queden atascadas.
+	if randf() < 0.5: mover(DIR.values().pick_random())
 
 func _foto() -> void:
 	var fila: int = {"abajo": 0, "arriba": 1, "izquierda": 2, "derecha": 2}[mira]
 	var col := 0
-	if moviendo and _t / _dur < 0.6: col = 1 if _ciclo == 0 else 3
+	if moviendo: col = [1, 0, 3, 0][int(_trecho / 7.5) % 4]
+	_s.position.y = -1 if moviendo and col == 0 else 0           # leve vaivén al andar
 	_s.region_rect = Rect2(col * 16, fila * 32, 16, 32)
 	_s.flip_h = mira == "derecha"
