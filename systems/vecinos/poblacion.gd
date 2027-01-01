@@ -9,7 +9,15 @@ var _listos := {}        # lo que se ha ido preparando en segundo plano: mapa ->
 var _cerrojo := Mutex.new()
 
 func _ready() -> void:
-	indexar(Catalogo.todas("persona"))
+	indexar(Catalogo.todas("persona")); Avisos.minuto_cambiado.connect(func(antes: int, ahora: int) -> void: if Partida.en_juego and antes / 1440 != ahora / 1440: limpia())
+
+func limpia() -> void:
+	## Una vez al día: fuera de la partida las ausencias que ya pasaron y las heridas que ya curaron. Así solo queda lo que sigue importando.
+	for id: String in Partida.mundo.personas.keys():
+		var p: Dictionary = Partida.mundo.personas[id]
+		if p.has("excepcion") and Tiempo.minuto >= int(p.excepcion.hasta): p.erase("excepcion")
+		if p.has("salud") and not p.has("caido"): var f := Cuerpos.ficha(id); Salud.al_dia(f, Tiempo.minuto); if not f.has("salud"): p.erase("salud")
+		if p.is_empty(): Partida.mundo.personas.erase(id)
 
 func indexar(personas: Dictionary) -> void:
 	_por_lugar.clear(); _barrios.clear(); _horario.clear(); _apunta(_indice(personas.keys()))
@@ -38,16 +46,19 @@ func _apunta(x: Array) -> void:
 
 func adelantar(mapa: String) -> void:
 	## Se puede llamar desde otro hilo: lee la gente de un barrio antes de que haga falta.
-	if not Catalogo.gente_de.has(mapa) or _barrios.has(mapa): return
-	var x := _indice(Catalogo.gente(mapa)); _cerrojo.lock(); _listos[mapa] = x; _cerrojo.unlock()
+	if not Catalogo.gente_de.has(mapa) or _hecho(mapa): return
+	var x := _indice(Catalogo.gente(mapa)); _cerrojo.lock()
+	if not _barrios.has(mapa): _listos[mapa] = x       # mientras se leía, puede haberlo hecho falta ya
+	_cerrojo.unlock()
 
-func a_punto(mapa: String) -> bool: return not Catalogo.gente_de.has(mapa) or _barrios.has(mapa) or _listos.has(mapa)
+func _hecho(mapa: String) -> bool: _cerrojo.lock(); var r := _barrios.has(mapa) or _listos.has(mapa); _cerrojo.unlock(); return r
+func a_punto(mapa: String) -> bool: return not Catalogo.gente_de.has(mapa) or _hecho(mapa)
 
 func del_barrio(mapa: String) -> Array:
 	## La gente de un barrio, apuntada. El de casa está siempre.
 	if not Catalogo.gente_de.has(mapa): return []
 	if not _barrios.has(mapa):
-		_barrios[mapa] = true; _cerrojo.lock(); var x: Variant = _listos.get(mapa); _listos.erase(mapa); _cerrojo.unlock()
+		_cerrojo.lock(); _barrios[mapa] = true; var x: Variant = _listos.get(mapa); _listos.erase(mapa); _cerrojo.unlock()
 		_apunta(x if x != null else _indice(Catalogo.gente(mapa)))
 	return Catalogo.gente(mapa)
 

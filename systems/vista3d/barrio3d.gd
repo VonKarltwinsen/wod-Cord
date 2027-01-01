@@ -57,7 +57,7 @@ static func _dist(q: Vector2i, p: Vector2) -> float:
 static func adelantar(id: String, p := Vector2.INF) -> void:
 	## La ciudad lejana entera, repartida entre los procesadores, y los alrededores de donde se va a aparecer.
 	if _obras.has(id): _alrededor(_obras[id], p); return
-	var t := Obra.new(); t.m = MapaDatos.de(id); _obras[id] = t; t.plan = t.m.trozos(t.m.region)
+	Constructor3D.preparar(); var t := Obra.new(); t.m = MapaDatos.de(id); _obras[id] = t; t.plan = t.m.trozos(t.m.region)
 	if p == Vector2.INF: var e: Array = t.m.ficha.entradas.inicio; p = Vector2(e[0], e[1])
 	t.plan.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _dist(a, p) < _dist(b, p))      # primero lo de cerca
 	_alrededor(t, p); t.tareas.fondo = WorkerThreadPool.add_task(t.horizonte, false, "horizonte")

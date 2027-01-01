@@ -32,9 +32,9 @@
 {"t": "plafon", "x": 7, "y": 4, "brilla": true, "si": [{"luz": "bloque:escalera"}]},
 {"t": "plafon", "x": 12, "y": 4, "si": [{"sin_luz": "bloque:escalera"}]},
 {"t": "plafon", "x": 12, "y": 4, "brilla": true, "si": [{"luz": "bloque:escalera"}]},
-{"t": "belen", "x": 12, "y": 6, "dx": -6, "solido": [2, 1], "nombre": "Belén", "habla": "rellano/belen", "si": [{"epoca": "navidad"}]},
-{"t": "aspidistra", "x": 14, "y": 6, "dx": -2, "solido": [1, 1], "nombre": "Aspidistra", "habla": "rellano/aspidistra"},
-{"t": "cajas", "x": 1, "y": 6, "solido": [2, 1], "nombre": "Cajas del 3.º 2", "habla": "rellano/cajas"},
+{"t": "belen", "x": 12, "y": 6, "dx": -6, "nombre": "Belén", "habla": "rellano/belen", "si": [{"epoca": "navidad"}], "solido": [2, 1]},
+{"t": "aspidistra", "x": 14, "y": 6, "dx": -2, "nombre": "Aspidistra", "habla": "rellano/aspidistra", "solido": [1, 1]},
+{"t": "cajas", "x": 1, "y": 6, "nombre": "Cajas del 3.º 2", "habla": "rellano/cajas", "solido": [2, 1]},
 {"t": "felpudo", "x": 9, "y": 3, "dx": 2, "dy": -4, "capa": "suelo"}],
 "luces": [
 {"t": "luz_grande", "x": 7.3, "y": 2.2, "color": "#d8e2c0", "energia": 1.375, "radio": 7.0, "anim": "neon", "si": [{"luz": "bloque:escalera"}]},

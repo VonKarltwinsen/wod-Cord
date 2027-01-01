@@ -122,7 +122,8 @@ var _atras := false
 
 func _gira_a(v: Actor, hacia: Vector2, d: float) -> void:
 	var a := v.accion; if a.hacia: hacia = Vector2(Actor.DIR[a.hacia])
-	elif a.punto.x < 1e6 and not v.moviendo: var r := a.punto - v._pos - Vector2(8, -5); if r.length() > 3.0: hacia = r
+	elif a.punto.x < 1e6 and not v.moviendo:
+		var r := a.punto - v._pos - Vector2(8, -5); if r.length() > 3.0: hacia = r
 	elif v.moviendo and v != v.mapa.jugador and v.destino != v.casilla: hacia = Vector2(v.destino - v.casilla)
 	rotation.y = lerp_angle(rotation.y, atan2(hacia.x, hacia.y), minf(1.0, d * 12.0))
 

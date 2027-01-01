@@ -104,7 +104,7 @@
  {"t": "felpudo", "x": 5, "y": 22, "dx": 6, "dy": -3, "capa": "suelo"},
  {"t": "cuadro_luz", "x": 7, "y": 21, "dx": 5, "dy": -12, "capa": "pared", "nombre": "Cuadro de la luz", "habla": "piso/cuadro_luz", "toca": [7, 21, 1, 1]},
  {"t": "espejo", "x": 8, "y": 21, "dx": 15, "dy": -7, "capa": "pared"},
- {"t": "zapatero", "x": 8, "y": 22, "dx": 8, "solido": [2, 1], "nombre": "Cartas", "habla": "piso/cartas"},
+ {"t": "zapatero", "x": 8, "y": 22, "dx": 8, "solido": [3, 1], "nombre": "Cartas", "habla": "piso/cartas"},
  {"t": "cajas", "x": 15, "y": 22, "dx": 3, "solido": [2, 1], "nombre": "Cajas", "habla": "piso/cajas"},
  {"t": "lavadora", "x": 18, "y": 22, "solido": [1, 1], "nombre": "Lavadora", "habla": "piso/lavadora"},
  {"t": "lavabo", "x": 20, "y": 22, "dx": -2, "solido": [1, 1], "nombre": "Espejo", "habla": "piso/espejo"},

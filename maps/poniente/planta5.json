@@ -32,7 +32,7 @@
 {"t": "plafon", "x": 12, "y": 4, "si": [{"sin_luz": "bloque:escalera"}]},
 {"t": "plafon", "x": 12, "y": 4, "brilla": true, "si": [{"luz": "bloque:escalera"}]},
 {"t": "carrito", "x": 1, "y": 6, "solido": [1, 1]},
-{"t": "bolsas", "x": 13, "y": 6, "dx": -2, "solido": [2, 1]},
+{"t": "bolsas", "x": 13, "y": 6, "dx": -2, "solido": [1, 1]},
 {"t": "felpudo", "x": 9, "y": 3, "dx": 2, "dy": -4, "capa": "suelo"}],
 "luces": [
 {"t": "luz_grande", "x": 7.3, "y": 2.2, "color": "#dfe2c0", "energia": 1.25, "radio": 7.0, "anim": "neon", "si": [{"luz": "bloque:escalera"}]},

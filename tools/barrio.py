@@ -181,8 +181,8 @@ for o in MZ.ob:
     s=o.get('solido')
     if s and o['t'] not in('valla','valla_lado'): ocupa|={(o['x']+i,o['y']-j) for i in range(s[0]) for j in range(s[1])}
 def o(t,x,y,**k):
-    s=k.get('solido'); q=dict(t=t,x=x,y=y); q.update(k); ob.append(q)
-    if s: ocupa.update((x+i,y-j) for i in range(s[0]) for j in range(s[1]))
+    s=CI.cuerpo(t,k.get('solido')); q=dict(t=t,x=x,y=y); q.update(k); ob.append(q)
+    if s: q['solido']=s; ocupa.update((x+i,y-j) for i in range(s[0]) for j in range(s[1]))
 def luz(x,y,c='#ffb765',t='luz_grande',e=1.0,**k): lu.append(dict(t=t,x=round(x,2),y=round(y,2),color=c,energia=e,sombra=False,**k))
 reserva=set()                                                              # delante de portales, negocios y pasos no se pone nada
 for T,m in portales: reserva|={(T['x']+T['px']*(3*m+a)+LADO[T['cara']][0][0]*d,T['y']+T['py']*(3*m+a)+LADO[T['cara']][0][1]*d) for a in range(3) for d in range(1,4)}

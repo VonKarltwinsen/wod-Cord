@@ -24,7 +24,11 @@ func llega(mapa: String, us := 0) -> void:
 		while j < l.size() and Convivencia._su_puerta(Poblacion.ficha(l[j])) == Convivencia._su_puerta(Poblacion.ficha(l[j - 1])): j += 1
 		c.preparar(l.slice(k, j), edades, maxi(Tiempo.minuto, c.minuto), false); _llegando[mapa] = j
 		if us and Time.get_ticks_usec() >= fin: return
-	_llegando.erase(mapa); _barrios.append(mapa)
+	_llegando.erase(mapa); _barrios.append(mapa); _entierra()
+
+func _entierra() -> void:
+	## Quien murió antes de que aquí se supiera de él (en un barrio aún sin conocer, o en una partida anterior a las relaciones) tampoco vive aquí.
+	for id: String in Partida.mundo.personas: if not Poblacion.cambio(id, "vivo", true) and n(id) >= 0 and c.t.vivo[n(id)]: c.t.poner_vivo(n(id), false, Tiempo.minuto / 1440)
 
 func _process(_d: float) -> void:
 	if not Partida.en_juego or c == null: return
@@ -93,5 +97,6 @@ func cargar(texto: String, semilla: int, minuto: int, sueltas: Dictionary) -> Pa
 	c.preparar(gente, Catalogo.ficha("reglas", "trato").edades, minuto)
 	if d.is_empty(): c.empezar(minuto); _dados = 0
 	else: c.minuto = int(d.reloj[0]); c.sigue = int(d.reloj[1]); _dados = int(d.reloj[2]); c.asuntos = d.asuntos.duplicate(true)
+	_entierra()
 	for k: String in sueltas: for q in sueltas[k]: if q in Trato.CAMPOS: cambiar_relacion(k.get_slice(">", 0), k.get_slice(">", 1), q, int(sueltas[k][q]) - relacion(k.get_slice(">", 0), k.get_slice(">", 1), q))
 	return r

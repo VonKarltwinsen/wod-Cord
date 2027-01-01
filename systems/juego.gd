@@ -182,7 +182,8 @@ func ir_a(mapa: String, entrada: String) -> void:
 	else:
 		var e: Array = d.ficha.entradas[entrada if entrada else "inicio"]
 		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
-	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
+	if not d.pisable(c): c = Paso.suelo(d, c)
+	if c.x == 99999: c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
 	vista = MapaVista.new(d, c); vista.desierta = Partida.suelta; mundo.add_child(vista)
 	var a := Actor.new(vista, Equipo.aspecto(p.aspecto, p.cosas)); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)
@@ -395,7 +396,7 @@ func conversar(id: String, con := "", o := {}) -> void:
 func _terminar_dialogo() -> void:
 	while dialogo.abierto: await get_tree().process_frame
 	if negro.color.a > 0.01 and vista: await fundido(0.0)
-	if vista: ocupado = false
+	if vista and Partida.en_juego: ocupado = false      # si ha muerto hablando, manda la pantalla de la muerte
 
 func efecto(e: Dictionary) -> bool:
 	## Efectos que necesitan pantalla. Devuelve false si cortan la conversación.

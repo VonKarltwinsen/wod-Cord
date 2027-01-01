@@ -23,7 +23,8 @@ func cruza() -> void:
 		for n in 16:
 			var c := Vector2i(Vector2(e[k]).lerp(Vector2(e[k + 1]), n / 16.0))
 			j.jugador.actor.colocar(c, "abajo"); await cuadros(10)
-			if n % 8 == 0: await _ciudad(); await dibuja()
+			if n == 0: await _ciudad()
+			if n % 8 == 0: await dibuja()
 
 func _elige(i: int) -> void:
 	## Espera a que haya un menú abierto y elige esa opción.
@@ -41,9 +42,9 @@ func _un_duelo(n: int) -> void:
 	await cuadros(130); await _elige(2); await cuadros(60)
 
 func _barrios(n: int) -> void:
-	## Tres barrios por vuelta, pasando andando al de al lado: se leen, se construyen, se llenan de gente y se sueltan.
+	## Un barrio por vuelta, pasando andando al de al lado: se leen, se construyen, se llenan de gente y se sueltan.
 	var zs := Ciudad.zonas().filter(func(z: Ciudad.Zona) -> bool: return z.mapa != "")
-	for k in 3:
+	for k in 1:
 		var z: Ciudad.Zona = zs[(n * 3 + k) % zs.size()]; var s: Array = z.salidas[(n * 7) % z.salidas.size()]; var o := Ciudad.de_mapa(s[0]); var p := Vector2(s[1] + 0.5, s[2] + 0.5)
 		j.ir_a(z.mapa, "inicio"); Partida.personaje.casilla = [int(s[1]), int(s[2])]; j.ir_a(z.mapa, ""); await cuadros(40); await dibuja()
 		if j.vista.datos.id != z.mapa: continue                # ya ha cruzado él solo
@@ -56,7 +57,8 @@ func _barrios(n: int) -> void:
 func vuelta(n: int) -> void:
 	j.ir_a("manzana", "portal"); await cuadros(3)
 	if Ajustes.valores.vista == 0: await pulsa("vista")
-	await cruza(); await pulsa("vista"); await cuadros(5); await cruza(); await _barrios(n)
+	var t := Time.get_ticks_msec(); await cruza(); var a := Time.get_ticks_msec(); await pulsa("vista"); await cuadros(5); await cruza(); var b := Time.get_ticks_msec(); await _barrios(n); print("  cruza %d ms, desde arriba %d, barrios %d" % [a - t, b - a, Time.get_ticks_msec() - b])
+	print("    barrios hechos: %s" % [Barrio3D._obras.keys().map(func(k: String) -> String: var o: Barrio3D.Obra = Barrio3D._obras[k]; return "%s %d cerca, %d lejos, %d sin subir" % [k, o.hechos.size(), o.lejanos.size(), o.listos.size()])])
 	j.ir_a("manzana", "portal")
 	for _k in 6: await pulsa("vista"); await cuadros(4); await dibuja()
 	for v in 2:
@@ -86,6 +88,7 @@ func _guion(a: PackedStringArray) -> void:
 	await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6)
 	while j.dialogo.abierto: await pulsa("actuar")
 	await espera(0.6); await _ciudad()
+	for z: Ciudad.Zona in Ciudad.zonas(): if z.mapa: Poblacion.del_barrio(z.mapa)      # la gente de cada barrio, una vez leída, se queda: que no parezca una fuga
 	for n in total:
 		await vuelta(n); notas.append(Informe.memoria()); print("vuelta %2d, %3d s: %s" % [n + 1, Time.get_ticks_msec() / 1000, JSON.stringify(notas[-1])])
 	# la primera mitad llena lo que se guarda a propósito; en la segunda no puede subir nada

@@ -101,13 +101,16 @@ func _toca(f: Dictionary) -> void:
 func _vuelve(f: Dictionary, c: Dictionary) -> void:
 	## Lo que no ha cabido vuelve exactamente a donde estaba.
 	if f.has("p"): _cosas(f).puesto[f.p] = c
-	elif f.de == "suelo" and not f.s.de: Objetos.deja(mapa, f.casilla, c)
+	elif f.de == "suelo" and not f.s.de:
+		if not Objetos.deja(mapa, f.casilla, c): Objetos.repon(mapa, f.casilla, c)
 	else: f.s.lista.append(c)
+	_toca(f)
 
 func _guarda_o_suelta(c: Dictionary) -> String:
+	## Vacío si no hay sitio ni en los bolsillos, ni en las manos, ni en el suelo: entonces la cosa sigue siendo de quien llama.
 	var n := Equipo.nombre(c); var s := Equipo.mejor_sitio(yo, c)
 	if s: Equipo.mete(s, c); return "%s: a la mano." % n if s.manos else "%s: %s." % [n, s.nombre.to_lower()]
-	Objetos.deja(mapa, casilla, c); return "%s: al suelo, no te cabe." % n
+	return "%s: al suelo, no te cabe." % n if Objetos.deja(mapa, casilla, c) else ""
 
 func coge(f: Dictionary) -> String:
 	var s := Equipo.mejor_sitio(yo, f.c)
@@ -135,10 +138,16 @@ func suelta(f: Dictionary) -> String:
 func pone(f: Dictionary) -> String:
 	var c := _arranca(f); if c.is_empty(): return "Ya no está."
 	var antes := Equipo.pon(yo, c); var n := Equipo.nombre(c)
-	return "Te pones: %s." % n.to_lower() if antes.is_empty() else "Te pones: %s. %s" % [n.to_lower(), _guarda_o_suelta(antes)]
+	if antes.is_empty(): return "Te pones: %s." % n.to_lower()
+	var donde := _guarda_o_suelta(antes)
+	if donde == "": Equipo.pon(yo, antes); _vuelve(f, c); return "No tienes dónde dejar lo que llevas puesto."
+	return "Te pones: %s. %s" % [n.to_lower(), donde]
 
 func quita(f: Dictionary) -> String:
-	var c := _arranca(f); return "Ya no está." if c.is_empty() else _guarda_o_suelta(c)
+	var c := _arranca(f); if c.is_empty(): return "Ya no está."
+	var donde := _guarda_o_suelta(c)
+	if donde == "": _vuelve(f, c); return "No tienes dónde dejarlo."
+	return donde
 
 func guarda(f: Dictionary) -> String:
 	var c := _arranca(f); if c.is_empty(): return "Ya no está."
@@ -166,5 +175,5 @@ func usa(f: Dictionary) -> String:
 	if u.has("deja"):                                    # la lata, la botella: no desaparecen
 		var q := Equipo.nuevo(u.deja); var s := Equipo.mejor_sitio(yo, q)
 		if s: Equipo.mete(s, q)
-		else: Objetos.deja(mapa, casilla, q)
+		elif not Objetos.deja(mapa, casilla, q) and f.has("s"): f.s.lista.append(q); _toca(f)      # se queda donde estaba llena
 	return u.dice

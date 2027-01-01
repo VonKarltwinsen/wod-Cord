@@ -1,8 +1,9 @@
 extends Node
 ## Guardado seguro: se escribe aparte, se comprueba y solo entonces sustituye al anterior.
-## Formato: 1.ª línea cabecera JSON (versión, firma, resumen); 2.ª línea datos JSON.
+## Formato: 1.ª línea cabecera JSON (versión, resumen, firma de los datos y, al final, sello de la propia cabecera); 2.ª línea datos JSON.
 const VERSION := 3
 const COPIAS := 3
+const SELLO := ",\"sello\":\""
 var carpeta := "user://partidas"
 var ultimo_error := ""
 ## versión antigua -> función que convierte los datos a la siguiente
@@ -53,7 +54,7 @@ func _escribir(r: String, d: Dictionary, cab: Dictionary) -> bool:
 	cab["firma"] = datos.sha256_text()
 	var f := FileAccess.open(r + ".tmp", FileAccess.WRITE)
 	if f == null: return _fallo("no se puede escribir en la carpeta de partidas")
-	f.store_string(JSON.stringify(cab) + "\n" + datos)
+	f.store_string(_sellada(cab) + "\n" + datos)
 	f.flush()
 	if f.get_error() != OK: return _fallo("disco lleno o protegido")
 	f.close()
@@ -82,7 +83,7 @@ func cabecera(ranura: String) -> Dictionary:
 	for i in COPIAS + 1:
 		var r := ruta(ranura) + ("" if i == 0 else ".%d" % i)
 		if FileAccess.file_exists(r):
-			var d := _leer(r)
+			var d := _leer(r, true)
 			if not d.is_empty(): return d.cabecera
 	return {}
 
@@ -94,17 +95,32 @@ func ultima() -> String:
 		if not c.is_empty() and float(c.escrito) > t: t = c.escrito; mejor = s
 	return mejor
 
-func _leer(r: String) -> Dictionary:
+static func _sellada(cab: Dictionary) -> String:
+	## La cabecera en texto. El sello es la firma de todo lo que va delante de él: si cambia una letra, se nota.
+	var t := JSON.stringify(cab).trim_suffix("}"); return t + SELLO + t.sha256_text() + "\"}"
+
+static func _cabecera_vale(linea: String, cab: Dictionary) -> bool:
+	## Las partidas antiguas no llevan sello: a esas se les pide, al menos, que lo imprescindible esté y sea posible.
+	if cab.has("sello") and linea.left(linea.rfind(SELLO)).sha256_text() != str(cab.sello): return false
+	for k in ["version", "escrito"]: if not Repaso.num(cab.get(k)): return false
+	return int(cab.version) >= 0 and cab.get("firma") is String
+
+func _leer(r: String, solo_cabecera := false) -> Dictionary:
+	## Para la lista de partidas basta la cabecera: se comprueba la firma, pero no se abren los datos.
 	var t := FileAccess.get_file_as_string(r)
 	var corte := t.find("\n")
 	if corte < 0: push_warning("Partida dañada: " + r); return {}
 	var j := JSON.new()
 	if j.parse(t.substr(0, corte)) != OK or not (j.data is Dictionary): push_warning("Cabecera dañada: " + r); return {}
 	var cab: Dictionary = j.data
+	if not _cabecera_vale(t.left(corte), cab): push_warning("Cabecera dañada: " + r); return {}
 	var cuerpo := t.substr(corte + 1)
 	if cuerpo.sha256_text() != cab.get("firma", ""): push_warning("La firma no coincide: " + r); return {}
 	if int(cab.version) > VERSION: push_warning("Partida de una versión más nueva: " + r); return {}
-	if j.parse(cuerpo) != OK: return {}
+	for k in ["nombre", "lugar"]: cab[k] = str(cab.get(k, "¿?"))
+	for k in ["fecha", "jugado"]: cab[k] = int(cab[k]) if Repaso.num(cab.get(k)) else 0
+	if solo_cabecera: return {"cabecera": cab}
+	if j.parse(cuerpo) != OK or not j.data is Dictionary or not j.data.get("mundo") is Dictionary or not j.data.get("personaje") is Dictionary: push_warning("Datos ilegibles: " + r); return {}
 	var datos: Dictionary = j.data
 	for v in range(int(cab.version), VERSION):
 		if not conversores.has(v): push_error("Falta el conversor de la versión %d" % v); return {}
