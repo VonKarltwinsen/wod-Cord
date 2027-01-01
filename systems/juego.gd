@@ -41,6 +41,7 @@ func _ready() -> void:
 		if d != "": _pendiente = d)
 	Avisos.minuto_cambiado.connect(func(antes: int, ahora: int) -> void:      # autoguardado cada hora de juego
 		if ahora / 60 != antes / 60 and not ocupado and _pendiente == "" and vista: autoguardar())
+	var tm := Timer.new(); tm.wait_time = 300; tm.autostart = true; tm.ignore_time_scale = true; tm.timeout.connect(Informe.anotar); add_child(tm); Informe.anotar()
 	portada()
 
 func _estilo() -> void:
@@ -167,6 +168,7 @@ func _altura() -> String:
 	return "calle" if vista.fuera else "dentro"
 
 func _process(_d: float) -> void:
+	Informe.cuadro(_d)
 	if vista == null: return
 	pantalla.lugar(_altura()); _trama(); _camara(); vista.cerca(camara.position)
 	jugador.activo = not ocupado; Tiempo.corre = not ocupado
@@ -366,8 +368,9 @@ func opciones() -> void:
 		{"t": "Texto", "valor": func() -> String: return ["Lento", "Normal", "Al instante"][v.texto], "cambia": func(d: int) -> void: rota.call("texto", 3, d)},
 		{"t": "Paso del tiempo", "valor": func() -> String: return ["Lento", "Normal", "Rápido"][v.reloj], "cambia": func(d: int) -> void: rota.call("reloj", 3, d)},
 		{"t": "Pantalla completa", "valor": func() -> String: return "Sí" if v.pantalla_completa else "No", "cambia": func(_d: int) -> void: Ajustes.poner("pantalla_completa", not v.pantalla_completa)},
+		{"t": "Imágenes por segundo", "valor": func() -> String: return "Ver" if v.fps else "No", "cambia": func(_d: int) -> void: Ajustes.poner("fps", not v.fps)},
 		{"t": "Volver"}]
-	var m := Menu.abrir(capa_ui, ops, Vector2(78, 5), {"ancho_fijo": 236})
+	var m := Menu.abrir(capa_ui, ops, Vector2(78, 2), {"ancho_fijo": 236})
 	while true:
 		var k: int = await m.elegido
 		if k == -1 or k == ops.size() - 1: break

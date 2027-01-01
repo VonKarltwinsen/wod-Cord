@@ -475,7 +475,7 @@ func _chapa(t: String, px: Rect2, X: Callable, Y: Callable, z1: float, z0: float
 			var x: float = X.call((a.x + b.x) / 2) + 0.01 * signf(X.call((a.x + b.x) / 2) - X.call(px.size.x / 2)); var arr: float = maxf(Y.call(a.y), Y.call(b.y)); var aba: float = minf(Y.call(a.y), Y.call(b.y))
 			if arr - aba < 0.3: continue
 			_cuadro(Vector3(x, aba + 0.2, z0), Vector3(x, aba + 0.2, z1), Vector3(x, aba, z1), Vector3(x, aba, z0), LISO, Vector3.ZERO, Color("#3a3d44"))
-			var faro := Color("#e9dfb4") if i == 0 else Color("#a8242c")
+			var faro := Color("#e9dfb4") if (a.x + b.x) / 2 > px.size.x / 2 else Color("#a8242c")      # en el dibujo, el morro está a la derecha
 			for q in [[0.05, 0.27], [0.73, 0.95]]: _cuadro(Vector3(x, arr - 0.08, z0 + g * q[0]), Vector3(x, arr - 0.08, z0 + g * q[1]), Vector3(x, arr - 0.28, z0 + g * q[1]), Vector3(x, arr - 0.28, z0 + g * q[0]), LISO, Vector3.ZERO, faro)
 			var s := signf(x - X.call(px.size.x / 2)) * 0.01; _cuadro(Vector3(x + s, aba + 0.34, z0 + g * 0.36), Vector3(x + s, aba + 0.34, z0 + g * 0.64), Vector3(x + s, aba + 0.22, z0 + g * 0.64), Vector3(x + s, aba + 0.22, z0 + g * 0.36), LISO, Vector3.ZERO, Color("#d9d9d2"))
 

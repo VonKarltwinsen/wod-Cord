@@ -72,7 +72,7 @@ func _movil() -> void:
 func _informe() -> void:
 	## El archivo que carlos puede mandar cuando vea algo raro.
 	var r := Informe.guardar(Image.create(4, 4, false, Image.FORMAT_RGB8)); var z := ZIPReader.new(); ok(z.open(r) == OK, "guarda un informe"); var f := z.get_files()
-	ok("informe.txt" in f and "pantalla.png" in f and "auto.wod" in f and z.read_file("informe.txt").get_string_from_utf8().contains("Sitio: "), "con la pantalla, la partida y dónde estabas: %s" % [f]); z.close(); DirAccess.remove_absolute(r)
+	ok("informe.txt" in f and "pantalla.png" in f and "auto.wod" in f and z.read_file("informe.txt").get_string_from_utf8().contains("\"objetos\":") and z.read_file("informe.txt").get_string_from_utf8().contains("Sitio: "), "con la pantalla, la partida y dónde estabas: %s" % [f]); z.close(); DirAccess.remove_absolute(r)
 
 func _portal() -> void:
 	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
@@ -122,6 +122,9 @@ func _guion(_q: PackedStringArray) -> void:
 	var v: Actor = j.vista.vecinos.toni; v.puesto = Vector2i(-1, -1); await espera(0.5)
 	j.jugador.actor.colocar(v.casilla + Vector2i.DOWN, "arriba"); await espera(0.2); await pulsa("actuar"); await elige("¿Sabe algo"); await elige("Me ha llamado"); await elige("¿Oyó algo"); await elige("Nada"); await libre()
 	ok(Partida.hecho("toni_sabe", false) and Poblacion.relacion("toni", "jugador", "confianza") == 14, "Toñi cuenta lo que oyó y te coge aprecio")
+	# mientras se habla o se mira un menú, el mundo está parado del todo
+	v.puesto = v.casilla + Vector2i(0, 3); await espera(0.4); await pulsa("menu"); await espera(0.2); var donde := v.position; var hora_antes := Tiempo.minuto; await espera(1.5)
+	ok(v.position == donde and Tiempo.minuto == hora_antes, "con un menú abierto no se mueve nadie ni corre el reloj"); await pulsa("atras"); await libre()
 	# se va sola a su hora
 	v.puesto = v.casilla; Partida.mundo.minuto = Tiempo.de_fecha("2027-01-01", "10:29"); Tiempo.avanzar(1); await espera(6.0); ok(not j.vista.vecinos.has("toni"), "Toñi se marcha andando a su hora")
 	# pausa completa

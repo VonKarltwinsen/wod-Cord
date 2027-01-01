@@ -6,10 +6,12 @@ const COPA := {"cipres": Color("#2f5238"), "abeto": Color("#2a4f40")}
 const TORNO := ["arbol", "bombona", "sombrilla", "bolardo", "bolardo_gris", "extintor", "deposito", "botellas"]      # se hacen girar sobre su eje
 const PLANTA := {"maceta": 12, "aspidistra": 22}      # fila del dibujo donde empieza el tiesto; lo de arriba son hojas
 const HIERRO := Color("#454c5e"); const HIERRO2 := Color("#77809a"); const MADERA := Color("#7a4c33"); const MADERA2 := Color("#94603f"); const CHAPA := Color("#cfd2cf"); const TELA := Color("#23242c")
-var k: Constructor3D
+var _de: WeakRef                       # sin fuerza: si los dos se sujetan el uno al otro, ninguno se borra nunca
+var k: Constructor3D:
+	get: return _de.get_ref()
 
 func _init(obra: Constructor3D) -> void:
-	k = obra
+	_de = weakref(obra)
 
 func p(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, c: Color) -> void:
 	k.prisma(Vector3(minf(x0, x1), y0, minf(z0, z1)), Vector3(maxf(x0, x1), y1, maxf(z0, z1)), c)

@@ -100,6 +100,24 @@ func _efecto(x: Dictionary, id: String) -> void:
 	if x.has("viaja"): ok(Catalogo.hay("mapa", x.viaja[0]) and Catalogo.ficha("mapa", x.viaja[0]).entradas.has(x.viaja[1]), id + ": viaje")
 
 var _tramos := {}
+func _fachadas(m: MapaDatos, id: String, dibujos: Dictionary) -> void:
+	## Ninguna pared puede faltar ni tener agujeros: en primera persona se vería el edificio por dentro.
+	var usa := {}
+	for e in m.ficha.get("edificios", []):
+		for b in e.bajos: for c in 3: for h in 3: usa["bajo/%s/%d/%d/%d" % [b[0], int(b[1]), c, h]] = true
+		for k in int(e.modulos): for p in int(e.plantas): var q := Edificios.modulo(e, k, p); for c in 3: for h in 2: usa["fachada/%s/%s/%d/%d/%d" % [e.estilo, q[0], q[1], c, h]] = true
+		usa["fachada/%s/cornisa" % e.estilo] = true
+	for l in m.ficha.leyenda.values():
+		if l.has("bloque") and l.bloque.has("bajos"): for b in l.bloque.bajos: for c in 3: for h in 3: usa["bajo/%s/0/%d/%d" % [b, c, h]] = true
+	var im: Image = load("res://art/casillas.png").get_image(); if im.is_compressed(): im.decompress()
+	for n in usa:
+		ok(dibujos.has(n), "%s: falta la pared %s" % [id, n])
+		if not dibujos.has(n): continue
+		var q: Array = dibujos[n]; var agujeros := 0
+		if (int(q[1]) + 1) * 16 > im.get_height(): agujeros = 256
+		else: for y in 16: for x in 16: if im.get_pixel(int(q[0]) * 16 + x, int(q[1]) * 16 + y).a < 0.99: agujeros += 1
+		ok(agujeros == 0, "%s: la pared %s tiene %d agujeros" % [id, n, agujeros])
+
 func _mapas() -> void:
 	_nueva(); var dibujos: Dictionary = Catalogo.leer_json("res://art/casillas.json")
 	for id in Catalogo.todas("mapa"):
@@ -129,6 +147,7 @@ func _mapas() -> void:
 		for l in m.ficha.leyenda: ok(m.ficha.leyenda[l].has("suelo"), id + ": letra sin suelo " + l)
 		for y in range(m.region.position.y, m.region.end.y, 1 if not m.grande else 3): for x in range(m.region.position.x, m.region.end.x):      # en los grandes, una fila de cada tres
 			var n := m.casilla(Vector2i(x, y)); if n != "" and not dibujos.has(n): ok(false, id + ": casilla " + n)
+		_fachadas(m, id, dibujos)
 	var piso := MapaDatos.de("piso")
 	ok(not piso.pisable(Vector2i(17, 13)), "el árbol estorba en Navidad")
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-07", "12:00")

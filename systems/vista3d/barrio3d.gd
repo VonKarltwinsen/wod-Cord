@@ -101,6 +101,8 @@ func atender(p: Vector2, de_golpe := false) -> void:
 	for k in _tareas.keys(): if WorkerThreadPool.is_task_completed(_tareas[k]): _esperar(k)
 	for q in _puestos.keys():
 		if _dist(q, p) > SOLTAR: _puestos[q].nodo.queue_free(); _puestos.erase(q); if _nodos_lejos.has(q): _nodos_lejos[q].visible = true
+	_cerrojo.lock(); for k in _listos.keys(): if k is Vector2i and not _tareas.has(k) and _dist(k, p) > SOLTAR: _listos.erase(k)      # calculado y ya no hace falta
+	_cerrojo.unlock()
 	if _hechos.size() > GUARDAR:
 		var l := _hechos.keys(); l.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _dist(a, p) > _dist(b, p)); if not _puestos.has(l[0]): _hechos.erase(l[0])
 	var hechos := 0

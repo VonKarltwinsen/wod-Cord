@@ -111,12 +111,18 @@ def genera(d):
             for i,p in enumerate(('alta','baja')):
                 t=L(16,16); t.pega(l.im.crop((0,i*16,16,i*16+16)),0,0); it.append((f'pared/{n}/{p}/{v}',t))
     for m in range(16): it.append((f'remate/{m}',remate(m)))
-    W=64; A=Image.new('RGBA',(W*16,W*16),(0,0,0,0)); idx={}; ya={}; i=0      # lo repetido se comparte y lo vacío no se guarda
+    W=64; A=Image.new('RGBA',(W*16,(len(it)//W+1)*16),(0,0,0,0)); idx={}; ya={}; i=0      # lo repetido se comparte y lo vacío no se guarda
     for n,t in it:
+        if n.startswith(('bajo/','fachada/')):       # una fachada no puede tener agujeros: se vería a través
+            p=t.im.load()
+            for y in range(16):
+                for x in range(16):
+                    if p[x,y][3]<255: q=next(p[x,v] for v in (*range(y+1,16),*range(y-1,-1,-1)) if p[x,v][3]==255); p[x,y]=tuple(int(c*.72) for c in q[:3])+(255,)
         b=t.im.tobytes(); agua=n.startswith('suelo/agua')
         if not t.im.getbbox(): continue
         if b in ya and not agua: idx[n]=ya[b]; continue
         A.paste(t.im,(i%W*16,i//W*16)); idx[n]=ya[b]=[i%W,i//W]; i+=1
+    assert all(A.crop((x*16,y*16,x*16+16,y*16+16)).getbbox() for x,y in ya.values()),'hay casillas que han quedado fuera de la hoja'
     A=A.crop((0,0,W*16,-(-i//W)*16)); print(len(it),'casillas,',i,'distintas')
     A.save(f'{d}/casillas.png'); json.dump(idx,open(f'{d}/casillas.json','w'),indent=0); return A
 if __name__=='__main__':

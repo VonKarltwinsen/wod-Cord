@@ -25,6 +25,7 @@ func _draw() -> void:
 	var t := "%s  %s" % [Tiempo.fecha_corta(), Tiempo.hora_texto()]
 	var w := Tema.ancho(t) + 16
 	draw_style_box(Tema.marco(), Rect2(316 - w, 4, w, 18)); Tema.escribe(self, t, Vector2(324 - w, 6), Tema.HUESO)
+	if Ajustes.valores.fps: var f := "%d" % Engine.get_frames_per_second(); Tema.escribe(self, f, Vector2(6, 164), Tema.ORO)
 	if _t_sala > 0:
 		var c := Tema.HUESO; c.a = clampf(_t_sala, 0, 1); Tema.escribe(self, _sala, Vector2(7, 2), c, Tema.gotica(), 21, c.a >= 1)
 	if _t_nota > 0:

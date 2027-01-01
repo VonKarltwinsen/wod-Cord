@@ -1,4 +1,10 @@
 # Cambios
+## 0.4.1 (1 de enero de 2027)
+- Arreglado: edificios sin planta baja y negocios que se veían del revés a través del hueco. La lámina de dibujos había crecido más de lo que cabía y se perdía el final. Una prueba mira ahora todas las paredes del barrio.
+- Arreglado: luces de los coches cambiadas de lado en los laterales.
+- Arreglado: cada trozo de barrio cargado en primera persona dejaba memoria sin soltar. Prueba nueva en el juego exportado: `tests/memoria.sh`.
+- El mundo se para del todo durante las conversaciones, los menús y el móvil.
+- Primera persona por defecto en instalaciones nuevas. Opción para ver las imágenes por segundo; F8 apunta también memoria y fluidez de la sesión.
 ## 0.4.0 (1 de enero de 2027)
 - El barrio crece de 180 a 660 metros de lado: de Escriba Lubna a Manolete y de la plaza de toros a Juan Felipe Vilela, con sus calles reales, unos 160 negocios con su nombre y su tipo de edificio. Sin pantallas de carga.
 - En primera persona, el barrio entero hasta el horizonte.

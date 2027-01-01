@@ -4,10 +4,12 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 ## Antes de tocar nada
 - Motor fijado en Godot 4.7.2. Menús a 320x180 y mundo a la escala entera que pida el zoom (`systems/pantalla.gd`), casillas de 16, personajes de 16x32.
 - Lee `docs/TECHNICAL_ARCHITECTURE.md` y `docs/DECISIONS.md`. El plan vive en el documento enlazado en `docs/ROADMAP.md`.
-- Pruebas: `tests/probar.sh` (25 s). Capturas: `tests/capturas.sh /tmp/cap salon rellano` (mira la lista en `tests/capturas.gd`). En la calle: `manzana:x:y:fecha:hora.min`; en primera persona: `3d:manzana:x:y:grados:fecha:hora.min`; un trozo grande: `plano:manzana:x:y:ancho:alto:fecha:hora.min`; el móvil: `movil`. Coste: `tests/medir.tscn`.
+- Pruebas: `tests/probar.sh` (25 s). Capturas: `tests/capturas.sh /tmp/cap salon rellano` (mira la lista en `tests/capturas.gd`). En la calle: `manzana:x:y:fecha:hora.min`; en primera persona: `3d:manzana:x:y:grados:fecha:hora.min`; un trozo grande: `plano:manzana:x:y:ancho:alto:fecha:hora.min`; el móvil: `movil`. Coste: `tests/medir.tscn`. Memoria, antes de cada entrega y en el juego exportado: `tests/memoria.sh` (5 min).
 - Tras añadir o regenerar imágenes, sonidos o scripts con `class_name`: `godot --headless --import`.
 
 ## Reglas
+- Dos objetos `RefCounted` que se apuntan el uno al otro no se borran nunca: uno de los dos, con `weakref`.
+- Objetivo de fluidez: Steam Deck (1280x800), todo al máximo, 45 imágenes por segundo como mínimo. La primera persona es la vista principal; desde arriba se tiene que poder jugar entero.
 - carlos quiere cero fallos raros: todo sistema nuevo lleva prueba, también de estados imposibles. F8 en el juego guarda un informe (`core/informe.gd`).
 - La base (`core`, `systems`, `rules`, `ui`) no nombra criaturas: van en `splats/<id>/`. Una prueba lo vigila.
 - El contenido son fichas JSON en `content/` y `maps/`, sin código. Verbos permitidos: `CONDICIONES` y `EFECTOS` en `systems/dialogos/narrativa.gd`.

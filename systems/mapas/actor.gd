@@ -137,6 +137,7 @@ func mover(d: Vector2i) -> bool:
 
 func _process(d: float) -> void:
 	if self == mapa.jugador: return                    # lo mueve Jugador
+	if not Tiempo.corre: return                        # conversaciones, menús y móvil: el mundo se para del todo
 	if moviendo:
 		_t += d
 		var k := minf(_t / _dur, 1.0)
@@ -172,7 +173,7 @@ func _rodear() -> void:
 func _foto() -> void:
 	var fila: int = {"abajo": 0, "arriba": 1, "izquierda": 2, "derecha": 2}[mira]
 	var col := 0
-	if moviendo: col = [1, 0, 3, 0][int(_trecho / 7.5) % 4]
+	if moviendo and Tiempo.corre: col = [1, 0, 3, 0][int(_trecho / 7.5) % 4]
 	_s.position.y = -1 if moviendo and col == 0 else 0           # leve vaivén al andar
 	_s.region_rect = Rect2(col * 16, fila * 32, 16, 32)
 	_s.flip_h = mira == "derecha"
