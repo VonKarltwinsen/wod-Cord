@@ -4,7 +4,11 @@ extends Control
 signal cerrado
 var diario := false
 var conocidos := false
-func _ready() -> void: set_anchors_preset(PRESET_FULL_RECT)
+var _yo: Retrato
+func _ready() -> void:
+	set_anchors_preset(PRESET_FULL_RECT)
+	if not conocidos and not diario: _yo = Retrato.pon(self, Partida.personaje.aspecto, Rect2(252, 18, 52, 84))
+	if conocidos: for n in mini(4, Poblacion.conocidos(Partida.personaje.id).size()): Retrato.pon(self, Poblacion.ficha(Poblacion.conocidos(Partida.personaje.id)[n]).aspecto, Rect2(134, 32 + n * 32, 24, 31), 0.85).solo_cara()
 func _unhandled_input(e: InputEvent) -> void:
 	if (diario or conocidos) and not e.is_echo() and (e.is_action_pressed("actuar") or e.is_action_pressed("atras")):
 		get_viewport().set_input_as_handled(); Sonido.suena("atras", -14); cerrado.emit()
@@ -27,11 +31,9 @@ func _draw() -> void:
 		var ids: Array = Poblacion.conocidos(p.id)
 		if ids.is_empty(): Tema.escribe(self, "Aún no has hablado con nadie.", Vector2(138, y))
 		for id in ids.slice(0, 4):
-			draw_texture_rect_region(Actor.vestir(Poblacion.ficha(id).aspecto), Rect2(138, y - 4, 16, 32), Rect2(0, 0, 16, 32))
 			Tema.escribe(self, Poblacion.ficha(id).nombre, Vector2(160, y), Tema.ORO)
 			Tema.escribe(self, Poblacion.trato(Poblacion.relacion(id, p.id, "confianza")), Vector2(160, y + 13)); y += 32
 		return
-	draw_texture_rect_region(Actor.vestir(p.aspecto), Rect2(264, 20, 32, 64), Rect2(0, 0, 16, 32))
 	Tema.escribe(self, p.nombre, Vector2(138, 11), Tema.SANGRE, Tema.gotica(), 21)
 	Tema.escribe(self, Catalogo.ficha("arquetipo", p.arquetipo).nombre, Vector2(138, 34), Tema.GRIS)
 	y = 56

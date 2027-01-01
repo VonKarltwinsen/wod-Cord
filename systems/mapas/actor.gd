@@ -7,8 +7,6 @@ const ANDAR := 0.23              # segundos por casilla de un vecino
 const VEL_ANDAR := 72.0          # píxeles por segundo del jugador
 const VEL_CORRER := 128.0
 const PIE := Vector2(5, 3)       # media huella: lo que choca con las cosas
-static var _ropero := {}         # aspecto -> textura ya teñida (se comparte entre personas iguales)
-const ROPERO := 120              # se guardan las últimas; quien esté en pantalla conserva la suya
 var mapa: MapaVista
 var aspecto: Dictionary
 var casilla := Vector2i.ZERO
@@ -33,37 +31,17 @@ var _espera := 0.0
 var via: Array[Vector2i] = []    # puntos por los que pasa antes de llegar: los trayectos largos se andan a tramos cortos
 var _ruta: Array[Vector2i] = []  # camino ya calculado: solo se rehace si cambia el destino o algo estorba
 var _s := Sprite2D.new()
+const BORDE := preload("res://systems/mapas/contorno.gdshader")
 
 func _init(m: MapaVista, a: Dictionary) -> void:
 	mapa = m; aspecto = a
 
 func _ready() -> void:
 	var som := Sprite2D.new(); som.texture = MapaVista.pieza("sombra"); som.position = Vector2(8, -2); add_child(som)
-	if Ajustes.valores.cuerpos and Retratista.i: _s.texture = Retratista.i.get_texture(); _s.region_enabled = true; _s.region_filter_clip_enabled = true; _s.centered = false; _s.offset = Vector2(-8, -46); var m := ShaderMaterial.new(); m.shader = preload("res://systems/mapas/contorno.gdshader"); _s.material = m; add_child(_s); _foto(); return
-	_s.texture = vestir(aspecto); _s.region_enabled = true; _s.centered = false; _s.offset = Vector2(0, -33); add_child(_s)
+	if Retratista.i:
+		_s.texture = Retratista.i.get_texture(); _s.region_enabled = true; _s.region_filter_clip_enabled = true; _s.centered = false; _s.offset = Vector2(-8, -46)
+		var m := ShaderMaterial.new(); m.shader = BORDE; _s.material = m; add_child(_s)
 	_foto()
-
-static func vestir(a: Dictionary) -> ImageTexture:
-	var k := JSON.stringify(a)
-	if _ropero.has(k): var ya: ImageTexture = _ropero[k]; _ropero.erase(k); _ropero[k] = ya; return ya      # la última usada, al final
-	var im: Image = load("res://art/personajes/cuerpo.png").get_image().duplicate()
-	var pelo: Image = load("res://art/personajes/pelo_%s.png" % a.pelo).get_image()
-	im.convert(Image.FORMAT_RGBA8); pelo = pelo.duplicate(); pelo.convert(Image.FORMAT_RGBA8)
-	im.blend_rect(pelo, Rect2i(0, 0, 64, 96), Vector2i.ZERO)
-	var claves: Dictionary = Catalogo.leer_json("res://art/personajes/claves.json")
-	var cambio := {}
-	# cada prenda es una rampa: [claves, color base]
-	for par in [["sS", "piel", [1.0, 0.74]], ["CcD", "abrigo", [1.0, 1.5, 0.6]], ["tT", "camisa", [1.0, 0.64]], ["Hh", "color_pelo", [1.0, 1.7]], ["pP", "pantalon", [1.0, 0.66]]]:
-		if not a.has(par[1]): continue
-		for i in par[0].length():
-			var b := Color(a[par[1]]); var f: float = par[2][i]
-			cambio[Color(claves[par[0][i]]).to_rgba32()] = Color(minf(b.r * f, 1), minf(b.g * f, 1), minf(b.b * f, 1))
-	for y in 96: for x in 64:
-		var c := im.get_pixel(x, y)
-		if c.a > 0 and cambio.has(c.to_rgba32()): im.set_pixel(x, y, cambio[c.to_rgba32()])
-	_ropero[k] = ImageTexture.create_from_image(im)
-	if _ropero.size() > ROPERO: _ropero.erase(_ropero.keys()[0])
-	return _ropero[k]
 
 func colocar(c: Vector2i, hacia := "") -> void:
 	casilla = c; destino = c; moviendo = false
@@ -174,12 +152,4 @@ func _rodear() -> void:
 	if randf() < 0.5: mover(DIR.values().pick_random())
 
 func _foto() -> void:
-	if _s.material:
-		if is_inside_tree(): _s.region_rect = Retratista.i.retrata(self, get_process_delta_time())
-		return
-	var fila: int = {"abajo": 0, "arriba": 1, "izquierda": 2, "derecha": 2}[mira]
-	var col := 0
-	if moviendo and Tiempo.corre: col = [1, 0, 3, 0][int(_trecho / 7.5) % 4]
-	_s.position.y = -1 if moviendo and col == 0 else 0           # leve vaivén al andar
-	_s.region_rect = Rect2(col * 16, fila * 32, 16, 32)
-	_s.flip_h = mira == "derecha"
+	if _s.texture and is_inside_tree(): _s.region_rect = Retratista.i.retrata(self, get_process_delta_time())

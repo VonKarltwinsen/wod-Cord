@@ -11,6 +11,8 @@ var ancho_fijo := 0
 var con_marco := true
 var centrado := false
 var activo := true
+var filas := 0                    # cuántas caben a la vista; 0, todas
+var _desde := 0
 const FILA := 14
 
 static func abrir(padre: Node, opciones: Array, pos: Vector2, cfg := {}) -> Menu:
@@ -23,13 +25,17 @@ static func abrir(padre: Node, opciones: Array, pos: Vector2, cfg := {}) -> Menu
 func medida() -> Vector2:
 	var w := Tema.ancho(titulo, Tema.gotica(), 21) + 4 if titulo else 0
 	for o in ops: w = maxi(w, Tema.ancho(o.t) + (90 if o.has("valor") else 0))
-	return Vector2(maxi(w + 28, ancho_fijo), ops.size() * FILA + 14 + (22 if titulo else 0))
+	return Vector2(maxi(w + 28, ancho_fijo), (mini(ops.size(), filas) if filas else ops.size()) * FILA + 14 + (22 if titulo else 0))
 
 func _draw() -> void:
 	if con_marco: draw_style_box(Tema.marco(), Rect2(Vector2.ZERO, size))
 	var y := 7.0
 	if titulo: Tema.escribe(self, titulo, Vector2((size.x - Tema.ancho(titulo, Tema.gotica(), 21)) / 2, 3), Tema.SANGRE, Tema.gotica(), 21); y += 22
-	for n in ops.size():
+	var caben := mini(filas, ops.size()) if filas else ops.size()
+	_desde = clampi(_desde, maxi(0, i - caben + (2 if i < ops.size() - 1 else 1)), mini(ops.size() - caben, maxi(0, i - 1)))
+	if _desde > 0: _flecha(Vector2(size.x / 2, y - 2), -1)
+	if _desde + caben < ops.size(): _flecha(Vector2(size.x / 2, y + caben * FILA), 1)
+	for n in range(_desde, _desde + caben):
 		var o: Dictionary = ops[n]
 		var ap: bool = o.get("apagada", false)
 		if n == i and not ap: draw_style_box(Tema.seleccion(), Rect2(7, y - 1, size.x - 14, FILA))
@@ -41,6 +47,9 @@ func _draw() -> void:
 			if n == i and o.has("cambia"): v = "< %s >" % v
 			Tema.escribe(self, v, Vector2(size.x - 13 - Tema.ancho(v), y - 1), Tema.ORO if n == i else Tema.GRIS)
 		y += FILA
+
+func _flecha(p: Vector2, d: int) -> void:      # hay más por arriba o por abajo
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-4, 0), p + Vector2(4, 0), p + Vector2(0, 4 * d)]), Tema.ORO)
 
 func _mueve(d: int) -> void:
 	for _n in ops.size():

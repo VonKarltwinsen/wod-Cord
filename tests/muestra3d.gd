@@ -1,19 +1,27 @@
 extends Node
-## Hoja de control de las personas 3D: godot --path . res://tests/muestra3d.tscn -- destino.png
-const EL := ["#dfb096", "#2b2024", "#3a3444", "#8a1c2a", "#2c3656", "#211e27", "#cfc7ba"]
-const ELLA := ["#e3b8a0", "#7a4424", "#3f6d5a", "#d8d2c4", "#2f3a5c", "#2a2730", "#e0dace"]
+## Muestrario de las personas 3D: cada pieza, y gente mezclada. godot --path . res://tests/muestra3d.tscn -- destino.png [perfil|lejos]
 func _ready() -> void:
-	get_window().size = Vector2i(1800, 1000); var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color("#57525c"); add_child(e)
-	var v := [["quieto", 0, 0], ["quieto", 0, 35], ["quieto", 0, 90], ["quieto", 0, 180], ["andar", 2, 35], ["andar", 6, 90], ["andar", 11, 145], ["guardia", 0, 20], ["jab", 5, 50], ["cruzado", 5, 50], ["cruzado", 10, 50]]
+	var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color("#57525c"); add_child(e)
+	var a := OS.get_cmdline_user_args(); var gira := 90.0 if "perfil" in a else 180.0 if "espalda" in a else 25.0; var lista := []
+	for s in ["m", "f"]:
+		var g := []
+		for i in 5: g.append({"cuerpo": s, "cara": i, "pelo": ["corto", "rapado", "cresta", "calvo", "rizado"][i] if s == "m" else ["largo", "media", "mono", "coleta", "rizado"][i], "torso": ["abrigo", "sudadera", "cazadora", "plumas", "jersey"][i], "piernas": ["pantalon", "vaquero", "chandal", "pantalon", "vaquero"][i] if s == "m" else ["falda", "vaquero", "chandal", "falda", "vaquero"][i], "pies": ["zapatos", "zapatillas", "botas"][i % 3]})
+		for i in 5: g.append({"cuerpo": s, "cara": 4 - i, "pelo": ["largo", "media", "mono", "coleta", "corto"][i] if s == "m" else ["corto", "rapado", "cresta", "largo", "media"][i], "torso": ["camisa", "camiseta", "plumas", "cazadora", "abrigo"][i], "extras": [["gafas", "mochila", "gorro", "bufanda", "bolso"][i]], "talla": [0.94, 1.0, 1.05, 0.97, 1.02][i], "grosor": [-0.02, 0.0, 0.05, 0.03, 0.01][i]})
+		lista.append(g)
+	var R := RandomNumberGenerator.new(); R.seed = 5; var col := func(l: Array) -> String: return l[R.randi() % l.size()]
+	for g in lista:
+		for p in g: p.merge({"piel": col.call(["#e2b08f", "#d3a58c", "#c08a68", "#9a6748", "#edc3a6"]), "color_pelo": col.call(["#2b1a1e", "#4a3026", "#8f6a3c", "#1d1a22", "#9a9488"]), "abrigo": col.call(["#5b5068", "#3f5d4a", "#33506f", "#7a3a3a", "#8a7a52"]), "camisa": col.call(["#d8d2c4", "#7d8f9a", "#a34a3a"]), "pantalon": col.call(["#3a4258", "#5a4a3c", "#26242c", "#6a6a72"]), "otro": col.call(["#7a2a34", "#2f6a6a", "#8a7a3a"])})
 	for f in 2:
-		for k in v.size():
-			var p := Persona3D.new(["el", "ella"][f], [EL, ELLA][f]); add_child(p); p.gesto = v[k][0]; p.t = v[k][1]; p._pon(); p.position = Vector3((k - (v.size() - 1) / 2.0) * 1.28, -f * 2.45, 0); p.rotation.y = deg_to_rad(v[k][2])
-	var c := Camera3D.new(); add_child(c); c.position = Vector3(0, 0.35, 24); c.fov = 15; c.keep_aspect = Camera3D.KEEP_HEIGHT; c.position.y = -0.1; c.current = true
-	var z := Camera3D.new(); add_child(z)
+		for k in 10:
+			var p := Persona3D.de(lista[f][k]); add_child(p); p.position = Vector3((k - 4.5) * 1.15, -f * 2.45, 0); p.rotation.y = deg_to_rad(gira); if "anda" in a: p.haz("andar"); p.t = k * 3.0; p._mezcla = 0.0; p._pon()
+	var c := Camera3D.new(); add_child(c); c.position = Vector3(0, -0.2, 24); c.fov = 11.6; c.current = true
 	for _i in 4: await RenderingServer.frame_post_draw
-	var im := get_viewport().get_texture().get_image(); var a := OS.get_cmdline_user_args(); im.save_png(a[0] if a.size() else "/tmp/j.png")
-	for f in 2:
-		c.fov = 2.0; c.position = Vector3(-5.75, 1.85 - f * 2.47, 24)
-		for _i in 3: await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("/tmp/cara%d.png" % f)
+	get_viewport().get_texture().get_image().save_png(a[0])
+	if "caras" in a:
+		for f in 2:
+			for m in 2:
+				c.fov = 1.6; c.position = Vector3(-3.45 + m * 5.75 + 0.57 * 0, 1.86 - f * 2.45, 24)
+				c.fov = 1.35 * 1.0; c.position.x = -2.875 + m * 5.75
+				for _i in 3: await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("/tmp/cara%d.png" % (f * 2 + m))
 	get_tree().quit()

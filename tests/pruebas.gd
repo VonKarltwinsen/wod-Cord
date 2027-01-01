@@ -24,8 +24,10 @@ func _soltar() -> void:
 	var w: Array[WeakRef] = []
 	for id in ["piso", "manzana"]: var o := Constructor3D.new(MapaDatos.de(id), Rect2i(64, 0, 32, 32) if id == "manzana" else Rect2i()); o.obra_fija(); w.append(weakref(o)); o = null
 	for k in w.size(): ok(w[k].get_ref() == null, "el constructor 3D n.º %d no se borra" % k)
-	for n in Actor.ROPERO + 30: Actor.vestir({"pelo": "corto", "camisa": "#%06x" % (n * 999)})
-	ok(Actor._ropero.size() <= Actor.ROPERO, "el ropero crece sin límite: %d" % Actor._ropero.size())
+	var p := Persona3D.de({"pelo": "largo", "extras": ["gafas"]}); var q := Persona3D.de({"pelo": "largo", "extras": ["gafas"]}); ok(p.mesh == q.mesh and p.material_override == q.material_override, "dos personas iguales no comparten malla")
+	var malla: WeakRef = weakref(p.mesh); p.free(); q.free(); ok(malla.get_ref() == null, "la malla de quien ya no está no se borra")
+	for n in 700: Persona3D._guarda(Persona3D._mats, "prueba%d" % n, RefCounted.new())
+	ok(Persona3D._mats.size() <= 601, "el ropero crece sin límite: %d" % Persona3D._mats.size()); Persona3D._mats.clear()
 
 func _limpia() -> void:
 	if DirAccess.dir_exists_absolute(Guardado.carpeta):
@@ -40,7 +42,19 @@ func _verbos(l: Array, validos: Array, donde: String) -> void:
 func _texto(t: String, donde: String) -> void:
 	for c in t.replace("{hora}", "0").replace("{nombre}", "a").replace("{luna}", "a"): ok(c == "\n" or Tema.LETRA.has_char(c.unicode_at(0)), "%s: la fuente no tiene «%s»" % [donde, c])
 
+func _aspectos() -> void:
+	## Todo el mundo lleva piezas que existen, y quien trae una ficha de las de antes también sale vestido.
+	var hay := {"ella": Persona3D._cuerpo("ella").piezas, "el": Persona3D._cuerpo("el").piezas}; var v := []
+	for id in Catalogo.todas("persona"): v.append([id, Catalogo.ficha("persona", id).aspecto])
+	for k in Creacion.OPC: for o in Creacion.OPC[k]: v.append(["creación", {k: o[1]}]); v.append(["creación", {k: o[1], "cuerpo": "m"}])
+	for p in ["corto", "largo", "cresta", "mono"]: v.append(["partida vieja", {"pelo": p, "piel": "#e0b29c"}])
+	for a in v:
+		var e := Persona3D.entero(a[1]); var b: Dictionary = hay["ella" if e.cuerpo == "f" else "el"]
+		for q in ["cara_%d" % int(e.cara), "pelo_" + e.pelo, "torso_" + e.torso, "piernas_" + e.piernas, "pies_" + e.pies] + e.extras.map(func(x: String) -> String: return "extra_" + x): ok(b.has(q), "%s: no hay pieza %s" % [a[0], q])
+		ok(float(e.talla) > 0.85 and float(e.talla) < 1.12 and absf(float(e.grosor)) <= 0.05, "%s: tamaño imposible" % a[0])
+
 func _contenido() -> void:
+	_aspectos()
 	ok(Catalogo.errores.is_empty(), "catálogo: " + ", ".join(Catalogo.errores))
 	ok(not Catalogo.registrar("persona", {"id": "toni"}, "prueba") and not Catalogo.registrar("persona", {}, "prueba"), "se rechazan fichas repetidas o sin id")
 	Catalogo.errores.clear()

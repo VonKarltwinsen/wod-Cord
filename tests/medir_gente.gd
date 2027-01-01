@@ -13,8 +13,8 @@ func _medida(n: String) -> void:
 func _guion(_a: PackedStringArray) -> void:
 	await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(1.0)
 	while j.dialogo.abierto: await pulsa("actuar")
-	for cuerpos in [0, 1] if _a.is_empty() else [int(_a[0])]:
-		Ajustes.valores.cuerpos = cuerpos; if j.ojos.activa: await pulsa("vista")
+	for cuerpos in [1]:
+		if j.ojos.activa: await pulsa("vista")
 		await hora("2027-01-08", "12:10"); j.ir_a("manzana", "portal"); await espera(0.3); await pulsa("vista"); await _ciudad(); Tiempo.set_process(false)
 		await pon(104, 33, "derecha"); j.ojos.giro = deg_to_rad(-90)
 		for id in j.vista.vecinos.keys(): j.vista.quitar(j.vista.vecinos[id])

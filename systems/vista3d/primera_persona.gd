@@ -49,7 +49,7 @@ func _ready() -> void:
 func _calentar() -> void:
 	## La primera vez que se usa cada pintura la gráfica se para a prepararla: se hace en la portada, sin que se vea.
 	var n := Node3D.new(); add_child(n)
-	for m in _mats.values() + [_pintura_gente()]:
+	for m in _mats.values():
 		var q := MeshInstance3D.new(); var malla := QuadMesh.new(); q.mesh = malla; q.material_override = m; q.position = Vector3(0, 0, -3); n.add_child(q)
 	var c := Camera3D.new(); n.add_child(c); c.current = true; add_child(_entorno)
 	for _i in 2: juego.pantalla.ojos.render_target_update_mode = SubViewport.UPDATE_ONCE; await get_tree().process_frame; await get_tree().process_frame
@@ -59,9 +59,6 @@ func _calentar() -> void:
 func _exit_tree() -> void:
 	Barrio3D.terminar()
 	for s in _sitios: if s.tarea >= 0: WorkerThreadPool.wait_for_task_completion(s.tarea)
-
-static func _pintura_gente() -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://systems/vista3d/gente3d.gdshader"); return m
 
 func poner(si: bool) -> void:
 	activa = si and juego.vista != null
@@ -192,7 +189,7 @@ func raton(e: InputEvent) -> void:
 		var ac := InputEventAction.new(); ac.action = "actuar"; ac.pressed = e.pressed; Input.parse_input_event(ac); return
 	if not activa or juego.ocupado or not e is InputEventMouseMotion or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless"): return
 	var s: float = 0.0005 * Ajustes.valores.raton
-	giro -= e.screen_relative.x * s; alza = clampf(alza - e.screen_relative.y * s, -1.42 if Ajustes.valores.cuerpos else -0.6, 0.75)
+	giro -= e.screen_relative.x * s; alza = clampf(alza - e.screen_relative.y * s, -1.42, 0.75)
 
 func _process(d: float) -> void:
 	if not activa or _mundo == null or juego.jugador == null: return
@@ -202,10 +199,10 @@ func _process(d: float) -> void:
 	var a := juego.jugador.actor
 	if not juego.ocupado:
 		_vel_giro = move_toward(_vel_giro, Input.get_axis("giro_der", "giro_izq") * 0.42 * Ajustes.valores.giro, d * 14.0); giro += _vel_giro * d      # arranca y para con suavidad
-		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.42 if Ajustes.valores.cuerpos else -0.6, 0.75)
+		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.42, 0.75)
 	giro = wrapf(giro, -PI, PI)
 	var p: Vector2 = (a._pos + Vector2(8, -5)) / 16.0
-	var asoma := 0.17 * sin(-minf(alza, 0.0)) if Ajustes.valores.cuerpos else 0.0      # al bajar la cabeza, los ojos se adelantan al pecho
+	var asoma := 0.17 * sin(-minf(alza, 0.0))      # al bajar la cabeza, los ojos se adelantan al pecho
 	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0)
 	if _sitios.size() > 1:
 		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
@@ -221,32 +218,19 @@ func _process(d: float) -> void:
 		if s.tarea >= 0 and WorkerThreadPool.is_task_completed(s.tarea): WorkerThreadPool.wait_for_task_completion(s.tarea); s.tarea = -1; _encender(s)
 		elif s.tarea < 0 and Engine.get_process_frames() % 20 == 0: _luces(s, Tiempo.altura_sol())
 	var vivos := {}
-	for s in _sitios: _mover_gente(s, p - Vector2(s.o.x, s.o.z), vivos); _mover_coches(s, vivos)
+	for s in _sitios: _mover_gente(s, vivos); _mover_coches(s, vivos)
 	for lista in [_gente, _coches]: for v in lista.keys(): if not vivos.has(v): lista[v].queue_free(); lista.erase(v)
-	if Ajustes.valores.cuerpos: _cuerpo(a, p)
+	_cuerpo(a, p)
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
 	if _lluvia.visible: _lluvia.queue_redraw()
 
-func _mover_gente(sitio: Dictionary, yo: Vector2, vivos: Dictionary) -> void:
+func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 	for v: Actor in sitio.v.vecinos.values():
 		vivos[v] = true
-		var s: MeshInstance3D = _gente.get(v)
-		if Ajustes.valores.cuerpos:
-			if s == null: s = Persona3D.de(v.aspecto); _mundo.add_child(s); _gente[v] = s; s.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y)
-			var en := (v._pos + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var lz := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(lz.r, lz.g, lz.b)); 
-			if not s.has_meta("libre"): (s as Persona3D).sigue(v, _d)
-			continue
-		if s == null:
-			s = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1, 2); q.center_offset = Vector3(0, 1, 0); q.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 2.2, 2)); s.mesh = q
-			var m := _pintura_gente(); m.set_shader_parameter("dibujo", v._s.texture); s.material_override = m; _mundo.add_child(s); _gente[v] = s
-		var p := (v.position + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(p.x, 0, p.y)
-		# qué cara se le ve: de frente, de espaldas o de perfil según hacia dónde mira y dónde estoy yo
-		var mira := Vector2(Actor.DIR[v.mira]); var t := (yo - p).normalized(); var de_cara := mira.dot(t)
-		var fila := 0 if de_cara > 0.7 else (1 if de_cara < -0.7 else 2); var col: float = v._s.region_rect.position.x / 64.0
-		var al_reves := fila == 2 and mira.cross(t) < 0
-		var mat: ShaderMaterial = s.material_override; var c := _luz_en(sitio, p)
-		mat.set_shader_parameter("trozo", Vector4(col + (0.25 if al_reves else 0.0), fila / 3.0, -0.25 if al_reves else 0.25, 1 / 3.0))
-		mat.set_shader_parameter("luz", Vector3(c.r, c.g, c.b)); mat.set_shader_parameter("niebla", sitio.niebla); mat.set_shader_parameter("lejos", LEJOS if sitio.aire else 60.0)
+		var s: Persona3D = _gente.get(v)
+		if s == null: s = Persona3D.de(v.aspecto); _mundo.add_child(s); _gente[v] = s; s.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y)
+		var en := (v._pos + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
+		if not s.has_meta("libre"): s.sigue(v, _d)
 
 func _cuerpo(a: Actor, p: Vector2) -> void:
 	## Lo que ves de ti al mirar abajo. Va un poco por detrás de los ojos para que el cuello no tape la vista.

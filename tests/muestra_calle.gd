@@ -6,9 +6,6 @@ func cuadro() -> void:
 	RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%04d.png" % [destino, n]); n += 1; RenderingServer.render_loop_enabled = false
 
-func _ready() -> void:
-	Ajustes.valores.cuerpos = 1; super()
-
 func _guion(a: PackedStringArray) -> void:
 	var parte := a[0] if a.size() else "calle"; await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(1.0)
 	while j.dialogo.abierto: await pulsa("actuar")

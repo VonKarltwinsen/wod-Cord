@@ -5,7 +5,9 @@ import sys,os,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__f
 # nombre: (captura, desde, hasta, clase, fotogramas al salir)     a 30 por segundo; 'bucle' empalma el final con el principio
 TROZOS=dict(andar=('35_01',6,40,'bucle',24),trote=('16_35',7,31,'bucle',20),correr=('09_01',4,26,'bucle',20),guardia=('13_17',1051,1082,'bucle',31),
   jab=('14_01',244,256,'golpe',13),cruzado=('14_03',345,368,'golpe',24),gancho=('14_01',402,424,'golpe',23),cuerpo=('14_03',869,880,'golpe',12),
-  caida=('90_18',17,70,'suelta',54),levanta=('140_08',20,185,'suelta',83),salto=('16_01',17,58,'salto',42))
+  caida=('90_18',17,70,'suelta',54),levanta=('140_08',20,185,'suelta',83),salto=('16_01',17,58,'salto',42),
+  quieto=('18_08',120,240,'bucle',40),hablar=('18_08',298,408,'bucle',73),discutir=('18_10',34,108,'bucle',49),telefono=('79_36',62,90,'bucle',14),esperar=('137_28',560,668,'bucle',36))
+DERECHOS=('quieto','hablar','discutir','telefono','esperar')
 ORDEN=['cad','pecho','cab']+[h+str(s) for s in(0,1) for h in('brazo','ante','mano','muslo','pierna','pie')]
 def ortogonal(R): U,_,Vt=np.linalg.svd(R); return U@Vt
 def recorta(data,nom):
@@ -24,7 +26,16 @@ def recorta(data,nom):
             av=(C[-1]-C[0])*[1,0,1]
             for i in range(L+1): C[i]=C[i]-av*i/L
         t=np.linspace(0,L,n)
-    S=np.array(S); C=np.array(C); C-=(C.mean(0) if clase=='bucle' else C[0] if nom!='levanta' else C[-1])*[1,0,1]; i=np.minimum(t.astype(int),L-1); f=(t-i)[:,None,None,None]
+    S=np.array(S); C=np.array(C)
+    if nom=='hablar':                                                    # manos que acompañan, no que dirigen el tráfico
+        for h in('brazo0','brazo1','ante0','ante1'): j=ORDEN.index(h); S[:,j]=ortogonal(S[:,j]*.62+ortogonal(S[:3,j].mean(0))*.38)
+    if nom in DERECHOS or nom in('andar','trote','correr'):               # la cabeza captada mira al suelo: se levanta lo justo
+        j=ORDEN.index('cab'); m=S[:,j,:,2].mean(0); g=np.clip(-np.arcsin(np.clip(m[1],-1,1))-.02,0,.45); S[:,j]=S[:,j]@B._rot('X',np.array([-g]))[0]
+    if nom in DERECHOS:                                                  # y el cuerpo, a plomo: se endereza entero menos los pies
+        v=(S[:,0,:,1].mean(0)+S[:,ORDEN.index('muslo0'),:,1].mean(0)+S[:,ORDEN.index('muslo1'),:,1].mean(0)+S[:,ORDEN.index('pierna0'),:,1].mean(0)+S[:,ORDEN.index('pierna1'),:,1].mean(0)+2*S[:,1,:,1].mean(0)); v/=np.linalg.norm(v); w=np.cross(v,[0,1,0]); K=np.array([[0,-w[2],w[1]],[w[2],0,-w[0]],[-w[1],w[0],0]]); E=np.eye(3)+K+K@K/(1+v[1])
+        for j,h in enumerate(ORDEN):
+            if h[:3]!='pie' or h[:6]=='pierna': S[:,j]=E@S[:,j]
+    C-=(C.mean(0) if clase=='bucle' else C[0] if nom!='levanta' else C[-1])*[1,0,1]; i=np.minimum(t.astype(int),L-1); f=(t-i)[:,None,None,None]
     return dict(giros=ortogonal(S[i]*(1-f)+S[i+1]*f).astype(np.float32),cadera=(C[i]*(1-f[...,0,0])+C[i+1]*f[...,0,0]).astype(np.float32),paso=np.float32(paso))
 if __name__=='__main__':
     d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'mocap')

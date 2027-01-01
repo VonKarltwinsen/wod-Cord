@@ -6,7 +6,17 @@ from multiprocessing import Pool
 R=random.Random(1957)
 NOM=dict(f='Carmela Rafi Inma Pilar Lola Encarni Noelia Mati Concha Araceli Fuensanta Yoli Salud Nerea Amparo Chari Merche Tamara Virtudes Casilda Fátima Brígida Olvido Nati Sole Paqui Zaida Gema Rocío Blanca Manuela Angustias Jimena Begoña Lorena Marisol Candela Elvira Trini Dolores Aurora Macarena'.split(),m='Curro Manolo Andrés Pepe Joaquín Nano Rafa Anselmo Ismael Dani Paquito Germán Lucas Fede Tobías Abel Quique Ginés Blas Severo Yeray Fermín Hilario Saúl Tino Eloy Gaspar Nico Ramiro Emilio Bartolo Óscar Julián Felipe Simón Aitor Cosme Marcial Rubén Salva Leandro Benito'.split())
 PELO=dict(f=['largo','mono','media','corto'],m=['corto','corto','rapado','cresta'])
-HAY=[f[5:-4] for f in os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','art','personajes')) if f.startswith('pelo_')]
+def viste(p,s,viejo):
+    """Cuerpo, cara y ropa de invierno de cada cual (piezas de tools/gente3d.py). Con su propia suerte: cambiar esto no cambia la vida de nadie."""
+    r=random.Random('ropa '+p['id']); d=p['dialogo'].split('/')[-1]; a=p['aspecto']; joven=d=='joven'; f=s=='f'; u=lambda **k: r.choices(list(k),list(k.values()))[0]
+    a['pelo']=(u(corto=35,rizado=30,mono=20,media=15) if viejo else u(largo=29,media=22,coleta=20,mono=12,rizado=11,corto=8,rapado=1)) if f else (u(corto=45,calvo=38,rizado=10,rapado=7) if viejo else u(corto=42,rapado=20,rizado=15,calvo=6,largo=5,media=5,coleta=3,cresta=6 if joven else 0))
+    cara=r.choice([2,3,3] if viejo else [1,1,4] if joven else [0,0,1,2,4]) if f else r.choice([3,3,3,4] if viejo else [1,1,0] if joven else [0,0,1,2,2,4])
+    torso=dict(mayor=dict(abrigo=40,jersey=12,cazadora=14,plumas=34),joven=dict(sudadera=44,plumas=26,cazadora=20,abrigo=10),noche=dict(sudadera=35,cazadora=35,plumas=20,abrigo=10),camarero=dict(camisa=1)).get(d,dict(abrigo=29,plumas=27,cazadora=23,sudadera=12,jersey=9))
+    pier=u(falda=45 if viejo else 12,pantalon=35,vaquero=10 if viejo else 45,chandal=3) if f else u(pantalon=70 if viejo else 35,vaquero=25 if viejo else 48,chandal=22 if joven else 5)
+    ex=[x for x,k in(('gafas',.5 if viejo else .17),('gorro',.14),('bufanda',.20)) if r.random()<k]+([u(mochila=45 if joven else 9,bolso=(38 if f else 3) if not joven else 8,nada=50)] if d!='camarero' else []); g=lambda m,d,a,b: round(min(b,max(a,r.gauss(m,d))),3)
+    a.update(cuerpo=s,cara=cara,torso=u(**torso),piernas=pier,pies='zapatillas' if joven or pier=='chandal' else u(zapatos=45,zapatillas=38,botas=17),extras=[x for x in ex if x!='nada'],talla=g((.975 if f else 1.015)-(.02 if viejo else .01 if joven else 0),.032,.90,1.09),grosor=g(.004+(.012 if viejo else -.008 if joven else 0),.015,-.02,.05),
+      zapatos=r.choice(['#221f28','#2f2622','#4a3526','#3a3f4a'] if not joven else ['#d8d4cc','#2a2c38','#7a3036','#3a5470']),otro=r.choice(['#7a2a34','#2f6a6a','#8a7a3a','#3a3f5a','#5a4636','#6a6a70','#96563a','#4a5a3a'])); p['sexo']=s
+HAY=['corto','largo','cresta','mono']             # solo para no cambiarle la suerte a nadie: el peinado lo decide viste()
 PIEL=['#e2b08f','#d3a58c','#c08a68','#9a6748','#edc3a6']; ROPA=['#5b5068','#3f5d4a','#33506f','#7a3a3a','#8a7a52','#2f3138','#6d5a6f','#4a5f6a','#94513a','#a39a88']
 CASAS=['p1','p5','p7','p9','callejon_a','callejon_b','callejon_c']; FUERA=['lagartijo','lagartijo_n','bocanegra','bocanegra_n','zoco']
 AT='fuerza destreza resistencia carisma manipulacion apariencia percepcion inteligencia astucia'.split()
@@ -18,7 +28,7 @@ def compuesto(s):
 def persona(tipo,rutina,puerta,viejo=False,**k):
     s=R.choice('fm') if 'sexo' not in k else k['sexo']; n=NOM[s].pop(R.randrange(len(NOM[s]))) if NOM[s] else compuesto(s); pelos=[p for p in PELO[s] if p in HAY] or HAY
     P.append(dict(id='paseante_%02d'%(len(P)+1),nombre=n,provisional=True,criatura='humano',dialogo='vecino/'+tipo,voluntad=R.randint(3,6),puerta=puerta,atributos={a:R.randint(1,3) for a in AT},
-      aspecto=dict(pelo=R.choice(pelos),color_pelo=R.choice(['#9a9488','#c9c4b8','#7d756c'] if viejo else ['#2b1a1e','#4a3026','#6b4a30','#8f6a3c','#1d1a22','#6a2430']),piel=R.choice(PIEL),abrigo=R.choice(ROPA),camisa=R.choice(['#d9c9c0','#8a1c2a','#c6ae87','#5b86a8','#3a3344']),pantalon=R.choice(['#2c3040','#3f3a36','#4a4f5e','#5a4a3c'])),rutina=rutina))
+      aspecto=dict(pelo=R.choice(pelos),color_pelo=R.choice(['#9a9488','#c9c4b8','#7d756c'] if viejo else ['#2b1a1e','#4a3026','#6b4a30','#8f6a3c','#1d1a22','#6a2430']),piel=R.choice(PIEL),abrigo=R.choice(ROPA),camisa=R.choice(['#d9c9c0','#8a1c2a','#c6ae87','#5b86a8','#3a3344']),pantalon=R.choice(['#2c3040','#3f3a36','#4a4f5e','#5a4a3c'])),rutina=rutina)); viste(P[-1],s,viejo)
 h=lambda x:round(x%24,2)
 def esta(a,b,x,y,ronda,hace): return dict(desde=h(a),hasta=h(b),lugar='manzana',casilla=[x,y],ronda=ronda,hace=hace)
 T=1.1                                           # horas que se reservan para cruzar el barrio andando
@@ -147,7 +157,7 @@ if __name__=='__main__':
         """planes: [(días, [(hora, destino, qué hace al ir, qué hace allí, minutos o None, ronda o None si es puertas adentro)])]. El último viaje del día es a casa."""
         s=R.choice('fm'); pelos=[p for p in PELO[s] if p in HAY] or HAY; joven=tipo=='joven'
         P.append(dict(id='barrio_%04d'%(len(P)+1),nombre=nombre(s),provisional=True,criatura='humano',dialogo='vecino/'+tipo,voluntad=R.randint(3,6),atributos={a:R.randint(1,3) for a in AT},
-          aspecto=dict(pelo=R.choice(pelos),color_pelo=R.choice(['#9a9488','#c9c4b8','#7d756c'] if viejo else ['#2b1a1e','#4a3026','#6b4a30','#8f6a3c','#1d1a22']+(['#6a2430','#3a5f8a'] if joven else [])),piel=R.choice(PIEL),abrigo=R.choice(ROPA+(['#2f6a6a','#7a4a8a','#c2452d'] if joven else [])),camisa=R.choice(['#d8d2c4','#3a3344','#7d8f9a','#a34a3a','#4f6a4a','#c9a25a']),pantalon=R.choice(['#2b2d3a','#3a4258','#5a4a3c','#26242c','#6a6a72'])),casa=casa,planes=planes))
+          aspecto=dict(pelo=R.choice(pelos),color_pelo=R.choice(['#9a9488','#c9c4b8','#7d756c'] if viejo else ['#2b1a1e','#4a3026','#6b4a30','#8f6a3c','#1d1a22']+(['#6a2430','#3a5f8a'] if joven else [])),piel=R.choice(PIEL),abrigo=R.choice(ROPA+(['#2f6a6a','#7a4a8a','#c2452d'] if joven else [])),camisa=R.choice(['#d8d2c4','#3a3344','#7d8f9a','#a34a3a','#4f6a4a','#c9a25a']),pantalon=R.choice(['#2b2d3a','#3a4258','#5a4a3c','#26242c','#6a6a72'])),casa=casa,planes=planes)); viste(P[-1],s,viejo)
         d=casa
         for _,l in planes:
             d=casa
