@@ -1,7 +1,7 @@
 extends Node
 ## Vecinos. Su rutina es una función de la hora: nadie gasta proceso mientras no se le mira.
 ## Solo lo que se sale de la rutina (muerte, mudanza, encierro) se guarda en mundo.personas.
-var _por_lugar := {}     # lugar -> ids que pasan por él en algún momento
+var _por_lugar := {}     # lugar -> para cada hora del día, los ids que pueden estar en él: así no se pregunta a toda la ciudad
 
 func _ready() -> void:
 	indexar(Catalogo.todas("persona"))
@@ -10,8 +10,11 @@ func indexar(personas: Dictionary) -> void:
 	_por_lugar.clear()
 	for id in personas:
 		for b in personas[id].rutina:
-			var l: Array = _por_lugar.get_or_add(b.lugar, [])
-			if l.is_empty() or l[-1] != id: l.append(id)
+			if not _por_lugar.has(b.lugar): _por_lugar[b.lugar] = {}
+			var horas: Dictionary = _por_lugar[b.lugar]; var h0 := int(b.desde); var dura := fposmod(float(b.hasta) - float(b.desde), 24.0)
+			for k in mini(24, ceili(b.desde - h0 + (dura if dura > 0.0 else 24.0))):
+				var l: Array = horas.get_or_add((h0 + k) % 24, [])
+				if l.is_empty() or l[-1] != id: l.append(id)
 
 func ficha(id: String) -> Dictionary:
 	return Catalogo.ficha("persona", id)
@@ -37,7 +40,7 @@ func donde(id: String, m: int) -> Dictionary:
 
 func presentes(lugar: String, m: int) -> Dictionary:
 	var r := {}
-	for id in _por_lugar.get(lugar, []):
+	for id in _por_lugar.get(lugar, {}).get(m % 1440 / 60, []):
 		var b := donde(id, m)
 		if b.get("lugar", "") == lugar: r[id] = b
 	for id in Partida.mundo.personas:                  # quien está aquí por excepción

@@ -3,7 +3,7 @@ según tools/datos/poniente.json (calles, edificios y negocios reales; ver datos
 
   La casilla 0,0 sigue siendo la esquina de la manzana de siempre: lo de alrededor tiene coordenadas negativas o mayores. «origen» es la esquina del mapa.
   También deja tools/datos/negocios.json, con los rótulos que dibuja arte_fachadas.py: si cambia, hay que pasar tools/arte.py."""
-import json,os,random,bisect,collections
+import re,json,os,random,bisect,collections
 import manzana as MZ
 AQ=os.path.dirname(os.path.abspath(__file__)); D=json.load(open(AQ+'/datos/poniente.json')); R=random.Random(1984)
 DW,DH=D['ancho'],D['alto']; MW,MH=MZ.W,MZ.H
@@ -367,8 +367,38 @@ for r_ in rutas:
 m=dict(MZ.m); m.update(origen=[OX,OY],celdas=[''.join(f) for f in G],leyenda=ley,edificios=ed,objetos=ob,luces=lu,rotulos=dict(lado=LG,nombres=nom,filas=gr),trafico=dict(m['trafico'],rutas=MZ.RUTAS[:0]+RUT,cada=3))
 m['zonas']=[z for z in m['zonas'] if z['nombre'] in('Verja del callejón','Verja de la calle','Patio de la comunidad','El callejón','Jardín de la esquina')]+[dict(r=[0,94,21,25],nombre='Plaza del Zoco')]
 m.pop('vecindario',None); m['fronteras']=True
+for l,q in ley.items():
+    if l in 'qpg': q['peso']=dict(q=5,p=4,g=2.5)[l]                         # lo que «cuesta» pisarlo al buscar camino
+# --- para el móvil: nombres de calle repartidos por el plano y sitios a los que ir
+largo=collections.Counter(); et=[]
+corto=lambda n: re.sub(r'^Avenida ','Av. ',re.sub(r'^(Calle|Plaza|Pasaje)( de la | de los | del | de | )',lambda q:{'Calle':'','Plaza':'Pl. ','Pasaje':'Pje. '}[q[1]],n)).replace('"','')
+tramos=collections.defaultdict(list)
+for a,q,n in seg: tramos[n].append((a,q)); largo[n]+=((q[0]-a[0])**2+(q[1]-a[1])**2)**.5
+for n,l in tramos.items():
+    ya=[]
+    for a,q in sorted(l,key=lambda t:-((t[1][0]-t[0][0])**2+(t[1][1]-t[0][1])**2)):
+        for k in(.5,.2,.8):
+            x,y=a[0]+(q[0]-a[0])*k,a[1]+(q[1]-a[1])*k
+            if OX+12<x<EX-12 and OY+8<y<EY-8 and all((x-u)**2+(y-v)**2>130**2 for u,v in ya): ya.append((x,y)); et.append([round(x),round(y),corto(n),round(largo[n])])
+et.sort(key=lambda q:-q[3])
+def delante(r):
+    c=[(x,y) for x in range(r[0]-1,r[0]+r[2]+1) for y in range(r[1]-1,r[1]+r[3]+1) if not bloque(x,y) and (x,y) not in ocupa]
+    return min(c,key=lambda p:(p[0]-r[0]-r[2]/2)**2+(p[1]-r[1]-r[3]/2)**2) if c else None
+CL={'Pastelería Rochel':'comida','Carsify y Win Innovación':'taller','Consulta maxilofacial':'salud','Areté Fisioterapia':'salud','Mesana, psicología':'salud','Kiddoz, calzado infantil':'moda','Clan Lui Outlet':'moda','Farmacia':'salud','Bar':'comida','Bar El Cortijo':'comida','Mercería':'moda','Centro comercial':'super','Quiosco':'tienda'}
+lug=[['Tu casa','casa',*MZ.ent['portal'][:2]],['Plaza de toros','sitio',0,0],['Plaza del Zoco','sitio',10,103]]
+for q in ob:
+    if q.get('nombre') in CL and 'habla' in q and not any(l[0]==q['nombre'] for l in lug):
+        p=delante(q.get('toca') or [q['x'],q['y'],*q.get('solido',[1,1])]); lug.append([q['nombre'],CL[q['nombre']],*p])
+for q in ob:
+    if q['t']=='parada_bus': lug.append(['Parada de autobús','bus',q['x']+1,q['y']+1])
+def puerta(T,m,a): (fx,fy),_=LADO[T['cara']]; return [T['x']+T['px']*(3*m+a)+fx,T['y']+T['py']*(3*m+a)+fy]
+lug+=[[n['nombre'],NEG[c]['c'],*puerta(T,m,(3*k)//2)] for n,T,m,k,c in puestos]
+lug[1][2:]=min(([q['x']+a,q['y']+d] for q in ed if q['estilo']=='coso' for a,d in((1,1),(1,-1),(-1,0),(1,0)) if not bloque(q['x']+a,q['y']+d)),key=lambda p:(p[0]-65)**2+(p[1]-50)**2)
+for l in lug: l[1]={'taller':'tienda','deporte':'belleza'}.get(l[1],l[1])
+m.update(etiquetas=et,lugares=lug)
 if __name__=='__main__':
     json.dump(NEG,open(AQ+'/datos/negocios.json','w'),ensure_ascii=False,indent=0)
+    json.dump(dict(portales=[puerta(T,m,1) for T,m in portales],negocios=[l[1:] for l in lug if l[1] in('comida','salud','moda','super','tienda') and l[0] in CL]*2+[[NEG[c]['c']]+puerta(T,m,1) for n,T,m,k,c in puestos]),open(AQ+'/datos/sitios.json','w'))   # para tools/paseantes.py
     p=AQ+'/../maps/poniente/manzana.json'
     with open(p,'w') as f:
         f.write('{'); pr=True
@@ -391,6 +421,20 @@ if __name__=='__main__':
     for y in range(H):
         for x in range(W):
             l=G[y][x]; bl=ley.get(l,{}).get('bloque'); im.putpixel((x,y),tuple(int(cor.get(l,'#c08a60').ljust(7,'0')[1+2*i:3+2*i],16) if len(cor.get(l,'#c08a60'))==7 else 238 for i in range(3)) if not bl else tuple(int({'cal':'#efe9dc','oscuro':'#7c4636','ladrillo':'#9a5a44','albero':'#c4aa83','beis':'#b8a890','crema':'#d8ccb0','naranja':'#c67b50','coso':'#e0c890'}.get(bl.get('estilo'),'#aaaaaa')[1+2*i:3+2*i],16) for i in range(3)))
+    # el plano del móvil, a un píxel por casilla
+    PL=dict(a='#3a4058',i='#3a4058',l='#454a63',j='#454a63',b='#343a4d',q='#7b86a8',p='#626b8a',z='#98a2c0',y='#98a2c0',g='#2f5a4a',s='#2b6a72',d='#6a5a44',w='#2f78a8'); c3=lambda h:tuple(int(h[1+2*i:3+2*i],16) for i in range(3)); pl=Image.new('RGB',(W,H))
+    for y in range(H):
+        for x in range(W):
+            l=G[y][x]; X,Y=x+OX,y+OY
+            if ley.get(l,{}).get('bloque'):
+                v=c3('#20243a') if ley[l]['bloque'].get('estilo')!='zoco' else c3('#4a2f52')
+                if not bloque(X,Y+1): v=c3('#12141f')
+                elif not bloque(X,Y-1) or not bloque(X-1,Y) or not bloque(X+1,Y) or b(X+1,Y)!=b(X,Y): v=tuple(q+22 for q in v)
+            else: v=c3(PL.get(l,'#20243a'))
+            pl.putpixel((x,y),v)
+    for q in ob:
+        if q['t'] in('naranjo','platano','palmera','cipres') and G[q['y']-OY][q['x']-OX] in 'gbdlj': pl.putpixel((q['x']-OX,q['y']-OY),c3('#46805c'))
+    pl.quantize(32,dither=0).save(AQ+'/../art/mapas/manzana.png')
     dr=ImageDraw.Draw(im)
     for q in ob:
         if q['t'] in('naranjo','platano','palmera','cipres'): im.putpixel((q['x']-OX,q['y']-OY),(20,90,30))

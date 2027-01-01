@@ -16,6 +16,7 @@ var vista: MapaVista
 var jugador: Jugador
 var camara := Camera2D.new()
 var ojos: PrimeraPersona            # la vista en primera persona
+var gps := Gps.new()                # el plano del móvil y el camino marcado
 var ocupado := false              # hay un menú, diálogo o fundido en marcha
 var _pendiente := ""              # suceso que espera a que acabe lo actual
 var _portada: Portada
@@ -93,7 +94,7 @@ func _crear() -> bool:
 	if f.is_empty(): return false
 	await fundido(1.0)
 	Partida.nueva(f)
-	_entrar(false)
+	gps.ruta.clear(); _entrar(false)
 	Partida.personaje.casilla = null
 	dialogo.hablar("escena/despertar")
 	await _terminar_dialogo()
@@ -106,7 +107,7 @@ func cargar(ranura: String) -> void:
 	var r := Guardado.cargar(ranura)
 	if not r.ok:
 		Avisos.nota.emit("No se ha podido cargar"); portada(); return
-	_entrar(true)
+	gps.ruta.clear(); _entrar(true)
 	if r.copia > 0: Avisos.nota.emit("Archivo dañado: recuperada la copia n.º %d" % r.copia)
 	await fundido(0.0); ocupado = false
 
@@ -171,6 +172,7 @@ func _process(_d: float) -> void:
 	jugador.activo = not ocupado; Tiempo.corre = not ocupado
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
+	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
 	_sonar()
 	if not ocupado and _pendiente != "":
 		var d := _pendiente; _pendiente = ""
@@ -203,8 +205,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		if not pantalla.acercar(1 if e.is_action_pressed("acercar") else -1): Sonido.suena("atras", -24)
 	elif e.is_action_pressed("vista"):
 		get_viewport().set_input_as_handled(); cambiar_vista()
+	elif e.is_action_pressed("movil"):
+		get_viewport().set_input_as_handled(); await sacar_movil()
 	elif e.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled(); await pausa()
+
+func sacar_movil() -> void:
+	ocupado = true; Sonido.suena("aceptar", -18)
+	var m := Movil.new(gps); capa_ui.add_child(m); await m.cerrado
+	m.queue_free(); await get_tree().process_frame; ocupado = false
 
 func cambiar_vista() -> void:
 	Ajustes.poner("vista", 1 - int(Ajustes.valores.vista)); ojos.poner(Ajustes.valores.vista == 1); _trama()
@@ -299,24 +308,25 @@ func pausa() -> void:
 	var est := Estado.new(); capa_ui.add_child(est)
 	var k := 0
 	while true:
-		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Diario"}, {"t": "Conocidos"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 30), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
+		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Móvil"}, {"t": "Diario"}, {"t": "Conocidos"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 30), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
 		k = await m.esperar()
 		match k:
 			-1, 0: break
-			1: est.diario = true; await est.cerrado; est.diario = false
-			2: est.conocidos = true; await est.cerrado; est.conocidos = false
-			3:
+			1: est.queue_free(); await sacar_movil(); return
+			2: est.diario = true; await est.cerrado; est.diario = false
+			3: est.conocidos = true; await est.cerrado; est.conocidos = false
+			4:
 				est.visible = false
 				var s := await ranuras(true)
 				if s != "": Avisos.nota.emit("Partida guardada" if guardar(s) else "ERROR: " + Guardado.ultimo_error)
 				est.visible = true
-			4:
+			5:
 				est.visible = false
 				var s := await ranuras(false)
 				if s != "": est.queue_free(); await cargar(s); return
 				est.visible = true
-			5: est.visible = false; await opciones(); est.visible = true
-			6:
+			6: est.visible = false; await opciones(); est.visible = true
+			7:
 				var c := Menu.abrir(capa_ui, [{"t": "No, seguir jugando"}, {"t": "Sí, salir sin guardar"}], Vector2(130, 118), {})
 				if await c.esperar() == 1:
 					await fundido(1.0); est.queue_free(); portada(); return

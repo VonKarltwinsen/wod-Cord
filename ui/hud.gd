@@ -30,6 +30,7 @@ func _draw() -> void:
 	if _t_nota > 0:
 		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); draw_rect(Rect2(310 - Tema.ancho(_nota), 25, Tema.ancho(_nota) + 10, 13), Color(0.05, 0.035, 0.075, 0.85 * c.a))
 		Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
+	if not Juego.i.ocupado and Juego.i.gps.destino(): _guia(Juego.i.gps)
 	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.75 if objetivo else 0.3))
 	if objetivo and camara:
 		var p: Vector2 = Juego.i.pantalla.a_interfaz(objetivo.pos, camara.get_screen_center_position()).round()
@@ -42,3 +43,17 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2(5, 0), Vector2(1, 13)), Tema.SANGRE)
 		Tema.escribe(self, Ajustes.tecla("actuar"), p, Tema.SANGRE)
 		Tema.escribe(self, objetivo.nombre, p + Vector2(Tema.ancho(Ajustes.tecla("actuar") + "  "), 0), Tema.CLARO)
+
+func _guia(g: Gps) -> void:
+	## El móvil en la mano mientras sigues un camino: lo que te rodea, hacia dónde y cuánto falta.
+	var r := Rect2(262, 92, 52, 84); draw_rect(r, Color("#0a0a12")); draw_rect(r.grow(-1), Color("#3a3d52")); draw_rect(r.grow(-2), Color("#14151f"))
+	var v := Rect2(265, 97, 46, 60); var yo := Vector2(g.aqui()) + Vector2(0.5, 0.5)
+	var d := g.datos(); var a := (yo - v.size / 2).round(); draw_rect(v, Color("#171a28")); var ver := Rect2(a, v.size).intersection(Rect2(d.region))
+	draw_texture_rect_region(Plano.dibujo(d.id), Rect2(v.position + ver.position - a, ver.size), Rect2(ver.position - Vector2(d.origen), ver.size))
+	var f := g.falta(); var dentro := v.grow(-1)
+	for i in mini(f.size(), 90): var p := v.position + Vector2(f[i]) - a; if dentro.has_point(p): draw_rect(Rect2(p, Vector2(2, 2)), Color("#49a6ff"))
+	var q := Vector2(g.destino()[0], g.destino()[1]) + Vector2(0.5, 0.5) - a + v.position
+	if v.grow(-5).has_point(q - Vector2(0, 5)): Plano.chincheta(self, q)
+	else: Plano.marca(self, q.clamp(v.position + Vector2(4, 4), v.end - Vector2(4, 4)), Color("#ff5a5c"), true)      # hacia dónde cae
+	Plano.flecha(self, v.get_center(), Plano.rumbo())
+	var t := "%d m" % g.metros(); Tema.escribe(self, t, Vector2(288 - Tema.ancho(t) / 2.0, 159), Tema.CLARO)

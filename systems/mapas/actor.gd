@@ -29,6 +29,7 @@ var _vel := Vector2.ZERO
 var _trecho := 0.0               # píxeles andados: marca el paso de la animación
 var _t := 0.0
 var _espera := 0.0
+var via: Array[Vector2i] = []    # puntos por los que pasa antes de llegar: los trayectos largos se andan a tramos cortos
 var _ruta: Array[Vector2i] = []  # camino ya calculado: solo se rehace si cambia el destino o algo estorba
 var _s := Sprite2D.new()
 
@@ -150,8 +151,10 @@ func _process(d: float) -> void:
 func _rutina(d: float) -> void:
 	_espera -= d
 	if _espera > 0: return
-	if casilla != puesto and (se_va or ronda == 0 or casilla.distance_squared_to(puesto) > ronda * ronda):
-		if _ruta.size() < 2 or _ruta[0] != casilla or _ruta[-1] != puesto: _ruta = mapa.datos.camino(casilla, puesto)
+	while via and casilla.distance_squared_to(via[0]) <= (4 if via.size() > 1 else 0): via.pop_front()
+	var meta: Vector2i = via[0] if via else puesto
+	if casilla != puesto and (via or se_va or ronda == 0 or casilla.distance_squared_to(puesto) > ronda * ronda):
+		if _ruta.size() < 2 or _ruta[0] != casilla or _ruta[-1] != meta: _ruta = mapa.datos.camino(casilla, meta)
 		if _ruta.size() < 2:
 			_espera = 2.0
 			if se_va: mapa.quitar(self)

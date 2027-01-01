@@ -1,6 +1,8 @@
-"""Gente PROVISIONAL de la manzana, con nombres inventados y rutina propia: content/personas/manzana.json.
-Se sustituirá por el reparto definitivo de carlos. python3 tools/paseantes.py"""
-import json,os,random
+"""Gente PROVISIONAL del barrio, con nombres inventados y rutina propia: content/personas/manzana.json y barrio.json.
+Se sustituirá por el reparto definitivo de carlos. Los caminos largos se calculan aquí y van en la ficha («via»): así el juego
+sabe dónde está cada cual a cualquier hora sin buscar camino. Pasar después de tools/barrio.py. python3 tools/paseantes.py"""
+import json,os,random,heapq
+from multiprocessing import Pool
 R=random.Random(1957)
 NOM=dict(f='Carmela Rafi Inma Pilar Lola Encarni Noelia Mati Concha Araceli Fuensanta Yoli Salud Nerea Amparo Chari Merche Tamara Virtudes Casilda Fátima Brígida Olvido Nati Sole Paqui Zaida Gema Rocío Blanca Manuela Angustias Jimena Begoña Lorena Marisol Candela Elvira Trini Dolores Aurora Macarena'.split(),m='Curro Manolo Andrés Pepe Joaquín Nano Rafa Anselmo Ismael Dani Paquito Germán Lucas Fede Tobías Abel Quique Ginés Blas Severo Yeray Fermín Hilario Saúl Tino Eloy Gaspar Nico Ramiro Emilio Bartolo Óscar Julián Felipe Simón Aitor Cosme Marcial Rubén Salva Leandro Benito'.split())
 PELO=dict(f=['largo','mono','media','corto'],m=['corto','corto','rapado','cresta'])
@@ -54,5 +56,162 @@ for p in P:                                     # el día completo, sin huecos n
     r=sorted(p['rutina'],key=lambda b:b['desde'])
     for i,b in enumerate(r): b['hasta']=r[(i+1)%len(r)]['desde']
     p['rutina']=r
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','content','personas','manzana.json'),'w') as f: f.write('[\n'+',\n'.join(json.dumps(p,ensure_ascii=False) for p in P)+'\n]\n')
-print(len(P),'personas')
+VIEJOS=P; P=[]
+# ------------------------------------------------ el barrio: por dónde se anda y adónde se va
+AQ=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(AQ+'/../maps/poniente/manzana.json')); S=json.load(open(AQ+'/datos/sitios.json'))
+OX,OY=M['origen']; CE=M['celdas']; W,H=len(CE[0]),len(CE); LEY=M['leyenda']
+PESO=dict(q=5,p=4,g=2.5,w=0); coste=[[0 if l=='#' or LEY.get(l,{}).get('solido') else PESO.get(l,1) for l in f] for f in CE]
+for q in M['objetos']:
+    w,h=q.get('solido',(0,0))
+    for a in range(w):
+        for c in range(h):                      # igual que MapaDatos: el objeto crece hacia arriba desde su casilla
+            y,x=q['y']-c-OY,q['x']+a-OX
+            if 0<=y<H and 0<=x<W: coste[y][x]=0
+pisa=lambda x,y: 0<=x-OX<W and 0<=y-OY<H and coste[y-OY][x-OX]>0
+DI=[(1,0,1),(-1,0,1),(0,1,1),(0,-1,1),(1,1,1.42),(1,-1,1.42),(-1,1,1.42),(-1,-1,1.42)]
+def camino(ab):
+    """A* con aceras baratas y calzada cara. Devuelve [largo en casillas, [puntos de paso]]."""
+    a,b=ab
+    if a==b: return [0,[*a,*a]]
+    h=lambda c:max(abs(c[0]-b[0]),abs(c[1]-b[1]))+.42*min(abs(c[0]-b[0]),abs(c[1]-b[1])); g={a:0}; de={}; q=[(h(a),a)]; ya=set()
+    while q:
+        _,c=heapq.heappop(q)
+        if c==b: break
+        if c in ya: continue
+        ya.add(c)
+        for dx,dy,l in DI:
+            n=(c[0]+dx,c[1]+dy)
+            if n in ya or not pisa(*n) or (dx and dy and not(pisa(c[0]+dx,c[1]) and pisa(c[0],c[1]+dy))): continue
+            v=g[c]+l*coste[n[1]-OY][n[0]-OX]
+            if v<g.get(n,1e9): g[n]=v; de[n]=c; heapq.heappush(q,(v+h(n),n))
+    if b not in de: return None
+    l=[b]
+    while l[-1]!=a: l.append(de[l[-1]])
+    l.reverse(); largo=sum(1.42 if p[0]!=r[0] and p[1]!=r[1] else 1 for p,r in zip(l,l[1:]))
+    def dp(i,j):
+        (x,y),(u,v)=l[i],l[j]; L=max(1e-6,((u-x)**2+(v-y)**2)**.5); d,k=max(((abs((p[0]-x)*(v-y)-(p[1]-y)*(u-x))/L,i+1+n) for n,p in enumerate(l[i+1:j])),default=(0,0))
+        if d>2: return dp(i,k)[:-1]+dp(k,j)
+        return [i,(i+j)//2,j] if j-i>34 and j-i<=68 else ([i]+list(range(i+30,j-8,30))+[j] if j-i>68 else [i,j])
+    return [round(largo),[c for k in dp(0,len(l)-1) for c in l[k]]]
+def cerca(x,y):
+    for d in range(6):
+        for a in range(-d,d+1):
+            for c in range(-d,d+1):
+                if max(abs(a),abs(c))==d and pisa(x+a,y+c): return x+a,y+c
+# de dónde a dónde: se piden todos los caminos, se calculan de una vez y luego se escriben las fichas
+dist=lambda a,b: max(abs(a[0]-b[0]),abs(a[1]-b[1]))+.42*min(abs(a[0]-b[0]),abs(a[1]-b[1]))
+def alcanzable():
+    q=[tuple(M['entradas']['portal'][:2])]; v=set(q)
+    while q:
+        a,c=q.pop()
+        for d in((a+1,c),(a-1,c),(a,c+1),(a,c-1)):
+            if d not in v and pisa(*d): v.add(d); q.append(d)
+    return v
+if __name__=='__main__':
+    VA=alcanzable(); ok=lambda c: c and c in VA
+    CASAS=[c for c in(cerca(*p) for p in S['portales']) if ok(c)]; TIENDAS=[(n[0],cerca(*n[1:])) for n in S['negocios']]; TIENDAS=[t for t in TIENDAS if ok(t[1])]
+    BORDE=[(x,y) for x,y in sorted(VA) if (x in(OX+2,OX+W-3) or y in(OY+2,OY+H-3)) and CE[y-OY][x-OX] in 'ail']; BORDE=BORDE[::7]
+    junto=lambda t: [c for c in(cerca(q['x'],q['y']+1) for q in M['objetos'] if q['t']==t and not(-10<q['x']<180 and 0<q['y']<120)) if ok(c)]
+    BANCOS,MESAS,PARADAS,FUENTES=junto('banco'),junto('mesa_bar'),junto('parada_bus'),junto('fuente_patio')
+    print('casas',len(CASAS),'negocios',len(TIENDAS),'bordes',len(BORDE),'bancos',len(BANCOS),'mesas',len(MESAS),'paradas',len(PARADAS),'fuentes',len(FUENTES))
+    R=random.Random(2027); pedidos={}
+    memo={}
+    def cerca_de(a,l,lo=18,hi=130):
+        # los vecinos de un mismo portal comparten tiendas, bancos y paradas: hasta tres de cada clase
+        v=memo.setdefault((a,len(l),str(l[:2]),int(hi/40)),[])
+        if len(v)<3: v.append(_cerca_de(a,l,lo,hi)); return v[-1]
+        return R.choice(v)
+    def _cerca_de(a,l,lo,hi):
+        c=[x for x in l if lo<=dist(a,x if isinstance(x[0],int) else x[1])<=hi]; return R.choice(c) if c else min(l,key=lambda x:abs(dist(a,x if isinstance(x[0],int) else x[1])-hi))
+    def pide(a,b): pedidos.setdefault((a,b),None); return (a,b)
+    # los de siempre: sus «fuera» pasan a ser sitios de verdad del barrio
+    TODOS=[t[1] for t in TIENDAS]+CASAS+BORDE
+    for p in VIEJOS:
+        mapa={}
+        for b in p['rutina']:
+            if not b.get('de_paso'): continue
+            for k in('entra','sale'):
+                n=b[k]
+                if n not in mapa: e=tuple(M['entradas'][p['puerta'] if n in FUERA else n][:2]); mapa[n]=cerca_de(e,TODOS,25,70) if n in FUERA else e
+            b['via']=pide(mapa[b.pop('entra')],mapa[b.pop('sale')])
+    # y los nuevos: cada uno con su casa, su trabajo o sus costumbres
+    NA=dict(f='Adela Alba Aurora Ángela Antonia Beatriz Candela Carlota Catalina Celia Clara Cristina Dolores Elena Elvira Emilia Esperanza Estrella Eugenia Gloria Inés Irene Jimena Josefa Julia Laura Leonor Lidia Lourdes Lucía Macarena Magdalena Marina Marta Mercedes Miriam Mónica Noa Nuria Paloma Patricia Raquel Remedios Rosario Sara Silvia Sofía Soledad Sonia Teresa Triana Trinidad Valle Verónica Victoria'.split(),
+            m='Abel Adrián Agustín Alberto Alejandro Alfonso Álvaro Andrés Ángel Antonio Arturo Benito Bruno César Cristóbal Damián Daniel David Diego Domingo Eduardo Emilio Enrique Esteban Eugenio Felipe Félix Fernando Gabriel Gonzalo Guillermo Gustavo Héctor Hugo Ignacio Isidro Iván Jacinto Jaime Javier Jesús Joaquín Jorge Julián Julio Lorenzo Lucas Manuel Marcos Mario Martín Matías Mauricio Nicolás Óscar Pablo Ramón Raúl Ricardo Roberto Rodrigo Rubén Salvador Samuel Santiago Sebastián Sergio Simón Tomás Valentín Vicente Víctor'.split())
+    usados={p['nombre'] for p in VIEJOS}
+    def nombre(s):
+        while True:
+            n=R.choice(NA[s]); n=n if R.random()<.35 else n+' '+R.choice(['Mari','del Mar','Isabel','Belén','Luisa','del Carmen','Pura','Rocío','Eva','Ángeles','Paz','Nieves','Reyes','Inés','Asunción','Pilar','Lola'] if s=='f' else ['Antonio','José','Luis','Miguel','Jesús','Javier','Manuel','Ángel','Carlos','Andrés','David','Pablo','Rafael','Alberto','Jorge'])
+            if n not in usados and len(set(n.split()))==len(n.split()): usados.add(n); return n
+    LAB=[1,2,3,4,5]; FIN=[0,6]
+    def nuevo(tipo,casa,planes,viejo=False):
+        """planes: [(días, [(hora, destino, qué hace al ir, qué hace allí, minutos o None, ronda o None si es puertas adentro)])]. El último viaje del día es a casa."""
+        s=R.choice('fm'); pelos=[p for p in PELO[s] if p in HAY] or HAY; joven=tipo=='joven'
+        P.append(dict(id='barrio_%04d'%(len(P)+1),nombre=nombre(s),provisional=True,criatura='humano',dialogo='vecino/'+tipo,voluntad=R.randint(3,6),atributos={a:R.randint(1,3) for a in AT},
+          aspecto=dict(pelo=R.choice(pelos),color_pelo=R.choice(['#9a9488','#c9c4b8','#7d756c'] if viejo else ['#2b1a1e','#4a3026','#6b4a30','#8f6a3c','#1d1a22']+(['#6a2430','#3a5f8a'] if joven else [])),piel=R.choice(PIEL),abrigo=R.choice(ROPA+(['#2f6a6a','#7a4a8a','#c2452d'] if joven else [])),camisa=R.choice(['#d8d2c4','#3a3344','#7d8f9a','#a34a3a','#4f6a4a','#c9a25a']),pantalon=R.choice(['#2b2d3a','#3a4258','#5a4a3c','#26242c','#6a6a72'])),casa=casa,planes=planes))
+        d=casa
+        for _,l in planes:
+            d=casa
+            for e in l: pide(d,e[1]); d=e[1]
+            if d!=casa: pide(d,casa)
+    def dentro(t): return ({'comida':'en el bar','salud':'en la consulta','banco':'haciendo papeleo','belleza':'en la peluquería','deporte':'en el gimnasio'}.get(t,'comprando'))
+    VECINAS=sorted(CASAS,key=lambda c:dist(c,(109,34)))[:34]; casa=lambda: R.choice(VECINAS if R.random()<.45 else CASAS)      # más gente donde más se anda
+    for i in range(230):                            # comercios de verdad, dependientes inventados: turno partido
+        t,c=TIENDAS[i%len(TIENDAS)]; h=cerca_de(c,CASAS,15,150); a=(8.2 if t in('comida','super') else 9)+R.random()*.9
+        nuevo('trabajo',h,[(LAB+[6],[(a,c,'abrir el negocio','en su trabajo',13.6+R.random()*.6,None),(-1,h,'ir a comer a casa','en casa',16.4+R.random()*.5,None),(-1,c,'volver al trabajo','en su trabajo',20.2+R.random()*.8,None)]),([0],[(11+R.random()*2,cerca_de(h,BANCOS,10,110),'dar un paseo','tomar el sol',13.6+R.random(),2)])])
+    for i in range(210):                             # trabajan fuera del barrio
+        h=casa(); b=cerca_de(h,BORDE+PARADAS,20,190); m=cerca_de(h,MESAS or BANCOS,10,120); t,c=cerca_de(h,TIENDAS,12,90)
+        nuevo('trabajo',h,[(LAB,[(6.4+R.random()*2.6,b,'ir al trabajo','trabajando',15+R.random()*4,None)]+([(-1,c,'comprar antes de subir',dentro(t),.4,None)] if R.random()<.5 else [])),(FIN,[(12+R.random()*1.5,m,'ir a tomar algo','tomar el aperitivo',14.3+R.random(),1)])])
+    for i in range(240):                             # mandados por la mañana, paseo o café por la tarde
+        h=casa(); t,c=cerca_de(h,TIENDAS,10,110); t2,c2=cerca_de(h,TIENDAS,10,130); z=cerca_de(h,BANCOS+MESAS,10,110)
+        nuevo('recados',h,[(LAB+[6],[(8.8+R.random()*3.4,c,'hacer los mandados',dentro(t),.5,None),(-1,h,'volver con las bolsas','en casa',16.8+R.random()*2,None),(-1,c2,'salir a dar una vuelta',dentro(t2),.7,None)]),([0],[(11.5+R.random()*2,z,'dar un paseo','echar el rato',14+R.random()*.6,2)])])
+    for i in range(150):                             # jubilados: el pan, el banco y la tarde
+        h=casa(); z=cerca_de(h,BANCOS,8,90); z2=cerca_de(h,BANCOS+MESAS,8,90); t,c=cerca_de(h,[x for x in TIENDAS if x[0] in('super','comida','tienda')],10,100)
+        nuevo('mayor',h,[(LAB+FIN,[(8.3+R.random()*1.4,c,'ir a por el pan',dentro(t),.3,None),(-1,z,'buscar el sol','tomar el sol',13+R.random()*.5,2),(-1,h,'volver a comer','en casa',16.6+R.random(),None),(-1,z2,'salir un rato','echar la tarde',19+R.random(),2)])],True)
+    for i in range(190):                             # chavales: clase, plaza y, el fin de semana, la noche
+        h=casa(); b=cerca_de(h,BORDE,30,230); z=cerca_de(h,FUENTES*3+BANCOS,10,140); n=cerca_de(h,MESAS+FUENTES,15,170)
+        nuevo('joven',h,[([1,2,3,4],[(7.5+R.random()*.6,b,'ir a clase','en clase',14.4+R.random()*.5,None),(-1,h,'volver de clase','en casa',17.2+R.random(),None),(-1,z,'bajar a la plaza','estar con los colegas',20.3+R.random()*1.2,3)]),
+          ([5,6],[(12+R.random()*2,z,'bajar a la plaza','estar con los colegas',14.5,3),(-1,h,'subir a comer','en casa',19+R.random()*1.5,None),(-1,n,'salir de noche','salir de noche',22+R.random()*.6,3)]),([0],[(17+R.random(),z,'bajar a la plaza','estar con los colegas',20.6+R.random(),3)])])
+    for i in range(150):                             # cenas y copas
+        h=casa(); m=cerca_de(h,MESAS,10,150)
+        nuevo('recados',h,[(R.choice([[3,4,5],[4,5,6],[5,6],[2,5,6]]),[(19.2+R.random()*1.2,m,'ir de tapas','tapear',22.2+R.random()*.5,1)])])
+    for i in range(230):                             # gente de otros barrios que cruza este
+        a=R.choice(BORDE); b=cerca_de(a,BORDE,120,420); t,c=cerca_de(a,TIENDAS,30,200)
+        nuevo(R.choice(['trabajo','recados']),a,[(LAB+[6],[(6.8+R.random()*4,b,'cruzar el barrio','fuera',14+R.random()*3,None),(-1,c,'hacer una compra',dentro(t),.4,None)]),([0],[(11+R.random()*3,c,'cruzar el barrio',dentro(t),1,None)])])
+    for i in range(30):                             # de madrugada
+        h=casa(); b=cerca_de(h,BORDE,20,200); nuevo('noche',h,[(LAB+FIN,[(.8+R.random()*3,b,'entrar de turno','trabajando',8.5+R.random()*1.5,None)])])
+    k=list(pedidos)
+    CA='/tmp/caminos.json'; hechos={}               # los ya calculados sobre este mismo plano se aprovechan
+    if os.path.exists(CA) and os.path.getmtime(CA)>os.path.getmtime(AQ+'/../maps/poniente/manzana.json'): hechos={tuple(map(tuple,a)):v for a,v in json.load(open(CA)) if v}
+    f=[q for q in k if q not in hechos]
+    with Pool(4) as po: hechos.update(zip(f,po.map(camino,f,chunksize=8)))
+    json.dump(list(hechos.items()),open(CA,'w')); pedidos={q:hechos[q] for q in k}
+    assert all(pedidos.values()),[q for q in k if not pedidos[q]][:5]
+    dur=lambda v: pedidos[v][0]*.27/60+.06
+    def via(b):
+        v=b['via']; b['via']=pedidos[v][1]; return dur(v)
+    LIB='~casa'
+    for p in VIEJOS:
+        for i,b in enumerate(p['rutina']):
+            if 'via' not in b: continue
+            t=via(b); n=p['rutina'][(i+1)%len(p['rutina'])]
+            if t>(b['hasta']-b['desde'])%24:        # el camino es más largo de lo previsto: llega más tarde
+                assert n['lugar'][0]=='~' and (n['hasta']-b['desde'])%24>t+.1,(p['id'],t,b,n); b['hasta']=n['desde']=round((b['desde']+t)%24,2)
+    for p in P:
+        h=p.pop('casa'); rut=[]
+        for dias,l in p.pop('planes'):
+            bl=[]; d=h; t=None
+            for n,(a,c,va,hace,hasta,ronda) in enumerate(l):
+                a=t if a<0 else a; lle=a+dur((d,c)); bl.append(dict(desde=a,lugar='manzana',casilla=list(c),de_paso=True,queda=ronda is not None,hace=va,via=pedidos[(d,c)][1]))
+                t=lle+hasta if hasta<3 else max(hasta,lle+.3); d=c
+                bl.append(dict(desde=lle,lugar='manzana',casilla=list(c),ronda=ronda,entra='aqui',hace=hace) if ronda is not None else dict(desde=lle,lugar=LIB if c==h else '~fuera',casilla=[0,0],hace=hace))
+            if d!=h: bl.append(dict(desde=t,lugar='manzana',casilla=list(h),de_paso=True,hace='volver a casa',via=pedidos[(d,h)][1])); t+=dur((d,h)); bl.append(dict(desde=t,lugar=LIB,casilla=[0,0],hace='en casa'))
+            assert t-l[0][0]<23.5,(p['id'],t)
+            for i,b in enumerate(bl): b['hasta']=round(bl[(i+1)%len(bl)]['desde']%24,2)
+            for b in bl: b['desde']=round(b['desde']%24,2); b.update({} if len(dias)==7 else {'dias':sorted(dias)})
+            rut+=[b for b in bl if b['desde']!=b['hasta']]
+        falta=sorted(set(range(7))-{d for b in rut for d in b.get('dias',range(7))})
+        if falta: rut.append(dict(desde=0,hasta=24,lugar=LIB,casilla=[0,0],hace='en casa',dias=falta))
+        p['rutina']=rut
+    for f,l in(('manzana',VIEJOS),('barrio',P)):
+        with open(AQ+'/../content/personas/%s.json'%f,'w') as a: a.write('[\n'+',\n'.join(json.dumps(p,ensure_ascii=False,separators=(',',':')) for p in l)+'\n]\n')
+    print(len(VIEJOS),'+',len(P),'personas,',len(k),'caminos, el más largo de',max(v[0] for v in pedidos.values()),'casillas')

@@ -54,7 +54,7 @@ func _ojos() -> void:
 	await pon(27, 14, "arriba"); j.ojos.giro = 0.0; await espera(0.2); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "señala lo que tienes delante")
 	j.ir_a("rellano", "puerta"); await espera(0.2); await pon(12, 3, "arriba"); j.ojos.giro = 0.0; await anda("arriba", 0.5); await libre(); await espera(0.6)
 	ok(j.vista.datos.id == "planta1" and j.ojos.activa, "baja las escaleras en primera persona: " + j.vista.datos.id)
-	j.ir_a("manzana", "portal"); await espera(0.5); ok(absf(j.ojos.giro) < 0.01 and j.ojos._sitios[0].cuerpos.mesh.get_surface_count() > 0, "sale a la calle mirando al frente")
+	j.ir_a("manzana", "portal"); await espera(0.5); ok(absf(j.ojos.giro) < 0.01 and j.ojos._sitios[0].barrio._puestos.size() > 3, "sale a la calle mirando al frente")
 	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.pantalla._ver.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
 	j.ir_a("piso", "inicio"); await espera(0.3)
 

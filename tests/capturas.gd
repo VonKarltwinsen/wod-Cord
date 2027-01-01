@@ -74,9 +74,13 @@ func _guion(que: PackedStringArray) -> void:
 		if q.begins_with("3d:"): continue
 		var p := q.split(":"); await hora(p[3], p[4].replace(".", ":")); var t := Time.get_ticks_msec(); j.ir_a(p[0], "inicio"); print(p[0], " se monta en ", Time.get_ticks_msec() - t, " ms")
 		await pon(int(p[1]), int(p[2]), "abajo"); await espera(5.0); print("   cada fotograma cuesta %.2f ms de cálculo, con %d personas" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000, j.vista.vecinos.size()]); await foto("%s_%s_%s_%s" % [p[0], p[1], p[2], p[4]])
+	if "movil" in que:                                 # el plano a tres aumentos, la lista de sitios y el móvil pequeño en la mano
+		await hora("2027-01-08", "18:20"); j.ir_a("manzana", "portal"); await espera(0.6); await pulsa("movil"); await espera(0.3); await foto("movil_2"); await pulsa("acercar"); await foto("movil_3"); await pulsa("alejar"); await pulsa("alejar")
+		await pulsa("correr"); await espera(0.2); await foto("movil_clases"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("movil_lista"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.3); await foto("movil_ruta")
+		await pulsa("alejar"); await foto("movil_todo"); await pulsa("atras"); await espera(0.5); await foto("movil_mano"); await pulsa("vista"); await espera(1.0); await foto("movil_mano_3d"); await pulsa("vista")
 	if "pausa" in que:
-		await pulsa("menu"); await espera(0.3); await foto("pausa"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("diario"); await pulsa("actuar"); await espera(0.2)
-		for _k in 4: await pulsa("abajo")
+		await pulsa("menu"); await espera(0.3); await foto("pausa"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("diario"); await pulsa("actuar"); await espera(0.2)
+		for _k in 5: await pulsa("abajo")
 		await pulsa("actuar"); await espera(0.3); await foto("opciones"); await pulsa("atras"); await espera(0.2); await pulsa("atras"); await espera(0.3)
 	if "golpes" in que:
 		await hora("2027-01-02", "03:33"); await pon(9, 23, "izquierda"); j.ocupado = true; j.dialogo.hablar("escena/golpes")

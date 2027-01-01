@@ -65,15 +65,26 @@ func _contenido() -> void:
 		var p: Dictionary = Catalogo.ficha("persona", id)
 		ok(Ficha.problemas(p).is_empty(), id + ": " + ", ".join(Ficha.problemas(p)))
 		ok(Catalogo.hay("dialogo", p.dialogo), id + ": diálogo")
-		for h in 96:
-			var n := 0
-			for b in p.rutina: if Tiempo.entre(b.desde, b.hasta, h * 15): n += 1
-			ok(n == 1, "%s: a las %.2f está en %d sitios" % [id, h / 4.0, n])
+		for dia in 7 if p.rutina.any(func(b: Dictionary) -> bool: return b.has("dias")) else 1:      # en cada momento de la semana, en un sitio y solo en uno
+			var mal := ""
+			for h in 48:
+				var n := 0
+				for b in p.rutina: if Tiempo.entre(b.desde, b.hasta, h * 30) or float(b.hasta) == 24.0: n += 1 if not b.has("dias") or float(dia) in b.dias else 0
+				if n != 1: mal = "%s: el día %d a las %.1f está en %d sitios" % [id, dia, h / 2.0, n]
+			ok(mal == "", mal)
 		for b in p.rutina:
 			if b.lugar.begins_with("~"): continue
 			if not _mapas_leidos.has(b.lugar): _mapas_leidos[b.lugar] = MapaDatos.de(b.lugar)
 			var m: MapaDatos = _mapas_leidos[b.lugar]
 			if not b.get("de_paso", false): ok(m.pisable(Vector2i(int(b.casilla[0]), int(b.casilla[1]))), "%s: su sitio %s está ocupado" % [id, b.casilla]); continue
+			if b.has("via"):
+				var l := MapaVista.puntos(b); var mal := ""; var largo := 0.0
+				for k in l.size():
+					if not m.pisable(l[k]): mal = "%s: pisa en %s" % [id, l[k]]
+					if k: largo += maxf(absi(l[k].x - l[k - 1].x), absi(l[k].y - l[k - 1].y)) + 0.42 * minf(absi(l[k].x - l[k - 1].x), absi(l[k].y - l[k - 1].y))
+					if k and not _tramos.has([l[k - 1], l[k]]): _tramos[[l[k - 1], l[k]]] = true; if m.camino(l[k - 1], l[k]).is_empty() and l[k] != l[k - 1]: mal = "%s: no pasa de %s a %s" % [id, l[k - 1], l[k]]
+				if largo * MapaVista.PASO > fposmod(float(b.hasta) - float(b.desde), 24.0) * 60 + 1: mal = "%s: no llega a tiempo a %s" % [id, b.hace]
+				ok(mal == "", mal); continue
 			var e: Array = m.ficha.entradas[b.entra]; var s: Array = m.ficha.entradas[b.sale]
 			var c := m.camino(Vector2i(int(e[0]), int(e[1])), Vector2i(int(s[0]), int(s[1])))
 			ok(c.size() > 1 and c.size() * 0.27 < fposmod(b.hasta - b.desde, 24.0) * 60, "%s: no llega de %s a %s a tiempo (%d pasos)" % [id, b.entra, b.sale, c.size()])
@@ -88,6 +99,7 @@ func _efecto(x: Dictionary, id: String) -> void:
 		for p in x.ascensor: ok(Catalogo.hay("mapa", p[1]) and Catalogo.ficha("mapa", p[1]).entradas.has("ascensor"), "el ascensor no para en " + p[1])
 	if x.has("viaja"): ok(Catalogo.hay("mapa", x.viaja[0]) and Catalogo.ficha("mapa", x.viaja[0]).entradas.has(x.viaja[1]), id + ": viaje")
 
+var _tramos := {}
 func _mapas() -> void:
 	_nueva(); var dibujos: Dictionary = Catalogo.leer_json("res://art/casillas.json")
 	for id in Catalogo.todas("mapa"):
@@ -114,7 +126,8 @@ func _mapas() -> void:
 			if not o.has("habla"): continue
 			ok(Catalogo.hay("dialogo", o.habla), id + ": no existe " + o.habla)
 			ok(alcance.has(o.get("nombre", "") + "|" + o.habla + str(o.get("pasa", ""))), "%s: no se puede llegar a «%s»" % [id, o.habla])
-		for y in m.alto: for x in m.ancho:
+		for l in m.ficha.leyenda: ok(m.ficha.leyenda[l].has("suelo"), id + ": letra sin suelo " + l)
+		for y in range(m.region.position.y, m.region.end.y, 1 if not m.grande else 3): for x in range(m.region.position.x, m.region.end.x):      # en los grandes, una fila de cada tres
 			var n := m.casilla(Vector2i(x, y)); if n != "" and not dibujos.has(n): ok(false, id + ": casilla " + n)
 	var piso := MapaDatos.de("piso")
 	ok(not piso.pisable(Vector2i(17, 13)), "el árbol estorba en Navidad")

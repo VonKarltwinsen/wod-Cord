@@ -58,6 +58,11 @@ func leer(f: Dictionary) -> void:
 			var x0 := x
 			while x < n and cerrada.has(fila[x]): x += 1
 			rejilla.fill_solid_region(Rect2i(origen.x + x0, origen.y + y, x - x0, 1))
+		x = 0
+		while x < n:                                       # la gente prefiere las aceras: cruzar la calzada o el césped «cuesta» más
+			var peso: float = f.leyenda.get(fila[x], {}).get("peso", 1.0); var x0 := x
+			while x < n and fila[x] == fila[x0]: x += 1
+			if peso > 1.0: rejilla.fill_weight_scale_region(Rect2i(origen.x + x0, origen.y + y, x - x0, 1), peso)
 		if n < ancho: rejilla.fill_solid_region(Rect2i(origen.x + n, origen.y + y, ancho - n, 1))
 	for c in _solido: if region.has_point(c) and not pisable(c): rejilla.set_point_solid(c)
 

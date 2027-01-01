@@ -101,7 +101,7 @@ func cerca(p: Vector2, todo := false) -> void:
 		for q in (faltan if todo else (urge if urge.size() > 0 else [faltan[0]])): _poner_trozo(q); _al_dia(_trozos[q])
 	var sobra := ver.grow(40)
 	for q in _trozos.keys(): if not sobra.intersects(Rect2i(q * MapaDatos.T, Vector2i(MapaDatos.T, MapaDatos.T))): _quitar_trozo(q); break
-	if not todo and MapaDatos.trozo_de(foco.x, foco.y) != antes: _poner_vecinos(true)
+	if not todo and MapaDatos.trozo_de(foco.x, foco.y) != antes: _poner_vecinos(true, false)
 
 func _objeto(o: Dictionary, t: Dictionary) -> void:
 	var n: int = int(o.get("fotos", 1))
@@ -200,22 +200,50 @@ func _lejos(a: Vector2i, b := Vector2i(99999, 0)) -> bool:
 	if not datos.grande: return false
 	return not (Rect2i(a, Vector2i.ONE) if b.x == 99999 else Rect2i(a, Vector2i.ONE).merge(Rect2i(b, Vector2i.ONE))).grow(LEJOS).has_point(foco)
 
-func _poner_vecinos(de_golpe: bool) -> void:
+const PASO := 0.27                # minutos de juego que se tarda en andar una casilla
+
+static func puntos(b: Dictionary) -> Array[Vector2i]:
+	## Los puntos de paso de un trayecto largo, que vienen ya calculados en la ficha.
+	var l: Array[Vector2i] = []; var v: Array = b.get("via", [])
+	for k in range(0, v.size(), 2): l.append(Vector2i(int(v[k]), int(v[k + 1])))
+	return l
+
+func _a_medio_camino(l: Array[Vector2i], b: Dictionary) -> Array:
+	## Por dónde va a esta hora quien recorre un trayecto: [casilla, puntos que le quedan]. Vacío si ya ha llegado.
+	var anda := fposmod(Tiempo.hora() - float(b.desde), 24.0) * 60.0 / PASO
+	for k in l.size() - 1:
+		var r := (l[k + 1] - l[k]).abs(); var largo := maxf(r.x, r.y) + 0.42 * minf(r.x, r.y)
+		if anda >= largo: anda -= largo; continue
+		var c := Vector2i(Vector2(l[k]).lerp(Vector2(l[k + 1]), anda / largo))
+		if not _lejos(c):                                  # de cerca, en una casilla de verdad del camino
+			var t := datos.camino(l[k], l[k + 1]); if t.size() > 0: c = t[mini(int(t.size() * anda / largo), t.size() - 1)]
+		return [c, l.slice(k + 1)]
+	return []
+
+func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 	var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
 	for id in hay:
 		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)
 		var sale := _puerta(id, b.get("sale", ""))
 		var sitio := sale if de_paso else Vector2i(b.casilla[0], b.casilla[1])
+		var l := puntos(b)
+		if l: sale = l[-1]; sitio = sale
 		if vecinos.has(id) and _lejos(vecinos[id].casilla): vecinos[id].queue_free(); vecinos.erase(id)
 		if vecinos.has(id):                            # sigue aquí, pero quizá le toca estar en otro sitio
 			var v: Actor = vecinos[id]
-			if v.puesto != Vector2i(-1, -1): v.puesto = sitio; v.ronda = int(b.get("ronda", 0)); v.se_va = de_paso; v.bloque = b; v.salida = sale
+			if v.puesto != Vector2i(-1, -1):
+				if not is_same(v.bloque, b): v.via = l
+				v.puesto = sitio; v.ronda = int(b.get("ronda", 0)); v.se_va = de_paso and not b.get("queda", false); v.bloque = b; v.salida = sale
 			continue
 		if is_same(_pasaron.get(id), b): continue      # ya ha cruzado y se ha ido
-		var entra := _puerta(id, b.get("entra", ""))
-		if _lejos(entra if de_paso else sitio, sale if de_paso else Vector2i(99999, 0)): continue
+		var va := _a_medio_camino(l, b) if l else []
+		if l and va.is_empty() and not b.get("queda", false): _pasaron[id] = b; continue
+		var entra: Vector2i = (va[0] if va else sitio) if l else _puerta(id, b.get("entra", ""))
+		if l:
+			if _lejos(entra): continue
+		elif _lejos(entra if de_paso else sitio, sale if de_paso else Vector2i(99999, 0)): continue
 		var donde := entra
-		if de_golpe or entra.x < 0:
+		if not l and (de_golpe or entra.x < 0):
 			donde = sitio
 			if de_paso:                                # va a medio camino
 				var c := datos.camino(entra, sale); var h := fposmod(Tiempo.hora() - b.desde, 24.0)
@@ -226,16 +254,17 @@ func _poner_vecinos(de_golpe: bool) -> void:
 		a.ficha_id = id; a.nombre = f.nombre; a.habla = f.dialogo
 		orden.add_child(a); vecinos[id] = a
 		a.colocar(donde, b.get("mira", "abajo"))
-		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso; a.bloque = b; a.salida = sale
+		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso and not b.get("queda", false); a.via.assign(va[1] if va else []); a.bloque = b; a.salida = sale
 	for id in vecinos.keys():
 		if not hay.has(id):
 			var v: Actor = vecinos[id]
-			if de_golpe or v.salida.x < 0: v.queue_free(); vecinos.erase(id)
+			if quitar_ya or v.salida.x < 0: v.queue_free(); vecinos.erase(id)
 			else: v.puesto = v.salida; v.se_va = true
 
 func _puerta(id: String, cual := "") -> Vector2i:
 	## Por dónde entra y sale cada vecino: la que diga su rutina, la suya si la tiene en este mapa, o la común.
 	var e: Dictionary = datos.ficha.entradas
+	if cual == "aqui": return Vector2i(-1, -1)            # llega andando de otro sitio: ya está donde tiene que estar
 	if cual == "": cual = Poblacion.ficha(id).get("puerta", "")
 	var p: Array = e[cual] if e.has(cual) else datos.ficha.get("entrada_vecinos", [-1, -1])
 	return Vector2i(p[0], p[1])

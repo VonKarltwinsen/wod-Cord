@@ -36,18 +36,18 @@ func aplicar() -> void:
 	Avisos.estilo_cambiado.emit()
 
 func tecla(accion: String) -> String:
-	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "vista": "Select"}[accion]
-	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "vista": "V"}[accion]
+	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "vista": "Select", "movil": "Y"}[accion]
+	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "vista": "V", "movil": "M"}[accion]
 
 func _controles() -> void:
 	var t := {
 		"arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT],
 		"actuar": [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "atras": [KEY_ESCAPE, KEY_BACKSPACE], "menu": [KEY_ESCAPE, KEY_TAB],
-		"correr": [KEY_SHIFT], "pantalla": [KEY_F11], "vista": [KEY_V],
+		"correr": [KEY_SHIFT], "pantalla": [KEY_F11], "vista": [KEY_V], "movil": [KEY_M],
 		"lado_izq": [KEY_A], "lado_der": [KEY_D], "giro_izq": [KEY_LEFT], "giro_der": [KEY_RIGHT], "alza_vista": [KEY_PAGEUP], "baja_vista": [KEY_PAGEDOWN], "acercar": [KEY_PLUS, KEY_KP_ADD], "alejar": [KEY_MINUS, KEY_KP_SUBTRACT]}
 	var b := {
 		"arriba": [JOY_BUTTON_DPAD_UP], "abajo": [JOY_BUTTON_DPAD_DOWN], "izquierda": [JOY_BUTTON_DPAD_LEFT], "derecha": [JOY_BUTTON_DPAD_RIGHT],
-		"actuar": [JOY_BUTTON_A], "atras": [JOY_BUTTON_B], "menu": [JOY_BUTTON_START], "correr": [JOY_BUTTON_X],"acercar": [JOY_BUTTON_RIGHT_SHOULDER], "alejar": [JOY_BUTTON_LEFT_SHOULDER],
+		"actuar": [JOY_BUTTON_A], "atras": [JOY_BUTTON_B], "menu": [JOY_BUTTON_START], "correr": [JOY_BUTTON_X], "movil": [JOY_BUTTON_Y], "acercar": [JOY_BUTTON_RIGHT_SHOULDER], "alejar": [JOY_BUTTON_LEFT_SHOULDER],
 		"vista": [JOY_BUTTON_BACK, JOY_BUTTON_RIGHT_STICK], "giro_izq": [JOY_BUTTON_DPAD_LEFT], "giro_der": [JOY_BUTTON_DPAD_RIGHT]}
 	var ejes := {"arriba": [JOY_AXIS_LEFT_Y, -1.0], "abajo": [JOY_AXIS_LEFT_Y, 1.0], "izquierda": [JOY_AXIS_LEFT_X, -1.0], "derecha": [JOY_AXIS_LEFT_X, 1.0],
 		"lado_izq": [JOY_AXIS_LEFT_X, -1.0], "lado_der": [JOY_AXIS_LEFT_X, 1.0], "giro_izq": [JOY_AXIS_RIGHT_X, -1.0], "giro_der": [JOY_AXIS_RIGHT_X, 1.0], "alza_vista": [JOY_AXIS_RIGHT_Y, -1.0], "baja_vista": [JOY_AXIS_RIGHT_Y, 1.0]}
