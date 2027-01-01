@@ -69,10 +69,14 @@ func poner(si: bool) -> void:
 	if juego.vista: juego.vista.alcance = 150 if activa else 46; juego.vista.lejos = 110 if activa else 72
 	if activa:
 		if _entorno.get_parent() == null: add_child(_entorno)
+		Retratista.i.duerma(true)
 		construir()
 	else:
 		if _entorno.get_parent(): remove_child(_entorno)
 		_vaciar(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; _lluvia.visible = false
+		var l := []
+		for v in [juego.vista, juego.mirador]: if v: l.append_array(v.vecinos.values() + v.rivales.values() + v.tendidos.values() + ([v.jugador] if v.jugador else []))
+		Retratista.i.duerma(false, l.filter(func(a: Variant) -> bool: return is_instance_valid(a)))
 
 func opciones() -> void: camara.fov = Ajustes.valores.campo
 
@@ -80,7 +84,7 @@ func _tira(m: String, c: Vector2i) -> void: if _mundo and not _sitios.is_empty()
 
 func _vaciar() -> void:
 	for s in _sitios: if s.tarea >= 0: WorkerThreadPool.wait_for_task_completion(s.tarea)
-	if _mundo: _mundo.queue_free(); _mundo = null
+	if _mundo: _mundo.free(); _mundo = null      # al momento: la gráfica tiene un tope de personas
 	_mio = null; _gente.clear(); _coches.clear(); _mallas_coche.clear(); _tirados.clear(); _sitios.clear()
 
 func construir() -> void:
@@ -308,6 +312,7 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 		vivos[v] = true
 		var s: Persona3D = _gente.get(v)
 		if s and not is_same(s.viste, v.aspecto): s.queue_free(); s = null
+		if s == null and _gente.size() > 200: continue      # el tope de la gráfica son 256, contando lo que llevan en la mano
 		if s == null: s = Persona3D.de(v.aspecto); _mundo.add_child(s); _gente[v] = s; s.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y)
 		var en := (v.sitio() + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 		if not s.has_meta("libre"): s.sigue(v, _d)
