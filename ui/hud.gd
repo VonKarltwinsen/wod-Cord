@@ -38,13 +38,15 @@ func _draw() -> void:
 		var p: Vector2 = Juego.i.pantalla.a_interfaz(objetivo.pos, camara.get_screen_center_position()).round()
 		if primera: p = Vector2(160, 136)
 		p.y += -1 if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5 else 0
-		var txt := "%s  %s" % [Ajustes.tecla("actuar"), objetivo.nombre]
+		var y_abre := "   %s  " % Ajustes.tecla("inventario") if objetivo.get("abre", false) and objetivo.get("habla", "") + str(objetivo.get("suelo", "")) != "" else ""
+		var txt := "%s  %s%s" % [Ajustes.tecla("actuar"), objetivo.nombre, y_abre + "Mirar dentro" if y_abre and not objetivo.has("suelo") else y_abre + "Ver todo" if y_abre else ""]
 		var an := Tema.ancho(txt)
 		p = Vector2(clampf(p.x - an / 2.0, 6, 314 - an), clampf(p.y - 22, 26, 160)).floor()
 		draw_rect(Rect2(p - Vector2(5, 0), Vector2(an + 10, 13)), Color(0.05, 0.035, 0.075, 0.92))
 		draw_rect(Rect2(p - Vector2(5, 0), Vector2(1, 13)), Tema.SANGRE)
 		Tema.escribe(self, Ajustes.tecla("actuar"), p, Tema.SANGRE)
 		Tema.escribe(self, objetivo.nombre, p + Vector2(Tema.ancho(Ajustes.tecla("actuar") + "  "), 0), Tema.CLARO)
+		if y_abre: var x0 := Tema.ancho(Ajustes.tecla("actuar") + "  " + objetivo.nombre); Tema.escribe(self, y_abre, p + Vector2(x0, 0), Tema.SANGRE); Tema.escribe(self, "Ver todo" if objetivo.has("suelo") else "Mirar dentro", p + Vector2(x0 + Tema.ancho(y_abre), 0), Tema.CLARO)
 
 func _aire(e: Esfuerzo) -> void:
 	## El aire que te queda: solo se ve cuando falta.

@@ -4,7 +4,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // se leen dos fotogramas y se mezclan, así el movimiento es continuo y mil personas no cuestan un esqueleto cada una.
 uniform sampler2D dibujo : filter_nearest, repeat_disable;     // rgb: detalle; alfa: de qué es (0, color tal cual)
 uniform sampler2D huesos : filter_nearest, repeat_disable;
-uniform vec3 tinte[9];
+uniform vec3 tinte[12];
 uniform vec3 niebla = vec3(0.1);
 uniform float lejos = 90.0;
 uniform vec3 sol = vec3(-0.45, 0.75, 0.48);

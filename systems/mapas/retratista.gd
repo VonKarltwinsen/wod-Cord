@@ -20,7 +20,10 @@ func retrata(v: Actor, d: float) -> Rect2:
 		if _libres.is_empty(): return Rect2()
 		var p := Persona3D.de(v.aspecto); var k: int = _libres.pop_back(); var eje := Node3D.new(); eje.position = Vector3((k % COLS + 0.5) * 2.0, -(k / COLS + 1) * 3.0 + 0.32, 0); eje.rotation.x = INCLINA; add_child(eje); eje.add_child(p); _sitios[v] = [k, p]
 		p.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y); v.tree_exited.connect(_suelta.bind(v), CONNECT_ONE_SHOT)
-	var s: Array = _sitios[v]; (s[1] as Persona3D).sigue(v, d); return Rect2(s[0] % COLS * ANCHO, s[0] / COLS * ALTO, ANCHO, ALTO)
+	var s: Array = _sitios[v]
+	if not is_same((s[1] as Persona3D).viste, v.aspecto):      # se ha cambiado de ropa
+		var n := Persona3D.de(v.aspecto); n.rotation = s[1].rotation; s[1].get_parent().add_child(n); s[1].queue_free(); s[1] = n
+	(s[1] as Persona3D).sigue(v, d); return Rect2(s[0] % COLS * ANCHO, s[0] / COLS * ALTO, ANCHO, ALTO)
 
 func _suelta(v: Actor) -> void:
 	if not _sitios.has(v): return

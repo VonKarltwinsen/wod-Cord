@@ -8,7 +8,7 @@ var azar := RandomNumberGenerator.new()
 
 func nueva(ficha: Dictionary, semilla := 0) -> void:
 	azar.seed = semilla if semilla else randi()
-	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "jugado": 0.0}
+	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "cosas": {}, "jugado": 0.0}
 	personaje = ficha
 	Tiempo.sembrar_agenda()
 	Vida.nueva(mundo.semilla, mundo.minuto)
@@ -71,6 +71,9 @@ func revisar() -> PackedStringArray:
 	if not Catalogo.hay("mapa", str(personaje.get("lugar", ""))):
 		r.append("lugar desconocido «%s»: vuelves a casa" % personaje.get("lugar", "")); personaje.lugar = "piso"; personaje.casilla = null
 	Hebras.revisar()
+	for p in Equipo.repasa(personaje.get_or_add("cosas", Equipo.vacio())): r.append("lo que llevas: " + p)
+	for id in mundo.get("personas", {}): if mundo.personas[id].has("cosas"): for p in Equipo.repasa(mundo.personas[id].cosas): r.append("%s: %s" % [id, p])
+	r.append_array(Objetos.revisar())
 	for p in Ficha.problemas(personaje): r.append("ficha: " + p)
 	for x in r: push_warning("Partida reparada: " + x)
 	return r

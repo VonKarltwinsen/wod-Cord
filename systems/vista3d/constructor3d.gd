@@ -535,6 +535,28 @@ func _cartel(o: Dictionary, base: Dictionary) -> void:
 	var e := [Vector2(iz, y0 + h), Vector2(iz + w, y0 + h), Vector2(iz + w, y0), Vector2(iz, y0)]; var u := [p, Vector2(q.x, p.y), q, Vector2(p.x, q.y)]
 	for i in [0, 1, 2, 0, 2, 3]: _v.append(pie); _w.append(e[i]); _u.append(u[i]); _n.append(Vector3(1.0 if o.get("brilla", false) or o.t in ["llamas"] else 0.0, delante, 0)); _c.append(Color.WHITE)
 
+const MIDE := [0.10, 0.17, 0.30, 0.50, 0.85]      # casillas de largo según el tamaño de la ficha, si no trae «mide»
+func cosa(c: Dictionary) -> ArrayMesh:
+	## Una cosa suelta, tumbada en el suelo: su dibujo con grueso. El origen, en el centro, a ras de suelo.
+	_vacia(); _tam = _indices[3]; var f := Equipo.clase(c); var q: Array = Catalogo.leer_json("res://art/objetos/cosas.json")[c.o]; var im: Image = Inventario.COSAS.get_image().get_region(Rect2i(q[0], q[1], 12, 12)); var tinte := Inventario.tinte(c)
+	var s: float = float(f.get("mide", 0.75 if f.clase == "ropa" and int(f.tam) == 3 else MIDE[int(f.tam)])) / 12.0; var h: float = float(f.get("grueso", clampf(s * 2.0, 0.015, 0.12))); var hay := func(x: int, y: int) -> bool: return x >= 0 and y >= 0 and x < 12 and y < 12 and im.get_pixel(x, y).a > 0.5
+	for y in 12:
+		var x := 0
+		while x < 12:
+			if not hay.call(x, y): x += 1; continue
+			var co := im.get_pixel(x, y); var e := x + 1
+			while e < 12 and hay.call(e, y) and im.get_pixel(e, y) == co: e += 1
+			var col := co * tinte; col.a = 1.0; var a := Vector3((x - 6) * s, h, (y - 6) * s); var b := Vector3((e - 6) * s, h, (y - 5) * s); var bajo := Vector3(0, h, 0)
+			_cuadro(a, Vector3(b.x, h, a.z), b, Vector3(a.x, h, b.z), LISO, Vector3.UP, col)
+			for k in range(x, e):
+				var u := (k - 6) * s
+				if not hay.call(k, y + 1): _cuadro(Vector3(u, h, b.z), Vector3(u + s, h, b.z), Vector3(u + s, 0, b.z), Vector3(u, 0, b.z), LISO, Vector3.BACK, col * 0.8)
+				if not hay.call(k, y - 1): _cuadro(Vector3(u + s, h, a.z), Vector3(u, h, a.z), Vector3(u, 0, a.z), Vector3(u + s, 0, a.z), LISO, Vector3.FORWARD, col * 0.7)
+			if not hay.call(x - 1, y): _cuadro(a, Vector3(a.x, h, b.z), Vector3(a.x, 0, b.z), a - bajo, LISO, Vector3.LEFT, col * 0.75)
+			if not hay.call(e, y): _cuadro(b, Vector3(b.x, h, a.z), Vector3(b.x, 0, a.z), b - bajo, LISO, Vector3.RIGHT, col * 0.75)
+			x = e
+	return malla()
+
 func coche(t: String) -> ArrayMesh:
 	## Un coche suelto, para el tráfico. El origen, en el centro, a ras de suelo; mira al este.
 	_vacia(); _tam = _indices[3]; var r: Array = piezas[t]

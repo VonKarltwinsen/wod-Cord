@@ -10,7 +10,8 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "soltar"]:
+		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
 		call("_" + p)
@@ -28,6 +29,64 @@ func _soltar() -> void:
 	var malla: WeakRef = weakref(p.mesh); p.free(); q.free(); ok(malla.get_ref() == null, "la malla de quien ya no está no se borra")
 	for n in 700: Persona3D._guarda(Persona3D._mats, "prueba%d" % n, RefCounted.new())
 	ok(Persona3D._mats.size() <= 601, "el ropero crece sin límite: %d" % Persona3D._mats.size()); Persona3D._mats.clear()
+
+func _cosas() -> void:
+	## Lo que se lleva encima: nada se pierde, nada se duplica, nada cabe donde no cabe, se pulse lo que se pulse.
+	var dib: Dictionary = Catalogo.leer_json("res://art/objetos/cosas.json"); var ropa := Catalogo.todas("objeto").keys().filter(func(o: String) -> bool: return Catalogo.ficha("objeto", o).clase == "ropa")
+	for id in Catalogo.todas("objeto"):
+		var f: Dictionary = Catalogo.ficha("objeto", id); ok(dib.has(id), id + ": sin dibujo (tools/objetos.py)"); ok(float(f.peso) >= 0 and float(f.bulto) >= 0 and int(f.tam) in [0, 1, 2, 3, 4], id + ": medidas imposibles"); _texto(f.nombre + f.get("texto", "") + f.get("uso", {}).get("dice", ""), id)
+		if f.has("arma"): ok(Catalogo.hay("arma", f.arma), id + ": arma desconocida")
+		if f.has("uso"): _verbos(f.uso.get("efectos", []), Narrativa.EFECTOS, id); ok(not f.uso.has("deja") or Catalogo.hay("objeto", f.uso.deja), id + ": deja algo que no existe")
+		if f.clase == "ropa": ok(f.donde in Equipo.PARTES, id + ": no se sabe dónde va")
+	for id in Catalogo.todas("mueble"): for h in Catalogo.ficha("mueble", id).hay: ok(Catalogo.hay("objeto", h[0]) and h[1] <= 1.0 and h[2] <= h[3], "mueble %s: %s" % [id, h])
+	_nueva(); var p := Partida.personaje; ok(Equipo.repasa(p.cosas.duplicate(true)).is_empty(), "se empieza con cosas donde no caben: %s" % str(Equipo.repasa(p.cosas.duplicate(true)))); ok(p.cosas.manos.is_empty() and Equipo.busca(p.cosas, "llaves") and Equipo.busca(p.cosas, "billetes") and Equipo.busca(p.cosas, "dni"), "no se empieza con lo de todos los días")
+	# todos los vecinos llevan ropa de verdad que se ve igual que su dibujo
+	var n := 0
+	for id in Catalogo.todas("persona"):
+		n += 1
+		if n % 7: continue
+		var c := Objetos.de(id); var e := Persona3D.entero(Poblacion.ficha(id).aspecto); var a := Persona3D.entero(Equipo.aspecto(Poblacion.ficha(id).aspecto, c)); ok(Equipo.repasa(c.duplicate(true)).is_empty() and c.manos.is_empty() and Equipo.busca(c, "billetes"), id + ": lleva cosas donde no caben")
+		ok(a.torso == e.torso and a.pies == e.pies and a.extras.size() == e.extras.size() and a.camisa == e.camisa and (a.piernas == e.piernas or e.piernas == "medias") and str(Objetos.de(id)) == str(c), id + ": al vestirlo cambia de aspecto")
+	ok(Partida.mundo.personas.is_empty() and Partida.mundo.cosas.is_empty(), "mirar a la gente o los muebles ocupa sitio en la partida")
+	# aporreo: órdenes al azar durante mucho rato, con muebles, suelo y otra persona delante
+	var az := RandomNumberGenerator.new(); az.seed = 77; var d := MapaDatos.de("piso"); var muebles: Array = d.ficha.objetos.filter(func(o: Dictionary) -> bool: return Objetos.mueble(o) != "")
+	ok(muebles.size() >= 10, "pocos muebles que abrir en casa: %d" % muebles.size())
+	for v in 24:
+		_nueva(1000 + v); p = Partida.personaje; var c := Vector2i(13, 16); var t := Trasiego.new(p.cosas, "piso", c); var id := "toni"
+		if v % 3 == 0: t.con_mueble(muebles[v % muebles.size()])
+		elif v % 3 == 1: t.con_persona(id)
+		if v % 4 == 0: for o in ["mochila", "bajo", "caja_carton", "bolsa", "cerveza", "manta", ropa[v % ropa.size()]]: Objetos.deja("piso", c, Equipo.nuevo(o))
+		if v % 5 == 0: p.cosas.puesto.clear()
+		var antes := _recuento(t); var come := 0; var mal := ""
+		for _k in 150:
+			var fs: Array = (t.mias() if az.randf() < 0.5 else t.suyas()).filter(func(q: Dictionary) -> bool: return q.has("c")); if fs.is_empty(): continue
+			var f: Dictionary = fs[az.randi() % fs.size()]; var o := t.ordenes(f); var b: String = o.keys()[az.randi() % o.size()]; var deja: int = int(Equipo.clase(f.c).get("uso", {}).has("deja")); var venda: bool = o[b][0] == "Vendarte"
+			var gasta: bool = o[b][0] in ["Comer", "Beber", "Tomar"]; t.explica(f); o[b][1].call(); if gasta: come += 1 - deja
+			var ahora := _recuento(t); var r := Equipo.repasa(p.cosas.duplicate(true)); var so := Equipo.sitios(p.cosas)
+			if ahora != antes - come: mal = "tras «%s» de %s había %d cosas y hay %d" % [o[b][0], f.c.o, antes - come, ahora]
+			elif r.size(): mal = "tras «%s» de %s: %s" % [o[b][0], f.c.o, r]
+			elif so.any(func(s: Equipo.Sitio) -> bool: return Equipo.ocupado(s.lista) > s.cabe + 0.001): mal = "tras «%s» de %s, un bolsillo está a reventar" % [o[b][0], f.c.o]
+			if mal: break
+		ok(mal == "", "trasiego %d: %s" % [v, mal]); Persona3D.entero(Equipo.aspecto(p.aspecto, p.cosas))
+		if v % 8 == 0:                                      # y todo eso sobrevive a guardar y cargar
+			var tengo := Equipo.cuenta(p.cosas); var suelo := str(Objetos.del_mapa("piso").size()); ok(Guardado.guardar("cosas"), "no guarda"); var c2 := Guardado.cargar("cosas"); ok(c2.ok and c2.arreglos.is_empty() and Equipo.cuenta(Partida.personaje.cosas) == tengo and str(Objetos.del_mapa("piso").size()) == suelo, "al cargar faltan cosas: %s" % str(c2))
+	# fichas rotas a propósito: se arreglan sin romper nada
+	for roto in [null, [], {"puesto": [], "manos": 3}, {"puesto": {"pies": {"o": "mochila"}, "x": 4}, "manos": [{"o": "nada"}, {"o": "bajo"}, {"o": "bajo"}, {"o": "cartera", "g": [[{"o": "bajo"}, {"o": "billetes", "n": -5}]]}]}]:
+		var q: Variant = roto; ok(Equipo.repasa(q).size() > 0, "no nota unas cosas imposibles"); if q is Dictionary: ok(Equipo.repasa(q).is_empty(), "sigue roto tras arreglarlo")
+	# la calle se recoge sola y no crece sin límite; tu casa, no
+	_nueva(); for k in 900: Objetos.deja("manzana", Vector2i(60 + k % 60, 30 + k / 60), Equipo.nuevo("lata_vacia"))
+	ok(Partida.mundo.cosas.size() <= Objetos.TOPE, "la calle acumula %d sitios" % Partida.mundo.cosas.size()); Objetos.deja("piso", Vector2i(13, 16), Equipo.nuevo("libro")); Partida.mundo.minuto += 3 * 1440; Objetos.limpia(); ok(Objetos.del_mapa("manzana").is_empty() and Objetos.del_mapa("piso").size() == 1, "ni se barre la calle ni se respeta tu casa: %d y %d" % [Objetos.del_mapa("manzana").size(), Objetos.del_mapa("piso").size()])
+	ok(Equipo.lastre(Partida.personaje) == 0.0, "la ropa de diario ya pesa demasiado"); Partida.personaje.cosas.manos = [Equipo.nuevo("bajo")]; ok(Equipo.lastre(Partida.personaje) < 0.5, "con el bajo no se puede ni andar"); _nueva()
+
+func _recuento(t: Trasiego) -> int:
+	var l := [t.yo]; var n := 0
+	if t.otro_id: l.append(t.otro)
+	for c in l: for k in Equipo.cuenta(c).values(): n += k
+	var s := {}
+	if t.mueble: for c in t.mueble.lista: Equipo._suma(s, c)
+	for k in Objetos.del_mapa(t.mapa).values(): for c in k: Equipo._suma(s, c)
+	for k in s.values(): n += k
+	return n
 
 func _esfuerzo() -> void:
 	## Saltos y carreras con cuerpos de todo tipo, ordenadores a tirones y botones aporreados.

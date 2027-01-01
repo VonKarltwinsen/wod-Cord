@@ -12,6 +12,7 @@ var en_aire := false
 var aterriza := 0.0                  # segundos que le quedan de flexionar las piernas al caer
 var golpe := 0.0                     # con cuánta fuerza cayó la última vez
 var ahogado := false                 # se quedó sin aire: no corre hasta recuperar un tercio
+var lastre := 0.0                    # 0: no lleva peso que se note; 1: no puede con ello
 var _espera := 0.0
 var _pide := 0.0
 
@@ -20,7 +21,7 @@ func _init(f: Dictionary) -> void: ficha = f; aliento = tope()
 func tope() -> float: var a: Dictionary = Pelea.tempo().aliento; return float(a.base) + float(a.por_resistencia) * _at("resistencia")
 func _at(k: String) -> int: return int(ficha.get("atributos", {}).get(k, 2))
 func _hab(k: String) -> int: return int(ficha.get("habilidades", {}).get(k, 0))
-func altura_de_salto() -> float: return clampf(0.50 + 0.05 * (_at("fuerza") - 2) + 0.06 * _hab("atletismo"), 0.40, 1.1)
+func altura_de_salto() -> float: return clampf(0.50 + 0.05 * (_at("fuerza") - 2) + 0.06 * _hab("atletismo"), 0.40, 1.1) * (1.0 - 0.6 * lastre)
 func rapidez() -> float: return clampf(1.0 + 0.03 * (_at("destreza") - 2) + 0.03 * _hab("atletismo"), 0.9, 1.3)      # por cuánto se multiplica su carrera
 func puede_correr() -> bool: return not ahogado and aliento > 0.0
 func salta() -> void: _pide = 0.14   # si se pulsa un pelín antes de tocar suelo, vale
@@ -32,7 +33,7 @@ func gasta(n: float) -> void:
 func avanza(d: float, corriendo: bool) -> void:
 	d = clampf(d, 0.0, 0.1)          # un tirón del ordenador no lanza a nadie por los aires
 	_pide = maxf(0.0, _pide - d); aterriza = maxf(0.0, aterriza - d)
-	if corriendo and not en_aire: gasta(CORRER * d * (1.0 - 0.06 * _hab("atletismo")))
+	if corriendo and not en_aire: gasta(CORRER * d * (1.0 + 1.5 * lastre) * (1.0 - 0.06 * _hab("atletismo")))
 	else:
 		_espera -= d
 		if _espera <= 0.0: aliento = minf(tope(), aliento + float(Pelea.tempo().aliento.recupera) * d)

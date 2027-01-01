@@ -6,7 +6,7 @@ func _ready() -> void:
 	for s in ["m", "f"]:
 		var g := []
 		for i in 5: g.append({"cuerpo": s, "cara": i, "pelo": ["corto", "rapado", "cresta", "calvo", "rizado"][i] if s == "m" else ["largo", "media", "mono", "coleta", "rizado"][i], "torso": ["abrigo", "sudadera", "cazadora", "plumas", "jersey"][i], "piernas": ["pantalon", "vaquero", "chandal", "pantalon", "vaquero"][i] if s == "m" else ["falda", "vaquero", "chandal", "falda", "vaquero"][i], "pies": ["zapatos", "zapatillas", "botas"][i % 3]})
-		for i in 5: g.append({"cuerpo": s, "cara": 4 - i, "pelo": ["largo", "media", "mono", "coleta", "corto"][i] if s == "m" else ["corto", "rapado", "cresta", "largo", "media"][i], "torso": ["camisa", "camiseta", "plumas", "cazadora", "abrigo"][i], "extras": [["gafas", "mochila", "gorro", "bufanda", "bolso"][i]], "talla": [0.94, 1.0, 1.05, 0.97, 1.02][i], "grosor": [-0.02, 0.0, 0.05, 0.03, 0.01][i]})
+		for i in 5: g.append({"cuerpo": s, "cara": 4 - i, "pelo": ["largo", "media", "mono", "coleta", "corto"][i] if s == "m" else ["corto", "rapado", "cresta", "largo", "media"][i], "torso": ["camisa", "camiseta", "plumas", "cazadora", "abrigo"][i], "extras": [["gafas", "mochila", "gorro", "bufanda", "bolso"][i]], "piernas": ["calzon", "vaquero", "chandal", "pantalon", "calzon"][i], "pies": ["calcetines", "botas", "zapatos", "zapatillas", "calcetines"][i], "talla": [0.94, 1.0, 1.05, 0.97, 1.02][i], "grosor": [-0.02, 0.0, 0.05, 0.03, 0.01][i]})
 		lista.append(g)
 	var R := RandomNumberGenerator.new(); R.seed = 5; var col := func(l: Array) -> String: return l[R.randi() % l.size()]
 	for g in lista:

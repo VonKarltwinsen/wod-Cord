@@ -65,6 +65,7 @@ func _ready() -> void:
 	if not fuera: _sombras()
 	Avisos.minuto_cambiado.connect(_minuto)
 	Avisos.hecho_cambiado.connect(func(_k: String) -> void: refrescar())
+	Objetos.cambia.connect(func(m: String, c: Vector2i) -> void: if m == datos.id: _tirado(c))
 	refrescar()
 	_poner_vecinos(true)
 
@@ -83,6 +84,18 @@ func _poner_trozo(q: Vector2i) -> void:
 	add_child(t.nodo); move_child(t.nodo, 0)
 	for o in datos.en_trozo(q, "objetos"): _objeto(o, t)
 	for l in datos.en_trozo(q, "luces"): _luz(l, t)
+	var suelo := Objetos.del_mapa(datos.id)
+	for c in suelo: if r.has_point(c): _tirado(c)
+
+var _tirados := {}                # casilla -> dibujo de lo que hay por el suelo
+func _tirado(c: Vector2i) -> void:
+	## Lo que alguien ha dejado en esa casilla.
+	if _tirados.has(c): _tirados[c].queue_free(); _tirados.erase(c)
+	var t: Dictionary = _trozos.get(MapaDatos.trozo_de(c.x, c.y), {}); var l: Array = Objetos.suelo(datos.id, c).lista
+	if t.is_empty() or l.is_empty(): return
+	var n := Node2D.new(); n.position = Vector2(c * C) + Vector2(8, 9); n.z_index = -2; t.nodo.add_child(n); _tirados[c] = n; n.tree_exiting.connect(func() -> void: if _tirados.get(c) == n: _tirados.erase(c))
+	n.draw.connect(func() -> void:
+		for k in range(maxi(0, l.size() - 4), l.size()): var q := Vector2([0, -5, 4, -2][k % 4], [0, 3, 2, -4][k % 4]); Inventario.icono(n, l[k], q - Vector2(5, 5), 10.0))
 
 func _quitar_trozo(q: Vector2i) -> void:
 	for n in _trozos[q].nodos: n.queue_free()
@@ -250,7 +263,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 				if c.is_empty() or h * 60 > c.size() * 0.27: _pasaron[id] = b; continue
 				donde = c[clampi(int(h * 60 / 0.27), 0, c.size() - 1)]
 				if _lejos(donde): continue
-		var f := Poblacion.ficha(id); var a := Actor.new(self, f.aspecto)
+		var f := Poblacion.ficha(id); var a := Actor.new(self, Objetos.aspecto(id))
 		a.ficha_id = id; a.nombre = Hebras.nombre(id); a.habla = f.dialogo
 		orden.add_child(a); vecinos[id] = a
 		a.colocar(donde, b.get("mira", "abajo"))

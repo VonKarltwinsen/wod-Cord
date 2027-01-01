@@ -1,16 +1,21 @@
 extends Node
 ## Guardado seguro: se escribe aparte, se comprueba y solo entonces sustituye al anterior.
 ## Formato: 1.ª línea cabecera JSON (versión, firma, resumen); 2.ª línea datos JSON.
-const VERSION := 2
+const VERSION := 3
 const COPIAS := 3
 var carpeta := "user://partidas"
 var ultimo_error := ""
 ## versión antigua -> función que convierte los datos a la siguiente
-var conversores := {1: _a_la_2}
+var conversores := {1: _a_la_2, 2: _a_la_3}
 
 static func _a_la_2(d: Dictionary) -> Dictionary:
 	## La manzana y el portal se giraron (norte arriba): las posiciones de antes ya no valen; apareces en la entrada.
 	if d.personaje.get("lugar", "") in ["manzana", "portal", "azotea"]: d.personaje.casilla = null
+	return d
+
+static func _a_la_3(d: Dictionary) -> Dictionary:
+	## La ropa pasa de ser un dibujo a ser prendas, con sus bolsillos y lo de todos los días dentro.
+	d.personaje.cosas = Objetos.de_partida(d.personaje.get("aspecto", {})); d.mundo.cosas = {}
 	return d
 
 func ruta(ranura: String) -> String:

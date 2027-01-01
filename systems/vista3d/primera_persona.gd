@@ -32,7 +32,7 @@ func _init(j: Juego) -> void:
 	juego = j
 
 func _ready() -> void:
-	camara.keep_aspect = Camera3D.KEEP_WIDTH; camara.near = 0.05; camara.far = 1100; add_child(camara)
+	Objetos.cambia.connect(_tira); camara.keep_aspect = Camera3D.KEEP_WIDTH; camara.near = 0.05; camara.far = 1100; add_child(camara)
 	_cielo.shader = load("res://systems/vista3d/cielo3d.gdshader")
 	for p in [["sierra", "sierra"], ["ciudad", "lejos"], ["ventanas", "lejos_ventanas"]]: _cielo.set_shader_parameter(p[0], load("res://art/ciudad/%s.png" % p[1]))
 	var e := Environment.new(); var s := Sky.new(); s.sky_material = _cielo; s.process_mode = Sky.PROCESS_MODE_REALTIME; s.radiance_size = Sky.RADIANCE_SIZE_256
@@ -76,10 +76,12 @@ func poner(si: bool) -> void:
 
 func opciones() -> void: camara.fov = Ajustes.valores.campo
 
+func _tira(m: String, c: Vector2i) -> void: if _mundo and not _sitios.is_empty() and m == _sitios[0].v.datos.id: _tirado(c)
+
 func _vaciar() -> void:
 	for s in _sitios: if s.tarea >= 0: WorkerThreadPool.wait_for_task_completion(s.tarea)
 	if _mundo: _mundo.queue_free(); _mundo = null
-	_mio = null; _gente.clear(); _coches.clear(); _mallas_coche.clear(); _sitios.clear()
+	_mio = null; _gente.clear(); _coches.clear(); _mallas_coche.clear(); _tirados.clear(); _sitios.clear()
 
 func construir() -> void:
 	## Al cambiar de mapa o de vista.
@@ -89,6 +91,7 @@ func construir() -> void:
 	if juego.mirador:
 		var m: Dictionary = juego.vista.datos.ficha.mirador; _sitio(juego.mirador, -Vector3(m.x, Constructor3D.alto(float(m.altura)) + 0.02, m.y), true)
 		_hueco("hueco", m.hueco); _asomado = -1               # aquí está lo que se pisa: el barrio no lo atraviesa
+	for c in Objetos.del_mapa(juego.vista.datos.id): _tirado(c)
 	alza = 0.0
 	giro = {"arriba": 0.0, "izquierda": PI / 2, "abajo": PI, "derecha": -PI / 2}[juego.jugador.actor.mira]
 	refrescar()
@@ -247,17 +250,36 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 	for v: Actor in sitio.v.vecinos.values():
 		vivos[v] = true
 		var s: Persona3D = _gente.get(v)
+		if s and not is_same(s.viste, v.aspecto): s.queue_free(); s = null
 		if s == null: s = Persona3D.de(v.aspecto); _mundo.add_child(s); _gente[v] = s; s.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y)
 		var en := (v._pos + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 		if not s.has_meta("libre"): s.sigue(v, _d)
 
 func _cuerpo(a: Actor, p: Vector2) -> void:
 	## Lo que ves de ti al mirar abajo. Va un poco por detrás de los ojos para que el cuello no tape la vista.
+	if _mio and not is_same(_mio.viste, a.aspecto): _mio.queue_free(); _mio = null
 	if _mio == null: _mio = Persona3D.de(a.aspecto); _mio.sin_cabeza = true; _mundo.add_child(_mio); _mio.rotation.y = giro + PI
 	var r := rumbo(); var gira := angle_difference(_mio.rotation.y, giro + PI)
 	if a.moviendo or absf(gira) > 0.9 or alza < -0.5: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
 	_mio.position = Vector3(p.x - r.x * 0.12, a.esfuerzo.alto if a.esfuerzo else 0.0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
+
+var _tirados := {}                # «mapa:casilla» -> lo que hay en el suelo
+static var _mallas_cosa := {}
+func _tirado(c: Vector2i) -> void:
+	var s: Dictionary = _sitios[0]; if _tirados.has(c): _tirados[c].queue_free(); _tirados.erase(c)
+	var l: Array = Objetos.suelo(s.v.datos.id, c).lista; if l.is_empty(): return
+	var n := Node3D.new(); n.position = s.o + Vector3(c.x + 0.5, 0.012, c.y + 0.5); _mundo.add_child(n); _tirados[c] = n
+	for k in range(maxi(0, l.size() - 6), l.size()):
+		var m := MeshInstance3D.new(); m.mesh = malla_cosa(l[k], s.obra); m.material_override = s.mats.objeto3d; var a := float(hash(str(l[k].o, k, c)) % 628) / 100.0
+		m.position = Vector3(cos(a), 0, sin(a)) * (0.0 if l.size() == 1 else 0.26); m.position.y = 0.004 * k; m.rotation.y = a * 1.7; n.add_child(m)
+
+static func malla_cosa(cosa: Dictionary, obra: Constructor3D) -> ArrayMesh:
+	var k := "%s%s" % [cosa.o, Equipo.color(cosa)]
+	if not _mallas_cosa.has(k):
+		if _mallas_cosa.size() > 300: _mallas_cosa.clear()
+		_mallas_cosa[k] = obra.cosa(cosa)
+	return _mallas_cosa[k]
 
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:
 	if sitio.v.trafico == null: return

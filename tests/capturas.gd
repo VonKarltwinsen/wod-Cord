@@ -126,6 +126,13 @@ func _guion(que: PackedStringArray) -> void:
 				if not j.dialogo.abierto and not j.ocupado: break
 				await pulsa("atras"); await pulsa("actuar"); await espera(0.1)
 		Tiempo.set_process(true)
+	if "cosas" in que:                                   # lo que llevas, la nevera, el suelo en las dos vistas
+		await pon(1, 14, "arriba"); await foto("cosas_aviso"); await pulsa("inventario"); await espera(0.3); await foto("cosas_nevera"); await pulsa("actuar"); await espera(0.1); await pulsa("izquierda"); await espera(0.1); await foto("cosas_mias"); await pulsa("atras"); await espera(0.3)
+		var t := Trasiego.new(Partida.personaje.cosas, "piso", Vector2i(13, 16)); t.quita({"p": "debajo", "c": Partida.personaje.cosas.puesto.debajo, "de": "yo"})
+		for o in ["navaja", "bocadillo", "botella_vacia", "bajo", "mochila", "ladrillo", "billetes", "manta"]: Objetos.deja("piso", Vector2i(13 + ["navaja", "bocadillo", "botella_vacia", "bajo", "mochila", "ladrillo", "billetes", "manta"].find(o) / 3, 15), Equipo.nuevo(o))
+		j.vestir(); await pon(13, 16, "arriba"); await foto("cosas_suelo"); await pulsa("inventario"); await espera(0.3); await foto("cosas_suelo_lista"); await pulsa("atras"); await espera(0.3)
+		if not j.ojos.activa: await pulsa("vista")
+		j.ojos.giro = 0.0; j.ojos.alza = -0.75; await espera(0.6); await foto("cosas_suelo_3d"); await pulsa("vista"); await espera(0.3)
 	if "pausa" in que:
 		await pulsa("menu"); await espera(0.3); await foto("pausa"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("diario"); await pulsa("actuar"); await espera(0.2)
 		for _k in 5: await pulsa("abajo")

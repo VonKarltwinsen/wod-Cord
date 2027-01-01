@@ -9,7 +9,7 @@ import esqueleto as AG
 from esqueleto import V,rot,rodilla
 TX=3.0                                           # píxeles de textura por unidad (16 unidades = una casilla)
 HUESOS=['cad','pecho','cab','brazo0','ante0','mano0','brazo1','ante1','mano1','muslo0','pierna0','pie0','muslo1','pierna1','pie1']; HB={h:i for i,h in enumerate(HUESOS)}
-MAT=dict(nada=0,piel=1,pelo=2,abrigo=3,camisa=4,pantalon=5,zapato=6,claro=7,otro=8)     # otro: gorro, bufanda, mochila, bolso
+MAT=dict(nada=0,piel=1,pelo=2,abrigo=3,camisa=4,pantalon=5,zapato=6,claro=7,gorro=8,bufanda=9,mochila=10,bolso=11)
 u_=lambda v: v/max(float(np.linalg.norm(v)),1e-6)
 def minima(a,b):                                 # el giro más corto que lleva a hasta b
     a,b=u_(a),u_(b); v=np.cross(a,b); c=float(a@b)
@@ -136,6 +136,8 @@ def p_vaquero(a,v): T=p_pierna(a,v); T[...,:3]*=(1+.16*np.clip(1-np.abs(a-.5)/.2
 def p_medias(a,v): T=tela(a,v,'zapato',.03); T[...,:3]*=(1.0+.45*np.clip(1-np.abs(a-.5)/.2,0,1))[...,None]; return T
 def p_pierna(a,v):
     T=tela(a,v,'pantalon',.07,((.06,.12),(.46,.14),(.52,.12),(.57,.08),(.90,.14),(.95,.10)),.05); linea(T,(np.abs(a-.25)<.02)|(np.abs(a-.75)<.02),.80); T[...,:3]*=(1+.10*np.clip(1-np.abs(a-.5)/.16,0,1)*np.clip(1-np.abs(v-.25)/.3,0,1))[...,None]; return linea(T,v>.97,.7)
+def p_calzon(a,v): T=tela(a,v,'piel',.03); S=tela(a,v,'pantalon',.05,((.12,.08),)); T[v<.34]=S[v<.34]; T[np.abs(v-.34)<.015,:3]*=.72; C=tela(a,v,'zapato',.05); T[v>.86]=C[v>.86]; return linea(T,np.abs(v-.86)<.012,.85)      # ropa interior y calcetines
+def p_calcetin(a,v): return linea(tela(a,v,'zapato',.06),v>.9,.9)
 def p_piel(a,v): return tela(a,v,'piel',.03)
 def p_zapato(a,v): T=tela(a,v,'zapato',.06); T[...,:3]*=1.05; return linea(T,(v>.45)&(v<.52),.7)
 def p_suela(a,v): T=tela(a,v,'zapato',.05); T[...,:3]*=.55; return T
@@ -256,7 +258,7 @@ def pelo(M,q):
 def p_rapado(a,v): T=tela(a,v,'pelo',.08); T[...,:3]*=1.05; return T
 def p_rizo(a,v): T=tela(a,v,'pelo',.34); T[...,:3]*=(1.10-.25*v)[...,None]; return T
 def extra(M,q):
-    c=M.c; kx=.93 if c.tipo=='f' else 1.0; CY=2.85; AL=7.5+c.alto*.3-2.6; otro=lambda a,v: tela(a,v,'otro',.07); cab=lambda a: ('cab',None,0,a); pe=lambda a: ('pecho',None,0,a)
+    c=M.c; kx=.93 if c.tipo=='f' else 1.0; CY=2.85; AL=7.5+c.alto*.3-2.6; otro=lambda a,v: tela(a,v,q if q in MAT else 'gorro',.07); cab=lambda a: ('cab',None,0,a); pe=lambda a: ('pecho',None,0,a)
     f=lambda y,k: [(x,CY+y,z) for x,_,z in vuelta([(a*kx,b) for a,b in next(m for yy,m in PERF if yy<=y+.01)],k,1,0,.25)]
     if q=='gafas':
         m=lambda a,v: np.stack([np.full(a.shape,.13)]*3+[np.zeros(a.shape)],2); ve=lambda a,v: np.where((np.minimum(np.minimum(a,1-a)*6,np.minimum(v,1-v)*4)<1)[...,None],np.array([.12,.11,.13,0]),np.array([.55,.62,.68,0]))
@@ -299,9 +301,9 @@ def pies(M,q):
     for s in(0,1):
         P='pie%d'%s; B='pierna%d'%s
         # zapato: del talón a la punta
-        an=[(-1.55,.62,.55),(-1.0,.82,1.15),(.1,.84,1.25),(1.2,.96,.80),(2.3,.92,.50),(3.0,.55,.30)]; f=[]
+        an=[(-1.55,.62,.55),(-1.0,.82,1.15),(.1,.84,1.25),(1.2,.96,.80),(2.3,.92,.50),(3.0,.55,.30)] if q!='calcetines' else [(-1.3,.5,.5),(-.9,.66,1.05),(.1,.66,1.2),(1.2,.78,.72),(2.1,.76,.42),(2.7,.45,.25)]; f=[]
         for z,w,h in an: f.append((P,None,0,[(0,-1.45,z),(-w,-1.45,z),(-w*.98,-1.0,z),(-w*.6,-1.2+h,z),(w*.6,-1.2+h,z),(w*.98,-1.0,z),(w,-1.45,z)]))
-        M.tubo(f,p_zap if q!='zapatillas' else p_depor,tapa=(True,True))
+        M.tubo(f,p_depor if q=='zapatillas' else p_calcetin if q=='calcetines' else p_zap,tapa=(True,True))
         if q=='botas': M.tubo([(B,None,0,elip(8,m*.90,m*.95,m*1.1,0,-L2*.52,-.05)),(B,None,0,elip(8,m*.86,m*.92,m*1.0,0,-L2*.75,-.05)),(B,P,.5,elip(8,m*.82,m*1.0,m*.95,0,-L2+.3,.05))],lambda a,v: tela(a,v,'zapato',.07,((.55,.12),(.8,.14)))*np.where(v<.08,.7,1.0)[...,None]**np.array([1,1,1,0]),tapa=(False,False))
 def p_depor(a,v): T=tela(a,v,'zapato',.06); T[...,:3]*=1.15; s=(a<.16)|(a>.84); T[s]=(.92,.92,.90,MAT['claro']); T[(np.abs(a-.5)<.12)&(v>.35)&(v<.62)&((np.indices(a.shape)[0]%2)==0)]=(.9,.9,.9,MAT['claro']); T[(np.abs(np.abs(a-.5)-.22)<.03)&(v>.3)&(v<.7),:3]*=.6; return T
 def falda(M):
@@ -340,8 +342,8 @@ def torso(M,q):
 # ---------------------------------------------------------------- montar y guardar
 TORSOS=dict(abrigo=lambda M: (torso(M,'abrigo'),brazos(M,'abrigo',1.16)),sudadera=lambda M: (torso(M,'sudadera'),brazos(M,'abrigo',1.20)),cazadora=lambda M: (torso(M,'cazadora'),brazos(M,'abrigo',1.17)),plumas=lambda M: (torso(M,'plumas'),brazos(M,'abrigo',1.34,None,p_acolchada)),
  jersey=lambda M: (torso(M,'jersey'),brazos(M,'abrigo',1.12)),camisa=lambda M: (torso(M,'camisa'),brazos(M,'camisa',1.10)),camiseta=lambda M: (torso(M,'camiseta'),brazos(M,'camisa',1.02,None,None,.36)))
-PIERNAS=dict(pantalon=lambda M: piernas(M,.97),vaquero=lambda M: piernas(M,.94,p_vaquero),chandal=lambda M: piernas(M,1.03,p_chandal),falda=lambda M: (falda(M),piernas(M,.84,p_medias)),medias=lambda M: piernas(M,.84,p_medias))
-PELOS=('corto','rapado','cresta','calvo','rizado','largo','media','mono','coleta'); EXTRAS=('gafas','gorro','bufanda','mochila','bolso'); PIES=('zapatos','zapatillas','botas')
+PIERNAS=dict(pantalon=lambda M: piernas(M,.97),vaquero=lambda M: piernas(M,.94,p_vaquero),chandal=lambda M: piernas(M,1.03,p_chandal),falda=lambda M: (falda(M),piernas(M,.84,p_medias)),medias=lambda M: piernas(M,.84,p_medias),calzon=lambda M: piernas(M,.86,p_calzon))
+PELOS=('corto','rapado','cresta','calvo','rizado','largo','media','mono','coleta'); EXTRAS=('gafas','gorro','bufanda','mochila','bolso'); PIES=('zapatos','zapatillas','botas','calcetines')
 def monta(nombre,tipo):
     """Todas las piezas de un cuerpo en la misma lámina: el juego junta las que lleva cada uno en una sola malla."""
     c=AG.Cuerpo(tipo); M=Malla(c); pz={}

@@ -6,6 +6,7 @@ static var _mallas := {}          # cuerpo y piezas -> WeakRef a la malla: se bo
 static var _mats := {}            # cuerpo y colores -> WeakRef al material
 const CARAS := 5                  # las de CARAS en tools/gente3d.py
 const POR_SEGUNDO := {"quieto": 10.0, "hablar": 20.0, "discutir": 20.0, "telefono": 15.0, "esperar": 10.0}      # los demás van a 30
+var viste := {}                   # el aspecto del que salió: si cambia, hay que hacerla otra vez
 var gesto := "quieto"
 var t := 0.0                      # en fotogramas
 var bucle := true
@@ -30,7 +31,9 @@ static func entero(a: Dictionary) -> Dictionary:
 	## El aspecto de una ficha con todo lo que le falte puesto: las de antes solo traían peinado y colores.
 	var r := {"cuerpo": "f" if a.get("pelo", "corto") in ["largo", "media", "mono", "coleta"] else "m", "cara": 0, "pelo": "corto", "torso": "abrigo", "piernas": "pantalon", "pies": "zapatos", "extras": [], "talla": 1.0, "grosor": 0.0,
 		"piel": "#dfb096", "color_pelo": "#2b2024", "abrigo": "#3a3444", "camisa": "#8a1c2a", "pantalon": "#33384c", "zapatos": "#221f28", "claro": "#cfc7ba", "otro": "#6a3a3a"}
-	r.merge(a, true); return r
+	r.merge(a, true)
+	for k in ["col_gorro", "col_bufanda", "col_mochila", "col_bolso"]: if not r.has(k): r[k] = r.otro
+	return r
 
 static func de(aspecto: Dictionary) -> Persona3D:
 	var a := entero(aspecto)
@@ -38,7 +41,7 @@ static func de(aspecto: Dictionary) -> Persona3D:
 	if a.torso == "abrigo" and a.piernas == "falda": a.piernas = "medias"                                            # el abrigo la tapa
 	var q := PackedStringArray(["cara_%d" % (int(a.cara) % CARAS), "pelo_" + str(a.pelo), "torso_" + str(a.torso), "piernas_" + str(a.piernas), "pies_" + str(a.pies)])
 	for x in a.extras: q.append("extra_" + str(x))
-	var p := Persona3D.new("ella" if a.cuerpo == "f" else "el", q, [a.piel, a.color_pelo, a.abrigo, a.camisa, a.pantalon, a.zapatos, a.claro, a.otro]); p.talla = float(a.talla); p.scale = Vector3.ONE * p.talla; p.grosor = float(a.grosor); p._pon(); return p
+	var p := Persona3D.new("ella" if a.cuerpo == "f" else "el", q, [a.piel, a.color_pelo, a.abrigo, a.camisa, a.pantalon, a.zapatos, a.claro, a.col_gorro, a.col_bufanda, a.col_mochila, a.col_bolso]); p.viste = aspecto; p.talla = float(a.talla); p.scale = Vector3.ONE * p.talla; p.grosor = float(a.grosor); p._pon(); return p
 
 static func _junta(id: String, piezas: PackedStringArray) -> ArrayMesh:
 	## Una sola malla con las piezas que lleva puestas. Dos personas con lo mismo la comparten.
@@ -76,12 +79,12 @@ func sigue(v: Actor, d: float) -> void:
 	else: haz("hablar" if v.quieto and fmod(Time.get_ticks_msec() / 1000.0, 7.0) < 3.7 else "quieto"); avanza(d if Tiempo.corre or v.quieto else 0.0)
 
 func _init(id: String, piezas: PackedStringArray, colores: Array) -> void:
-	## colores: piel, pelo, abrigo, camisa, pantalón, zapato, claro, otro (gorro, bufanda o bolso).
+	## colores: piel, pelo, abrigo, camisa, pantalón, zapato, claro, gorro, bufanda, mochila, bolso.
 	var c := _cuerpo(id); mesh = _junta(id, piezas); _anim = c.anim; var k := id + str(colores); var m: ShaderMaterial = (_mats[k] as WeakRef).get_ref() if _mats.has(k) else null
 	if m == null:
 		m = ShaderMaterial.new(); m.shader = load("res://systems/vista3d/persona3d.gdshader"); var l := PackedVector3Array([Vector3.ONE])
 		for q in colores: var h := Color(q); l.append(Vector3(h.r, h.g, h.b))
-		while l.size() < 9: l.append(Vector3(0.4, 0.3, 0.3))
+		while l.size() < 12: l.append(Vector3(0.4, 0.3, 0.3))
 		m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); _guarda(_mats, k, m)
 	material_override = m; _pon()
 

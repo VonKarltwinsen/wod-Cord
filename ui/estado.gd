@@ -7,8 +7,8 @@ var conocidos := false
 var _yo: Retrato
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
-	if not conocidos and not diario: _yo = Retrato.pon(self, Partida.personaje.aspecto, Rect2(252, 18, 52, 84))
-	if conocidos: for n in mini(4, Poblacion.conocidos(Partida.personaje.id).size()): Retrato.pon(self, Poblacion.ficha(Poblacion.conocidos(Partida.personaje.id)[n]).aspecto, Rect2(134, 32 + n * 32, 24, 31), 0.85).solo_cara()
+	if not conocidos and not diario: _yo = Retrato.pon(self, Equipo.aspecto(Partida.personaje.aspecto, Partida.personaje.cosas), Rect2(252, 18, 52, 84))
+	if conocidos: for n in mini(4, Poblacion.conocidos(Partida.personaje.id).size()): Retrato.pon(self, Objetos.aspecto(Poblacion.conocidos(Partida.personaje.id)[n]), Rect2(134, 32 + n * 32, 24, 31), 0.85).solo_cara()
 func _unhandled_input(e: InputEvent) -> void:
 	if (diario or conocidos) and not e.is_echo() and (e.is_action_pressed("actuar") or e.is_action_pressed("atras")):
 		get_viewport().set_input_as_handled(); Sonido.suena("atras", -14); cerrado.emit()

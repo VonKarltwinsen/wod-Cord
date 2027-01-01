@@ -39,7 +39,7 @@ func leer(f: Dictionary) -> void:
 		var s: Array = o.get("solido", [])
 		var ocupa := Rect2i(int(o.x), int(o.y) - (int(s[1]) - 1 if s else 0), int(s[0]) if s else 1, int(s[1]) if s else 1)
 		if s: _pon(_solido, ocupa, o)
-		if o.has("habla") or o.has("pasa") or o.has("cruza"):
+		if o.has("habla") or o.has("pasa") or o.has("cruza") or Objetos.mueble(o):
 			var t: Array = o.get("toca", [])
 			_pon(_toca, Rect2i(int(t[0]), int(t[1]), int(t[2]), int(t[3])) if t else ocupa, o)
 	for l in f.get("luces", []): _trozo(l).luces.append(l)

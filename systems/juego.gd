@@ -136,7 +136,7 @@ func ir_a(mapa: String, entrada: String) -> void:
 		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
 	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
 	vista = MapaVista.new(d, c); mundo.add_child(vista)
-	var a := Actor.new(vista, p.aspecto); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
+	var a := Actor.new(vista, Equipo.aspecto(p.aspecto, p.cosas)); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)
 	p.lugar = mapa; _anotar_sitio(); _estilo()
 	if d.ficha.has("mirador"): mirador = MapaVista.new(MapaDatos.de(d.ficha.mirador.mapa), Vector2i(int(d.ficha.mirador.x), int(d.ficha.mirador.y)) + c); pantalla.abajo.add_child(mirador); camara_mirador.make_current()
@@ -213,7 +213,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			ojos.con = v; await conversar(o.habla, v.ficha_id); ojos.con = null
 			if is_instance_valid(v): v.quieto = false
 		elif o.pasa: await pasar(o.objeto)
-		else: await conversar(o.habla)
+		elif o.has("suelo"): recoger(o.suelo)
+		elif o.habla: await conversar(o.habla)
+		else: await inventario()
 	elif (e.is_action_pressed("acercar") or e.is_action_pressed("alejar")) and not ojos.activa:
 		get_viewport().set_input_as_handled()
 		if not pantalla.acercar(1 if e.is_action_pressed("acercar") else -1): Sonido.suena("atras", -24)
@@ -221,8 +223,29 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); cambiar_vista()
 	elif e.is_action_pressed("movil"):
 		get_viewport().set_input_as_handled(); await sacar_movil()
+	elif e.is_action_pressed("inventario"):
+		get_viewport().set_input_as_handled(); await inventario()
 	elif e.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled(); await pausa()
+
+func _trasiego() -> Trasiego:
+	return Trasiego.new(Partida.personaje.cosas, vista.datos.id, jugador.actor.casilla)
+
+func inventario() -> void:
+	## Lo que llevas, junto a lo que tienes delante: un mueble que se abre, o solo el suelo.
+	ocupado = true; var t := _trasiego(); var o: Dictionary = jugador.objetivo.get("objeto", {})
+	if o and Objetos.mueble(o): t.con_mueble(o)
+	var v := Inventario.new(t); capa_ui.add_child(v); await v.cerrado
+	v.queue_free(); vestir(); await get_tree().process_frame; ocupado = false
+
+func vestir() -> void:
+	## La ropa puesta se ve en el cuerpo, desde arriba y desde dentro.
+	if jugador: var a := Equipo.aspecto(Partida.personaje.aspecto, Partida.personaje.cosas); if str(a) != str(jugador.actor.aspecto): jugador.actor.aspecto = a
+
+func recoger(c: Vector2i) -> void:
+	## Coger del suelo, sin abrir nada, lo último que cayó ahí.
+	var s := Objetos.suelo(vista.datos.id, c); if s.lista.is_empty(): return
+	Avisos.nota.emit(_trasiego().coge({"c": s.lista[-1], "s": s, "de": "suelo", "casilla": c})); Sonido.suena("aceptar", -18)
 
 func sacar_movil() -> void:
 	ocupado = true; Sonido.suena("aceptar", -18)
@@ -325,25 +348,26 @@ func pausa() -> void:
 	var est := Estado.new(); capa_ui.add_child(est)
 	var k := 0
 	while true:
-		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Móvil"}, {"t": "Diario"}, {"t": "Conocidos"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 30), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
+		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Lo que llevas"}, {"t": "Móvil"}, {"t": "Diario"}, {"t": "Conocidos"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 20), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
 		k = await m.esperar()
 		match k:
 			-1, 0: break
-			1: est.queue_free(); await sacar_movil(); return
-			2: est.diario = true; await est.cerrado; est.diario = false
-			3: est.conocidos = true; await est.cerrado; est.conocidos = false
-			4:
+			1: est.queue_free(); await inventario(); return
+			2: est.queue_free(); await sacar_movil(); return
+			3: est.diario = true; await est.cerrado; est.diario = false
+			4: est.conocidos = true; await est.cerrado; est.conocidos = false
+			5:
 				est.visible = false
 				var s := await ranuras(true)
 				if s != "": Avisos.nota.emit("Partida guardada" if guardar(s) else "ERROR: " + Guardado.ultimo_error)
 				est.visible = true
-			5:
+			6:
 				est.visible = false
 				var s := await ranuras(false)
 				if s != "": est.queue_free(); await cargar(s); return
 				est.visible = true
-			6: est.visible = false; await opciones(); est.visible = true
-			7:
+			7: est.visible = false; await opciones(); est.visible = true
+			8:
 				var c := Menu.abrir(capa_ui, [{"t": "No, seguir jugando"}, {"t": "Sí, salir sin guardar"}], Vector2(130, 118), {})
 				if await c.esperar() == 1:
 					await fundido(1.0); est.queue_free(); portada(); return
