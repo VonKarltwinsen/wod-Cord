@@ -58,6 +58,17 @@ func _ojos() -> void:
 	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.pantalla._ver.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
 	j.ir_a("piso", "inicio"); await espera(0.3)
 
+func _movil() -> void:
+	## El móvil: abrir el plano, buscar un sitio, seguir el camino y llegar; y desde dentro de casa.
+	j.ir_a("manzana", "portal"); await espera(0.5); await pulsa("movil"); await espera(0.2); var m: Movil = null
+	for c in j.capa_ui.get_children(): if c is Movil: m = c
+	ok(m != null and j.ocupado and Vector2i(m.centro) == j.jugador.actor.casilla, "el móvil se abre por donde estás")
+	var c0 := m.centro; Input.action_press("derecha"); await espera(0.4); Input.action_release("derecha"); ok(m.centro.x > c0.x + 15, "la cruz se mueve por el plano"); await pulsa("vista"); ok(m.centro == c0, "y vuelve a ti")
+	await pulsa("correr"); await espera(0.1); await elige("Bares"); await espera(0.1); await elige("Pastelería"); await espera(0.2); ok(j.gps.destino().size() == 3 and j.gps.metros() > 10 and j.gps.metros() < 60, "marca el camino a la pastelería: %d m" % j.gps.metros())
+	await pulsa("atras"); await espera(0.2); ok(not j.ocupado, "se guarda el móvil"); await anda("derecha", 7.0); ok(j.gps.destino().is_empty(), "el GPS avisa al llegar: %s" % j.jugador.actor.casilla)
+	ok(j.gps.poner(Vector2i(-100, 60), "lejos") and j.gps.ruta.size() > 150, "y sabe ir a la otra punta del barrio: %d casillas" % j.gps.ruta.size())
+	j.ir_a("piso", "inicio"); await espera(0.4); ok(j.gps.aqui().distance_to(Vector2i(109, 34)) < 30, "en casa, el móvil te sitúa en tu portal: %s" % j.gps.aqui()); j.gps.quitar()
+
 func _portal() -> void:
 	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "planta1", "baja por las escaleras: " + j.vista.datos.id)
@@ -96,6 +107,7 @@ func _guion(_q: PackedStringArray) -> void:
 	await anda("abajo", 2.0); ok(j.jugador.actor.casilla.y == 18, "se detiene en la pared")
 	await _pasillos()
 	await _ojos()
+	await _movil()
 	# leer el mensaje del móvil
 	await pon(27, 14, "arriba"); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "ve el móvil"); await pulsa("actuar"); await elige("Escucharlo"); await libre(); ok(Partida.hecho("llamada_oida", false), "escucha el mensaje")
 	# hablar con Toñi

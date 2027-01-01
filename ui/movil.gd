@@ -82,13 +82,13 @@ func _lista() -> void:
 	while true:
 		var cl := Plano.CLASES.keys().filter(func(k: String) -> bool: return por.has(k)); var ops := cl.map(func(k: String) -> Dictionary: return {"t": Plano.CLASES[k][0]})
 		if gps.destino(): ops.push_front({"t": "Quitar el destino"}); cl.push_front("")
-		var m := Menu.abrir(self, ops, Vector2(20, 3), {"ancho_fijo": 170}); var i := await m.esperar()
+		var m := Menu.abrir(get_parent(), ops, Vector2(20, 3), {"ancho_fijo": 170}); var i := await m.esperar()
 		if i < 0: break
 		if cl[i] == "": gps.quitar(); break
 		var l: Array = por[cl[i]]; l.sort_custom(func(a: Array, b: Array) -> bool: return yo.distance_squared_to(Vector2(a[2], a[3])) < yo.distance_squared_to(Vector2(b[2], b[3]))); l = l.slice(0, 10)
 		var s := l[0] as Array
 		if l.size() > 1:
-			var m2 := Menu.abrir(self, l.map(func(q: Array) -> Dictionary: return {"t": _cabe("%s  %d m" % [q[0], roundi(yo.distance_to(Vector2(q[2], q[3])) * Gps.METROS / 5) * 5], 250)}), Vector2(14, 8), {"ancho_fijo": 200}); var k := await m2.esperar()
+			var m2 := Menu.abrir(get_parent(), l.map(func(q: Array) -> Dictionary: return {"t": _cabe("%s  %d m" % [q[0], roundi(yo.distance_to(Vector2(q[2], q[3])) * Gps.METROS / 5) * 5], 250)}), Vector2(14, 8), {"ancho_fijo": 200}); var k := await m2.esperar()
 			if k < 0: continue
 			s = l[k]
 		centro = Vector2(s[2], s[3]) + Vector2(0.5, 0.5); _buscar(); _sitio = s

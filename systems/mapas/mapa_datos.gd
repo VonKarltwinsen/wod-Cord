@@ -154,5 +154,5 @@ func casilla(c: Vector2i) -> String:
 		i *= 2
 	return "remate/%d" % mascara
 
-func camino(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
-	return rejilla.get_id_path(a, b)
+func camino(a: Vector2i, b: Vector2i, aunque_sea_cerca := false) -> Array[Vector2i]:
+	return rejilla.get_id_path(a, b, aunque_sea_cerca)

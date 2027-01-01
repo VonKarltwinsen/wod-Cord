@@ -9,21 +9,27 @@
 | `ui/` | Menús, diálogo, reloj, portada, filtro de estilo |
 
 ## Mundo vivo sin gastar máquina
-- **Rutinas**: `Poblacion.donde(id, minuto)` es una función de la hora. Nadie consume mientras no se le mira. Cada lugar sabe quién puede pasar por él (`_por_lugar`), así que solo se consulta a esos. Medido: 20.000 vecinos, 0,3 ms por consulta de una calle con 50 personas.
+- **Rutinas**: `Poblacion.donde(id, minuto)` es una función de la hora. Nadie consume mientras no se le mira. Cada lugar sabe quién puede pasar por él en cada hora del día (`_por_lugar`), así que solo se consulta a esos. Medido: 20.000 vecinos, 0,3 ms por consulta de una calle con 50 personas.
 - **Excepciones**: lo que se sale de la rutina (`desviar`, `vivo`) se guarda en `mundo.personas`. Los bloques de rutina admiten `dias` y `si` (condiciones). Así irán los vampiros al Gran Teatro a su hora.
 - **Agenda**: sucesos ordenados por minuto. Saltar un año cuesta tanto como los sucesos que contenga.
 - **Necesidades**: se calculan desde la última vez que se satisficieron; no hay contadores.
 - **Relaciones**: `a>b` entre dos personas cualesquiera, de -100 a 100.
 
 ## Mapas
-Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se levantan solos. `MapaVista.pintar(rect)` pinta por trozos para poder cargar la ciudad por zonas (datos reales en los archivos del proyecto, `datos-cordoba/`). Cada lugar declara `planos` y `barreras` (espíritus y muertos): hoy solo son datos.
+Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se levantan solos. `origen` dice qué coordenada tiene la primera letra: así un mapa crece hacia el norte o el oeste sin mover lo que ya había. Cada lugar declara `planos` y `barreras` (espíritus y muertos): hoy solo son datos.
 
 ### Exteriores
-- Los mapas de la manzana y del edificio **se generan**: `tools/manzana.py`, `tools/portal.py` y `tools/paseantes.py` (gente). No se editan sus JSON a mano.
+- El mapa de la calle **se genera**: `tools/barrio.py` lee los datos reales (`tools/datos/poniente.json`), los encaja alrededor de la manzana dibujada a mano (`tools/manzana.py`, que ya no se ejecuta sola) y escribe `maps/poniente/manzana.json`, el plano del móvil y las listas de `tools/datos/`. Orden: `barrio.py`, `arte.py` (rótulos), `paseantes.py` (gente), `godot --headless --import`. El edificio, con `tools/portal.py`.
+- **Trozos** de 32 casillas (`MapaDatos.T`): un mapa de más de 60.000 casillas (`grande`) se pinta solo alrededor de la cámara (`MapaVista.cerca`), y más allá de `LEJOS` no hay gente ni coches: su sitio se calcula al acercarse.
+- **Trayectos largos**: `via` en un bloque de rutina son los puntos de paso, ya calculados. La posición a cualquier hora sale de ahí; `queda` es que al llegar se queda allí, y `entra: "aqui"`, que ya estaba.
+- `rotulos` es la rejilla con el nombre de cada calle; `etiquetas` y `lugares`, lo que enseña el móvil; `peso` en la leyenda, lo que cuesta pisar un suelo al buscar camino.
 - `exterior: true` activa sol, lluvia y luz de ventanas. `zonas` da nombre a los sitios para las rutinas. `edificios` son fachadas por semilla (`edificios.gd`). `trafico.gd` mueve coches sin guardar nada.
 - `pasa: [mapa, entrada]` en un objeto lo convierte en puerta o escalera. `cruza: true` es una puerta con llave dentro del mismo mapa (cancelas): quien la tiene pasa al otro lado; para los demás es un muro.
 - `mirador: {mapa, x, y, altura, borde, hueco}`: desde ese mapa se ve otro debajo. x, y: desplazamiento en casillas; altura: en casillas de fachada; borde: fila donde acaba el edificio; hueco: caja del mapa de abajo que no se dibuja en 3D.
-- `vecindario` en un mapa exterior: letras [acera, calzada, edificios...] con las que se inventa lo que hay más allá del borde en 3D.
+- `fronteras: true` en el mapa de la ciudad: en 3D se ve hasta el horizonte.
+
+### Móvil (`systems/gps.gd`, `ui/movil.gd`, `ui/plano.gd`)
+`Gps` sabe dónde estás en el plano (también dentro de casa) y guarda el camino; el destino va en `personaje.destino`. `Plano` pinta; lo usan el móvil abierto y el pequeño del reloj.
 
 ### Pantalla (`systems/pantalla.gd`)
 La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienzo pequeño que se amplía un número entero (ahí está el zoom; límites por sitio en `ANCHOS`); la primera persona, a toda resolución; los menús siguen midiendo 320x180 y se amplían aparte. Para pasar un punto del mundo a los menús: `a_interfaz`.
@@ -36,6 +42,7 @@ La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienz
 - `MapaVista` sigue funcionando oculta: choques, gente, tráfico y horario son los mismos. `PrimeraPersona` solo dibuja y convierte el mando en direcciones del mapa.
 - `Constructor3D` crea las mallas de cada mapa (paredes y suelos, ventanas, objetos) más los carteles. Los modelos hechos a mano (barandillas, árboles, farolas, bancos) están en `modelos3d.gd`; lo que no esté ahí sale con el grosor de `GRUESO`, `CAJA` o `PLANO`, o como cartel.
 - Las mallas fijas se calculan en otro hilo al empezar (`_adelantar`) para que el primer cambio de vista no dé tirón.
+- `Barrio3D` se ocupa de los mapas grandes: trozos cercanos con todo el detalle, hechos en segundo plano; el resto en volúmenes sencillos (`Constructor3D.lejos`) y el horizonte (`lejania`). Lo que depende de condiciones (farolas encendidas, charcos) va en mallas aparte. La luz es una ventana de 7 x 7 trozos que se mueve contigo.
 - `art/objetos3d.png` son los mismos dibujos sin borde negro; lo hace `tools/arte_objetos.py`.
 - La luz es una imagen de media casilla por punto, calculada con las mismas lámparas del mapa. Solo se rehace si cambia alguna.
 - Los sombreadores trabajan en el color del dibujo, sin convertirlo: el motor no lo recodifica en este modo.

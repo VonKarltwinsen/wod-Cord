@@ -1,5 +1,5 @@
 - Motor: Godot Engine 4.7.2, licencia MIT (https://godotengine.org/license).
 - Letras góticas: Jacquard 12 y Jacquard 24, licencia OFL (textos en esta carpeta).
 - Letra «Poniente», dibujos y sonidos: originales de este proyecto, generados con los programas de `tools/`.
-- Medidas de la manzana: Overture Maps Foundation, con datos de © colaboradores de OpenStreetMap (ODbL), Instituto Geográfico Nacional y Microsoft.
+- Calles, edificios y negocios del barrio: Overture Maps Foundation, con datos de © colaboradores de OpenStreetMap (ODbL), Instituto Geográfico Nacional y Microsoft.
 - Mundo de Tinieblas es propiedad de Paradox Interactive. Proyecto privado, sin relación con ellos.

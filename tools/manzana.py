@@ -1,5 +1,5 @@
 """Escribe maps/poniente/manzana.json: la mancomunidad y las calles que la rodean, con el NORTE ARRIBA y el este a la derecha.
-Medidas de datos-cordoba/entorno-bloque.json a unos 0,8 metros por casilla; aspecto, de las fotos de carlos. python3 tools/manzana.py
+Medidas de datos-cordoba/entorno-bloque.json a unos 0,8 metros por casilla; aspecto, de las fotos de carlos. Lo usa tools/barrio.py: no se ejecuta solo.
 
   Las fachadas que miran al sur se ven desde arriba; las demás solo en primera persona, pero se declaran igual («cara»).
   Columnas: v ventana, b balcón marrón, z balcón azul, c ciega, k balcón corrido; en «primera», el punto repite la columna."""

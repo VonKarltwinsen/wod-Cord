@@ -360,7 +360,7 @@ def simple(l,t):
     return [a,q] if d<t else simple(l[:k+1],t)[:-1]+simple(l[k:],t)
 RUT=[]; firmas=set()
 for r_ in rutas:
-    l=simple(carril(r_),1.3)
+    l=simple(carril(r_),1.7)
     if len(l)<2: continue
     q=[[round(a,1),round(c,1)] for a,c in l]; f=str(q[::3])
     if f not in firmas: firmas.add(f); RUT.append(q)

@@ -1,4 +1,11 @@
 # Cambios
+## 0.4.0 (1 de enero de 2027)
+- El barrio crece de 180 a 660 metros de lado: de Escriba Lubna a Manolete y de la plaza de toros a Juan Felipe Vilela, con sus calles reales, unos 160 negocios con su nombre y su tipo de edificio. Sin pantallas de carga.
+- En primera persona, el barrio entero hasta el horizonte.
+- Unas 1.500 personas con casa, trabajo y costumbres: abren el negocio, van a clase, compran el pan, toman el sol, salen de tapas.
+- Móvil (tecla M, botón Y): plano del barrio con calles y negocios, buscador de sitios, destino con el camino marcado y guía pequeña mientras andas.
+- Tráfico por las calles de verdad.
+- Las partidas anteriores se siguen abriendo.
 ## 0.3.0 (1 de enero de 2027)
 - Norte arriba. La manzana, rehecha con las fotos de carlos: Rafael Pérez de Guzmán, avenida Lagartijo, Bocanegra, callejón y plaza del Zoco, con portales 1 a 9 y los negocios con su nombre real (los que se leen en las fotos).
 - El Xsara Picasso celeste del protagonista, aparcado junto al portal 5.

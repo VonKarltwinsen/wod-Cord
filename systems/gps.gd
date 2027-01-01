@@ -27,8 +27,9 @@ func poner(c: Vector2i, nombre: String) -> bool:
 	## Marca un destino. Falso si no se puede llegar andando.
 	var d := _suelo(c)
 	if d.x == 99999: return false
-	Partida.personaje.destino = [d.x, d.y, nombre]; calcular(); if ruta.is_empty(): quitar(); return false
-	return true
+	Partida.personaje.destino = [d.x, d.y, nombre]; calcular()
+	if ruta.size() < 2: quitar(); return false
+	Partida.personaje.destino = [ruta[-1].x, ruta[-1].y, nombre]; return true      # si el sitio exacto queda encerrado, lo más cerca que se pueda
 
 func quitar() -> void: Partida.personaje.erase("destino"); ruta.clear()
 
@@ -44,7 +45,7 @@ func calcular() -> void:
 	if d.is_empty(): return
 	var de := _suelo(aqui())
 	if Partida.personaje.lugar != plano: var e: Array = datos().ficha.entradas.portal; de = Vector2i(int(e[0]), int(e[1]))
-	if de.x != 99999: ruta = datos().camino(de, Vector2i(int(d[0]), int(d[1])))
+	if de.x != 99999: ruta = datos().camino(de, Vector2i(int(d[0]), int(d[1])), true)
 
 func falta() -> Array[Vector2i]: return ruta.slice(_i)
 
