@@ -30,7 +30,7 @@ static func conducta(id: String) -> String:
 static func le_pasa(id: String, m := -1) -> String:
 	## Lo que más le aprieta ahora mismo, según su rutina y la hora.
 	if m < 0: m = Tiempo.minuto
-	var b := Poblacion.donde(id, m); var h := Tiempo.hora(m); var t := tipo(id); var fiesta := not (Tiempo.partes(m).weekday in [1, 2, 3, 4, 5])
+	var b := Poblacion.donde(id, m); var h := Tiempo.hora(m); var t := tipo(id); var fiesta: bool = not (Tiempo.partes(m).weekday in [1, 2, 3, 4, 5])
 	if b.get("de_paso", false) and t == "trabajo" and not fiesta and h < 10.0: return "prisa"
 	if h < 6.5 and t != "joven" or (t == "noche" and h < 12.0) or (t == "trabajo" and h > 19.5): return "sueno"
 	if (h >= 13.25 and h < 15.0) or (h >= 20.5 and h < 22.0): return "hambre" if _azar([id, m / 1440, "hambre"], 2) else "nada"
