@@ -1,0 +1,20 @@
+# Mundo de Tinieblas: Córdoba (pre-alfa 0.1.0)
+Juego de rol en pixel art ambientado en Córdoba, 1 de enero de 2027. Proyecto privado, sin ánimo de lucro.
+
+## Jugar
+- **Windows**: descomprime el zip y abre `MundoDeTinieblasCordoba.exe`. Si Windows avisa de «editor desconocido», pulsa *Más información* y *Ejecutar de todas formas* (sale porque el juego no está firmado).
+- **Steam Deck**: en modo escritorio, descomprime el zip de Steam Deck, marca el archivo como ejecutable y añádelo a Steam como juego ajeno.
+
+| Acción | Teclado | Mando |
+|---|---|---|
+| Andar | WASD o flechas | Cruceta o palanca izquierda |
+| Hablar, mirar, aceptar | E, Intro o Espacio | A |
+| Atrás | Esc | B |
+| Pausa | Esc o Tab | Start |
+| Correr | Mayús | X o R1 |
+| Pantalla completa | F11 | |
+
+Las partidas se guardan en `%APPDATA%\MundoDeTinieblasCordoba\partidas` (Windows) y `~/.local/share/MundoDeTinieblasCordoba/partidas` (Steam Deck). Son intercambiables.
+
+## Desarrollo
+Abrir con Godot 4.7.2. Pruebas: `tests/probar.sh`. Créditos y licencias: `licenses/`.

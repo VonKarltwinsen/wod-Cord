@@ -1,0 +1,4 @@
+- Motor: Godot Engine 4.7.2, licencia MIT (https://godotengine.org/license).
+- Letras góticas: Jacquard 12 y Jacquard 24, licencia OFL (textos en esta carpeta).
+- Letra «Poniente», dibujos y sonidos: originales de este proyecto, generados con los programas de `tools/`.
+- Mundo de Tinieblas es propiedad de Paradox Interactive. Proyecto privado, sin relación con ellos.
