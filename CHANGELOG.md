@@ -5,6 +5,7 @@
 - Arreglado: en la azotea, mirando al patio, una pared morada tapaba la vista.
 - Arreglado: cuadros y extintores que asomaban por la esquina de su pared.
 - El horizonte sale de la bruma: sin la torre colgada, sin franja vacía y sin rayitas en el cielo.
+- El aviso de la tecla V dice lo que toca según la vista en la que empiezas.
 - Los restos de la mesa baja tienen cuerpo.
 - Pruebas nuevas: lo colgado cabe en su pared, y el interior de cada piso con balcón queda siempre detrás de la fachada.
 ## 0.4.1 (1 de enero de 2027)
