@@ -60,7 +60,7 @@ static func _persona(p: Dictionary, id: String, ahora: int, r: PackedStringArray
 		if c.has("ancla") and not par(c.ancla): c.erase("ancla")
 
 static func _salud(s: Variant) -> bool:
-	return s is Dictionary and s.get("sangra") is bool and s.get("medico") is bool and ["contundente", "letal", "agravado", "fecha"].all(func(k: String) -> bool: return num(s.get(k)))
+	return s is Dictionary and (s.get("sangra") is bool or num(s.get("sangra"))) and s.get("medico") is bool and ["contundente", "letal", "agravado", "fecha"].all(func(k: String) -> bool: return num(s.get(k)))
 
 static func personaje(p: Dictionary, ahora: int) -> PackedStringArray:
 	var r: PackedStringArray = []
