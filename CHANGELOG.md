@@ -1,4 +1,13 @@
 # Cambios
+## 0.4.2 (1 de enero de 2027)
+- Arreglado: desde el balcón se veía el piso por fuera del edificio y la fachada cortada. Ahora la fachada está entera y solo se ve el interior por la puerta. Al balcón le corresponde un ancho exacto de ventanas.
+- Arreglado: la imagen de la tele y la del portátil flotaban delante del aparato.
+- Arreglado: en la azotea, mirando al patio, una pared morada tapaba la vista.
+- Arreglado: cuadros y extintores que asomaban por la esquina de su pared.
+- El horizonte sale de la bruma: sin la torre colgada, sin franja vacía y sin rayitas en el cielo.
+- El aviso de la tecla V dice lo que toca según la vista en la que empiezas.
+- Los restos de la mesa baja tienen cuerpo.
+- Pruebas nuevas: lo colgado cabe en su pared, y el interior de cada piso con balcón queda siempre detrás de la fachada.
 ## 0.4.1 (1 de enero de 2027)
 - Arreglado: edificios sin planta baja y negocios que se veían del revés a través del hueco. La lámina de dibujos había crecido más de lo que cabía y se perdía el final. Una prueba mira ahora todas las paredes del barrio.
 - Arreglado: luces de los coches cambiadas de lado en los laterales.

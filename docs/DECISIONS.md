@@ -26,3 +26,4 @@
 - **El mapa del juego vive en el móvil del personaje**, como un GPS (carlos, 1-1-2027). No muestra a la gente: un móvil no la ve.
 - **La gente prefiere la acera**: cruzar cuesta. Los vecinos de un portal comparten tiendas y bancos cercanos, para que se crucen.
 - **Gente del barrio provisional**: nombres y vidas inventados, también los dependientes de los negocios reales.
+- **Balcones e interiores.** El mapa de un piso se pone dentro del barrio con `mirador`. `hueco` es lo que se pisa al aire libre (nunca se dibuja el barrio ahí) y `dentro`, las habitaciones: el barrio solo se vacía ahí mientras el jugador está bajo techo. Desde fuera, el piso lo tapa la fachada de verdad. El ancho del balcón coincide con ventanas enteras, y la pared del balcón usa `fachada` en la leyenda.

@@ -29,7 +29,7 @@ for n in range(1,6):
         o('ascensor' if n==2 else 'ascensor_limpio',6,2,dx=4,capa='pared',nombre='Ascensor',habla='ascensor',toca=[6,2,2,1]),
         o(pb,8,2,dx=14,capa='pared',nombre=f'{n}.º 2',habla={2:'rellano/puerta_b',3:'plantas/vacio'}.get(n,'plantas/puerta'),toca=[8,2,3,1]),
         o('escalera_baja',11,2,dx=6,capa='pared',nombre='Bajar',pasa=[IDS[n-1],'sube'],sonido='escalera',toca=[11,2,3,1]),
-        o('extintor',14,2,dx=9,dy=-6,capa='pared')]+tr
+        o('extintor',14,2,dx=5,dy=-6,capa='pared')]+tr
     if n==2: ob.insert(2,o('marca_puerta',4,2,dx=11,dy=-12,capa='pared',si=[{"hecho":"golpes_vividos"}]))
     if n!=3: ob.append(o('felpudo',9,3,dx=2,dy=-4,capa='suelo'))
     lu=[luz(7.3,2.2,c,e=e,anim=an),luz(12.8,2.0,'#ffb45e','luz_media',.8 if n!=3 else .3),luz(2.2,1.5,'#8a90b8','luz_media',.6)]
@@ -94,5 +94,5 @@ ob+=[o('puerta_metal',13,11,dx=2,capa='pared',nombre='Escalera',pasa=['planta5',
  o('silla',17,16,solido=[1,1],nombre='Silla',habla='azotea/silla'),o('botellas',18,16,capa='suelo')]
 ob+=[o('charco',x,y,capa='suelo',si=[{"llueve":True}]) for x,y in((7,16),(22,13),(27,17))]
 graba(dict(id='azotea',nombre='Azotea',planos=['fisico'],barreras=dict(espiritus=5,muertos=6),mirador=dict(mapa='manzana',x=94,y=27,altura=13,borde=8,hueco=[-0.2,-0.5,7.8,34.2,60,24]),noche='#5c617a',dia='#ecebe6',alba='#8d7f88',celdas=cel,
- leyenda=dict(z=dict(suelo='rasilla',pared='cal',sala='Azotea',aire=True),t=dict(suelo='teja',orla='alero',solido=True)),
+ leyenda=dict(z=dict(suelo='rasilla',pared='cal',sala='Azotea',aire=True),t=dict(suelo='teja',pared='cal',orla='alero',solido=True,aire=True)),
  entradas=dict(inicio=[14,12,'abajo'],baja=[14,12,'abajo'],ascensor=[17,12,'abajo']),entrada_vecinos=[14,12],objetos=ob,luces=[luz(15.5,11.5,'#ffc98a',e=1.0,si=[{"noche":True}]),luz(26,6.5,'#ff4f58',e=.7,anim='neon',sombra=False,si=[{"noche":True}])]))

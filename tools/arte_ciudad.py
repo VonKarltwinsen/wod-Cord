@@ -43,6 +43,7 @@ def genera(d):
     os.makedirs(f'{d}/ciudad',exist_ok=True); os.makedirs(f'{d}/interfaz',exist_ok=True)
     sierra().im.save(f'{d}/ciudad/sierra.png'); R=random.Random(1927)
     l=L(W,H); m=L(W,H); ton=[('#2a2740','#37334f','#1f1c31'),('#2f2a3c','#3c364a','#221e2d'),('#26263c','#323250','#1b1b2c')]; x=-4
+    l.r(0,92,W,H-92,'#1f1c31')                                  # entre bloque y bloque se ve más ciudad, no el cielo
     while x<W:
         w=R.randint(26,46); bloque(l,m,x,H-26,w,R.randint(4,7),R.choice(ton),R,False); x+=w+R.randint(-2,5)
     # campanario con cruz
