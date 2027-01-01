@@ -17,6 +17,7 @@ var jugador: Jugador
 var camara := Camera2D.new()
 var ojos: PrimeraPersona            # la vista en primera persona
 var gps := Gps.new()                # el plano del móvil y el camino marcado
+var paso := Paso.new()                # de un barrio a otro
 var ocupado := false              # hay un menú, diálogo o fundido en marcha
 var _pendiente := ""              # suceso que espera a que acabe lo actual
 var _portada: Portada
@@ -226,6 +227,7 @@ func _process(_d: float) -> void:
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
 	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
 	_ver_en_lo_oscuro(_d); _sonar()
+	if not ocupado and lid == null: var q := paso.atender(_d); if q: await _otro_barrio(q); return
 	if not ocupado and _pendiente != "":
 		var d := _pendiente; _pendiente = ""
 		await conversar(d)
@@ -361,6 +363,17 @@ func pasar(o: Dictionary) -> void:
 	if o.get("cruza", false): await _cruzar(o); ocupado = false; return
 	await efecto({"viaja": o.pasa, "sonido": o.get("sonido", "puerta")})
 	ocupado = false
+
+func _otro_barrio(q: Array) -> void:
+	## La calle sigue igual al otro lado: solo cambia el mapa. Se conserva el paso, el aliento y hacia dónde se mira.
+	ocupado = true; var antes := vista.datos.id; var giro := ojos.giro; var alza := ojos.alza; var es := jugador.esfuerzo; var ritmo := jugador._ritmo; var mira := jugador.actor.mira
+	await fundido(1.0, 0.12)
+	Partida.personaje.casilla = [q[1].x, q[1].y]; ir_a(q[0], ""); var a := jugador.actor; a.mirar(mira); a.ajusta(q[3])
+	jugador.esfuerzo = es; a.esfuerzo = es; jugador._ritmo = ritmo; ojos.giro = giro + q[2]; ojos.alza = alza; paso.hecho(antes, q[0]); gps.calcular()
+	for _k in 2: await get_tree().process_frame
+	fundido(0.0, 0.18); ocupado = false
+
+func _exit_tree() -> void: paso.acabar()
 
 func _cruzar(o: Dictionary) -> void:
 	## Una puerta dentro del mismo mapa: se abre con llave, se pasa y queda cerrada detrás.

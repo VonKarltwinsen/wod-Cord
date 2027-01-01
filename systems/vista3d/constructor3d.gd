@@ -121,8 +121,8 @@ func _tejado(c: Vector2i) -> void:
 	if n.begins_with("suelo/negro") or n.begins_with("suelo/centro"): n = "suelo/rasilla/%d" % (absi(hash(c)) % 3)
 	_suelo(c, n if idx.has(n) else "suelo/rasilla/0", altura(_bloque(c)) + 0.02)
 
-const TONO_SUELO := {"acera": "#8f8a84", "rosa": "#a07f78", "losa": "#b9aa98", "rojizo": "#9a6a55", "patio": "#9c8672", "asfalto": "#33353d", "adoquin": "#6b4038", "cebra": "#8a8a8a", "cebra_v": "#8a8a8a", "cesped": "#3f6038", "pista": "#5f8a6c", "albero": "#a5854f", "agua": "#2f6f80", "teja": "#8a5440", "caballete": "#8a5440", "caballete_v": "#8a5440", "rasilla": "#8a5f4c", "cubierta": "#7d7a74", "placas": "#6f7480", "hormigon": "#8b8379"}
-const TONO_MURO := {"albero": "#c4aa83", "naranja": "#b5673f", "oscuro": "#7c4636", "ladrillo": "#96543f", "beis": "#b59d80", "crema": "#cfbf9f", "cal": "#e6e0d4", "coso": "#ddd2b8"}
+const TONO_SUELO := {"acera": "#8f8a84", "rosa": "#a07f78", "losa": "#b9aa98", "rojizo": "#9a6a55", "patio": "#9c8672", "asfalto": "#33353d", "adoquin": "#6b4038", "cebra": "#8a8a8a", "cebra_v": "#8a8a8a", "cesped": "#3f6038", "hierba": "#7c7848", "balasto": "#6f6a63", "pista": "#5f8a6c", "albero": "#a5854f", "agua": "#2f6f80", "teja": "#8a5440", "caballete": "#8a5440", "caballete_v": "#8a5440", "rasilla": "#8a5f4c", "cubierta": "#7d7a74", "placas": "#6f7480", "hormigon": "#8b8379"}
+const TONO_MURO := {"albero": "#c4aa83", "naranja": "#b5673f", "oscuro": "#7c4636", "ladrillo": "#96543f", "beis": "#b59d80", "crema": "#cfbf9f", "cal": "#e6e0d4", "blanco": "#cfcabf", "reciente": "#b8976b", "nave": "#a9afb1", "palmera": "#cba96c", "coso": "#ddd2b8"}
 func lejos() -> Array:
 	## El mismo trozo para verlo desde lejos: volúmenes lisos con ventanas pintadas, suelo por tiras y copas de árbol.
 	_vacia()
@@ -174,12 +174,47 @@ func lejania() -> Array:
 	_vacia(); var az := RandomNumberGenerator.new(); az.seed = 1957; var r := d.region
 	var tonos := ["#b9a183", "#a8785a", "#c2b69c", "#8f6a55", "#b3aa9a", "#a58f74", "#c9bfa8"]
 	_cuadro(Vector3(-2000, -0.25, -2000), Vector3(2400, -0.25, -2000), Vector3(2400, -0.25, 2400), Vector3(-2000, -0.25, 2400), LISO, Vector3.UP, Color("#6f6a62"))
+	if d.ficha.has("horizonte"): r = _horizonte(d.ficha.horizonte)
 	for cy in range(r.position.y / 24 - 9, r.end.y / 24 + 10): for cx in range(r.position.x / 24 - 9, r.end.x / 24 + 10):
 		var x := cx * 24.0 + az.randf_range(0, 3); var z := cy * 24.0 + az.randf_range(0, 3); var w := az.randf_range(15, 20); var f := az.randf_range(12, 19); var h := roundf(az.randf_range(2, 7)) * 2.7 + 0.8; var c := Color(tonos[az.randi() % tonos.size()])
 		if x + w > r.position.x - 4 and x < r.end.x + 4 and z + f > r.position.y - 4 and z < r.end.y + 4: continue
 		prisma(Vector3(x, -0.2, z), Vector3(x + w, h, z + f), c)
 		if az.randf() < 0.6: prisma(Vector3(x + w * 0.3, h, z + f * 0.3), Vector3(x + w * 0.55, h + 2.4, z + f * 0.6), c.darkened(0.12))
 	return listas()
+
+func _horizonte(f: Dictionary) -> Rect2i:
+	## Los barrios de alrededor tal como son, por cuadros de varias casillas: las calles siguen rectas hasta perderse de vista. Devuelve lo que abarca.
+	var n := int(f.lado); var o := Vector2i(int(f.origen[0]), int(f.origen[1])); var alto_ := (f.filas as Array).size(); var largo := str(f.filas[0]).length(); var hs: Array[PackedFloat32Array] = []; var tonos := {}
+	for y in alto_:
+		var fila: String = f.filas[y]; var altos: String = f.altos[y]; var h := PackedFloat32Array(); h.resize(largo)
+		for x in largo:
+			var l := fila.unicode_at(x); h[x] = 0.0 if l < 256 else alto((altos.unicode_at(x) - 48) * 2.0 + 1.0)
+			if not tonos.has(l): tonos[l] = Color(TONO_MURO.get(f.estilos[l - 256], "#b9b2a4")) if l >= 256 else Color(TONO_SUELO.get(d.ficha.leyenda[fila[x]].suelo, "#8b8379")) if l != 32 else Color.BLACK
+		hs.append(h); var x := 0
+		while x < largo:                                   # suelos y tejados, por tiras
+			var l := fila.unicode_at(x); var x0 := x
+			while x < largo and fila.unicode_at(x) == l and h[x] == h[x0]: x += 1
+			if l == 32: continue
+			var a := Vector3(o.x + x0 * n, h[x0] - 0.05, o.y + y * n); var w := (x - x0) * float(n)
+			_cuadro(a, a + Vector3(w, 0, 0), a + Vector3(w, 0, n), a + Vector3(0, 0, n), LISO, Vector3.UP, Color("#8a5f4c") if l >= 256 else tonos[l])
+	for k in 4:                                            # paredes, donde lo de al lado es más bajo
+		var p: Vector2i = DIRS[k]; var fijo := alto_ if k % 2 == 0 else largo; var movil := largo if k % 2 == 0 else alto_
+		for a in fijo:
+			var b := 0
+			while b < movil:
+				var c := Vector2i(b, a) if k % 2 == 0 else Vector2i(a, b); var h := hs[c.y][c.x]; var v := c + p; var h0 := hs[v.y][v.x] if v.x >= 0 and v.y >= 0 and v.x < largo and v.y < alto_ else 0.0; var b0 := b; var l := str(f.filas[c.y]).unicode_at(c.x); b += 1
+				if h <= h0: continue
+				while b < movil:
+					c = Vector2i(b, a) if k % 2 == 0 else Vector2i(a, b); v = c + p
+					if hs[c.y][c.x] != h or str(f.filas[c.y]).unicode_at(c.x) != l or (hs[v.y][v.x] if v.x >= 0 and v.y >= 0 and v.x < largo and v.y < alto_ else 0.0) != h0: break
+					b += 1
+				var t: Color = tonos[l] * SOMBRA[k]; t.a = 1.0; var u0 := float((o.x if k % 2 == 0 else o.y) + b0 * n); var u1 := float((o.x if k % 2 == 0 else o.y) + b * n); var w := float((o.y if k % 2 == 0 else o.x) + (a + (1 if k in [1, 2] else 0)) * n)
+				match k:
+					0: _cuadro(Vector3(u1, h, w), Vector3(u0, h, w), Vector3(u0, h0, w), Vector3(u1, h0, w), LISO, Vector3.FORWARD, t)
+					1: _cuadro(Vector3(w, h, u1), Vector3(w, h, u0), Vector3(w, h0, u0), Vector3(w, h0, u1), LISO, Vector3.RIGHT, t)
+					2: _cuadro(Vector3(u0, h, w), Vector3(u1, h, w), Vector3(u1, h0, w), Vector3(u0, h0, w), LISO, Vector3.BACK, t)
+					_: _cuadro(Vector3(w, h, u0), Vector3(w, h, u1), Vector3(w, h0, u1), Vector3(w, h0, u0), LISO, Vector3.LEFT, t)
+	return Rect2i(o, Vector2i(largo, alto_) * n)
 
 func _muros(c: Vector2i, aire: bool) -> void:
 	var p: String = d.ficha.leyenda[d.letra(c)].get("pared", "yeso")

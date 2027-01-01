@@ -81,7 +81,8 @@ r(76,58,13,14,'s'); r(54,60,9,12,'g'); r(55,61,7,8,'d')
 ley={
  'a':dict(suelo='acera',orla='bordillo'),'i':dict(suelo='rosa',orla='bordillo'),'l':dict(suelo='losa',orla='bordillo'),'j':dict(suelo='rojizo',orla='bordillo'),'b':dict(suelo='patio'),
  'q':dict(suelo='asfalto',calzada=True),'p':dict(suelo='adoquin',calzada=True),'z':dict(suelo='cebra',calzada=True),'y':dict(suelo='cebra_v',calzada=True),
- 'g':dict(suelo='cesped',orla='bordillo'),'s':dict(suelo='pista'),'d':dict(suelo='albero'),'w':dict(suelo='agua',orla='orilla',solido=True),'V':dict(suelo='patio',solido=True)}
+ 'g':dict(suelo='cesped',orla='bordillo'),'s':dict(suelo='pista'),'d':dict(suelo='albero'),'w':dict(suelo='agua',orla='orilla',solido=True),'V':dict(suelo='patio',solido=True),
+ 'h':dict(suelo='hierba'),'f':dict(suelo='balasto',solido=True),'~':dict(suelo='hierba',solido=True)}
 ALB=dict(estilo='albero',plantas=5,bajos=['ojo','rejilla','piedra','ojo','portal0']); OSC=dict(estilo='oscuro',plantas=5,bajos=['rejabaja1','cerrado0','rejabaja1']); NAR=dict(estilo='naranja',plantas=7,bajos=['rejabaja0','rejabaja0','cerrado1'])
 for l,s,a,b in(('t','teja','alero',ALB),('u','caballete','alero',ALB),('v','caballete_v','alero',ALB),('X','negro',None,ALB),('o','teja','alero',OSC),('O','caballete','alero',OSC),('n','teja','alero',NAR),('N','caballete','alero',NAR),
                ('m','cubierta',None,dict(estilo='albero',plantas=0,bajos=['mayores0'])),('c','cubierta',None,dict(muro='centro')),('e','placas',None,dict(muro='centro'))):

@@ -84,7 +84,7 @@ func _guia(g: Gps) -> void:
 	draw_texture_rect_region(Plano.dibujo(d.id), Rect2(v.position + ver.position - a, ver.size), Rect2(ver.position - Vector2(d.origen), ver.size))
 	var f := g.falta(); var dentro := v.grow(-1)
 	for i in mini(f.size(), 90): var p := v.position + Vector2(f[i]) - a; if dentro.has_point(p): draw_rect(Rect2(p, Vector2(2, 2)), Color("#49a6ff"))
-	var q := Vector2(g.destino()[0], g.destino()[1]) + Vector2(0.5, 0.5) - a + v.position
+	var q := g.meta() - a + v.position
 	if v.grow(-5).has_point(q - Vector2(0, 5)): Plano.chincheta(self, q)
 	else: Plano.marca(self, q.clamp(v.position + Vector2(4, 4), v.end - Vector2(4, 4)), Color("#ff5a5c"), true)      # hacia dónde cae
 	Plano.flecha(self, v.get_center(), Plano.rumbo())

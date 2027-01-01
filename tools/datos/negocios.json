@@ -1,797 +1,1947 @@
 {
-"neg0": {
+"neg1_0": {
 "t": "CENTRO DEPORTIVO",
 "c": "deporte",
 "n": 3
 },
-"neg1": {
+"neg2_0": {
 "t": "VODAFONE",
 "c": "tienda",
 "n": 2
 },
-"neg2": {
+"neg2_1": {
 "t": "CAFÉ OLÉ",
 "c": "comida",
 "n": 2
 },
-"neg3": {
+"neg2_2": {
 "t": "FARMACIA",
 "c": "salud",
 "n": 2
 },
-"neg4": {
-"t": "MERKAMUEBLE",
-"c": "tienda",
-"n": 2
-},
-"neg5": {
+"neg2_4": {
 "t": "CONSTRUCCIONES ROS",
 "c": "tienda",
 "n": 3
 },
-"neg6": {
+"neg2_5": {
 "t": "FARMACIA",
 "c": "salud",
 "n": 2
 },
-"neg7": {
+"neg2_6": {
 "t": "LETESTATTOO",
 "c": "belleza",
 "n": 2
 },
-"neg8": {
+"neg2_7": {
 "t": "NUEVO LOOK",
 "c": "belleza",
 "n": 2
 },
-"neg9": {
+"neg2_8": {
 "t": "OROMAR COMPRO ORO",
 "c": "moda",
 "n": 3
 },
-"neg10": {
+"neg2_9": {
 "t": "PELUQUERÍA OMARA",
 "c": "belleza",
 "n": 3
 },
-"neg11": {
+"neg2_10": {
 "t": "BAZAR HUIXIN",
 "c": "tienda",
 "n": 2
 },
-"neg12": {
+"neg2_11": {
 "t": "LINA UÑAS",
 "c": "belleza",
 "n": 2
 },
-"neg13": {
+"neg2_12": {
 "t": "SIGDELETRAS",
 "c": "banco",
 "n": 2
 },
-"neg14": {
+"neg3_0": {
 "t": "TABERNA COSSO",
 "c": "comida",
 "n": 2
 },
-"neg15": {
+"neg6_0": {
 "t": "QUIROMASAJES LESTER",
 "c": "belleza",
 "n": 3
 },
-"neg16": {
+"neg6_1": {
 "t": "APP INFORMÁTICA",
 "c": "tienda",
 "n": 2
 },
-"neg17": {
+"neg6_2": {
 "t": "ALIMENTACIÓN HNOS. RUIZ",
 "c": "super",
 "n": 3
 },
-"neg18": {
+"neg6_3": {
 "t": "BAR ASADOR EL COSTILLAR",
 "c": "comida",
 "n": 3
 },
-"neg19": {
+"neg6_4": {
 "t": "CLÍNICA DENTAL ALCÁNTARA",
 "c": "salud",
 "n": 3
 },
-"neg20": {
+"neg6_5": {
 "t": "CLÍNICA VETERINARIA GRAN",
 "c": "salud",
 "n": 3
 },
-"neg21": {
+"neg6_6": {
 "t": "IMPRESS",
 "c": "tienda",
 "n": 2
 },
-"neg22": {
+"neg6_8": {
 "t": "PROVITAL",
 "c": "belleza",
 "n": 2
 },
-"neg23": {
+"neg6_9": {
 "t": "TEYRA",
 "c": "tienda",
 "n": 2
 },
-"neg24": {
+"neg6_10": {
 "t": "BOCATERIA TAVI Y CIPRI",
 "c": "comida",
 "n": 3
 },
-"neg25": {
+"neg7_0": {
 "t": "GAFAS.ES CIUDAD JARDÍN",
 "c": "salud",
 "n": 3
 },
-"neg26": {
+"neg7_1": {
 "t": "OPTICAL GRAN VÍA PARQUE",
 "c": "salud",
 "n": 3
 },
-"neg27": {
+"neg7_2": {
 "t": "LA NUEVA PICANHA",
 "c": "comida",
 "n": 3
 },
-"neg28": {
+"neg7_3": {
 "t": "TALLERES GRAN VÍA PARQUE",
 "c": "taller",
 "n": 3
 },
-"neg29": {
+"neg7_5": {
 "t": "CHEF KEBAB GRAN VIA",
 "c": "comida",
 "n": 3
 },
-"neg30": {
+"neg9_0": {
 "t": "SURVECO VETERINARIOS",
 "c": "salud",
 "n": 3
 },
-"neg31": {
+"neg9_1": {
 "t": "ZOCOPTICA",
 "c": "salud",
 "n": 2
 },
-"neg32": {
+"neg9_2": {
 "t": "CAIXABANK",
 "c": "banco",
 "n": 2
 },
-"neg33": {
+"neg9_3": {
 "t": "UNICAJA BANCO",
 "c": "banco",
 "n": 2
 },
-"neg34": {
+"neg9_4": {
 "t": "JUNTA DE ANDALUCÍA",
 "c": "banco",
 "n": 3
 },
-"neg35": {
+"neg9_5": {
 "t": "CORTINAS ROLDÁN S.L.",
 "c": "moda",
 "n": 3
 },
-"neg36": {
+"neg9_6": {
 "t": "ESPALIA VIAJES",
 "c": "banco",
 "n": 2
 },
-"neg37": {
+"neg9_7": {
 "t": "TREVENQUE S.C.",
 "c": "moda",
 "n": 2
 },
-"neg38": {
+"neg11_0": {
 "t": "NINAILS",
 "c": "belleza",
 "n": 2
 },
-"neg39": {
+"neg11_1": {
 "t": "CLINICA DENTALPRO ZOCO",
 "c": "salud",
 "n": 3
 },
-"neg40": {
+"neg11_2": {
 "t": "BAR EL GATO VERDE",
 "c": "comida",
 "n": 3
 },
-"neg41": {
+"neg11_3": {
 "t": "BUO CAFÉ",
 "c": "comida",
 "n": 2
 },
-"neg42": {
+"neg11_4": {
 "t": "ARY SHISHA CLUB",
 "c": "comida",
 "n": 2
 },
-"neg43": {
+"neg11_5": {
 "t": "BICISANTI",
 "c": "deporte",
 "n": 2
 },
-"neg44": {
+"neg11_6": {
 "t": "EL BOQUERÓN",
 "c": "comida",
 "n": 2
 },
-"neg45": {
+"neg11_7": {
 "t": "EL COLMADO CERVECERÍAS",
 "c": "comida",
 "n": 3
 },
-"neg46": {
+"neg11_8": {
 "t": "RAFA RASO PELUQUERO",
 "c": "belleza",
 "n": 3
 },
-"neg47": {
+"neg11_9": {
 "t": "STUDIO PILATES ANABEL",
 "c": "deporte",
 "n": 3
 },
-"neg48": {
+"neg11_10": {
 "t": "WALLADA JOYAS",
 "c": "moda",
 "n": 2
 },
-"neg49": {
+"neg11_11": {
 "t": "ZOCOAYUDAS",
 "c": "salud",
 "n": 2
 },
-"neg50": {
+"neg11_12": {
 "t": "TECNITASA",
 "c": "tienda",
 "n": 2
 },
-"neg51": {
+"neg11_14": {
 "t": "COCINAS ONLINE",
 "c": "tienda",
 "n": 2
 },
-"neg52": {
+"neg11_15": {
 "t": "LASER CARE",
 "c": "belleza",
 "n": 2
 },
-"neg53": {
+"neg11_16": {
 "t": "MAISON NAILS",
 "c": "belleza",
 "n": 2
 },
-"neg54": {
+"neg13_7": {
 "t": "FARMADIA",
 "c": "salud",
 "n": 2
 },
-"neg55": {
+"neg13_8": {
 "t": "IDEAS OPTICAS",
 "c": "salud",
 "n": 2
 },
-"neg56": {
+"neg13_9": {
 "t": "ULTRAMARINOS ANDALUSÍ",
 "c": "super",
 "n": 3
 },
-"neg57": {
+"neg13_10": {
 "t": "PELUQUERIA YOLANDA LUQUE",
 "c": "belleza",
 "n": 3
 },
-"neg58": {
+"neg13_11": {
 "t": "TIERRA DE VINOS",
 "c": "comida",
 "n": 2
 },
-"neg59": {
+"neg13_12": {
 "t": "BERTA COMPLEMENTOS",
 "c": "moda",
 "n": 3
 },
-"neg60": {
+"neg13_13": {
 "t": "VESTIDOR CON ALMA",
 "c": "moda",
 "n": 3
 },
-"neg61": {
+"neg13_14": {
 "t": "VICTOR CALZADOS",
 "c": "moda",
 "n": 2
 },
-"neg62": {
+"neg13_15": {
 "t": "ZUECOS",
 "c": "tienda",
 "n": 2
 },
-"neg63": {
+"neg14_0": {
 "t": "MOLINERO",
 "c": "moda",
 "n": 2
 },
-"neg64": {
+"neg16_0": {
 "t": "GLORIA JOYAS",
 "c": "moda",
 "n": 2
 },
-"neg65": {
+"neg21_7": {
 "t": "CASA SÁNTER-LA TASQUITA",
 "c": "comida",
 "n": 3
 },
-"neg66": {
+"neg21_10": {
 "t": "EL CAPRICHO",
 "c": "deporte",
 "n": 2
 },
-"neg67": {
+"neg21_12": {
 "t": "FARMACIA",
 "c": "salud",
 "n": 2
 },
-"neg68": {
+"neg24_0": {
 "t": "ZAFIR BARBERÍA FINA",
 "c": "belleza",
 "n": 3
 },
-"neg69": {
+"neg25_0": {
 "t": "ALBANY SCHOOL OF ENGLISH",
 "c": "tienda",
 "n": 3
 },
-"neg70": {
+"neg25_1": {
 "t": "A.M. TOPOGRAFÍA",
 "c": "banco",
 "n": 2
 },
-"neg71": {
+"neg27_0": {
 "t": "DAYTONA 66",
 "c": "taller",
 "n": 2
 },
-"neg72": {
+"neg27_1": {
 "t": "FARMACIA",
 "c": "salud",
 "n": 2
 },
-"neg73": {
+"neg27_2": {
 "t": "JAMONES ESJASER",
 "c": "super",
 "n": 2
 },
-"neg74": {
+"neg27_3": {
 "t": "FISIOMAR ZOCO",
 "c": "salud",
 "n": 2
 },
-"neg75": {
+"neg27_4": {
 "t": "ORTOPEDIA TÉCNICA ORIÓN",
 "c": "salud",
 "n": 3
 },
-"neg76": {
+"neg27_5": {
 "t": "POMODORO",
 "c": "comida",
 "n": 2
 },
-"neg77": {
+"neg27_6": {
 "t": "CHOCHE",
 "c": "moda",
 "n": 2
 },
-"neg78": {
+"neg27_7": {
 "t": "CLÍNICA DENTAL SÁNCHEZ",
 "c": "salud",
 "n": 3
 },
-"neg79": {
+"neg27_8": {
 "t": "ROMERO TORRES",
 "c": "tienda",
 "n": 2
 },
-"neg80": {
+"neg28_0": {
 "t": "PEYEJO",
 "c": "comida",
 "n": 2
 },
-"neg81": {
+"neg30_0": {
 "t": "CARACOLES ESMERALDA",
 "c": "tienda",
 "n": 3
 },
-"neg82": {
+"neg30_1": {
 "t": "BRETÓN 46 S L",
 "c": "banco",
 "n": 2
 },
-"neg83": {
+"neg33_0": {
 "t": "LIZARRAN",
 "c": "comida",
 "n": 2
 },
-"neg84": {
+"neg33_1": {
 "t": "LA FLOR DE LEVANTE",
 "c": "comida",
 "n": 3
 },
-"neg85": {
+"neg33_2": {
 "t": "PATISSERIES ROLDAN",
 "c": "comida",
 "n": 3
 },
-"neg86": {
+"neg33_3": {
 "t": "TATÁ PIZZA",
 "c": "comida",
 "n": 2
 },
-"neg87": {
+"neg33_4": {
 "t": "BBVA",
 "c": "banco",
 "n": 2
 },
-"neg88": {
+"neg33_5": {
 "t": "AUTOESCUELA OLIMPIA",
 "c": "tienda",
 "n": 3
 },
-"neg89": {
+"neg33_6": {
 "t": "CLÍNICA FRONTELA",
 "c": "salud",
 "n": 3
 },
-"neg90": {
+"neg33_7": {
 "t": "PCBOX",
 "c": "tienda",
 "n": 2
 },
-"neg91": {
+"neg33_8": {
 "t": "MIS PEQUES",
 "c": "moda",
 "n": 2
 },
-"neg92": {
+"neg33_9": {
 "t": "BMN",
 "c": "banco",
 "n": 2
 },
-"neg93": {
+"neg33_10": {
 "t": "FITNESS FIRST",
 "c": "deporte",
 "n": 2
 },
-"neg94": {
+"neg33_11": {
 "t": "GELATERÍA EL OBRADOR",
 "c": "comida",
 "n": 3
 },
-"neg95": {
+"neg33_12": {
 "t": "DON GIORGIO RISTORANTE",
 "c": "comida",
 "n": 3
 },
-"neg96": {
+"neg33_13": {
 "t": "ELKIOSKODECARLOS",
 "c": "comida",
 "n": 3
 },
-"neg97": {
+"neg33_14": {
 "t": "BRICOCENTER ZOCO",
 "c": "tienda",
 "n": 3
 },
-"neg98": {
+"neg33_15": {
 "t": "LA CARIHUELA",
 "c": "comida",
 "n": 2
 },
-"neg99": {
+"neg33_16": {
 "t": "RAMEN MANEKI NEKO",
 "c": "comida",
 "n": 3
 },
-"neg100": {
+"neg37_0": {
 "t": "ESTANCO Y LOTERIAS PLAZA",
 "c": "tienda",
 "n": 3
 },
-"neg101": {
+"neg37_1": {
 "t": "FARMACIA",
 "c": "salud",
 "n": 2
 },
-"neg102": {
+"neg37_2": {
 "t": "PELUQUERIA A4",
 "c": "belleza",
 "n": 2
 },
-"neg103": {
+"neg38_0": {
 "t": "LEGRAND",
 "c": "tienda",
 "n": 2
 },
-"neg104": {
+"neg38_1": {
 "t": "VIOSONIC",
 "c": "tienda",
 "n": 2
 },
-"neg105": {
+"neg38_2": {
 "t": "INMOBILIARIA CALIFAL",
 "c": "banco",
 "n": 3
 },
-"neg106": {
+"neg38_3": {
 "t": "TABERNA MORILES 3",
 "c": "comida",
 "n": 3
 },
-"neg107": {
+"neg38_4": {
 "t": "LA MAR DE GAMBAS",
 "c": "comida",
 "n": 3
 },
-"neg108": {
-"t": "CELOPMAN",
-"c": "moda",
-"n": 2
-},
-"neg109": {
+"neg40_0": {
 "t": "CONFITERÍA",
 "c": "comida",
 "n": 2
 },
-"neg110": {
+"neg41_0": {
 "t": "IES MEDINA AZAHARA",
 "c": "tienda",
 "n": 3
 },
-"neg111": {
+"neg43_0": {
 "t": "B&S HOME",
 "c": "tienda",
 "n": 2
 },
-"neg112": {
+"neg43_1": {
 "t": "BOCADILLERIA EL TORPEDO",
 "c": "comida",
 "n": 3
 },
-"neg113": {
+"neg43_2": {
 "t": "BOCATAS CALENTITOS",
 "c": "comida",
 "n": 3
 },
-"neg114": {
+"neg43_3": {
 "t": "SOFAS Y JUVENILES",
 "c": "tienda",
 "n": 3
 },
-"neg115": {
+"neg43_4": {
 "t": "SUELO PÉLVICO",
 "c": "salud",
 "n": 2
 },
-"neg116": {
+"neg43_5": {
 "t": "TABERNA LA SARTEN",
 "c": "comida",
 "n": 3
 },
-"neg117": {
+"neg44_0": {
 "t": "ROCÍO ROMERO ESTÉTICA",
 "c": "belleza",
 "n": 3
 },
-"neg118": {
+"neg46_1": {
 "t": "SUPERMERCADOS PIEDRA",
 "c": "tienda",
 "n": 3
 },
-"neg119": {
+"neg46_2": {
 "t": "ESPECOLCHÓN ZOCO",
 "c": "tienda",
 "n": 3
 },
-"neg120": {
+"neg46_4": {
 "t": "TELAS SELECCION VICENTE",
 "c": "tienda",
 "n": 3
 },
-"neg121": {
+"neg46_5": {
 "t": "CALIFA VAPESHOP ZOCO",
 "c": "tienda",
 "n": 3
 },
-"neg122": {
+"neg46_6": {
 "t": "SALÓN DE BELLEZA ISARO",
 "c": "belleza",
 "n": 3
 },
-"neg123": {
+"neg46_8": {
 "t": "MERCANTIL ZOCO",
 "c": "comida",
 "n": 2
 },
-"neg124": {
+"neg48_0": {
 "t": "ALEGNA TATTOO & PIERCING",
 "c": "belleza",
 "n": 3
 },
-"neg125": {
+"neg48_1": {
 "t": "ESPALIÚ BERDUD JOYEROS",
 "c": "moda",
 "n": 3
 },
-"neg126": {
+"neg50_0": {
 "t": "CENTRO DE SALUD PONIENTE",
 "c": "salud",
 "n": 3
 },
-"neg127": {
+"neg53_0": {
 "t": "LA TRADICIÓN",
 "c": "comida",
 "n": 2
 },
-"neg128": {
+"neg53_1": {
 "t": "OFICINA CAJA RURAL",
 "c": "tienda",
 "n": 3
 },
-"neg129": {
+"neg53_2": {
 "t": "CENTRO ÓPTICO SÁNCHEZ",
 "c": "salud",
 "n": 3
 },
-"neg130": {
+"neg53_3": {
 "t": "CHINA TOWN II RESTAURANT",
 "c": "comida",
 "n": 3
 },
-"neg131": {
+"neg53_4": {
 "t": "DAYSU",
 "c": "tienda",
 "n": 2
 },
-"neg132": {
+"neg53_5": {
 "t": "INMOBILIARIA GAGO",
 "c": "banco",
 "n": 3
 },
-"neg133": {
+"neg55_0": {
 "t": "PARROQUIA VIRGEN",
 "c": "tienda",
 "n": 3
 },
-"neg134": {
+"neg56_0": {
 "t": "EL CAMPERO CORDOBE",
 "c": "comida",
 "n": 3
 },
-"neg135": {
+"neg56_1": {
 "t": "A FUEGO LENTO",
 "c": "comida",
 "n": 2
 },
-"neg136": {
+"neg56_2": {
 "t": "SALÓN YADIRA",
 "c": "belleza",
 "n": 2
 },
-"neg137": {
+"neg61_0": {
 "t": "NATURHOUSE",
 "c": "belleza",
 "n": 2
 },
-"neg138": {
+"neg61_1": {
 "t": "PANADERIAS REUNIDAS",
 "c": "comida",
 "n": 3
 },
-"neg139": {
+"neg62_0": {
 "t": "EDIT MEDIA PRODUCCIONES",
 "c": "tienda",
 "n": 3
 },
-"neg140": {
+"neg62_1": {
 "t": "ESTILUZ ILUMINACIÓN",
 "c": "tienda",
 "n": 3
 },
-"neg141": {
+"neg64_0": {
 "t": "TELEC. MOVIL",
 "c": "tienda",
 "n": 2
 },
-"neg142": {
+"neg64_1": {
 "t": "INSTITUTO KIROS",
 "c": "tienda",
 "n": 2
 },
-"neg143": {
+"neg64_2": {
 "t": "MASSBIENESTAR",
 "c": "belleza",
 "n": 2
 },
-"neg144": {
+"neg67_0": {
 "t": "CAFETERÍA ELENI",
 "c": "comida",
 "n": 2
 },
-"neg145": {
+"neg67_1": {
 "t": "BELLEZA Y BIENESTAR",
 "c": "belleza",
 "n": 3
 },
-"neg146": {
+"neg68_0": {
 "t": "SINVELLO!",
 "c": "belleza",
 "n": 2
 },
-"neg147": {
+"neg69_0": {
 "t": "LA COMARCA",
 "c": "comida",
 "n": 2
 },
-"neg148": {
+"neg69_1": {
 "t": "L'ATELIER DE COSTURA",
 "c": "moda",
 "n": 3
 },
-"neg149": {
+"neg69_2": {
 "t": "SALON DE BELLEZA RAKEL",
 "c": "belleza",
 "n": 3
 },
-"neg150": {
+"neg69_3": {
 "t": "SALÓN EL MORILES",
 "c": "comida",
 "n": 3
 },
-"neg151": {
+"neg69_5": {
 "t": "ÁBALOS ASESORIA",
 "c": "banco",
 "n": 2
 },
-"neg152": {
+"neg69_6": {
 "t": "MODULA ALIMENTACIÓN",
 "c": "belleza",
 "n": 3
 },
-"neg153": {
+"neg70_0": {
 "t": "TIENDA SUPERCOR STOP",
 "c": "super",
 "n": 3
 },
-"neg154": {
+"neg70_1": {
 "t": "E.S. EL ZOCO",
 "c": "taller",
 "n": 2
 },
-"neg155": {
+"neg70_2": {
 "t": "REPSOL",
 "c": "taller",
 "n": 2
 },
-"neg156": {
+"neg77_0": {
 "t": "CAMPO DE FÚTBOL CALIFAS",
 "c": "deporte",
 "n": 3
 },
-"neg157": {
+"neg79_0": {
 "t": "HOME PROTEIN",
 "c": "deporte",
 "n": 2
 },
-"neg158": {
+"neg106_0": {
 "t": "BHOST",
 "c": "banco",
 "n": 2
+},
+"neg10000_0": {
+"t": "VODAFONE",
+"c": "tienda",
+"n": 2
+},
+"neg10000_2": {
+"t": "ACADEMIA OHM",
+"c": "tienda",
+"n": 2
+},
+"neg10000_3": {
+"t": "CINE HOLLYWOOD BULEVAR",
+"c": "tienda",
+"n": 3
+},
+"neg10000_6": {
+"t": "MERKAMUEBLE",
+"c": "tienda",
+"n": 2
+},
+"neg10000_7": {
+"t": "VIDEOPRODUCCIONES",
+"c": "tienda",
+"n": 3
+},
+"neg10000_8": {
+"t": "MALIBU PUB ORGINAL",
+"c": "comida",
+"n": 3
+},
+"neg10000_18": {
+"t": "ABELLÁN ORTIZ",
+"c": "salud",
+"n": 2
+},
+"neg10002_1": {
+"t": "JOSÉ LUIS ESPEJO LOZANO",
+"c": "salud",
+"n": 3
+},
+"neg10002_2": {
+"t": "VITALDENT",
+"c": "salud",
+"n": 2
+},
+"neg10002_5": {
+"t": "B M PÉREZ DE CASTRO",
+"c": "salud",
+"n": 3
+},
+"neg10004_2": {
+"t": "HERBORISTERÍA CORDOBESA",
+"c": "super",
+"n": 3
+},
+"neg10005_0": {
+"t": "CHECHO DISCO PUB",
+"c": "comida",
+"n": 3
+},
+"neg10005_1": {
+"t": "CLÍNICA I+TÚ",
+"c": "salud",
+"n": 2
+},
+"neg10005_2": {
+"t": "CODAYMA",
+"c": "tienda",
+"n": 2
+},
+"neg10005_4": {
+"t": "CHECHOS",
+"c": "tienda",
+"n": 2
+},
+"neg40001_0": {
+"t": "ANIMAL GRAPHICS",
+"c": "tienda",
+"n": 2
+},
+"neg40066_0": {
+"t": "MAAS QUE TENIS",
+"c": "deporte",
+"n": 2
+},
+"neg70002_0": {
+"t": "UPKEEP INTEGRATED SISTEM",
+"c": "tienda",
+"n": 3
+},
+"neg70004_3": {
+"t": "CLÍNICA VETERINARIA GRAN",
+"c": "salud",
+"n": 3
+},
+"neg70004_9": {
+"t": "CENTRO DE MEDITACIÓN",
+"c": "belleza",
+"n": 3
+},
+"neg70011_0": {
+"t": "CLÍNICA DENTAL FRANCISCO",
+"c": "salud",
+"n": 3
+},
+"neg70013_0": {
+"t": "ASESORIA MONTEMAYOR",
+"c": "banco",
+"n": 3
+},
+"neg70013_1": {
+"t": "BOTONES SILVIA",
+"c": "moda",
+"n": 2
+},
+"neg70013_3": {
+"t": "FARMACIA CLEMENTINA",
+"c": "salud",
+"n": 3
+},
+"neg70013_4": {
+"t": "FRANCISCO GRANIZO",
+"c": "tienda",
+"n": 3
+},
+"neg70013_6": {
+"t": "SUCASA INMOBILIARIA",
+"c": "banco",
+"n": 3
+},
+"neg70013_7": {
+"t": "EVA CRUZ MODA ÍNTIMA",
+"c": "moda",
+"n": 3
+},
+"neg70013_8": {
+"t": "FERRETERÍA SUFEGA S L",
+"c": "tienda",
+"n": 3
+},
+"neg70013_10": {
+"t": "RAFI QUE ME PONGO",
+"c": "moda",
+"n": 3
+},
+"neg70014_1": {
+"t": "CAFETERÍA LA MANOLETINA",
+"c": "comida",
+"n": 3
+},
+"neg70014_2": {
+"t": "DEPORTES FERNANDO PINEDA",
+"c": "deporte",
+"n": 3
+},
+"neg70015_0": {
+"t": "EDUARDO LUCENA",
+"c": "tienda",
+"n": 2
+},
+"neg70018_0": {
+"t": "ACADEMIA PALMAPOL",
+"c": "tienda",
+"n": 3
+},
+"neg70018_1": {
+"t": "PINKRIVER",
+"c": "moda",
+"n": 2
+},
+"neg70020_0": {
+"t": "TIENDA MOVISTAR",
+"c": "tienda",
+"n": 2
+},
+"neg70020_1": {
+"t": "BAR LA JARRITA",
+"c": "comida",
+"n": 2
+},
+"neg70020_2": {
+"t": "ABANCA",
+"c": "banco",
+"n": 2
+},
+"neg70020_3": {
+"t": "SERVISECTOR",
+"c": "tienda",
+"n": 2
+},
+"neg70020_4": {
+"t": "AUDIOZONA",
+"c": "tienda",
+"n": 2
+},
+"neg70020_5": {
+"t": "COLCHONERÍAS DAMASCO",
+"c": "tienda",
+"n": 3
+},
+"neg70020_6": {
+"t": "HERBOLÁREA",
+"c": "comida",
+"n": 2
+},
+"neg70020_7": {
+"t": "LIBRERÍA INFANTIL MUNDO",
+"c": "tienda",
+"n": 3
+},
+"neg70022_0": {
+"t": "AZUL NAUTIC",
+"c": "tienda",
+"n": 2
+},
+"neg70025_0": {
+"t": "PCBOX",
+"c": "tienda",
+"n": 2
+},
+"neg70025_1": {
+"t": "GOLDEN CURRY & KEBAB",
+"c": "comida",
+"n": 3
+},
+"neg70028_0": {
+"t": "ESCUELA DE ARTE ÁNFORA",
+"c": "tienda",
+"n": 3
+},
+"neg70028_1": {
+"t": "MARÍA CAÑETE CALERO",
+"c": "banco",
+"n": 3
+},
+"neg70028_2": {
+"t": "GLASSDRIVE",
+"c": "taller",
+"n": 2
+},
+"neg70028_3": {
+"t": "ÁBACO C.E.D.A.",
+"c": "tienda",
+"n": 2
+},
+"neg70028_4": {
+"t": "CIUDAD GRAPHICA",
+"c": "tienda",
+"n": 2
+},
+"neg70028_5": {
+"t": "ORBITEL LINE",
+"c": "tienda",
+"n": 2
+},
+"neg70028_6": {
+"t": "DENTISTAS EN",
+"c": "salud",
+"n": 2
+},
+"neg70028_10": {
+"t": "UNICOS ESTILISTAS",
+"c": "belleza",
+"n": 3
+},
+"neg70028_12": {
+"t": "FRAN GÁMEZ PELUQUERÍA",
+"c": "belleza",
+"n": 3
+},
+"neg70031_0": {
+"t": "PARROQUIA DEL BEATO",
+"c": "tienda",
+"n": 3
+},
+"neg70051_0": {
+"t": "KUKI'S PELUQUERÍA CANINA",
+"c": "salud",
+"n": 3
+},
+"neg70051_1": {
+"t": "URSULA BARROSO",
+"c": "belleza",
+"n": 2
+},
+"neg70052_0": {
+"t": "CARNICERIA HNOS SIERRA",
+"c": "super",
+"n": 3
+},
+"neg70052_1": {
+"t": "FLORISTERÍA JARDÍN",
+"c": "tienda",
+"n": 3
+},
+"neg70052_2": {
+"t": "GLOBO PLANET",
+"c": "tienda",
+"n": 2
+},
+"neg70052_3": {
+"t": "INDÓMITA",
+"c": "tienda",
+"n": 2
+},
+"neg70052_6": {
+"t": "RESTAURANTE MESÓN",
+"c": "comida",
+"n": 3
+},
+"neg70052_9": {
+"t": "AROA CENTRO ESTETICA",
+"c": "belleza",
+"n": 3
+},
+"neg70065_0": {
+"t": "BECERRA PELUQUEROS",
+"c": "belleza",
+"n": 3
+},
+"neg70065_1": {
+"t": "LAVANDERÍA LOTIS",
+"c": "tienda",
+"n": 3
+},
+"neg70065_2": {
+"t": "PODOLOGÍA PONIENTE",
+"c": "salud",
+"n": 3
+},
+"neg70065_3": {
+"t": "VITALVET",
+"c": "salud",
+"n": 2
+},
+"neg70065_4": {
+"t": "LABORATORIO CATI",
+"c": "banco",
+"n": 3
+},
+"neg70068_0": {
+"t": "JULIO RODRÍGUEZ",
+"c": "taller",
+"n": 2
+},
+"neg70068_1": {
+"t": "LAVADO-ENGRASE",
+"c": "taller",
+"n": 2
+},
+"neg70130_0": {
+"t": "EL NOMBRE ES LO DE MENOS",
+"c": "comida",
+"n": 3
+},
+"neg70132_0": {
+"t": "FSG CÓRDOBA",
+"c": "tienda",
+"n": 2
+},
+"neg90008_7": {
+"t": "TEYRA",
+"c": "tienda",
+"n": 2
+},
+"neg90008_11": {
+"t": "P LOS ENCANTOS",
+"c": "tienda",
+"n": 2
+},
+"neg90009_2": {
+"t": "FONTANERÍA",
+"c": "tienda",
+"n": 2
+},
+"neg90009_3": {
+"t": "ROSALIA RUIZ CASTILLO",
+"c": "moda",
+"n": 3
+},
+"neg90009_12": {
+"t": "MERCERÍA LANAS MARIAM",
+"c": "tienda",
+"n": 3
+},
+"neg90009_13": {
+"t": "QUIROSALUD",
+"c": "salud",
+"n": 2
+},
+"neg100007_2": {
+"t": "ANIMAL GRAPHICS",
+"c": "tienda",
+"n": 2
+},
+"neg10003_1": {
+"t": "EGO SUM",
+"c": "tienda",
+"n": 2
+},
+"neg70000_0": {
+"t": "EL CAPRICHO",
+"c": "comida",
+"n": 2
+},
+"neg70001_0": {
+"t": "AUTOESCUELA EUROPA",
+"c": "tienda",
+"n": 3
+},
+"neg70001_1": {
+"t": "CENTRO DE FORMACIÓN",
+"c": "tienda",
+"n": 3
+},
+"neg70001_2": {
+"t": "PESCADOS KLAUS",
+"c": "super",
+"n": 2
+},
+"neg70001_3": {
+"t": "UNIVERSIDAD",
+"c": "tienda",
+"n": 2
+},
+"neg70001_4": {
+"t": "CORTINAS VALLE LÓPEZ",
+"c": "tienda",
+"n": 3
+},
+"neg70001_6": {
+"t": "PHARMACY PANIAGUA",
+"c": "salud",
+"n": 3
+},
+"neg70001_7": {
+"t": "CLÍNICA DENTAL GALLARDO",
+"c": "salud",
+"n": 3
+},
+"neg70001_8": {
+"t": "FISIOTERAPEUTAS",
+"c": "salud",
+"n": 2
+},
+"neg70001_9": {
+"t": "FRUTERÍA MI HUERTO 2",
+"c": "super",
+"n": 3
+},
+"neg70003_0": {
+"t": "TAFAD",
+"c": "tienda",
+"n": 2
+},
+"neg70005_0": {
+"t": "SUPERMERCADOS PIEDRA",
+"c": "super",
+"n": 3
+},
+"neg70005_1": {
+"t": "FRANCISCO JURADO",
+"c": "belleza",
+"n": 3
+},
+"neg70005_2": {
+"t": "INERSUR MADRILES",
+"c": "tienda",
+"n": 3
+},
+"neg70005_3": {
+"t": "SANEAMIENTOS CRUZ",
+"c": "tienda",
+"n": 3
+},
+"neg70005_4": {
+"t": "TALLER DE COSTURA LOLA",
+"c": "moda",
+"n": 3
+},
+"neg70005_5": {
+"t": "CLÍNICA DE ORL Y CIRUGÍA",
+"c": "salud",
+"n": 3
+},
+"neg70005_6": {
+"t": "CLÍNICA DENTAL SI",
+"c": "salud",
+"n": 3
+},
+"neg70005_7": {
+"t": "FISIO INNOVA",
+"c": "salud",
+"n": 2
+},
+"neg70005_8": {
+"t": "PELUQUERÍA BEATRIZ PEREZ",
+"c": "belleza",
+"n": 3
+},
+"neg70005_9": {
+"t": "PELUQUERÍA EVA D.C.",
+"c": "belleza",
+"n": 3
+},
+"neg70005_10": {
+"t": "PELUQUERÍA HENS HAIR",
+"c": "belleza",
+"n": 3
+},
+"neg70005_11": {
+"t": "PIZZERIA VERDE RUCOLA",
+"c": "comida",
+"n": 3
+},
+"neg70005_12": {
+"t": "TEYMA CIVITAS",
+"c": "banco",
+"n": 2
+},
+"neg70005_13": {
+"t": "DIIM FOTOGRAFÍA",
+"c": "tienda",
+"n": 2
+},
+"neg70005_14": {
+"t": "MAYTE MATEO PELUQUERÍA",
+"c": "belleza",
+"n": 3
+},
+"neg70006_0": {
+"t": "CLÍNICA DENTAL ORALNOVA",
+"c": "salud",
+"n": 3
+},
+"neg70006_1": {
+"t": "TELEPIZZA",
+"c": "comida",
+"n": 2
+},
+"neg70006_2": {
+"t": "RESTAURANTE CASA SIMONE",
+"c": "comida",
+"n": 3
+},
+"neg70006_3": {
+"t": "MOZART MUSIC ACADEMY",
+"c": "tienda",
+"n": 3
+},
+"neg70006_4": {
+"t": "ALIMENTACIÓN CHINO",
+"c": "super",
+"n": 3
+},
+"neg70006_5": {
+"t": "CAJA DE BADAJOZ",
+"c": "banco",
+"n": 2
+},
+"neg70006_6": {
+"t": "CORDOBA NEW SCHOOL",
+"c": "tienda",
+"n": 3
+},
+"neg70006_7": {
+"t": "FRUTERÍA MARÍ",
+"c": "super",
+"n": 2
+},
+"neg70006_8": {
+"t": "MANUELA MARTIN VARGAS",
+"c": "comida",
+"n": 3
+},
+"neg70006_9": {
+"t": "NATIVA GASTRO",
+"c": "comida",
+"n": 2
+},
+"neg70006_10": {
+"t": "RASO CABALLEROS",
+"c": "belleza",
+"n": 2
+},
+"neg70006_11": {
+"t": "VERSUS CAFE AND COPAS",
+"c": "comida",
+"n": 3
+},
+"neg70006_12": {
+"t": "EL GAZPACHO BLANCO",
+"c": "comida",
+"n": 3
+},
+"neg70006_13": {
+"t": "EDUCA SOCIOEDUCATIVA",
+"c": "tienda",
+"n": 3
+},
+"neg70006_14": {
+"t": "EDÉN",
+"c": "tienda",
+"n": 2
+},
+"neg70009_0": {
+"t": "ANGLIA ACADEMIA",
+"c": "tienda",
+"n": 2
+},
+"neg70009_1": {
+"t": "MANUEL GALLEGO HUERTAS",
+"c": "tienda",
+"n": 3
+},
+"neg70009_2": {
+"t": "UCABLES.COM",
+"c": "banco",
+"n": 2
+},
+"neg70009_3": {
+"t": "NATURE ENTRENAMIENTO",
+"c": "belleza",
+"n": 3
+},
+"neg70009_4": {
+"t": "RESTAURANTE EL AZAFRAN",
+"c": "comida",
+"n": 3
+},
+"neg70009_5": {
+"t": "TALLERES HNOS. VEGA",
+"c": "taller",
+"n": 3
+},
+"neg70009_6": {
+"t": "ACADEMIA",
+"c": "tienda",
+"n": 2
+},
+"neg70010_0": {
+"t": "AUTOESCUELA VISTALEGRE",
+"c": "tienda",
+"n": 3
+},
+"neg70010_1": {
+"t": "PHYSIOTHERAPY CLINIC",
+"c": "salud",
+"n": 3
+},
+"neg70010_2": {
+"t": "MAXILODENTAL",
+"c": "salud",
+"n": 2
+},
+"neg70013_2": {
+"t": "CASA FRAN CERVECERÍA",
+"c": "comida",
+"n": 3
+},
+"neg70013_5": {
+"t": "PELUQUERÍA SAMUEL",
+"c": "belleza",
+"n": 3
+},
+"neg70014_0": {
+"t": "EDUCAME",
+"c": "tienda",
+"n": 2
+},
+"neg70014_3": {
+"t": "MEDICAN CLINICS",
+"c": "salud",
+"n": 2
+},
+"neg70014_4": {
+"t": "TATTOO 4 EVER",
+"c": "belleza",
+"n": 2
+},
+"neg70014_6": {
+"t": "CÓRDOBA MISTERIOSA",
+"c": "banco",
+"n": 3
+},
+"neg70014_7": {
+"t": "STOPAPNEA",
+"c": "banco",
+"n": 2
+},
+"neg70017_0": {
+"t": "EINGENIA",
+"c": "tienda",
+"n": 2
+},
+"neg70017_1": {
+"t": "INVERSIONES",
+"c": "banco",
+"n": 2
+},
+"neg70019_0": {
+"t": "TALLERES VALLELLANO II",
+"c": "taller",
+"n": 3
+},
+"neg70019_1": {
+"t": "AQUAE VITAE",
+"c": "super",
+"n": 2
+},
+"neg70019_2": {
+"t": "CATYSA. COCINAS EN",
+"c": "tienda",
+"n": 3
+},
+"neg70019_3": {
+"t": "CENTRO DE BELLEZA MIMATE",
+"c": "belleza",
+"n": 3
+},
+"neg70019_4": {
+"t": "CLINICA DENTAL ARANDA",
+"c": "salud",
+"n": 3
+},
+"neg70019_5": {
+"t": "CLÍNICA GLORIA VELASCO",
+"c": "salud",
+"n": 3
+},
+"neg70019_6": {
+"t": "ELECK",
+"c": "tienda",
+"n": 2
+},
+"neg70019_7": {
+"t": "ETICHETTA ZOCO",
+"c": "moda",
+"n": 2
+},
+"neg70019_9": {
+"t": "THE PHONE HOUSE ESPAÑA",
+"c": "tienda",
+"n": 3
+},
+"neg70019_10": {
+"t": "CAFÉ JAVYRA",
+"c": "comida",
+"n": 2
+},
+"neg70019_11": {
+"t": "CLÍNICA LÓPEZ",
+"c": "salud",
+"n": 2
+},
+"neg70019_12": {
+"t": "LAVANDERÍA AUTOSERVICIO",
+"c": "tienda",
+"n": 3
+},
+"neg70019_13": {
+"t": "ODERNA",
+"c": "moda",
+"n": 2
+},
+"neg70021_0": {
+"t": "NACHA",
+"c": "belleza",
+"n": 2
+},
+"neg70021_1": {
+"t": "CLÍNICA DENTAL DE LA",
+"c": "salud",
+"n": 3
+},
+"neg70021_2": {
+"t": "LA BARBERIA DE CURRO",
+"c": "belleza",
+"n": 3
+},
+"neg70022_1": {
+"t": "CLUB DE SABOR",
+"c": "super",
+"n": 2
+},
+"neg70025_3": {
+"t": "LA BICI ON LINE",
+"c": "deporte",
+"n": 2
+},
+"neg70028_7": {
+"t": "FUNCTIONAL RECOVERY",
+"c": "deporte",
+"n": 3
+},
+"neg70028_8": {
+"t": "SALÓN DE BELLEZA MALENI",
+"c": "belleza",
+"n": 3
+},
+"neg70028_9": {
+"t": "TABERNA LA YERBABUENA",
+"c": "comida",
+"n": 3
+},
+"neg70028_11": {
+"t": "PASSIONUTRIR",
+"c": "belleza",
+"n": 2
+},
+"neg70030_0": {
+"t": "MANHATTAN LANGUAGE",
+"c": "tienda",
+"n": 3
+},
+"neg70030_1": {
+"t": "HERMANDAD DE LA SAGRADA",
+"c": "tienda",
+"n": 3
+},
+"neg70030_2": {
+"t": "JUAN CARLOS MARTINEZ",
+"c": "moda",
+"n": 3
+},
+"neg70030_3": {
+"t": "PERLAS CAREL",
+"c": "moda",
+"n": 2
+},
+"neg70030_4": {
+"t": "SERVICIOS DE PRODUCCION",
+"c": "tienda",
+"n": 3
+},
+"neg70030_6": {
+"t": "FARMACIA",
+"c": "salud",
+"n": 2
+},
+"neg70030_7": {
+"t": "LOGOPEDIA KARINA",
+"c": "salud",
+"n": 3
+},
+"neg70030_8": {
+"t": "COMPRO ORO JOYERA JUAN",
+"c": "moda",
+"n": 3
+},
+"neg70030_9": {
+"t": "LA RAKO CASA",
+"c": "tienda",
+"n": 2
+},
+"neg70030_10": {
+"t": "MACARENA MONTERO",
+"c": "salud",
+"n": 3
+},
+"neg70032_0": {
+"t": "BANCO SABADELL",
+"c": "banco",
+"n": 2
+},
+"neg70032_1": {
+"t": "KUTXABANK",
+"c": "banco",
+"n": 2
+},
+"neg70032_2": {
+"t": "TÉCNICA CORDOBESA DE LA",
+"c": "taller",
+"n": 3
+},
+"neg70032_3": {
+"t": "ESTUDIO DE COCINAS",
+"c": "tienda",
+"n": 3
+},
+"neg70032_4": {
+"t": "TALLERES LA NAVE",
+"c": "taller",
+"n": 3
+},
+"neg70034_0": {
+"t": "PACO NAVARRO GUITAR",
+"c": "tienda",
+"n": 3
+},
+"neg70034_1": {
+"t": "SALÓN DE PELUQUERÍA",
+"c": "belleza",
+"n": 3
+},
+"neg70039_0": {
+"t": "TREE CAFE",
+"c": "comida",
+"n": 2
+},
+"neg70039_1": {
+"t": "LAZZOS",
+"c": "moda",
+"n": 2
+},
+"neg70041_0": {
+"t": "CHIRIBITAS",
+"c": "tienda",
+"n": 2
+},
+"neg70041_1": {
+"t": "ALIMENTACIÓN BÁRBARA",
+"c": "super",
+"n": 3
+},
+"neg70043_0": {
+"t": "CAFETERIA LUNA",
+"c": "comida",
+"n": 2
+},
+"neg70043_1": {
+"t": "PELUQUERIA",
+"c": "belleza",
+"n": 2
+},
+"neg70043_2": {
+"t": "PELUQUERÍA VISTA ALEGRE",
+"c": "belleza",
+"n": 3
+},
+"neg70043_3": {
+"t": "TATTOOS SUN",
+"c": "belleza",
+"n": 2
+},
+"neg70045_0": {
+"t": "CP EUROPA",
+"c": "tienda",
+"n": 2
+},
+"neg70046_0": {
+"t": "PRINK",
+"c": "tienda",
+"n": 2
+},
+"neg70048_0": {
+"t": "IMER INSTALACIONES",
+"c": "tienda",
+"n": 3
+},
+"neg70048_1": {
+"t": "ROL SERVICIOS TURISTICOS",
+"c": "banco",
+"n": 3
+},
+"neg70049_0": {
+"t": "VIAJES ESPINOSA",
+"c": "banco",
+"n": 2
+},
+"neg70049_1": {
+"t": "CORPRODENT- STUDIODENTAL",
+"c": "banco",
+"n": 3
+},
+"neg70051_2": {
+"t": "JASAPI GRUPO",
+"c": "banco",
+"n": 2
+},
+"neg70055_2": {
+"t": "FÉNIX BIENESTAR",
+"c": "salud",
+"n": 2
+},
+"neg70057_0": {
+"t": "MARIANO NIEVES ROMERO",
+"c": "comida",
+"n": 3
+},
+"neg70058_0": {
+"t": "SARA LEIVA FISIOTERAPIA",
+"c": "salud",
+"n": 3
+},
+"neg70059_0": {
+"t": "VIAJES FÁTIMA",
+"c": "banco",
+"n": 2
+},
+"neg70059_1": {
+"t": "BUONCUORE",
+"c": "banco",
+"n": 2
+},
+"neg70062_0": {
+"t": "EL PISCOTEO DE GUERRITA",
+"c": "comida",
+"n": 3
+},
+"neg70083_0": {
+"t": "BOSCH CAR SERVICE",
+"c": "taller",
+"n": 3
+},
+"neg70098_0": {
+"t": "TRIPAS RUMBAO",
+"c": "super",
+"n": 2
+},
+"neg90000_0": {
+"t": "PELUQUERÍA MARÍA CARRIÓN",
+"c": "belleza",
+"n": 3
+},
+"neg90000_1": {
+"t": "FRUTOS SECOS GLORIA",
+"c": "tienda",
+"n": 3
+},
+"neg90000_2": {
+"t": "G GUILLENTO",
+"c": "banco",
+"n": 2
+},
+"neg90006_3": {
+"t": "CASAÑO SALIDO RAFAEL",
+"c": "moda",
+"n": 3
+},
+"neg90006_5": {
+"t": "FARMACIA",
+"c": "salud",
+"n": 2
+},
+"neg90006_12": {
+"t": "FRUTERIA VIRGINIA",
+"c": "super",
+"n": 3
+},
+"neg90006_13": {
+"t": "FRUTERÍA VANESSA",
+"c": "super",
+"n": 3
+},
+"neg90008_0": {
+"t": "BOTONES SILVIA",
+"c": "moda",
+"n": 2
+},
+"neg90008_1": {
+"t": "CONFITERIA CORDOBESA SAN",
+"c": "comida",
+"n": 3
+},
+"neg90008_3": {
+"t": "ADMINISTRACION DE FINCAS",
+"c": "banco",
+"n": 3
+},
+"neg90009_4": {
+"t": "BYSS BYSS",
+"c": "tienda",
+"n": 2
+},
+"neg90009_5": {
+"t": "A+BELLA CENTRO",
+"c": "belleza",
+"n": 2
+},
+"neg90009_10": {
+"t": "ESTUDIO 58 BARBER SHOP",
+"c": "belleza",
+"n": 3
+},
+"neg90010_0": {
+"t": "CLÍNICA DENTAL ORALNOVA",
+"c": "salud",
+"n": 3
+},
+"neg90010_1": {
+"t": "MOZART MUSIC ACADEMY",
+"c": "tienda",
+"n": 3
+},
+"neg90011_0": {
+"t": "ALBANY",
+"c": "tienda",
+"n": 2
+},
+"neg90011_1": {
+"t": "PALACIOS PELUQUEROS",
+"c": "belleza",
+"n": 3
+},
+"neg90024_1": {
+"t": "DOMINO'S PIZZA",
+"c": "comida",
+"n": 2
+},
+"neg90040_0": {
+"t": "HOPSCOTCH ENGLISH",
+"c": "tienda",
+"n": 3
+},
+"neg90040_3": {
+"t": "CM URBAN",
+"c": "moda",
+"n": 2
+},
+"neg90040_4": {
+"t": "MIGUEL ACASUSO CHEF",
+"c": "comida",
+"n": 3
+},
+"neg90040_5": {
+"t": "CONSULTA DE DERMATOLOGÍA",
+"c": "salud",
+"n": 3
+},
+"neg90041_0": {
+"t": "BP",
+"c": "taller",
+"n": 2
+},
+"neg90041_1": {
+"t": "AROMAS PERFUMERÍAS",
+"c": "belleza",
+"n": 3
+},
+"neg90041_2": {
+"t": "EL HERBOLARIO",
+"c": "super",
+"n": 2
+},
+"neg90041_3": {
+"t": "CLINIQUE",
+"c": "belleza",
+"n": 2
+},
+"neg90041_6": {
+"t": "MATTEGREEN SL",
+"c": "banco",
+"n": 2
+},
+"neg90133_0": {
+"t": "FIXIUS",
+"c": "comida",
+"n": 2
+},
+"neg90135_0": {
+"t": "CAFE BAR VICENTE",
+"c": "comida",
+"n": 3
+},
+"neg90158_0": {
+"t": "SONIA ESTILISTAS UNISEX",
+"c": "belleza",
+"n": 3
 }
 }

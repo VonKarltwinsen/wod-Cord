@@ -36,7 +36,7 @@ func foto(n: String, _k := 4) -> void:
 func _ciudad() -> void:
 	## Espera a que los otros hilos acaben el barrio: a cámara rápida no les da tiempo.
 	for _n in 1500:
-		var faltan := j.ojos._sitios.any(func(t: Dictionary) -> bool: return t.barrio != null and (t.barrio._nodos_lejos.size() < Barrio3D._plan.size() or Barrio3D._tareas.size() > 0))
+		var faltan := j.ojos._sitios.any(func(t: Dictionary) -> bool: return t.barrio != null and (t.barrio._nodos_lejos.size() < t.barrio.t.plan.size() or not t.barrio.t.tareas.is_empty()))
 		if not faltan: return
 		OS.delay_msec(10); await get_tree().process_frame
 

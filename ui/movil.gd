@@ -71,28 +71,45 @@ func _unhandled_input(e: InputEvent) -> void:
 func _elegir() -> void:
 	var d := gps.destino(); var c := Vector2i(centro.floor()); var n := gps.datos().sala(c)
 	if _sitio: c = Vector2i(int(_sitio[2]), int(_sitio[3])); n = _sitio[0]
-	if d and Vector2(d[0], d[1]).distance_to(c) < 6.0: gps.quitar(); Sonido.suena("atras", -14); return
+	if d and gps.meta().distance_to(Vector2(c) + Vector2(0.5, 0.5)) < 6.0: gps.quitar(); Sonido.suena("atras", -14); return
 	if gps.poner(c, n if n else "Punto marcado"): Sonido.suena("aceptar", -14)
 	else: Sonido.suena("atras", -14); Avisos.nota.emit("Ahí no se puede llegar andando")
 
 func _lista() -> void:
-	## Sitios por clase y, dentro, los más cercanos primero.
-	activo = false; var yo := Vector2(gps.aqui()); var por := {}
-	for s in gps.datos().ficha.lugares: por.get_or_add(s[1], []).append(s)
+	## Sitios por clase y, dentro, los más cercanos primero. Al final, los otros barrios, con lo suyo.
+	activo = false; var aqui := Ciudad.de_mapa(gps.plano); var z := aqui; var yo := aqui.a_mundo(Vector2(gps.aqui()))
 	while true:
-		var cl := Plano.CLASES.keys().filter(func(k: String) -> bool: return por.has(k)); var ops := cl.map(func(k: String) -> Dictionary: return {"t": Plano.CLASES[k][0]})
-		if gps.destino(): ops.push_front({"t": "Quitar el destino"}); cl.push_front("")
+		var por := {}
+		for s in (gps.datos().ficha.lugares if z == aqui else z.lugares): por.get_or_add(s[1], []).append(s)
+		var cl: Array = Plano.CLASES.keys().filter(func(k: String) -> bool: return por.has(k)); var ops := cl.map(func(k: String) -> Dictionary: return {"t": Plano.CLASES[k][0]})
+		var otros := Ciudad.zonas().filter(func(o: Ciudad.Zona) -> bool: return o.mapa != "" and o != aqui) if z == aqui else []
+		if z == aqui:
+			if otros: ops.append({"t": "Otros barrios"}); cl.append("otros")
+			if not por.has("casa"): ops.push_front({"t": "Tu casa"}); cl.push_front("vuelta")
+			if gps.destino(): ops.push_front({"t": "Quitar el destino"}); cl.push_front("")
 		var m := Menu.abrir(get_parent(), ops, Vector2(20, 3), {"ancho_fijo": 170}); var i := await m.esperar()
-		if i < 0: break
+		if i < 0:
+			if z == aqui: break
+			z = aqui; continue
 		if cl[i] == "": gps.quitar(); break
-		var l: Array = por[cl[i]]; l.sort_custom(func(a: Array, b: Array) -> bool: return yo.distance_squared_to(Vector2(a[2], a[3])) < yo.distance_squared_to(Vector2(b[2], b[3]))); l = l.slice(0, 10)
+		if cl[i] == "vuelta":
+			var c := Ciudad.de_mapa("manzana"); var t: Array = c.lugares.filter(func(q: Array) -> bool: return q[1] == "casa")[0]
+			if not gps.poner(Vector2i(int(t[2]), int(t[3])), t[0], c.mapa): Avisos.nota.emit("No se puede llegar andando")
+			break
+		if cl[i] == "otros":
+			otros.sort_custom(func(a: Ciudad.Zona, b: Ciudad.Zona) -> bool: return a.centro.distance_to(yo) < b.centro.distance_to(yo))
+			var mb := Menu.abrir(get_parent(), otros.map(func(o: Ciudad.Zona) -> Dictionary: return {"t": o.nombre}), Vector2(14, 3), {"ancho_fijo": 200}); var b := await mb.esperar()
+			if b >= 0: z = otros[b]
+			continue
+		var lejos := func(q: Array) -> float: return z.a_mundo(Vector2(q[2], q[3])).distance_to(yo)
+		var l: Array = por[cl[i]]; l.sort_custom(func(a: Array, b: Array) -> bool: return lejos.call(a) < lejos.call(b)); l = l.slice(0, 10)
 		var s := l[0] as Array
 		if l.size() > 1:
-			var m2 := Menu.abrir(get_parent(), l.map(func(q: Array) -> Dictionary: return {"t": _cabe("%s  %d m" % [q[0], roundi(yo.distance_to(Vector2(q[2], q[3])) * Gps.METROS / 5) * 5], 250)}), Vector2(14, 8), {"ancho_fijo": 200}); var k := await m2.esperar()
+			var m2 := Menu.abrir(get_parent(), l.map(func(q: Array) -> Dictionary: return {"t": _cabe("%s  %d m" % [q[0], roundi(lejos.call(q) / 5) * 5], 250)}), Vector2(14, 8), {"ancho_fijo": 200}); var k := await m2.esperar()
 			if k < 0: continue
 			s = l[k]
-		centro = Vector2(s[2], s[3]) + Vector2(0.5, 0.5); _buscar(); _sitio = s
-		if not gps.poner(Vector2i(int(s[2]), int(s[3])), s[0]): Avisos.nota.emit("No se puede llegar andando")
+		if z == aqui: centro = Vector2(s[2], s[3]) + Vector2(0.5, 0.5); _buscar(); _sitio = s
+		if not gps.poner(Vector2i(int(s[2]), int(s[3])), s[0], z.mapa): Avisos.nota.emit("No se puede llegar andando")
 		break
 	await get_tree().process_frame; activo = true
 
@@ -119,7 +136,7 @@ func _pantalla() -> void:
 	if z >= 2.0:
 		for s in f.lugares: _rotulo(_cabe(s[0], 120), px.call(Vector2(s[2], s[3])) + Vector2(0, 9), Color(Plano.CLASES[s[1]][1]), ocupado, dentro)
 	var d := gps.destino()
-	if d: Plano.chincheta(_l, px.call(Vector2(d[0], d[1]) + Vector2(0.5, 0.5)))
+	if d: Plano.chincheta(_l, px.call(gps.meta()))
 	Plano.flecha(_l, px.call(Vector2(gps.aqui()) + Vector2(0.5, 0.5)), Plano.rumbo())
 	var c := PLANO.get_center().floor()                    # la cruz
 	for q in [Rect2(c.x - 7, c.y, 5, 1), Rect2(c.x + 3, c.y, 5, 1), Rect2(c.x, c.y - 7, 1, 5), Rect2(c.x, c.y + 3, 1, 5)]: _l.draw_rect(Rect2(q.position + Vector2(1, 1), q.size), Color("#0b0d16")); _l.draw_rect(q, Color("#ffffff"))
@@ -131,7 +148,7 @@ func _pantalla() -> void:
 	_l.draw_rect(Rect2(0, 138, 284, 26), Color("#141726")); _l.draw_rect(Rect2(0, 138, 284, 1), Color("#333a58"))
 	var n: String = _sitio[0] if _sitio else gps.datos().sala(Vector2i(centro.floor())); var tr := Tema.ancho("Ir aquí") + Tema.ancho(Ajustes.tecla("actuar")) + 14
 	Tema.escribe(_l, _cabe(n if n else "Sin nombre", 272 - tr), Vector2(6, 138), Color(Plano.CLASES[_sitio[1]][1]) if _sitio else Tema.CLARO)
-	var aqui_es := not d.is_empty() and Vector2(d[0], d[1]).distance_to(Vector2(_sitio[2], _sitio[3]) if _sitio else centro) < 6.0
+	var aqui_es := not d.is_empty() and gps.meta().distance_to(Vector2(_sitio[2], _sitio[3]) if _sitio else centro) < 6.0
 	_ayuda([["actuar", "Quitar" if aqui_es else "Ir aquí"]], 138)
 	if d: Tema.escribe(_l, _cabe("%d m, %s" % [gps.metros(), d[2]], 150), Vector2(6, 150), Color("#49a6ff"))
 	_ayuda([["correr", "Sitios"], ["vista", "Tú"], ["atras", "Cerrar"]] if not d else [["correr", "Sitios"], ["atras", "Cerrar"]], 150)

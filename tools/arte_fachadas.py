@@ -1,6 +1,6 @@
 """Fachadas copiadas de las fotos de carlos (Rafael Pérez de Guzmán y av. Lagartijo), con rótulos inventados.
 Cada módulo mide 3 casillas de ancho: 2 de alto en las plantas de pisos y 3 en los bajos. «z» anota lo que se enciende de noche."""
-import json,os,random
+import json,os,random,zlib
 from lienzo import *
 from arte_mobiliario import texto,ancho
 from arte_calle import hueco,CRIS,piedra
@@ -23,11 +23,46 @@ def aparato(l,z,x,y): l.r(x,y,11,8,'n1'); l.r(x,y,10,7,'#d9d7cf'); l.el(x+4,y+3,
 def toldo(l,z,x,y,w,h,a,b):
     for k in range(w): l.vl(x+k,y,h+(1 if k%6 in(2,3) else 0),a if (k//4)%2 else b)
     l.hl(x,y,w,'n2'); l.hl(x,y+h-3,w,(20,10,10,70)); apaga(z,x,y,w,h+2)
-ESTILOS={'cal':('ventana','balcon','ciega'),'coso':('ventana','balcon','ciega'),'albero':('ventana','balcon','azul','ciega','corrida'),'naranja':('ventana','balcon','ciega'),'oscuro':('ventana','balcon','ciega')}
+BLANCO=('#d6d1c5','#e4e0d6','#c0baad','#8b8578'); CLARO=('#bd9a6c','#cbab7e','#a38256','#75593a'); CHAPA=('#aeb4b6','#c6cbcc','#8d9497','#5d6468'); OCRE=('#d3b071','#dfc088','#b8944f','#7f6434')
+MAS={'blanco':BLANCO,'reciente':CLARO,'nave':CHAPA,'palmera':OCRE}            # barrios de alrededor: colores por confirmar con fotos
+ESTILOS={**{k:('ventana','balcon','ciega') for k in MAS},'cal':('ventana','balcon','ciega'),'coso':('ventana','balcon','ciega'),'albero':('ventana','balcon','azul','ciega','corrida'),'naranja':('ventana','balcon','ciega'),'oscuro':('ventana','balcon','ciega')}
 def muro(est,l,sem):
     if est=='albero': liso(l,ARENA,sem=sem)
     else: ladrillo(l,NAR if est=='naranja' else OSC,sem=sem)
+def barrio(est,tipo,v):
+    '''Bloque blanco de los setenta, ladrillo claro reciente, nave de polígono y bloque de Las Palmeras.'''
+    c=MAS[est]; l=L(48,32); z=L(48,32); sem=v*7+len(tipo)
+    if est=='nave':
+        liso(l,c,sem=sem)
+        for x in range(0,48,4): l.vl(x,0,32,c[2]); l.vl(x+1,0,32,c[1])       # chapa ondulada
+        l.r(0,0,48,3,'#3f5f78' if v!=1 else '#8a4a3a'); l.hl(0,3,48,c[3])
+        if tipo=='ventana': l.r(3,8,42,10,c[3]); l.r(4,9,40,8,CRIS); [l.vl(x,9,8,c[1]) for x in range(13,44,10)]; l.ln(8,16,14,9,'#45596b'); z.r(4,9,40,8,'#ffffff') if v==0 else None; [apaga(z,x,9,1,8) for x in range(13,44,10)]
+        if tipo=='balcon': l.r(16,7,16,13,c[3]); [l.hl(17,y,14,c[1] if y%3 else c[3]) for y in range(8,19)]
+        if tipo=='ciega' and v==2: l.ln(40,4,37,31,'#9a6a4a'); l.ln(41,4,39,24,'#9a6a4a')
+        return l,z
+    (ladrillo if est=='reciente' else liso)(l,c,sem=sem); bl=('#e3dfd5','#f1eee6','#c4bfb3','#8c8577')
+    if est=='blanco' and tipo!='balcon': l.r(0,29,48,3,c[2]); l.hl(0,31,48,c[3])
+    if tipo=='ventana':
+        if est=='blanco': l.r(8,3,32,23,'#8f5f46' if v!=1 else '#7d858a'); l.hl(8,26,32,c[3])
+        if est=='reciente': l.r(9,2,30,27,bl[0]); l.hl(9,29,30,c[3])
+        hueco(l,13,5,22,19,[2,9,17][v],z if v<2 else None); l.r(11,25,26,2,bl[1]); l.hl(11,27,26,c[3])
+        if est=='palmera':
+            reja(l,z,12,4,24,22,'#5b6a72',5) if v==1 else None
+            if v==0: l.hl(6,26,36,'#8f979a'); [l.r(x,27,5,5,q) for x,q in((8,'#d8d4cc'),(15,'#5b7fa3'),(23,'#b9443e'),(31,'#e0c060'))]      # ropa tendida
+        if v==2 or est=='palmera' and v==1: aparato(l,z,36,20)
+    if tipo=='balcon':
+        hueco(l,6,1,36,26,[0,8,15][v],z); apaga(z,0,14,48,18)
+        if est=='blanco': l.r(1,15,46,13,'#6f8a92'); l.ln(6,27,14,15,'#9ab2b8'); l.ln(26,27,34,15,'#9ab2b8'); l.hl(1,14,46,'#3f464a'); l.hl(1,28,46,'#3f464a'); [l.vl(x,14,14,'#3f464a') for x in(1,24,46)]; l.r(0,29,48,3,bl[0]); l.hl(0,31,48,bl[3])
+        elif est=='reciente': l.r(0,14,48,15,bl[0]); l.hl(0,14,48,bl[1]); l.ruido(0,15,48,13,bl[2],.05,v); l.r(0,29,48,2,bl[2]); l.hl(0,31,48,bl[3])
+        else: l.hl(1,14,46,'#3f5a4a'); [l.vl(x,14,14,'#3f5a4a') for x in range(1,47,3)]; l.hl(1,28,46,'#3f5a4a'); l.r(0,29,48,3,c[1]); l.hl(0,31,48,c[3]); [l.r(x,15,6,8,q) for x,q in((5,'#d8d4cc'),(13,'#7a4a8a'),(33,'#3f6b8a'))] if v!=1 else None
+        if v==1: toldo(l,z,2,0,44,11,*{'blanco':('#3f6b5a','#d9d4c8'),'reciente':('#8a6a3a','#e2d6ba'),'palmera':('#3a5f8a','#dcd8c8')}[est])
+    if tipo=='ciega':
+        if v==0: l.vl(23,0,32,c[2]); l.vl(24,0,32,c[1]); l.vl(25,0,32,c[3])
+        if v==1: hueco(l,18,8,12,12,3,z)
+        if v==2 and est!='palmera': l.r(14,0,20,32,bl[0] if est=='reciente' else '#8f5f46'); l.vl(34,0,32,c[3])
+    return l,z
 def modulo(est,tipo,v):
+    if est in MAS: return barrio(est,tipo,v)
     if est in('cal','coso'): return encalado(tipo,v) if est=='cal' else ruedo(tipo,v)
     l=L(48,32); z=L(48,32); c={'albero':ARENA,'naranja':NAR,'oscuro':OSC}[est]; muro(est,l,v*5+len(tipo))
     if est=='albero':
@@ -96,6 +131,7 @@ def ruedo(tipo,v):
 def cornisa(est):
     if est in('cal','coso'):
         l=L(16,16,'#ece7dc' if est=='cal' else '#ddd2b8'); l.r(0,0,16,5,'#a8583a' if est=='cal' else '#b8893f'); [l.vl(x,0,4,'#7d3d28' if est=='cal' else '#8f6a2c') for x in range(0,16,4)]; l.hl(0,5,16,'#8f8060'); l.hl(0,0,16,'#c9794f' if est=='cal' else '#d8ac62'); return l
+    if est in MAS: l=barrio(est,'ciega',1)[0]; l=L(16,16); liso(l,MAS[est],sem=3); l.r(0,0,16,6,MAS[est][1]); l.hl(0,0,16,'#f1eee6'); l.hl(0,5,16,MAS[est][2]); l.hl(0,6,16,MAS[est][3]); return l
     l=L(16,16); c={'albero':ARENA,'naranja':NAR,'oscuro':OSC}[est]; muro(est,l,3); a='#ded3bb' if est!='oscuro' else c[1]
     l.r(0,0,16,6,a); l.hl(0,0,16,'#efe7d3'); l.hl(0,5,16,c[2]); l.hl(0,6,16,c[3]); return l
 # --- bajos ---
@@ -227,6 +263,11 @@ def coso(v):
     c=('#ddd2b8','#e9e0ca','#c6b997'); b=B(1,c,v+1,'#b8893f'); l=b.l; l.r(10,12,28,35,'#7a2a22'); l.el(24,13,14,9,'#7a2a22'); [l.vl(x,8,39,'#5a1c18') for x in(17,24,31)]; l.r(7,13,3,34,'#b8893f'); l.r(38,13,3,34,'#b8893f'); l.hl(10,28,28,'#5a1c18')
     if v==0: l.r(10,12,28,35,'#8f8468'); l.el(24,13,14,9,'#8f8468'); l.r(12,14,24,33,'#a89c7c'); l.el(24,14,11,7,'#a89c7c')
     return b.fin()
+def nave(v):
+    b=B(1,CHAPA,v+2); l=b.l; [l.vl(x,0,48,CHAPA[2]) or l.vl(x+1,0,48,CHAPA[1]) for x in range(0,48,4)]
+    if v==0: l.r(0,36,48,12,'#8c8a84'); l.ruido(0,36,48,12,'#7a7872',.1,3); l.hl(0,36,48,CHAPA[3])
+    else: b.cierre(4,8,40,('#7f6a4a','#98825e','#5c4a32')); l.r(4,5,40,3,CHAPA[3])
+    return b.fin()
 NEG=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'datos','negocios.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'datos','negocios.json')) else {}
 def negocio(d,k):
     '''Un local real: su nombre con letra propia (ni logotipo ni teléfono) y un escaparate de su ramo.'''
@@ -259,7 +300,8 @@ for n in(0,1,3,5,7,9): BAJOS[f'portal{n}']=(lambda n=n:portal(n))
 for v in range(3): BAJOS[f'cerrado{v}']=(lambda v=v:cerrado(v)); BAJOS[f'mayores{v}']=(lambda v=v:mayores(v))
 for v in range(3): BAJOS[f'casa{v}']=(lambda v=v:casa(v))
 for v in range(2): BAJOS[f'coso{v}']=(lambda v=v:coso(v))
-for k,(n,d) in enumerate(NEG.items()): BAJOS[n]=(lambda d=d,k=k:negocio(d,k))
+for v in range(2): BAJOS[f'nave{v}']=(lambda v=v:nave(v))
+for n,d in NEG.items(): BAJOS[n]=(lambda d=d,k=zlib.crc32(n.encode())%9973:negocio(d,k))      # cada local, siempre igual
 for v in range(2): BAJOS[f'rejabaja{v}']=(lambda v=v:rejabaja(v))
 def casillas(trocea,luz):
     """Devuelve [(nombre, dibujo)]. Los locales se cortan en módulos: bajo/<local>/<k>."""

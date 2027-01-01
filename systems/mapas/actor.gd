@@ -79,6 +79,11 @@ func sitio() -> Vector2:
 func mirar(d: String) -> void:
 	mira = d; _foto()
 
+func ajusta(p: Vector2) -> void:
+	## Coloca los pies en un punto exacto, en casillas, si se cabe.
+	var q := p * 16.0 - Vector2(8, -5)
+	if cabe(q): _pos = q; position = _pos.round(); casilla = Vector2i((pies() / 16.0).floor()); destino = casilla; _foto()
+
 func pies() -> Vector2:
 	return position + Vector2(8, -5)
 

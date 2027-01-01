@@ -55,6 +55,14 @@ def cesped(v):
     for _ in range(5): x,y=R.randrange(16),R.randrange(14); l.vl(x,y,2,'g3')
     if v==1: l.p(4,5,'c2'); l.p(11,10,'s1'); l.p(12,10,'c2')     # hojas
     return l
+def hierba(v):      # campo y solares: hierba seca de invierno, con calvas
+    l=L(16,16,'#8a8450'); l.ruido(0,0,16,16,'#6f7440',.22,v+130); l.ruido(0,0,16,16,'#a89a62',.16,v+131); R=R_(v+9)
+    for _ in range(6): x,y=R.randrange(16),R.randrange(13); l.vl(x,y,3,R.choice(['#5f6a3a','#b5a870']))
+    return l
+def balasto(v):     # piedra de la vía
+    l=L(16,16,'#77716a'); l.ruido(0,0,16,16,'#5b564f',.3,v+140); l.ruido(0,0,16,16,'#98918a',.2,v+141)
+    if v!=2: l.r(0,2+v*6,16,3,'#5a4636'); l.hl(0,5+v*6,16,'#3f3228')
+    return l
 def albero(v):
     l=L(16,16,'#c79a55'); l.ruido(0,0,16,16,'#b08344',.2,v+110); l.ruido(0,0,16,16,'#dcb673',.1,v+111); l.ruido(0,0,16,16,'b0',.02,v+112); return l
 def pista(v):
@@ -259,7 +267,7 @@ def luz_modulo(z,col):
     return l
 def casillas():
     it=[(f'suelo/agua/{f}',agua(f)) for f in range(4)]
-    for n,f in dict(asfalto=asfalto,cebra=cebra,cebra_v=cebra_v,adoquin=adoquin,acera=acera,losa=losa,rojizo=rojizo,rosa=rosa,patio=patio,cesped=cesped,albero=albero,pista=pista,teja=teja,caballete=caballete,caballete_v=caballete_v,cubierta=cubierta,rasilla=rasilla,placas=placas,hormigon=hormigon,raya=raya).items():
+    for n,f in dict(asfalto=asfalto,cebra=cebra,cebra_v=cebra_v,adoquin=adoquin,acera=acera,losa=losa,rojizo=rojizo,rosa=rosa,patio=patio,cesped=cesped,hierba=hierba,balasto=balasto,albero=albero,pista=pista,teja=teja,caballete=caballete,caballete_v=caballete_v,cubierta=cubierta,rasilla=rasilla,placas=placas,hormigon=hormigon,raya=raya).items():
         for v in range(3): it.append((f'suelo/{n}/{v}',f(v)))
     for v in range(3): it.append((f'suelo/negro/{v}',L(16,16,'n1')))
     for k in range(5):

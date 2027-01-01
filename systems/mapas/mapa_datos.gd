@@ -22,11 +22,24 @@ var rejilla := AStarGrid2D.new()
 
 static func de(id_mapa: String) -> MapaDatos:
 	## Se lee una sola vez: la ficha no cambia mientras se juega. Lo pueden pedir varios hilos.
+	var f := Catalogo.ficha("mapa", id_mapa)
+	_cerrojo.lock(); var m: MapaDatos = _leidos.get(id_mapa); _cerrojo.unlock()
+	if m and is_same(m.ficha, f): return m
+	m = MapaDatos.new(); m.leer(f)                       # sin el cerrojo: un barrio tarda, y mientras otros hilos siguen con el suyo
 	_cerrojo.lock()
-	var f := Catalogo.ficha("mapa", id_mapa); var m: MapaDatos = _leidos.get(id_mapa)
-	if m == null or not is_same(m.ficha, f): m = MapaDatos.new(); m.leer(f); _leidos[id_mapa] = m
+	var ya: MapaDatos = _leidos.get(id_mapa)
+	if ya and is_same(ya.ficha, f): m = ya
+	else: _leidos[id_mapa] = m
 	_cerrojo.unlock()
 	return m
+
+static func listo(id_mapa: String) -> bool: _cerrojo.lock(); var r := _leidos.has(id_mapa); _cerrojo.unlock(); return r
+
+static func soltar(menos: Array) -> void:
+	## Olvida los barrios que ya no hacen falta.
+	_cerrojo.lock()
+	for m: String in _leidos.keys(): if _leidos[m].grande and not m in menos: _leidos.erase(m); Catalogo.soltar("mapa", m)
+	_cerrojo.unlock()
 
 func leer(f: Dictionary) -> void:
 	ficha = f; id = f.id

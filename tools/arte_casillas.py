@@ -111,7 +111,7 @@ def genera(d):
             for i,p in enumerate(('alta','baja')):
                 t=L(16,16); t.pega(l.im.crop((0,i*16,16,i*16+16)),0,0); it.append((f'pared/{n}/{p}/{v}',t))
     for m in range(16): it.append((f'remate/{m}',remate(m)))
-    W=64; A=Image.new('RGBA',(W*16,(len(it)//W+1)*16),(0,0,0,0)); idx={}; ya={}; i=0      # lo repetido se comparte y lo vacío no se guarda
+    W=128; A=Image.new('RGBA',(W*16,(len(it)//W+1)*16),(0,0,0,0)); idx={}; ya={}; i=0      # lo repetido se comparte y lo vacío no se guarda
     for n,t in it:
         if n.startswith(('bajo/','fachada/')):       # una fachada no puede tener agujeros: se vería a través
             p=t.im.load()
