@@ -322,9 +322,9 @@ func opciones(i: int, s: int, g: float, m: int) -> Dictionary:
 	if t.r_a[s] == i:
 		o = {Trato.OLVIDAR: 9 - g - rasgo[b + RENCOR], Trato.EVITAR: g + temor - 2.5 * rasgo[b + VALOR], Trato.PERDONAR: af / 8.0 + 3 - rasgo[b + RENCOR],
 			Trato.VENGAR: (g + rasgo[b + RENCOR] + rasgo[b + ORGULLO] + rasgo[b + VALOR] - 10 - temor) if t.o_que[i] == Trato.NADA and t.vivo[q] and g >= 1.5 else 0.0,
-			Trato.DENUNCIAR: rasgo[b + CIVISMO] + g - 6 if g >= 4.5 and t.r_hecho[s] not in [H_INFIEL, H_RUPTURA] else 0.0}
+			Trato.DENUNCIAR: rasgo[b + CIVISMO] + g - 6 if g >= 4.5 and t.ef[t.r_hecho[s] * 8 + 6] >= 3 and t.r_hecho[s] not in [H_INFIEL, H_RUPTURA] else 0.0}
 		if t.r_hecho[s] == H_INFIEL and t.pareja[i] == q: o[Trato.VENGAR] = 0.0; o[Trato.ROMPER] = 6.0 + rasgo[b + ORGULLO]
-	else: o = {Trato.OLVIDAR: 8.0, Trato.DENUNCIAR: rasgo[b + CIVISMO] + g - 8 if g >= 4.5 and t.r_fuente[s] == Trato.VIO and t.r_hecho[s] not in [H_INFIEL, H_RUPTURA] else 0.0}
+	else: o = {Trato.OLVIDAR: 8.0, Trato.DENUNCIAR: rasgo[b + CIVISMO] + g - 8 if g >= 4.5 and t.ef[t.r_hecho[s] * 8 + 6] >= 3 and t.r_fuente[s] == Trato.VIO and t.r_hecho[s] not in [H_INFIEL, H_RUPTURA] else 0.0}
 	if t.jefe[i] >= 0 and g >= 1.5: o[Trato.INFORMAR] = 8.0
 	var f := Poblacion.ficha(t.ids[i]) if activo[i] else {}
 	return Ficha.modulo(f).sopesar(f, t.hechos[t.r_hecho[s]], o) if f.has("criatura") else o

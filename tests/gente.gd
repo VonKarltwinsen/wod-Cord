@@ -66,6 +66,9 @@ func _recuerdos() -> void:
 	var t := _mini(40); var h := t.n_hecho("insulto"); var g := t.n_hecho("paliza"); var m := HOY * DIA
 	var s := t.recordar(0, 1, h, 0, 0, 100, m); ok(t.peso(s, m) == 2.0 and t.peso(s, m + 10 * DIA) == 1.0 and t.peso(s, m + 20 * DIA) == 0.0, "lo leve se va borrando")
 	t.recordar(0, 1, h, 0, 0, 100, m + DIA); ok(t.r_veces[s] == 2, "repetir cuenta"); ok(t.recordar(0, 1, h, 0, 5, 60, m) == -1, "que te cuenten lo que ya sabes no aporta")
+	for k in 200: t.recordar(0, 39, h, 0, 0, 100, m)
+	ok(t.r_grav[t.recuerdo(0, 39, h, 0)] < Trato.GRAVE and t.peso(t.recuerdo(0, 39, h, 0), m + 60 * DIA) == 0.0, "doscientos insultos pesan más que uno, pero no son una paliza ni duran siempre")
+	t.recordar(0, 39, h, 0, 0, 100, m + 90 * DIA); ok(t.r_veces[t.recuerdo(0, 39, h, 0)] == 1, "y olvidados, se empieza de nuevo"); t.r_grav[t.recuerdo(0, 39, h, 0)] = 0
 	t.recordar(0, 2, g, 0, 0, 100, m)
 	for j in range(3, 39): t.recordar(0, j, h, 0, 0, 100, m + j)
 	ok(t.recuerdo(0, 2, g, 0) >= 0 and t.peso(t.recuerdo(0, 2, g, 0), m + 3650 * DIA) == 8.0, "una paliza no se olvida por muchos insultos ni muchos años que pasen")
@@ -88,7 +91,7 @@ func _consecuencias() -> void:
 	print("    veinte palizas: %s; te conocen %d personas" % [visto, Vida.conocidos("jugador").size()])
 
 func _rumor() -> void:
-	_nueva(); var c := Vida.c; var t := c.t; Vida.sucede("jugador", "golpe", t.ids[10], [t.ids[11], t.ids[12]]); var j := Vida.n("jugador"); var dias := []
+	_nueva(); var c := Vida.c; var t := c.t; Vida.sucede("jugador", "golpe", t.ids[10], [t.ids[11], t.ids[12]]); ok(Vida.recuerda(t.ids[10], "jugador").fuente == "propio" and Vida.recuerda(t.ids[11], "jugador").fuente == "vio", "cada uno sabe cómo lo sabe"); ok(Vida.de_que_hablar(t.ids[11]) == {"h": "golpe", "f": "vio"} and Vida.de_que_hablar("nadie").is_empty(), "y de qué hablar"); var j := Vida.n("jugador"); var dias := []
 	for d in 15: c.avanza(c.minuto + DIA); if d in [0, 6, 14]: dias.append(t.r_quien.count(j))
 	ok(dias[0] >= 3 and dias[2] >= dias[0] and dias[2] < t.total() / 2, "el rumor crece pero no llega a todo el mundo: %s" % [dias]); print("    un puñetazo con dos testigos: lo saben %s personas al día, a la semana y a las dos semanas" % [dias])
 	var mal := 0

@@ -50,7 +50,13 @@ func sabe(id: String, tipo: int, sobre: String, lugar: String, certeza: int, fue
 func recuerda(id: String, de_quien: String) -> Dictionary:
 	## Lo peor que recuerda de alguien, o vacío.
 	var i := n(id); var j := n(de_quien); var s := -1 if i < 0 or j < 0 else c.t.peor(i, j, Tiempo.minuto)
-	return {} if s < 0 else {"hecho": c.t.hechos[c.t.r_hecho[s]], "a": c.t.ids[c.t.r_a[s]], "certeza": c.t.r_cert[s], "veces": c.t.r_veces[s], "decidio": c.t.r_dec[s], "minuto": c.t.r_min[s]}
+	var f := 0 if s < 0 else c.t.r_fuente[s]
+	return {} if s < 0 else {"fuente": "propio" if f == i else ("vio" if f < 0 else "oyo"), "se_lo_dijo": c.t.ids[f] if f >= 0 and f != i else "","hecho": c.t.hechos[c.t.r_hecho[s]], "a": c.t.ids[c.t.r_a[s]], "certeza": c.t.r_cert[s], "veces": c.t.r_veces[s], "decidio": c.t.r_dec[s], "minuto": c.t.r_min[s]}
+
+func de_que_hablar(id: String) -> Dictionary:
+	## Para las conversaciones: qué hizo el jugador que más le pesa y cómo lo sabe («propio», «vio», «oyo»), o vacío.
+	var r := recuerda(id, Partida.personaje.get("id", ""))
+	return {} if r.is_empty() else {"h": r.hecho, "f": r.fuente}
 
 # --- guardar ---
 func foto() -> Dictionary:
