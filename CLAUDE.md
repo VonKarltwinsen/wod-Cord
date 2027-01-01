@@ -4,7 +4,7 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 ## Antes de tocar nada
 - Motor fijado en Godot 4.7.2. Menús a 320x180 y mundo a la escala entera que pida el zoom (`systems/pantalla.gd`), casillas de 16, personajes de 16x32.
 - Lee `docs/TECHNICAL_ARCHITECTURE.md` y `docs/DECISIONS.md`. El plan vive en el documento enlazado en `docs/ROADMAP.md`.
-- Pruebas: `tests/probar.sh` (1 min; una parte: `pruebas.tscn -- pelea`). Capturas: `tests/capturas.sh /tmp/cap salon rellano` (mira la lista en `tests/capturas.gd`). En la calle: `manzana:x:y:fecha:hora.min`; en primera persona: `3d:manzana:x:y:grados:fecha:hora.min`; un trozo grande: `plano:manzana:x:y:ancho:alto:fecha:hora.min`; el móvil: `movil`. Coste: `tests/medir.tscn`. Memoria, antes de cada entrega y en el juego exportado: `tests/memoria.sh` (5 min).
+- Pruebas: `tests/probar.sh` (1 min; una parte: `pruebas.tscn -- pelea`). Capturas: `tests/capturas.sh /tmp/cap salon rellano` (mira la lista en `tests/capturas.gd`). En la calle: `manzana:x:y:fecha:hora.min`; la gente y lo que hace: `gente:manzana:x:y:fecha:hora.min`; en primera persona: `3d:manzana:x:y:grados:fecha:hora.min`; un trozo grande: `plano:manzana:x:y:ancho:alto:fecha:hora.min`; el móvil: `movil`. Coste: `tests/medir.tscn`. Memoria, antes de cada entrega y en el juego exportado: `tests/memoria.sh` (5 min).
 - Tras añadir o regenerar imágenes, sonidos o scripts con `class_name`: `godot --headless --import`.
 
 ## Reglas

@@ -6,6 +6,11 @@
 - La plaza de las sombrillas de Olivos Borrachos, con sus parasoles de colores encendidos de noche.
 - Fachadas nuevas: bloques blancos y recientes, naves del polígono, los patios de Las Palmeras, campo y vías del tren.
 - El móvil guía de un barrio a otro, enseña los sitios de cada uno y tiene un atajo a tu casa.
+- La gente anda a paso de persona (1,6 metros por segundo; antes, 3,5), cada cual al suyo.
+- La gente usa lo que tiene alrededor: se sienta en bancos y terrazas, bebe y pica, charla por turnos mirándose, fuma, mira el móvil y los escaparates, tira cosas a la papelera y se saluda si se conoce. No se amontona, y con lluvia casi nadie se sienta en la calle.
+- Tocar un coche en marcha ya no te deja enganchado: te aparta a un lado o se para.
+- Se ve más lejos: el detalle de las calles llega a 96 metros (antes, 58), la ciudad de fondo a 400 (antes, 290), y la gente y los coches también. Lo de cerca se prepara antes que lo de lejos.
+- Cada barrio tiene sus frases, la gente nota si eres de otro, y hay diez historias nuevas repartidas por Poniente.
 - La vida de la gente se calcula más del doble de rápido.
 - Pruebas nuevas: todos los cruces entre barrios, en los dos sentidos y en las dos vistas; cada fachada, cada negocio y cada rutina de los veinte.
 ## 0.7.0 (1 de enero de 2027)

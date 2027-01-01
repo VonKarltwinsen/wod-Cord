@@ -67,7 +67,7 @@ static func adelantar(id: String, p := Vector2.INF) -> void:
 
 static func _alrededor(t: Obra, p: Vector2) -> void:
 	if p == Vector2.INF: return
-	for q in t.plan: if _dist(q, p) < 34.0 and not t.hechos.has(q) and not t.tareas.has(q) and not t.listos.has(q): t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), false, "trozo de barrio")
+	for q in t.plan: if _dist(q, p) < 34.0 and not t.hechos.has(q) and not t.tareas.has(q) and not t.listos.has(q): t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), true, "trozo de barrio")
 
 static func subir(id: String) -> void:
 	## Una vez por fotograma mientras te acercas: pasa a la gráfica, poco a poco, lo que ya está calculado. Así al cruzar solo hay que enseñarlo.
@@ -128,7 +128,7 @@ func atender(p: Vector2, de_golpe := false) -> void:
 			if l == null and urge: t.esperar(q); l = t.recoger(q)
 			if l == null and urge: t.calcula(q); l = t.recoger(q)
 			if l == null:
-				if not t.tareas.has(q) and t.tareas.keys().filter(func(x: Variant) -> bool: return x is Vector2i).size() < A_LA_VEZ: t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), false, "trozo de barrio")
+				if not t.tareas.has(q) and t.tareas.keys().filter(func(x: Variant) -> bool: return x is Vector2i).size() < A_LA_VEZ: t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), true, "trozo de barrio")
 				continue
 			t.hechos[q] = l.map(Constructor3D.subir); subidos += 1
 			t.esperar(q)
