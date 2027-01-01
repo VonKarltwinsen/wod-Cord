@@ -26,12 +26,12 @@ void sky() {
 		c = on ? vec3(0.91, 0.87, 0.81) : mix(c, vec3(0.12, 0.11, 0.22), 0.6);
 	}
 	vec2 uv = vec2(az * 3.0, 0.8 - h * mix(2.2, 5.0, smoothstep(0.1, 0.4, abs(az))));      // la sierra está al norte; al sur, campiña
-	if (uv.y > 0.0 && uv.y < 1.0) {
-		vec4 s = perfil(sierra, uv); c = mix(c, mix(s.rgb * mix(0.28, 1.0, luz), suelo, 0.25 + 0.3 * luz), s.a);
-		vec2 u2 = vec2(az * 7.0, 0.72 - h * 4.4);
-		vec4 e = perfil(ciudad, u2); if (u2.y > 0.0 && u2.y < 1.0) c = mix(c, mix(e.rgb * mix(0.3, 0.95, luz), suelo, 0.3 + 0.35 * luz), e.a);
-		vec4 v = textureLod(ventanas, (floor(u2 * vec2(textureSize(ventanas, 0))) + 0.5) / vec2(textureSize(ventanas, 0)), 0.0); if (u2.y > 0.0 && u2.y < 1.0 && v.a > 0.5 && v.r < ocupacion) c = mix(mix(vec3(1.0, 0.72, 0.36), vec3(0.62, 0.78, 1.0), step(0.75, v.g)) * 0.85, c, luz);
+	if (uv.y > 0.02) {                                   // por debajo del horizonte siguen hasta perderse en la bruma: desde lo alto no queda una franja vacía
+		uv.y = min(uv.y, 0.98); vec4 s = perfil(sierra, uv); c = mix(c, mix(s.rgb * mix(0.28, 1.0, luz), suelo, mix(1.0, 0.25 + 0.3 * luz, smoothstep(-0.03, 0.05, h))), s.a);
+		vec2 u2 = vec2(az * 7.0, min(0.72 - h * 4.4, 0.985));
+		vec4 e = perfil(ciudad, u2); if (u2.y > 0.02) c = mix(c, mix(e.rgb * mix(0.3, 0.95, luz), suelo, mix(1.0, 0.3 + 0.35 * luz, smoothstep(-0.02, 0.06, h))), e.a);      // el pie de la ciudad sale de la bruma
+		vec4 v = textureLod(ventanas, (floor(u2 * vec2(textureSize(ventanas, 0))) + 0.5) / vec2(textureSize(ventanas, 0)), 0.0); if (u2.y > 0.02 && u2.y < 0.98 && v.a > 0.5 && v.r < ocupacion) c = mix(mix(vec3(1.0, 0.72, 0.36), vec3(0.62, 0.78, 1.0), step(0.75, v.g)) * 0.85, c, luz);
 	}
-	if (h < 0.0) c = suelo;
+	if (h < 0.0) c = mix(c, suelo, smoothstep(0.0, -0.16, h));
 	COLOR = c;
 }

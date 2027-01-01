@@ -11,7 +11,7 @@ const SOMBRA := [0.86, 0.78, 1.0, 0.78]    # cada orientación con su claridad: 
 const GRUESO := {"coche_mini": 1.7, "coche_picasso": 1.8, "coche_util": 1.7, "coche_berlina": 1.7, "coche_furgon": 1.9, "coche_camper": 2.0, "contenedor": 1.1, "sofa": 0.9, "armario": 0.9, "estanteria": 0.6, "nevera": 0.9, "lavadora": 0.9,
 	"cocina_gas": 0.9, "encimera": 0.9, "fregadero": 0.9, "tele": 0.7, "tocadiscos": 0.7, "ampli": 0.5, "estufa": 0.5, "cajas": 0.9, "mesilla": 0.8, "zapatero": 0.6, "jardinera": 0.9, "kiosco": 2.0, "banco": 0.7,
 	"pilar": 1.25, "trastero": 1.0, "moto": 0.35, "bici": 0.15, "lavabo": 0.6, "vater": 0.7, "escritorio": 0.9, "mesa_cocina": 0.9, "cubeta": 1.7, "belen": 0.9, "seto": 0.9, "ducha": 0.1, "pizarra": 0.25, "perchero": 0.3, "paraguero": 0.5, "bajo": 0.12, "cortina": 0.1, "extractor": 0.5, "caballito": 0.3, "tobogan": 0.8, "carrito": 0.8, "pozo": 1.5}
-const CAJA := {"cama": [3.0, 10], "banera": [2.0, 10], "mesa_baja": [0.9, 10]}
+const CAJA := {"cama": [3.0, 10], "banera": [2.0, 10]}
 const PLANO := ["puerta_rampa", "pintada"]
 const LISO := Rect2(-16, -16, 0, 0)        # sin dibujo: color liso con un poco de grano
 const HOJAS := Rect2(-16, -32, 0, 0)       # follaje; con -48, además, naranjas
@@ -188,6 +188,9 @@ func _muros(c: Vector2i, aire: bool) -> void:
 		var dentro := d.region.has_point(v)
 		var h2 := 2.68 if aire else 3.0      # al aire libre manda la altura de la fachada
 		if aire and not dentro: _pared(c, k, 0, 1.1, "pared/%s/baja/0" % p); continue
+		if aire and d.letra(v) == "#" and d.ficha.leyenda[d.letra(c)].has("fachada"):      # un balcón: lo que tiene detrás es la fachada del edificio, no el papel pintado de dentro
+			for h in 2: _pared(c, k, alto(4 - h) - alto(3), alto(5 - h) - alto(3), "fachada/%s/ciega/0/%d/%d" % [d.ficha.leyenda[d.letra(c)].fachada, posmod(c.x + c.y, 3), h])
+			continue
 		if not dentro or d.letra(v) == "#" or (d.letra(v) == " " and not aire):
 			_pared(c, k, 0, 1, "pared/%s/baja/0" % p)
 			for h in [1, 2]: _pared(c, k, h, minf(h + 1, h2), "pared/%s/alta/%d" % [p, (absi(hash([c.x, c.y, k, h])) % 3) if h == 1 else 0], 0.0, -1.0, 5 if h == 1 else 0)      # el remate oscuro, solo junto al techo
@@ -311,6 +314,7 @@ func objetos(lista: Array, con_si := 0) -> Array:
 		elif CAJA.has(o.t): _caja(px, x0, z1, w, CAJA[o.t][0], CAJA[o.t][1])
 		elif _raiz(o.t) != "": _silueta(o.t, px, Vector3(x0, 0, o.y + 1.0 - 0.06), GRUESO[_raiz(o.t)], o.get("espejo", false))
 		else: carteles.append(o)
+	for o in carteles.filter(func(q: Dictionary) -> bool: return q.t.begins_with("pantalla_")): _pantalla(o, base); carteles.erase(o)
 	var cuerpos := listas(); _vacia()
 	for o in carteles: _cartel(o, base)
 	_tam = _indices[2]
@@ -507,6 +511,12 @@ static func _contorno(px: Rect2) -> Array:
 					r.append([false, x if lado < 0 else x + 1, y0, y, clampi(x - lado * 2, 0, w - 1)])
 				else: y += 1
 	return r
+
+func _pantalla(o: Dictionary, base: Dictionary) -> void:
+	## Lo que se ve en una tele o un portátil: pegado a su cara de delante y con luz propia (alfa 0 en el color).
+	var r: Array = piezas[o.t]; var w: float = r[2] / 16.0 / int(o.get("fotos", 1)); var b: Dictionary = base.get(Vector2i(int(o.x), int(o.y)), o)
+	_de_pie(o.x + o.get("dx", 0) / 16.0, b.y + 0.94 + 0.012, w, r[3] / 16.0, Rect2(r[0], r[1], w * 16, r[3]), -o.get("dy", 0) / 16.0)
+	for i in range(_c.size() - 6, _c.size()): _c[i] = Color(1, 1, 1, 0)
 
 func _cartel(o: Dictionary, base: Dictionary) -> void:
 	var r: Array = piezas[o.t]; var total := int(o.get("fotos", 1)); var px := Rect2(r[0], r[1], float(r[2]) / total, r[3])

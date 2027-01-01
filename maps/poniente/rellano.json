@@ -24,7 +24,7 @@
 {"t": "ascensor", "x": 6, "y": 2, "dx": 4, "capa": "pared", "nombre": "Ascensor", "habla": "ascensor", "toca": [6, 2, 2, 1]},
 {"t": "puerta_vecina", "x": 8, "y": 2, "dx": 14, "capa": "pared", "nombre": "2.º 2", "habla": "rellano/puerta_b", "toca": [8, 2, 3, 1]},
 {"t": "escalera_baja", "x": 11, "y": 2, "dx": 6, "capa": "pared", "nombre": "Bajar", "pasa": ["planta1", "sube"], "sonido": "escalera", "toca": [11, 2, 3, 1]},
-{"t": "extintor", "x": 14, "y": 2, "dx": 9, "dy": -6, "capa": "pared"},
+{"t": "extintor", "x": 14, "y": 2, "dx": 5, "dy": -6, "capa": "pared"},
 {"t": "belen", "x": 12, "y": 6, "dx": -6, "solido": [2, 1], "nombre": "Belén", "habla": "rellano/belen", "si": [{"epoca": "navidad"}]},
 {"t": "aspidistra", "x": 14, "y": 6, "dx": -2, "solido": [1, 1], "nombre": "Aspidistra", "habla": "rellano/aspidistra"},
 {"t": "cajas", "x": 1, "y": 6, "solido": [2, 1], "nombre": "Cajas del 3.º 2", "habla": "rellano/cajas"},

@@ -29,7 +29,7 @@
 "tttttttttttttttttttttttttttttttttt",
 "tttttttttttttttttttttttttttttttttt",
 "tttttttttttttttttttttttttttttttttt"],
-"leyenda": {"z": {"suelo": "rasilla", "pared": "cal", "sala": "Azotea", "aire": true}, "t": {"suelo": "teja", "orla": "alero", "solido": true}},
+"leyenda": {"z": {"suelo": "rasilla", "pared": "cal", "sala": "Azotea", "aire": true}, "t": {"suelo": "teja", "pared": "cal", "orla": "alero", "solido": true, "aire": true}},
 "entradas": {"inicio": [14, 12, "abajo"], "baja": [14, 12, "abajo"], "ascensor": [17, 12, "abajo"]},
 "entrada_vecinos": [14, 12],
 "objetos": [
