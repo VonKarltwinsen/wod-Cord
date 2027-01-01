@@ -6,5 +6,6 @@
 4. `conversaciones.gd`: cada frase y réplica bien escrita, sin nombrar lo sobrenatural; una charla correcta con cada persona de la ciudad; cotilleos solo de cosas ocurridas; historias y mensajes hasta todos sus finales.
 
 Medir con más gente y más tiempo: `godot --headless --path . res://tests/gente.tscn -- medir 20000 180`.
+- `revision.tscn`: fallos que hubo y no deben volver, sobre todo de partidas largas y guardado. Una parte: `revision.tscn -- cabecera`. La lista, en `tests/revision.gd`.
 
 Lo que no se puede comprobar aquí: rendimiento en un Windows o una Steam Deck reales, y cómo suenan los sonidos.

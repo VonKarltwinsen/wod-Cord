@@ -1,4 +1,13 @@
 # Cambios
+## Depuración (sin entregar: entra en la próxima versión)
+- Una partida con la cabecera estropeada se recupera de su copia en vez de romperse. La portada tarda menos en mirar las partidas.
+- Una partida con trozos imposibles se arregla al cargar y sigue; lo mismo el archivo de opciones.
+- Quitarse o cambiarse de ropa sin sitio para dejarla ya no la hace desaparecer. Tampoco se pierde lo que va en bolsas dentro de bolsas, ni lo que hay tirado a los dos lados de la raya al cambiar de barrio.
+- Quien cruza la calle cada día vuelve a cruzarla al día siguiente: antes, si no salías del barrio, uno de cada cuatro vecinos dejaba de pasar.
+- La gente no da media vuelta porque sí a mitad de camino.
+- Quien muere está muerto para todos: nadie sigue queriéndolo ni odiándolo como si viviera, ni se le encarga una historia.
+- Lo que recoge el barrendero desaparece también de la vista, y un mueble que has vaciado no se vuelve a llenar.
+- Las partidas muy largas no guardan para siempre heridas curadas ni ausencias que ya pasaron.
 ## 0.8.0 (1 de enero de 2027)
 - Todo Poniente, andando y sin pantallas de carga: veinte barrios, de Ciudad Jardín y Vista Alegre al Parque Cruz Conde, Las Palmeras, Miralbaida, Parque Azahara y los campos de la Alameda, hasta el río. Calles, edificios, alturas y negocios salen de los datos reales.
 - 18.600 personas con nombre, casa, trabajo o costumbres y su rutina de cada día. Viven en su barrio, tratan con sus vecinos y siguen andando a tu lado cuando cruzas de uno a otro.
