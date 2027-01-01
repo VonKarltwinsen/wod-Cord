@@ -174,7 +174,7 @@ func _entrar(_cargada: bool) -> void:
 	ir_a(Partida.personaje.lugar, "")
 
 func ir_a(mapa: String, entrada: String) -> void:
-	_limpiar(); if not Partida.suelta: Paso.arrastra(mapa); Vida.llega(mapa)
+	_limpiar(); if not Partida.suelta: Paso.arrastra(mapa); Vida.llega(mapa); Hebras.llega(mapa)
 	var d := MapaDatos.de(mapa)
 	var p := Partida.personaje
 	var c: Vector2i

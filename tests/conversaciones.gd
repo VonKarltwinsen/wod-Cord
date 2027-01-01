@@ -9,7 +9,7 @@ func _ready() -> void:
 	_limpia(); print("%d comprobaciones, %d fallos" % [hechas, fallos]); get_tree().quit(1 if fallos else 0)
 
 # --- conversaciones
-const OCULTO := ["vampir", "ghoul", "colmillo", "ghul", "hombre lobo", "licántrop", "mascarada", "elíseo", "cainita", "sire", "espectro", "fantasma", "demonio", "brujería"]
+const OCULTO := ["vampir", "ghoul", "colmillo", "ghul", "hombre lobo", "licántrop", "mascarada", "elíseo", "cainita", "espectro", "fantasma", "demonio", "brujería"]
 func _frases(d: Dictionary) -> Array:
 	var r := []
 	for n in d.nodos.values():
@@ -29,6 +29,8 @@ func _charlas() -> void:
 			if c.has("humor"): for x in c.humor: ok(x in Voces.HUMORES, id + ": humor " + x)
 			if c.has("le_pasa"): for x in c.le_pasa: ok(x in Voces.PASA, id + ": le_pasa " + x)
 			if c.has("haciendo"): for x in c.haciendo: ok(haces.has(x), id + ": nadie hace «%s»" % x)
+			if c.has("barrio"): for x in c.barrio: ok(Ciudad.zonas().any(func(z: Ciudad.Zona) -> bool: return z.id == x), id + ": no existe el barrio " + x)
+			if c.has("cerca"): ok(Catalogo.hay("hebra", c.cerca), id + ": no existe la historia " + c.cerca)
 			if c.has("hebra"): for x in c.hebra.slice(1): ok(_estados(c.hebra[0]).has(x), id + ": punto «%s»" % x)
 		for v in p.t:
 			total += 1; ok(not vistos.has(str(v)), id + ": frase repetida " + str(v)); vistos[str(v)] = true
@@ -48,6 +50,10 @@ func _charlas() -> void:
 	# la charla montada con cada persona de la ciudad, a horas y en épocas distintas, es siempre una ficha correcta
 	var ids: Array = Catalogo.todas("persona").keys().filter(func(x: String) -> bool: return str(Poblacion.ficha(x).dialogo).begins_with("vecino/") and x != "nadie")
 	var tipos := {"propio": ["insulto", "golpe", "paliza"], "vio": ["golpe", "paliza"], "oyo": ["golpe", "paliza"]}
+	for z in Catalogo.gente_de:                            # y unos cuantos de cada barrio
+		var l := Catalogo.gente(z); Hebras.llega(z)
+		ok(Catalogo.ficha("charla", "barrio/en_" + ("poniente" if z == "manzana" else z)).t.size() >= 2, z + ": sin nada propio que contar")
+		if z != "manzana": for k in 60: ids.append(l[k * 7919 % l.size()])
 	for n in ids.size():
 		Partida.mundo.minuto = Tiempo.de_fecha("2027-01-01") + n * 517 % (365 * 1440); var id: String = ids[n]
 		if n % 7 == 0: var f: String = tipos.keys()[n % 3]; var h: String = tipos[f][n % tipos[f].size()]; Charla.memoria = func(_x: String) -> Dictionary: return {"h": h, "f": f}
@@ -74,7 +80,9 @@ func _charlas() -> void:
 	ok(l.gente.size() <= Charla.GENTE and l.dicho.size() <= Charla.RECIENTE, "la memoria de las charlas crece sin límite")
 	var antes := JSON.stringify(l); var copia: Dictionary = JSON.parse_string(JSON.stringify(Partida.exportar())); Partida.importar(copia); ok(JSON.stringify(Partida.mundo.charla) == antes, "las charlas no sobreviven al guardado")
 
+var _sire := RegEx.create_from_string("\\bsires?\\b")        # palabra entera: «sirena» sí se puede decir
 func _callado(f: String, id: String) -> void:
+	if _sire.search(f.to_lower()): ok(false, "%s: nombra lo que nadie sabe («sire»): %s" % [id, f])
 	for x in OCULTO: if x in f.to_lower(): ok(false, "%s: nombra lo que nadie sabe («%s»): %s" % [id, x, f])
 
 func _ficha_montada(f: Dictionary, id: String) -> void:
@@ -89,13 +97,20 @@ func _ficha_montada(f: Dictionary, id: String) -> void:
 func _hebras() -> void:
 	## Cada historia es de una sola persona, se puede recorrer entera y también acaba sola si no haces nada.
 	for semilla in [1, 2, 3, 4]:
-		_nueva(semilla); Hebras.estado("lazaro"); var de := {}
+		_nueva(semilla); Hebras.estado("lazaro"); var de := {}; var peor := 0
+		ok(Hebras.estado("crisanto") == "", "una historia de otro barrio empieza antes de que llegues")
+		for z in Catalogo.gente_de: Catalogo.gente(z); var t := Time.get_ticks_usec(); Hebras.llega(z); peor = maxi(peor, Time.get_ticks_usec() - t)
+		var antes := str(Partida.mundo.hebras); for z in Catalogo.gente_de: Hebras.llega(z)
+		ok(str(Partida.mundo.hebras) == antes, "al volver a un barrio se reparten otra vez las historias"); ok(Partida.mundo.hebras.size() == Catalogo.todas("hebra").size(), "historias sin repartir")
+		ok(peor < 60000, "repartir las historias de un barrio tarda %d µs" % peor)
 		for h in Partida.mundo.hebras:
 			var p: String = Partida.mundo.hebras[h].p; ok(p != "" and not de.has(p), "historia %s: persona repetida o vacía" % h); de[p] = h
+			ok(Voces.barrio(p) in Catalogo.ficha("hebra", h).get("barrio", ["poniente"]), h + ": fuera de su barrio")
 			ok(Hebras.nombre(p) == Catalogo.ficha("hebra", h).nombre and Voces.conducta(p) == Catalogo.ficha("hebra", h).conducta, h + ": nombre o conducta")
 	for h in Catalogo.todas("hebra"):
 		var f: Dictionary = Catalogo.ficha("hebra", h)
 		for p in Catalogo.todas("persona").values(): ok(str(p.nombre) != f.nombre or str(p.get("dialogo", "")).begins_with("personas/") == false and Partida.mundo.hebras[h].p == p.id or p.nombre != f.nombre, "%s: ya hay alguien que se llama %s" % [h, f.nombre])
+		for z in f.get("barrio", []): ok(Catalogo.gente_de.has(z) and not '"nombre":"%s"' % f.nombre in FileAccess.get_file_as_string("res://content/personas/zonas/%s.json" % z), "%s: en %s ya hay alguien que se llama %s" % [h, z, f.nombre])
 		ok(f.has("oficio") and f.oficio.p.size() > 0 and f.oficio.t.size() > 0, h + ": sin oficio")
 		for x in f.get("oficio", {"p": [], "t": []}).p + f.oficio.t: _texto(x, h); _callado(x, h)
 		for e in f.pasos:
@@ -113,6 +128,13 @@ func _hebras() -> void:
 	Partida.mundo.minuto += 400 * 1440; ok(Hebras.estado("lazaro") == "perdido", "y al año ya se ha perdido: " + Hebras.estado("lazaro"))
 	var laz: String = Partida.mundo.hebras.lazaro.p; Partida.mundo.hebras.lazaro = {"p": "no_existe", "e": "raro", "m": 0}; Partida.mundo.hebras["fantasía"] = {"p": "x", "e": "0", "m": 0}; Hebras.revisar()
 	ok(not Partida.mundo.hebras.has("fantasía") and Hebras.estado("lazaro") == "0" and Partida.mundo.hebras.lazaro.p != "", "una historia rota se repara al cargar")
+	# otros barrios: una partida de antes de escribirse, una rota, y lo que se comenta, solo entre vecinos
+	_nueva(6); Hebras.estado("lazaro"); Partida.mundo.hebras.erase("fina"); Hebras.revisar(); ok(Hebras.persona("fina") != "", "una historia nueva no entra en una partida ya empezada")
+	var z := Hebras.barrio("crisanto"); Hebras.llega(z); var cri := Hebras.persona("crisanto"); ok(Voces.barrio(cri) == z, "Crisanto vive en su barrio"); Hebras.poner("crisanto", "libre"); Hebras.revisar(); ok(Hebras.estado("crisanto") == "libre", "al cargar se olvida por dónde iba la historia de otro barrio")
+	var de_alli: String = Catalogo.gente(z)[5]; Narrativa.otro = de_alli; ok(Narrativa.cumple([{"cerca": "crisanto"}, {"barrio": [z]}, {"forastero": true}]) and not Narrativa.cumple([{"cerca": "fina"}]), "de quién habla la gente de " + z)
+	Narrativa.otro = laz; ok(Narrativa.cumple([{"cerca": "fina"}, {"barrio": ["poniente"]}, {"forastero": false}]) and not Narrativa.cumple([{"cerca": "crisanto"}]), "de quién habla la gente de casa"); Narrativa.otro = ""
+	Partida.mundo.hebras.crisanto.p = z + "_9999"; Hebras.revisar(); Hebras.llega(z); ok(Catalogo.hay("persona", Hebras.persona("crisanto")), "quien ya no existe se cambia por otro al llegar")
+	Partida.mundo.hebras.crisanto.p = laz; Hebras.revisar(); ok(not Partida.mundo.hebras.has("crisanto"), "una historia en el barrio que no es se retira"); Hebras.llega("no_existe"); Hebras.llega("manzana")
 	_nueva(5); Hebras.estado("lazaro"); laz = Partida.mundo.hebras.lazaro.p; ok(Charla.montar(laz).id == "hebra/lazaro/veinte", "Lázaro te aborda"); Hebras.poner("lazaro", "acompanado"); ok(Charla.montar(laz).id.begins_with("charla/"), "y luego te deja en paz unos días")
 
 func _mensajes() -> void:

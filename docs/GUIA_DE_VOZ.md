@@ -25,13 +25,21 @@ Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nad
 - `fijo`: dato de su vida (oficio, hijos, enfermedades). Esa persona siempre dirá la misma variante.
 - `*` al principio: lo cuenta el narrador. `Tú: `: hablas tú.
 
+### Los barrios
+Nombres de zona: los de `content/reglas/ciudad.json`. Lo propio de cada uno está en `poniente.json`; cada barrio tiene al menos su `barrio/en_<zona>`, y una prueba lo mira.
+- `{"barrio": ["palmeras"]}`: quien habla vive ahí.
+- `{"forastero": true}`: quien habla no es de tu barrio y nota que tú tampoco eres del suyo.
+- `{"cerca": "petra"}`: quien habla vive en el mismo barrio que Petra. Lo lleva todo cotilleo de una historia.
+- Ningún barrio es «el malo». Su gente lo cuenta desde dentro; nada de datos reales sin comprobar.
+
 ## Historias de barrio (`content/hebras/`)
 De una sola persona, en tres o cuatro encuentros separados por días. Avanza aunque no hagas nada y no hacer nada también es un final. No hay final bueno ni aviso de misión. Lo que decides se nota después en algo pequeño.
+- `barrio`: lista de zonas donde puede pasar. Cada partida elige una y le busca persona al acercarte por primera vez. Sin él, pasa en tu barrio desde el principio. El nombre no puede ser de nadie que ya viva allí.
 - Cada una lleva el `oficio` de su protagonista y sus finales, apuntados en `FINALES` (`tests/pruebas.gd`).
 - El último encuentro pasa a un estado sin diálogo, para que nadie repita su historia.
-- Cada final deja un comentario en `content/charlas/barrio.json` (`barrio/<historia>_<final>`).
+- Cada final deja un comentario en `content/charlas/barrio.json` o `poniente.json` (`barrio/<historia>_<final>`).
 
 ## Mensajes del móvil (`content/mensajes/`)
 Cortos, con un remitente creíble. Llegan una vez.
 
-Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (10 s).
+Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (20 s).

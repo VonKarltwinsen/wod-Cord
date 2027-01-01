@@ -608,4 +608,5 @@ func _estados(h: String) -> Dictionary:
 	return r
 const FINALES := {"lazaro": ["sale", "perdido"], "jessi": ["policia", "devuelta", "guardada"], "fulgencio": ["acaba"], "conchi": ["amiga"],
 	"obdulia": ["diez", "once", "tejados"], "jairo": ["bailaor", "tirados"], "amador": ["foto", "iguales"], "fina": ["paga", "perdonada", "reza"], "evaristo": ["libre"], "quino": ["entregado", "paseado"],
-	"berta": ["blanco", "diez_ya"], "cayetano": ["abuelo", "solo"], "sandra": ["alumna", "callado", "duo_ya"]}
+	"berta": ["blanco", "diez_ya"], "cayetano": ["abuelo", "solo"], "sandra": ["alumna", "callado", "duo_ya"],
+	"crisanto": ["libre", "turno"], "petra": ["margaritas", "mira", "museo_ya", "vaso"], "richar": ["arriba", "ascensor", "ascensor_no", "doce", "polea"], "silverio": ["cuadra", "hilo_rojo", "salen", "sillas"], "reposo": ["juntas"], "floren": ["bañista", "estanque", "vendida"], "micaela": ["escrito", "jueves_ya", "leche"], "ulises": ["vecinos"], "eufemia": ["boton", "rotulo"], "lucinda": ["par"]}
