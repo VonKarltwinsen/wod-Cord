@@ -1,0 +1,276 @@
+class_name Juego
+extends Node
+## Director: portada, creación de personaje, exploración, pausa y final de partida.
+static var i: Juego
+var mundo := Node2D.new()
+var capa_ui := CanvasLayer.new()
+var filtro := ColorRect.new()
+var negro := ColorRect.new()
+var hud := Hud.new()
+var dialogo := Dialogo.new()
+var vista: MapaVista
+var jugador: Jugador
+var camara := Camera2D.new()
+var ocupado := false              # hay un menú, diálogo o fundido en marcha
+var _pendiente := ""              # suceso que espera a que acabe lo actual
+var _portada: Portada
+
+func _ready() -> void:
+	i = self
+	add_child(mundo); add_child(camara)
+	var cf := CanvasLayer.new(); cf.layer = 5; add_child(cf)
+	filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new(); m.shader = load("res://ui/filtro.gdshader"); filtro.material = m; cf.add_child(filtro)
+	capa_ui.layer = 10; add_child(capa_ui)
+	hud.visible = false; hud.camara = camara; capa_ui.add_child(hud); capa_ui.add_child(dialogo)
+	var cn := CanvasLayer.new(); cn.layer = 20; add_child(cn)
+	negro.color = Color("#08050e"); negro.set_anchors_preset(Control.PRESET_FULL_RECT); negro.mouse_filter = Control.MOUSE_FILTER_IGNORE; cn.add_child(negro)
+	Avisos.estilo_cambiado.connect(_estilo); _estilo()
+	Avisos.suceso.connect(func(id: String) -> void:
+		var d: String = Catalogo.ficha("suceso", id).get("dialogo", "")
+		if d != "": _pendiente = d)
+	portada()
+
+func _estilo() -> void:
+	filtro.material.set_shader_parameter("estilo", Ajustes.valores.estilo)
+	filtro.material.set_shader_parameter("tramado", Ajustes.valores.tramado)
+
+func fundido(a: float, dur := 0.4) -> void:
+	var t := create_tween(); t.tween_property(negro, "color:a", a, dur); await t.finished
+
+# --- portada y creación ---
+func portada() -> void:
+	ocupado = true; Partida.en_juego = false; Tiempo.corre = false; hud.visible = false
+	_limpiar(); camara.position = Vector2(160, 90); camara.make_current()
+	filtro.material.set_shader_parameter("golpe", 0.0)
+	_portada = Portada.new(); mundo.add_child(_portada)
+	Sonido.ambiente("lluvia", -60); Sonido.ambiente("zumbido", -16); Sonido.ambiente("casa", -60)
+	fundido(0.0, 1.2)
+	var k := 0
+	while true:
+		var u := Guardado.ultima()
+		if k == 0 and u == "": k = 1
+		var ops := [{"t": "Continuar", "apagada": u == ""}, {"t": "Nueva partida"}, {"t": "Cargar partida", "apagada": u == ""}, {"t": "Opciones"}, {"t": "Salir"}]
+		var me := Menu.abrir(capa_ui, ops, Vector2(18, 84), {"con_marco": false, "cancelable": false, "ancho_fijo": 110, "i": k})
+		k = await me.esperar()
+		match k:
+			0: await cargar(u); return
+			1: if await _crear(): return
+			2:
+				var s := await ranuras(false)
+				if s != "": await cargar(s); return
+			3: await opciones()
+			4: get_tree().quit(); return
+
+func _crear() -> bool:
+	var c := Creacion.new(); capa_ui.add_child(c)
+	_portada.texto = false
+	var f: Dictionary = await c.terminado
+	c.queue_free(); _portada.texto = true
+	if f.is_empty(): return false
+	await fundido(1.0)
+	Partida.nueva(f)
+	_entrar(false)
+	Partida.personaje.casilla = null
+	dialogo.hablar("escena/despertar")
+	await _terminar_dialogo()
+	return true
+
+func cargar(ranura: String) -> void:
+	ocupado = true
+	await fundido(1.0)
+	var r := Guardado.cargar(ranura)
+	if not r.ok:
+		Avisos.nota.emit("No se ha podido cargar"); portada(); return
+	_entrar(true)
+	if r.copia > 0: Avisos.nota.emit("Archivo dañado: recuperada la copia n.º %d" % r.copia)
+	await fundido(0.0); ocupado = false
+
+func _limpiar() -> void:
+	for n in mundo.get_children(): mundo.remove_child(n); n.queue_free()
+	if jugador: jugador.queue_free(); jugador = null
+	vista = null; hud.objetivo = {}
+
+func _entrar(_cargada: bool) -> void:
+	Tiempo.corre = true
+	ir_a(Partida.personaje.lugar, "")
+
+func ir_a(mapa: String, entrada: String) -> void:
+	_limpiar()
+	var d := MapaDatos.de(mapa)
+	vista = MapaVista.new(d); mundo.add_child(vista)
+	var p := Partida.personaje
+	var c: Vector2i
+	if entrada == "" and p.casilla is Array: c = Vector2i(int(p.casilla[0]), int(p.casilla[1]))
+	else:
+		var e: Array = d.ficha.entradas[entrada if entrada else "inicio"]
+		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
+	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
+	var a := Actor.new(vista, p.aspecto); vista.orden.add_child(a); a.colocar(c, p.mira)
+	jugador = Jugador.new(a); add_child(jugador)
+	p.lugar = mapa; _anotar_sitio()
+	camara.position_smoothing_enabled = false
+	_camara(); hud.visible = true; hud._sala = ""
+	Avisos.mapa_cambiado.emit(mapa)
+
+func _anotar_sitio() -> void:
+	var a := jugador.actor
+	Partida.personaje.casilla = [a.casilla.x, a.casilla.y]; Partida.personaje.mira = a.mira
+
+func _camara() -> void:
+	var w := vista.datos.ancho * 16; var h := vista.datos.alto * 16
+	var p := jugador.actor.position + Vector2(8, -14)
+	p.x = w / 2.0 if w < 320 else clampf(p.x, 160, w - 160)
+	p.y = h / 2.0 if h < 180 else clampf(p.y, 90, h - 90)
+	camara.position = p.round()
+
+func _process(_d: float) -> void:
+	if vista == null: return
+	_camara()
+	jugador.activo = not ocupado; Tiempo.corre = not ocupado
+	hud.objetivo = {} if ocupado else jugador.objetivo
+	hud.sala(vista.datos.sala(jugador.actor.casilla))
+	_sonar()
+	if not ocupado and _pendiente != "" and not jugador.actor.moviendo:
+		var d := _pendiente; _pendiente = ""
+		await conversar(d)
+
+func _sonar() -> void:
+	var fuera: bool = vista.datos.ficha.leyenda.get(vista.datos.letra(jugador.actor.casilla), {}).get("aire", false)
+	Sonido.ambiente("lluvia", (-9.0 if fuera else -24.0) if Tiempo.llueve() else -60.0)
+	Sonido.ambiente("zumbido", -24.0 if Tiempo.es_de_noche() else -40.0)
+	Sonido.ambiente("casa", -26.0)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if ocupado or vista == null or e.is_echo(): return
+	if e.is_action_pressed("actuar") and jugador.objetivo:
+		get_viewport().set_input_as_handled()
+		var o := jugador.objetivo
+		if o.has("actor"):
+			var v: Actor = o.actor
+			v.quieto = true; v.mirar({"abajo": "arriba", "arriba": "abajo", "izquierda": "derecha", "derecha": "izquierda"}[jugador.actor.mira])
+			await conversar(o.habla)
+			if is_instance_valid(v): v.quieto = false
+		else: await conversar(o.habla)
+	elif e.is_action_pressed("menu"):
+		get_viewport().set_input_as_handled(); await pausa()
+
+func conversar(id: String) -> void:
+	ocupado = true
+	dialogo.hablar(id)
+	await _terminar_dialogo()
+
+func _terminar_dialogo() -> void:
+	while dialogo.abierto: await get_tree().process_frame
+	if negro.color.a > 0.01 and vista: await fundido(0.0)
+	if vista: ocupado = false
+
+func efecto(e: Dictionary) -> bool:
+	## Efectos que necesitan pantalla. Devuelve false si cortan la conversación.
+	match e.keys()[0]:
+		"dormir", "pasar":
+			await fundido(1.0, 0.6)
+			if e.has("dormir"): autoguardar()
+			var seguido := Tiempo.avanzar(int(float(e.values()[0]) * 60) if e.has("dormir") else int(e.pasar))
+			if e.has("dormir"):
+				var p := Partida.personaje
+				Ficha.modulo(p).satisfacer(p, "dormir", Tiempo.minuto)
+			await get_tree().create_timer(0.5).timeout
+			if seguido or _pendiente == "": await fundido(0.0, 0.8); return true
+			return false                         # algo te ha despertado
+		"viaja":
+			await fundido(1.0, 0.3); Sonido.suena("puerta", -12)
+			ir_a(e.viaja[0], e.viaja[1]); autoguardar(); await fundido(0.0, 0.3)
+			return false
+		"guardar":
+			var s := await ranuras(true)
+			if s != "": Avisos.nota.emit("Partida guardada" if guardar(s) else "ERROR: " + Guardado.ultimo_error)
+			return true
+		"muere": morir(Partida.personaje.id, e.muere); return false
+	return true
+
+func guardar(s: String) -> bool:
+	_anotar_sitio(); return Guardado.guardar(s)
+
+func autoguardar() -> void:
+	if not guardar("auto"): Avisos.nota.emit("ERROR al autoguardar: " + Guardado.ultimo_error)
+
+# --- muerte (por ahora, final de partida) ---
+func morir(persona: String, texto: String) -> void:
+	Avisos.muerte.emit(persona, texto)
+	Partida.personaje.vivo = false; Partida.en_juego = false
+	ocupado = true
+	hud.visible = false; _pendiente = ""
+	Sonido.suena("muerte", -6); Sonido.ambiente("casa", -60)
+	var t := create_tween(); t.tween_method(func(v: float) -> void: filtro.material.set_shader_parameter("golpe", v), 0.0, 1.0, 1.4)
+	await t.finished
+	var f := Final.new(); f.texto = texto; capa_ui.add_child(f)
+	await get_tree().create_timer(1.2).timeout
+	var u := Guardado.ultima()
+	var m := Menu.abrir(capa_ui, [{"t": "Cargar la última partida", "apagada": u == ""}, {"t": "Volver a la portada"}], Vector2(88, 136), {"cancelable": false, "centrado": true, "ancho_fijo": 144})
+	var k := await m.esperar()
+	await fundido(1.0); f.queue_free(); filtro.material.set_shader_parameter("golpe", 0.0)
+	if k == 0: cargar(u)
+	else: portada()
+
+# --- pausa ---
+func pausa() -> void:
+	ocupado = true
+	var est := Estado.new(); capa_ui.add_child(est)
+	var k := 0
+	while true:
+		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Diario"}, {"t": "Guardar"}, {"t": "Cargar"}, {"t": "Opciones"}, {"t": "Ir a la portada"}], Vector2(10, 30), {"titulo": "Pausa", "ancho_fijo": 112, "i": k})
+		k = await m.esperar()
+		match k:
+			-1, 0: break
+			1: est.diario = true; await _tecla(); est.diario = false
+			2:
+				est.visible = false
+				var s := await ranuras(true)
+				if s != "": Avisos.nota.emit("Partida guardada" if guardar(s) else "ERROR: " + Guardado.ultimo_error)
+				est.visible = true
+			3:
+				est.visible = false
+				var s := await ranuras(false)
+				if s != "": est.queue_free(); await cargar(s); return
+				est.visible = true
+			4: est.visible = false; await opciones(); est.visible = true
+			5:
+				var c := Menu.abrir(capa_ui, [{"t": "No, seguir jugando"}, {"t": "Sí, salir sin guardar"}], Vector2(130, 118), {})
+				if await c.esperar() == 1:
+					await fundido(1.0); est.queue_free(); portada(); return
+	est.queue_free(); ocupado = false
+
+func _tecla() -> void:
+	await get_tree().process_frame
+	while not (Input.is_action_just_pressed("actuar") or Input.is_action_just_pressed("atras")): await get_tree().process_frame
+	await get_tree().process_frame
+
+func ranuras(para_guardar: bool) -> String:
+	var ids := ["1", "2", "3"] if para_guardar else ["auto", "1", "2", "3"]
+	var ops := []
+	for s in ids:
+		var c := Guardado.cabecera(s)
+		var n: String = "Auto" if s == "auto" else "Partida " + s
+		ops.append({"t": n + ":  vacía" if c.is_empty() else "%s:  %s, %s %s" % [n, c.nombre, Tiempo.fecha_corta(int(c.fecha)), Tiempo.hora_texto(int(c.fecha))], "apagada": c.is_empty() and not para_guardar})
+	var m := Menu.abrir(capa_ui, ops, Vector2(50, 52), {"titulo": "Guardar" if para_guardar else "Cargar", "ancho_fijo": 220})
+	var k := await m.esperar()
+	return "" if k < 0 else ids[k]
+
+func opciones() -> void:
+	var v := Ajustes.valores
+	var rota := func(k: String, n: int, d: int) -> void: Ajustes.poner(k, posmod(v[k] + d, n))
+	var ops := [
+		{"t": "Estilo de color", "valor": func() -> String: return Ajustes.ESTILOS[v.estilo], "cambia": func(d: int) -> void: rota.call("estilo", 3, d)},
+		{"t": "Tramado retro", "valor": func() -> String: return "Sí" if v.tramado else "No", "cambia": func(_d: int) -> void: Ajustes.poner("tramado", not v.tramado)},
+		{"t": "Volumen", "valor": func() -> String: return str(v.volumen), "cambia": func(d: int) -> void: Ajustes.poner("volumen", clampi(v.volumen + d, 0, 10))},
+		{"t": "Texto", "valor": func() -> String: return ["Lento", "Normal", "Al instante"][v.texto], "cambia": func(d: int) -> void: rota.call("texto", 3, d)},
+		{"t": "Paso del tiempo", "valor": func() -> String: return ["Lento", "Normal", "Rápido"][v.reloj], "cambia": func(d: int) -> void: rota.call("reloj", 3, d)},
+		{"t": "Pantalla completa", "valor": func() -> String: return "Sí" if v.pantalla_completa else "No", "cambia": func(_d: int) -> void: Ajustes.poner("pantalla_completa", not v.pantalla_completa)},
+		{"t": "Volver"}]
+	var m := Menu.abrir(capa_ui, ops, Vector2(84, 62), {"ancho_fijo": 226})
+	while true:
+		var k: int = await m.elegido
+		if k == -1 or k == 6: break
+		ops[k].cambia.call(1)
+	m.activo = false; m.queue_free()

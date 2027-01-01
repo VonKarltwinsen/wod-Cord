@@ -1,0 +1,40 @@
+class_name Hud
+extends Control
+## Reloj, nombre de la sala, aviso de interacción y notas breves.
+var objetivo := {}
+var camara: Camera2D
+var _sala := ""
+var _t_sala := 0.0
+var _nota := ""
+var _t_nota := 0.0
+
+func _ready() -> void:
+	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+	Avisos.nota.connect(func(t: String) -> void: _nota = t; _t_nota = 2.6)
+
+func sala(n: String) -> void:
+	if n != _sala: _sala = n; _t_sala = 2.2
+
+func _process(d: float) -> void:
+	_t_sala -= d; _t_nota -= d
+	queue_redraw()
+
+func _draw() -> void:
+	if not visible: return
+	var t := "%s  %s" % [Tiempo.fecha_corta(), Tiempo.hora_texto()]
+	var w := Tema.ancho(t) + 16
+	draw_style_box(Tema.marco(), Rect2(316 - w, 4, w, 18)); Tema.escribe(self, t, Vector2(324 - w, 6), Tema.HUESO)
+	if _t_sala > 0:
+		var c := Tema.HUESO; c.a = clampf(_t_sala, 0, 1); Tema.escribe(self, _sala, Vector2(7, 2), c, Tema.gotica(), 21, c.a >= 1)
+	if _t_nota > 0:
+		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
+	if objetivo and camara:
+		var p: Vector2 = (objetivo.pos - camara.get_screen_center_position() + Vector2(160, 90)).round()
+		p.y += -1 if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5 else 0
+		var txt := "%s  %s" % [Ajustes.tecla("actuar"), objetivo.nombre]
+		var an := Tema.ancho(txt)
+		p = Vector2(clampf(p.x - an / 2.0, 6, 314 - an), clampf(p.y - 22, 26, 160)).floor()
+		draw_rect(Rect2(p - Vector2(5, 0), Vector2(an + 10, 13)), Color(0.05, 0.035, 0.075, 0.92))
+		draw_rect(Rect2(p - Vector2(5, 0), Vector2(1, 13)), Tema.SANGRE)
+		Tema.escribe(self, Ajustes.tecla("actuar"), p, Tema.SANGRE)
+		Tema.escribe(self, objetivo.nombre, p + Vector2(Tema.ancho(Ajustes.tecla("actuar") + "  "), 0), Tema.CLARO)

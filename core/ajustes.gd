@@ -1,0 +1,57 @@
+extends Node
+## Opciones del jugador (fuera de la partida) y controles de teclado y mando.
+const RUTA := "user://ajustes.cfg"
+const ESTILOS := ["Sodio y violeta", "Sangre y plata", "Neón enfermo"]
+var valores := {"volumen": 7, "pantalla_completa": true, "estilo": 0, "tramado": true, "texto": 1, "reloj": 1}
+var con_mando := false
+
+func _ready() -> void:
+	_controles()
+	var c := ConfigFile.new()
+	if c.load(RUTA) == OK:
+		for k in valores: valores[k] = c.get_value("juego", k, valores[k])
+	elif OS.is_debug_build(): valores.pantalla_completa = false
+	aplicar()
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5): con_mando = true
+	elif e is InputEventKey: con_mando = false
+	if e.is_action_pressed("pantalla"): poner("pantalla_completa", not valores.pantalla_completa)
+
+func poner(k: String, v: Variant) -> void:
+	valores[k] = v
+	var c := ConfigFile.new()
+	for x in valores: c.set_value("juego", x, valores[x])
+	c.save(RUTA)
+	aplicar()
+
+func aplicar() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(valores.volumen / 10.0, 0.0001)))
+	AudioServer.set_bus_mute(0, valores.volumen == 0)
+	if DisplayServer.get_name() != "headless":
+		var m := DisplayServer.WINDOW_MODE_FULLSCREEN if valores.pantalla_completa else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != m: DisplayServer.window_set_mode(m)
+	Avisos.estilo_cambiado.emit()
+
+func tecla(accion: String) -> String:
+	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X"}[accion]
+	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús"}[accion]
+
+func _controles() -> void:
+	var t := {
+		"arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT],
+		"actuar": [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "atras": [KEY_ESCAPE, KEY_BACKSPACE], "menu": [KEY_ESCAPE, KEY_TAB],
+		"correr": [KEY_SHIFT], "pantalla": [KEY_F11]}
+	var b := {
+		"arriba": [JOY_BUTTON_DPAD_UP], "abajo": [JOY_BUTTON_DPAD_DOWN], "izquierda": [JOY_BUTTON_DPAD_LEFT], "derecha": [JOY_BUTTON_DPAD_RIGHT],
+		"actuar": [JOY_BUTTON_A], "atras": [JOY_BUTTON_B], "menu": [JOY_BUTTON_START], "correr": [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]}
+	var ejes := {"arriba": [JOY_AXIS_LEFT_Y, -1.0], "abajo": [JOY_AXIS_LEFT_Y, 1.0], "izquierda": [JOY_AXIS_LEFT_X, -1.0], "derecha": [JOY_AXIS_LEFT_X, 1.0]}
+	for a in t:
+		if InputMap.has_action(a): InputMap.erase_action(a)
+		InputMap.add_action(a, 0.5)
+		for k in t[a]:
+			var e := InputEventKey.new(); e.physical_keycode = k; InputMap.action_add_event(a, e)
+		for k in b.get(a, []):
+			var e := InputEventJoypadButton.new(); e.button_index = k; e.device = -1; InputMap.action_add_event(a, e)
+		if ejes.has(a):
+			var e := InputEventJoypadMotion.new(); e.axis = ejes[a][0]; e.axis_value = ejes[a][1]; e.device = -1; InputMap.action_add_event(a, e)

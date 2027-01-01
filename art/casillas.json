@@ -1,0 +1,258 @@
+{
+"suelo/parquet/0": [
+0,
+0
+],
+"suelo/parquet/1": [
+1,
+0
+],
+"suelo/parquet/2": [
+2,
+0
+],
+"suelo/parquet/3": [
+3,
+0
+],
+"suelo/hidraulico/0": [
+4,
+0
+],
+"suelo/hidraulico/1": [
+5,
+0
+],
+"suelo/hidraulico/2": [
+6,
+0
+],
+"suelo/bano/0": [
+7,
+0
+],
+"suelo/bano/1": [
+8,
+0
+],
+"suelo/bano/2": [
+9,
+0
+],
+"suelo/terrazo/0": [
+10,
+0
+],
+"suelo/terrazo/1": [
+11,
+0
+],
+"suelo/terrazo/2": [
+12,
+0
+],
+"suelo/balcon/0": [
+13,
+0
+],
+"suelo/balcon/1": [
+14,
+0
+],
+"suelo/rellano/0": [
+15,
+0
+],
+"suelo/rellano/1": [
+0,
+1
+],
+"suelo/rellano/2": [
+1,
+1
+],
+"pared/damasco/alta/0": [
+2,
+1
+],
+"pared/damasco/baja/0": [
+3,
+1
+],
+"pared/damasco/alta/1": [
+4,
+1
+],
+"pared/damasco/baja/1": [
+5,
+1
+],
+"pared/damasco/alta/2": [
+6,
+1
+],
+"pared/damasco/baja/2": [
+7,
+1
+],
+"pared/yeso/alta/0": [
+8,
+1
+],
+"pared/yeso/baja/0": [
+9,
+1
+],
+"pared/yeso/alta/1": [
+10,
+1
+],
+"pared/yeso/baja/1": [
+11,
+1
+],
+"pared/yeso/alta/2": [
+12,
+1
+],
+"pared/yeso/baja/2": [
+13,
+1
+],
+"pared/cocina/alta/0": [
+14,
+1
+],
+"pared/cocina/baja/0": [
+15,
+1
+],
+"pared/cocina/alta/1": [
+0,
+2
+],
+"pared/cocina/baja/1": [
+1,
+2
+],
+"pared/cocina/alta/2": [
+2,
+2
+],
+"pared/cocina/baja/2": [
+3,
+2
+],
+"pared/bano/alta/0": [
+4,
+2
+],
+"pared/bano/baja/0": [
+5,
+2
+],
+"pared/bano/alta/1": [
+6,
+2
+],
+"pared/bano/baja/1": [
+7,
+2
+],
+"pared/bano/alta/2": [
+8,
+2
+],
+"pared/bano/baja/2": [
+9,
+2
+],
+"pared/portal/alta/0": [
+10,
+2
+],
+"pared/portal/baja/0": [
+11,
+2
+],
+"pared/portal/alta/1": [
+12,
+2
+],
+"pared/portal/baja/1": [
+13,
+2
+],
+"pared/portal/alta/2": [
+14,
+2
+],
+"pared/portal/baja/2": [
+15,
+2
+],
+"remate/0": [
+0,
+3
+],
+"remate/1": [
+1,
+3
+],
+"remate/2": [
+2,
+3
+],
+"remate/3": [
+3,
+3
+],
+"remate/4": [
+4,
+3
+],
+"remate/5": [
+5,
+3
+],
+"remate/6": [
+6,
+3
+],
+"remate/7": [
+7,
+3
+],
+"remate/8": [
+8,
+3
+],
+"remate/9": [
+9,
+3
+],
+"remate/10": [
+10,
+3
+],
+"remate/11": [
+11,
+3
+],
+"remate/12": [
+12,
+3
+],
+"remate/13": [
+13,
+3
+],
+"remate/14": [
+14,
+3
+],
+"remate/15": [
+15,
+3
+]
+}
