@@ -78,7 +78,7 @@ La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienz
 - Los sombreadores trabajan en el color del dibujo, sin convertirlo: el motor no lo recodifica en este modo.
 
 ## Guardado
-Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. `mundo.vida` va comprimido en un texto; si falta (partidas anteriores) se crea de la semilla. El autoguardado saca una foto y escribe en otro hilo: quien lea el archivo, antes `Guardado.esperar()`. Al cargar se revisa y repara lo que falte.
+Dos líneas: cabecera (versión, resumen, firma de los datos y, al final, `sello`: la firma de la propia cabecera) y datos. Las partidas sin sello, de antes, siguen valiendo. La lista de partidas solo lee la cabecera. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. `mundo.vida` va comprimido en un texto; si falta (partidas anteriores) se crea de la semilla. El autoguardado saca una foto y escribe en otro hilo: quien lea el archivo, antes `Guardado.esperar()`. Al cargar se revisa y repara lo que falte: primero la forma (`core/repaso.gd`: que cada cosa sea lista, número o texto; lo que se añada a la partida se apunta ahí) y luego lo que significa (`Partida.revisar`, que llama a cada sistema).
 
 ## Cosas (`rules/equipo.gd`, `systems/objetos/`)
 - Una cosa es `{"o": id, "n": cuántas, "col": tinte, "g": [[...] por bolsillo]}`; su clase está en `content/objetos/`. `Equipo` es cuenta pura: puesto, manos, bolsillos, peso y volumen. `Equipo.repasa` arregla lo imposible al cargar.

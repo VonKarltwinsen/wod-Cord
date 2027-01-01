@@ -38,12 +38,12 @@ func importar(d: Dictionary) -> PackedStringArray:
 	suelta = false; var vida: Variant = d.mundo.get("vida"); d.mundo.erase("vida")
 	mundo = _enteros(d.mundo)
 	personaje = _enteros(d.personaje)
-	mundo.jugado = float(mundo.jugado)
-	mundo.semilla = str(mundo.semilla).to_int()
+	mundo.semilla = str(mundo.get("semilla", 1)).to_int()
 	azar.seed = mundo.semilla
-	azar.state = str(mundo.azar).to_int()
+	if str(mundo.get("azar", "")).is_valid_int(): azar.state = str(mundo.azar).to_int()
 	mundo.erase("azar")
 	var arreglos := revisar()
+	mundo.jugado = float(mundo.jugado)
 	arreglos.append_array(Vida.cargar(vida if vida is String else "", mundo.semilla, mundo.minuto, mundo.get("relaciones", {}))); mundo.relaciones = {}
 	en_juego = true
 	return arreglos
@@ -60,19 +60,14 @@ func _enteros(v: Variant) -> Variant:
 
 func revisar() -> PackedStringArray:
 	## Revisión al cargar: corrige lo imposible y lo anota, en vez de dejar la partida rota.
-	var r: PackedStringArray = []
-	var agenda := []
-	for a in mundo.get("agenda", []):
-		if Catalogo.hay("suceso", a[1]): agenda.append([int(a[0]), a[1]])
-		else: r.append("suceso desconocido «%s», retirado" % a[1])
-	mundo.agenda = agenda
+	var r := Repaso.mundo(mundo); r.append_array(Repaso.personaje(personaje, mundo.minuto))
 	for id in mundo.get("personas", {}).keys():
 		if not Catalogo.hay("persona", id):
 			mundo.personas.erase(id); r.append("persona desconocida «%s», retirada" % id)
 	if not Catalogo.hay("mapa", str(personaje.get("lugar", ""))):
 		r.append("lugar desconocido «%s»: vuelves a casa" % personaje.get("lugar", "")); personaje.lugar = "piso"; personaje.casilla = null
 	Hebras.revisar()
-	for p in Equipo.repasa(personaje.get_or_add("cosas", Equipo.vacio())): r.append("lo que llevas: " + p)
+	for p in Equipo.repasa(personaje.cosas): r.append("lo que llevas: " + p)
 	for id in mundo.get("personas", {}): if mundo.personas[id].has("cosas"): for p in Equipo.repasa(mundo.personas[id].cosas): r.append("%s: %s" % [id, p])
 	r.append_array(Objetos.revisar()); r.append_array(Cuerpos.revisar())
 	for p in Ficha.problemas(personaje): r.append("ficha: " + p)

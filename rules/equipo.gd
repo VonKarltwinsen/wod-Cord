@@ -5,6 +5,7 @@ class_name Equipo
 const PARTES := ["cabeza", "cara", "cuello", "hombro", "espalda", "fuera", "encima", "debajo", "piernas", "pies"]
 const MUDAS := ["piernas", "debajo"]           # lo que, si falta, deja ver la ropa interior
 const HONDO := 4                               # bolsas dentro de bolsas: más allá no se mira
+const CAPAS := 10                              # ni se meten unas en otras más veces que estas: un archivo no admite cualquier profundidad
 
 class Sitio extends RefCounted:
 	## Un hueco donde caben cosas: un bolsillo, las manos, un cajón, el suelo.
@@ -14,6 +15,7 @@ class Sitio extends RefCounted:
 	var tam: int
 	var de: Dictionary                         # la cosa de la que es compartimento; vacío, si no es de ninguna
 	var manos := false
+	var capa := 0                              # cuántas bolsas tiene alrededor; 0, el suelo, un mueble o las manos
 	func _init(n: String, l: Array, c: float, t: int, d := {}, m := false) -> void: nombre = n; lista = l; cabe = c; tam = t; de = d; manos = m
 
 static func clase(c: Dictionary) -> Dictionary: return Catalogo.ficha("objeto", str(c.o))
@@ -48,6 +50,12 @@ static func ocupado(l: Array) -> float:
 	for x in l: r += bulto(x)
 	return r
 
+static func capas(c: Dictionary) -> int:
+	## Cuántas bolsas, unas dentro de otras, hay en ella: 0 si no lleva nada dentro.
+	var r := 0
+	for x in dentro(c): r = maxi(r, 1 + capas(x))
+	return r
+
 static func de_dos_manos(c: Dictionary) -> bool: return int(clase(c).get("manos", 1)) == 2
 static func contiene(c: Dictionary, lista: Array) -> bool:
 	## ¿Esa lista es de la propia cosa o de algo que lleva dentro?
@@ -66,7 +74,7 @@ static func bolsillos(c: Dictionary, n := 0) -> Array[Sitio]:
 	var r: Array[Sitio] = []; var g: Array = clase(c).get("guarda", [])
 	if n >= HONDO: return r
 	for i in mini(g.size(), c.get("g", []).size()):
-		r.append(Sitio.new(g[i].nombre, c.g[i], float(g[i].cabe), int(g[i].tam), c))
+		r.append(Sitio.new(g[i].nombre, c.g[i], float(g[i].cabe), int(g[i].tam), c)); r[-1].capa = n + 1
 	for s: Sitio in r.duplicate():
 		for x in s.lista:
 			for t in bolsillos(x, n + 1): t.cabe = minf(t.cabe, ocupado(t.lista) + maxf(0.0, s.cabe - ocupado(s.lista))); r.append(t)      # una bolsa no crece más que el sitio en el que va
@@ -86,7 +94,7 @@ static func caben(s: Sitio, c: Dictionary) -> int:
 		var libres := 2
 		for x in s.lista: libres -= 2 if de_dos_manos(x) else 1
 		return cuantas(c) if libres >= (2 if de_dos_manos(c) else 1) else 0
-	if int(f.tam) > s.tam or contiene(c, s.lista): return 0
+	if int(f.tam) > s.tam or contiene(c, s.lista) or (s.capa > 0 and c.has("g") and s.capa + capas(c) > CAPAS): return 0
 	if c.has("g"): return 1 if ocupado(s.lista) + bulto(c) <= s.cabe + 0.0001 else 0
 	var b := float(f.bulto)
 	return cuantas(c) if b <= 0.0 else clampi(floori((s.cabe - ocupado(s.lista) + 0.0001) / b), 0, cuantas(c))
@@ -211,7 +219,7 @@ static func repasa_lista(s: Sitio, r: PackedStringArray, n := 0) -> void:
 		elif mete(s, c) > 0: r.append("no cabía en «%s»: %s" % [s.nombre, c.o])
 
 static func _vale(c: Variant, r: PackedStringArray, n := 0) -> bool:
-	if not c is Dictionary or not c.get("o") is String or not Catalogo.hay("objeto", c.o) or n > HONDO + 1: return false
+	if not c is Dictionary or not c.get("o") is String or not Catalogo.hay("objeto", c.o) or n > CAPAS * 3: return false
 	var f := clase(c)
 	if c.has("n"):
 		var k := clampi(int(c.n), 1, int(f.get("junta", 1)))

@@ -24,7 +24,7 @@ static func _repartir(m: Dictionary) -> void:
 		if m.has(id) or h.has("barrio"): continue
 		var mejor := ""; var nota := -1
 		for p in Catalogo.todas("persona"):
-			if cogidas.has(p) or not (Voces.tipo(p) in h.tipo) or Voces.sexo(p) != h.sexo: continue
+			if cogidas.has(p) or not Poblacion.cambio(p, "vivo", true) or not (Voces.tipo(p) in h.tipo) or Voces.sexo(p) != h.sexo: continue
 			var n := _nota(id, p) + (1000 if Poblacion.ficha(p).has("puerta") else 0)
 			if n > nota: nota = n; mejor = p
 		if mejor == "": push_error("Nadie encaja en la hebra «%s»" % id)
@@ -44,7 +44,7 @@ static func llega(mapa: String) -> void:
 		var h: Dictionary = Catalogo.ficha("hebra", id); m.erase(id)
 		for k in l.size():
 			var p := l[(_nota(id, mapa) + k) % l.size()]
-			if Voces.tipo(p) in h.tipo and Voces.sexo(p) == h.sexo and de(p).is_empty(): m[id] = {"p": p, "e": "0", "m": Tiempo.minuto}; break
+			if Voces.tipo(p) in h.tipo and Voces.sexo(p) == h.sexo and de(p).is_empty() and Poblacion.cambio(p, "vivo", true): m[id] = {"p": p, "e": "0", "m": Tiempo.minuto}; break
 		if not m.has(id): push_error("Nadie encaja en la hebra «%s» en %s" % [id, mapa])
 
 static func persona(id: String) -> String: return _todas().get(id, {}).get("p", "")

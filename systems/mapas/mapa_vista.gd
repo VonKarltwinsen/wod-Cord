@@ -20,7 +20,7 @@ var fondo: FondoCiudad
 var jugador: Actor
 var vecinos := {}                # id -> Actor
 var asientos := {}               # Vector3i(banco, número) -> quién lo tiene cogido (Quehacer)
-var _pasaron := {}               # id -> bloque de rutina en el que ya salió de aquí
+var _pasaron := {}               # id -> minuto en que salió de aquí por su pie
 var _halo: PointLight2D
 var _t := 0.0
 
@@ -285,7 +285,7 @@ func _de_al_lado(hay: Dictionary) -> void:
 
 func _traducido(id: String, b: Dictionary, z: Ciudad.Zona, o: Ciudad.Zona, fo: Vector2i) -> Dictionary:
 	var h := fposmod(Tiempo.hora() - float(b.desde), 24.0); var ya: Variant = _otros.get(id)
-	if ya and is_same(ya[0], b) and h < ya[2]: return ya[1]
+	if ya and _mismo(ya[0], b) and h < ya[2]: return ya[1]
 	_otros.erase(id); var l := puntos(b)
 	if l.is_empty():
 		var c := Vector2i(int(b.casilla[0]), int(b.casilla[1]))
@@ -331,6 +331,14 @@ func seguir_gente(l: Dictionary, giro: float) -> void:
 		for k: String in CARAS: if CARAS[k].dot(cara) > CARAS[mejor].dot(cara): mejor = k
 		if a.casilla.distance_to(Vector2i(p)) < 12: a.ajusta(p); a.mirar(mejor)
 
+static func _mismo(a: Dictionary, b: Dictionary) -> bool:
+	## ¿Es el mismo tramo de rutina? Se compara lo que dice: una ficha olvidada y vuelta a leer es otro objeto con lo mismo dentro.
+	return is_same(a, b) or a == b
+
+func _ha_pasado(id: String, b: Dictionary) -> bool:
+	## ¿Se fue ya en esta misma ronda? Lo de ayer no cuenta: quien cruza cada mañana vuelve a cruzar mañana.
+	return _pasaron.has(id) and Tiempo.minuto - int(_pasaron[id]) <= fposmod(Tiempo.hora() - float(b.get("desde", 0.0)), 24.0) * 60.0 + 0.001
+
 func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 	if desierta: return
 	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto, Rect2(foco, Vector2.ONE).grow(lejos + 4) if datos.grande else Rect2()); _de_al_lado(hay)
@@ -345,12 +353,12 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 		if vecinos.has(id):                            # sigue aquí, pero quizá le toca estar en otro sitio
 			var v: Actor = vecinos[id]
 			if v.puesto != Vector2i(-1, -1):
-				if not is_same(v.bloque, b): v.via = l
+				if not _mismo(v.bloque, b): v.via = l
 				v.puesto = sitio; v.ronda = int(b.get("ronda", 0)); v.se_va = de_paso and not b.get("queda", false); v.bloque = b; v.salida = sale
 			continue
-		if is_same(_pasaron.get(id), b): continue      # ya ha cruzado y se ha ido
+		if _ha_pasado(id, b): continue                 # ya ha cruzado y se ha ido
 		var va := _a_medio_camino(l, b) if l else []
-		if l and va.is_empty() and not b.get("queda", false): _pasaron[id] = b; continue
+		if l and va.is_empty() and not b.get("queda", false): _pasaron[id] = Tiempo.minuto; continue
 		var entra: Vector2i = (va[0] if va else sitio) if l else _puerta(id, b.get("entra", ""))
 		if l:
 			if _lejos(entra): continue
@@ -360,7 +368,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 			donde = sitio
 			if de_paso:                                # va a medio camino
 				var c := datos.camino(entra, sale); var h := fposmod(Tiempo.hora() - b.desde, 24.0)
-				if c.is_empty() or h * 60 > c.size() * 0.27: _pasaron[id] = b; continue
+				if c.is_empty() or h * 60 > c.size() * 0.27: _pasaron[id] = Tiempo.minuto; continue
 				donde = c[clampi(int(h * 60 / 0.27), 0, c.size() - 1)]
 				if _lejos(donde): continue
 		var f := Poblacion.ficha(id); var a := Actor.new(self, Objetos.aspecto(id))
@@ -396,4 +404,4 @@ func actor_en(c: Vector2i) -> Actor:
 	return null
 
 func quitar(a: Actor) -> void:
-	_pasaron[a.ficha_id] = a.bloque; vecinos.erase(a.ficha_id); a.queue_free()
+	_pasaron[a.ficha_id] = Tiempo.minuto; vecinos.erase(a.ficha_id); a.queue_free()

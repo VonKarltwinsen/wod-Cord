@@ -2,6 +2,7 @@ extends Node
 ## Opciones del jugador (fuera de la partida) y controles de teclado y mando.
 const RUTA := "user://ajustes.cfg"
 const COLOR := ["Real", "Suave", "Marcado"]
+const TOPES := {"volumen": [0, 10], "musica": [0, 10], "color": [0, 2], "texto": [0, 2], "reloj": [0, 2], "vista": [0, 1], "noche": [0, 1], "raton": [1, 10], "giro": [1, 10], "campo": [60, 105], "pixelado": [0, 2], "zoom": [-12, 12]}
 const MIRADA := {"estilo": 2, "fuerza": 0.22}       # la de una persona; cada criatura trae la suya en su ficha
 var valores := {"volumen": 7, "musica": 5, "pantalla_completa": true, "color": 1, "tramado": true, "texto": 1, "reloj": 1, "vista": 1, "noche": 1, "raton": 4, "giro": 5, "campo": 80, "pixelado": 0, "zoom": 0, "fps": false, "de": 2}
 var con_mando := false
@@ -10,8 +11,11 @@ func _ready() -> void:
 	_controles()
 	var c := ConfigFile.new()
 	if c.load(RUTA) == OK:
-		for k in valores: valores[k] = c.get_value("juego", k, valores[k])
-		if c.get_value("juego", "de", 1) < 2: valores.raton = 4; valores.de = 2      # antes iba de 0 a 2
+		for k: String in valores:                      # lo que no sea de su clase se queda como estaba; lo que se pase, al tope
+			var v: Variant = c.get_value("juego", k, valores[k])
+			if valores[k] is int and v is float and is_finite(v): v = int(clampf(v, -1e6, 1e6))
+			if typeof(v) == typeof(valores[k]): valores[k] = clampi(v, TOPES[k][0], TOPES[k][1]) if TOPES.has(k) else v
+		if str(c.get_value("juego", "de", 1)) == "1": valores.raton = 4; valores.de = 2      # antes iba de 0 a 2
 	elif OS.is_debug_build(): valores.pantalla_completa = false
 	aplicar()
 
