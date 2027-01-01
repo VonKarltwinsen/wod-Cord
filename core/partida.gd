@@ -8,7 +8,7 @@ var azar := RandomNumberGenerator.new()
 
 func nueva(ficha: Dictionary, semilla := 0) -> void:
 	azar.seed = semilla if semilla else randi()
-	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "jugado": 0.0}
+	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "memoria": {}, "cola": [], "jugado": 0.0}
 	personaje = ficha
 	Tiempo.sembrar_agenda()
 	en_juego = true
@@ -58,12 +58,16 @@ func revisar() -> PackedStringArray:
 	var r: PackedStringArray = []
 	var agenda := []
 	for a in mundo.get("agenda", []):
-		if Catalogo.hay("suceso", a[1]): agenda.append([int(a[0]), a[1]])
+		var d: Dictionary = a[2] if a.size() > 2 else {}
+		if (a[1] in Conducta.ASUNTOS and (not d.has("id") or Catalogo.hay("persona", d.id))) or Catalogo.hay("suceso", a[1]): agenda.append([int(a[0]), a[1], d])
 		else: r.append("suceso desconocido «%s», retirado" % a[1])
 	mundo.agenda = agenda
 	for id in mundo.get("personas", {}).keys():
 		if not Catalogo.hay("persona", id):
 			mundo.personas.erase(id); r.append("persona desconocida «%s», retirada" % id)
+	for id in mundo.get("memoria", {}).keys():
+		if not Catalogo.hay("persona", id): mundo.memoria.erase(id); r.append("recuerdos de «%s», que ya no existe" % id)
+	mundo.cola = mundo.get("cola", []).filter(func(a: Dictionary) -> bool: return Catalogo.hay("persona", a.de) and Catalogo.hay("dialogo", a.escena))
 	if not Catalogo.hay("mapa", str(personaje.get("lugar", ""))):
 		r.append("lugar desconocido «%s»: vuelves a casa" % personaje.get("lugar", "")); personaje.lugar = "piso"; personaje.casilla = null
 	for p in Ficha.problemas(personaje): r.append("ficha: " + p)

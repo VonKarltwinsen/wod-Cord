@@ -1,4 +1,5 @@
-{"id": "toni", "nombre": "Toñi", "completo": "Antonia, del 2.º 2 (provisional: falta el reparto definitivo)", "criatura": "humano", "edad": 61, "dialogo": "personas/toni", "voluntad": 6,
+{"id": "toni", "nombre": "Toñi", "completo": "Antonia, del 2.º 2 (provisional: falta el reparto definitivo)", "criatura": "humano", "edad": 61, "sexo": "f", "senas": "vecina del 2.º 2", "sabe": {"casa:jugador": "piso", "portal:jugador": "portal3"},
+ "caracter": {"orgullo": 3, "valor": 3, "rencor": 2, "civismo": 4, "lengua": 4}, "dialogo": "personas/toni", "voluntad": 6,
  "atributos": {"fuerza": 1, "destreza": 2, "resistencia": 2, "carisma": 3, "manipulacion": 3, "apariencia": 2, "percepcion": 4, "inteligencia": 2, "astucia": 4},
  "aspecto": {"pelo": "mono", "color_pelo": "#6d5a5c", "piel": "#d3a58c", "abrigo": "#8a4a70", "camisa": "#d9c9c0", "pantalon": "#8a7a80"},
  "rutina": [

@@ -24,9 +24,11 @@ func cambiar(id: String, k: String, v: Variant) -> void:
 
 func donde(id: String, m: int) -> Dictionary:
 	## Bloque de rutina activo (lugar, casilla, qué hace) o vacío si no está localizable.
-	if not cambio(id, "vivo", true): return {}
+	if not cambio(id, "vivo", true) or not Catalogo.hay("persona", id): return {}
 	var ex: Variant = cambio(id, "excepcion")        # un suceso lo saca de su rutina hasta cierta hora
-	if ex and m < int(ex.hasta): return ex.bloque
+	while ex is Dictionary:
+		if m >= int(ex.get("desde", 0)) and m < int(ex.hasta): return ex.bloque
+		ex = ex.get("luego")
 	var h := float(m % 1440) / 60.0
 	var dia := int(m / 1440 + 4) % 7                 # 0 = domingo
 	for b in ficha(id).rutina:
@@ -46,8 +48,36 @@ func presentes(lugar: String, m: int) -> Dictionary:
 			if b.get("lugar", "") == lugar: r[id] = b
 	return r
 
-func desviar(id: String, bloque: Dictionary, hasta: int) -> void:
-	cambiar(id, "excepcion", {"bloque": bloque, "hasta": hasta})
+func desviar(id: String, bloque: Dictionary, hasta: int, desde := 0, luego: Variant = null) -> void:
+	## Lo saca de su rutina entre dos momentos. «luego» encadena otra excepción (del suelo, al hospital).
+	var ex := {"bloque": bloque, "desde": desde, "hasta": hasta}
+	if luego: ex["luego"] = luego
+	cambiar(id, "excepcion", ex)
+
+static func fin_excepcion(ex: Variant) -> int:
+	var f := 0
+	while ex is Dictionary: f = maxi(f, int(ex.hasta)); ex = ex.get("luego")
+	return f
+
+func lugares() -> Array: return _por_lugar.keys()
+
+const RASGOS := ["orgullo", "valor", "rencor", "civismo", "lengua"]
+func caracter(id: String, rasgo: String) -> int:
+	## De 1 a 5. Si su ficha no lo dice, sale de su identificador: siempre el mismo.
+	return int(ficha(id).get("caracter", {}).get(rasgo, absi(hash(id + rasgo)) % 5 + 1))
+
+func conoce(id: String) -> bool:
+	return Partida.personaje.get("sabe", {}).has("nombre:" + id)
+
+func como(id: String, modo := "") -> String:
+	## Cómo llama el personaje a alguien: por su nombre si lo sabe; si no, por lo que ve.
+	if id == "": return "alguien"
+	if id == "jugador": return Partida.personaje.nombre
+	var f := ficha(id)
+	if conoce(id): return f.nombre
+	var s: String = f.get("senas", "alguien")
+	if modo == "corto": return s.left(1).to_upper() + s.substr(1)
+	return s if s == "alguien" else ("la " if f.get("sexo", "") == "f" else "el ") + s
 
 static func ventanas_encendidas(h: float) -> float:
 	## Qué parte de las ventanas del barrio tiene luz a cada hora.
@@ -64,7 +94,8 @@ func cambiar_relacion(de: String, hacia: String, que: String, n: int) -> void:
 func conocidos(id: String) -> Array:
 	var r := []
 	for k in Partida.mundo.relaciones:
-		if k.ends_with(">" + id): r.append(k.get_slice(">", 0))
+		var a: String = k.get_slice(">", 0)
+		if k.ends_with(">" + id) and (id != "jugador" or conoce(a) or Partida.personaje.sabe.has("cara:" + a)): r.append(a)
 	return r
 
 static func trato(confianza: int) -> String:

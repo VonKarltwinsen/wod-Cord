@@ -7,7 +7,7 @@ static func crear(id: String, nombre: String, arquetipo: String, aspecto: Dictio
 	var at := {}
 	for k in ATRIBUTOS: at[k] = int(a.atributos[k])
 	return {"id": id, "nombre": nombre, "criatura": "humano", "arquetipo": arquetipo, "aspecto": aspecto, "atributos": at, "voluntad": int(a.voluntad),
-		"necesidades": {"comer": minuto - 600, "dormir": minuto}, "vivo": true, "lugar": "piso", "casilla": null, "mira": "abajo", "diario": []}
+		"necesidades": {"comer": minuto - 600, "dormir": minuto}, "vivo": true, "lugar": "piso", "casa": "piso", "sabe": {"nombre:toni": true}, "casilla": null, "mira": "abajo", "diario": []}
 
 static func modulo(f: Dictionary) -> ModuloCriatura:
 	return ModuloCriatura.de(f.criatura)

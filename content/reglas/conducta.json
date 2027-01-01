@@ -1,0 +1,12 @@
+{"id": "conducta",
+"_": "Cuánto pesa cada cosa que se le hace a alguien y cómo se cuenta. SIN VERIFICAR con manual: es invención del juego.",
+"hechos": {
+ "insulto": {"gravedad": 2, "motivo": "lo que le dijiste", "suyo": "lo que me dijiste", "visto": "insultar a alguien"},
+ "empujon": {"gravedad": 3, "motivo": "el empujón", "suyo": "el empujón", "visto": "empujar a alguien"},
+ "golpe": {"gravedad": 5, "motivo": "el puñetazo", "suyo": "el puñetazo", "visto": "pegar a alguien"},
+ "paliza": {"gravedad": 8, "motivo": "la paliza", "suyo": "la paliza", "visto": "dejar a alguien en el suelo"}},
+"danos": ["", "Tienes magulladuras.", "Te duele al respirar.", "Te duele todo el cuerpo.", "Te cuesta andar en línea recta.", "Apenas te tienes en pie."],
+"insultos": ["Le dices lo que piensas de su cara, de su ropa y de su madre, por ese orden.", "Le sueltas una barbaridad. Te sale redonda, como si llevara días esperando.", "Le llamas de todo. Despacio, para que no se pierda nada."],
+"ante_insulto": {"manso": ["Baja la vista. Mueve los labios, pero no dice nada.", "—Yo no te he hecho nada a ti."], "fiero": ["—Repítelo. Anda. Repítelo.", "Se te queda mirando. Está memorizando tu cara."], "normal": ["—¿Tú estás bien de la cabeza?", "—Qué mala noche has tenido tú, ¿no?"]},
+"golpes": [["Le das de lleno. Te duelen los nudillos y suena a hueso.", "Le cruzas la cara. Por un segundo no se mueve nada."], ["Le das, pero de refilón.", "El golpe entra a medias."], ["Golpeas el aire.", "Se aparta a tiempo y casi te vas al suelo."]],
+"recibes": [["Ves venir el puño y da igual. Te sabe la boca a cobre.", "Te da en el costado y te quedas sin aire."], ["Te roza la ceja.", "Aciertas a poner el brazo."], ["Falla. Le oyes resoplar.", "Lanza el golpe y te apartas."]]}

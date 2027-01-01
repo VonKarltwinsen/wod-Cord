@@ -35,17 +35,17 @@ func aplicar() -> void:
 	Avisos.estilo_cambiado.emit()
 
 func tecla(accion: String) -> String:
-	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X"}[accion]
-	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús"}[accion]
+	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "encarar": "Y"}[accion]
+	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "encarar": "Q"}[accion]
 
 func _controles() -> void:
 	var t := {
 		"arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT],
 		"actuar": [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "atras": [KEY_ESCAPE, KEY_BACKSPACE], "menu": [KEY_ESCAPE, KEY_TAB],
-		"correr": [KEY_SHIFT], "pantalla": [KEY_F11]}
+		"correr": [KEY_SHIFT], "encarar": [KEY_Q], "pantalla": [KEY_F11]}
 	var b := {
 		"arriba": [JOY_BUTTON_DPAD_UP], "abajo": [JOY_BUTTON_DPAD_DOWN], "izquierda": [JOY_BUTTON_DPAD_LEFT], "derecha": [JOY_BUTTON_DPAD_RIGHT],
-		"actuar": [JOY_BUTTON_A], "atras": [JOY_BUTTON_B], "menu": [JOY_BUTTON_START], "correr": [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]}
+		"actuar": [JOY_BUTTON_A], "atras": [JOY_BUTTON_B], "menu": [JOY_BUTTON_START], "correr": [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER], "encarar": [JOY_BUTTON_Y]}
 	var ejes := {"arriba": [JOY_AXIS_LEFT_Y, -1.0], "abajo": [JOY_AXIS_LEFT_Y, 1.0], "izquierda": [JOY_AXIS_LEFT_X, -1.0], "derecha": [JOY_AXIS_LEFT_X, 1.0]}
 	for a in t:
 		if InputMap.has_action(a): InputMap.erase_action(a)

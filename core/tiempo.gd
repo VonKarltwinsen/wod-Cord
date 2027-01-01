@@ -28,6 +28,11 @@ func avanzar(n: int) -> bool:
 	while not agenda.is_empty() and agenda[0][0] <= meta:
 		var a: Array = agenda.pop_front()
 		Partida.mundo.minuto = maxi(minuto, a[0])
+		if a[1].begins_with("@"):                       # algo que alguien tenía pendiente
+			var escena := Conducta.atiende(a[1], a[2])
+			if escena == "": continue
+			Avisos.minuto_cambiado.emit(antes, minuto); Avisos.escena.emit(escena)
+			return false
 		var s: Dictionary = Catalogo.ficha("suceso", a[1])
 		if s.is_empty(): continue
 		if not Narrativa.cumple(s.get("si", [])):
@@ -44,7 +49,7 @@ func avanzar(n: int) -> bool:
 	Avisos.minuto_cambiado.emit(antes, meta)
 	return true
 
-func apuntar(cuando: int, id: String) -> void:
+func apuntar(cuando: int, id: String, datos := {}) -> void:
 	var agenda: Array = Partida.mundo.agenda
 	var i := 0
 	var j := agenda.size()
@@ -52,12 +57,13 @@ func apuntar(cuando: int, id: String) -> void:
 		var m := (i + j) >> 1
 		if agenda[m][0] <= cuando: i = m + 1
 		else: j = m
-	agenda.insert(i, [cuando, id])
+	agenda.insert(i, [cuando, id, datos])
 
 func sembrar_agenda() -> void:
 	for id in Catalogo.todas("suceso"):
 		var c: Dictionary = Catalogo.ficha("suceso", id).cuando
 		apuntar(de_fecha(c.fecha, c.hora), id)
+	Conducta.sembrar()
 
 # --- calendario ---
 func de_fecha(f: String, h := "00:00") -> int:

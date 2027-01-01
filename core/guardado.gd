@@ -1,12 +1,21 @@
 extends Node
 ## Guardado seguro: se escribe aparte, se comprueba y solo entonces sustituye al anterior.
 ## Formato: 1.ª línea cabecera JSON (versión, firma, resumen); 2.ª línea datos JSON.
-const VERSION := 1
+const VERSION := 2
 const COPIAS := 3
 var carpeta := "user://partidas"
 var ultimo_error := ""
 ## versión antigua -> función que convierte los datos a la siguiente
-var conversores := {}
+var conversores := {1: _de_1_a_2}
+
+func _de_1_a_2(d: Dictionary) -> Dictionary:
+	## 0.3.0: memoria de la gente, lo que sabe el personaje y datos en la agenda.
+	d.mundo.memoria = {}; d.mundo.cola = []
+	var m := int(d.mundo.minuto)
+	d.mundo.agenda = d.mundo.agenda.map(func(a: Array) -> Array: return [a[0], a[1], {}]) + [[m + 600, "@roce", {}], [m + 7 * 1440, "@limpia", {}]]
+	d.mundo.agenda.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	d.personaje.casa = "piso"; d.personaje.sabe = {"nombre:toni": true}
+	return d
 
 func ruta(ranura: String) -> String:
 	return "%s/%s.wod" % [carpeta, ranura]

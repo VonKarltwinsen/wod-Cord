@@ -1,5 +1,6 @@
 {"id": "portal",
 "nombre": "Portal 3",
+"edificio": "portal3",
 "planos": ["fisico"],
 "barreras": {"espiritus": 7, "muertos": 6},
 "noche": "#565970",

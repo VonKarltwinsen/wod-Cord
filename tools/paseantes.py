@@ -15,7 +15,7 @@ def compuesto(s):
         if all(p['nombre']!=n for p in P): return n
 def persona(tipo,rutina,puerta,viejo=False,**k):
     s=R.choice('fm') if 'sexo' not in k else k['sexo']; n=NOM[s].pop(R.randrange(len(NOM[s]))) if NOM[s] else compuesto(s); pelos=[p for p in PELO[s] if p in HAY] or HAY
-    P.append(dict(id='paseante_%02d'%(len(P)+1),nombre=n,provisional=True,criatura='humano',dialogo='vecino/'+tipo,voluntad=R.randint(3,6),puerta=puerta,atributos={a:R.randint(1,3) for a in AT},
+    P.append(dict(id='paseante_%02d'%(len(P)+1),nombre=n,_s=s,provisional=True,criatura='humano',dialogo='vecino/'+tipo,voluntad=R.randint(3,6),puerta=puerta,atributos={a:R.randint(1,3) for a in AT},
       aspecto=dict(pelo=R.choice(pelos),color_pelo=R.choice(['#9a9488','#c9c4b8','#7d756c'] if viejo else ['#2b1a1e','#4a3026','#6b4a30','#8f6a3c','#1d1a22','#6a2430']),piel=R.choice(PIEL),abrigo=R.choice(ROPA),camisa=R.choice(['#d9c9c0','#8a1c2a','#c6ae87','#5b86a8','#3a3344']),pantalon=R.choice(['#2c3040','#3f3a36','#4a4f5e','#5a4a3c'])),rutina=rutina))
 h=lambda x:round(x%24,2)
 def esta(a,b,x,y,ronda,hace): return dict(desde=h(a),hasta=h(b),lugar='manzana',casilla=[x,y],ronda=ronda,hace=hace)
@@ -45,6 +45,12 @@ persona('camarero',[casa(.3,8.5),esta(8.5,16,49,82,2,'atender la terraza'),casa(
 # madrugada
 persona('noche',[casa(6.6,2.4),paso(2.4,'callejon_b','bocanegra_n','entrar de turno'),fuera(3.2,5.8,'trabajo'),paso(5.8,'bocanegra_n','callejon_b','volver de turno')],'callejon_b')
 persona('nadie',[fuera(4.1,3.3,'quién sabe'),dict(desde=3.3,hasta=4.1,lugar='manzana',casilla=[0,0],entra='callejon_b',sale='lagartijo_n',de_paso=True,hace='cruzar el patio sin prisa')],'callejon_b',sexo='m'); P[-1].update(nombre='Alguien'); P[-1]['aspecto'].update(abrigo='#1a1822',camisa='#14121a',pantalon='#14121a',piel='#c9bdb8')
+C=random.Random(2027); COLOR={'#5b5068':'morado','#3f5d4a':'verde','#33506f':'azul','#7a3a3a':'granate','#8a7a52':'pardo','#2f3138':'negro','#6d5a6f':'lila','#4a5f6a':'gris','#94513a':'teja','#a39a88':'claro','#1a1822':'negro'}
+for p in P:
+    s=p.pop('_s'); t=p['dialogo'].split('/')[1]; quien={'mayor':('señor','señora'),'joven':('chaval','chavala'),'camarero':('camarero','camarera')}.get(t,('hombre','mujer'))[s=='f']
+    p.update(sexo=s,senas=quien+(' de abrigo ' if t!='joven' else ' de sudadera ')+COLOR[p['aspecto']['abrigo']],caracter={k:C.choice([1,2,2,3,3,3,4,4,5]) for k in('orgullo','valor','rencor','civismo','lengua')})
+P[-1]['senas']='hombre de negro'; P[-1]['caracter']=dict(orgullo=5,valor=5,rencor=5,civismo=1,lengua=1)
+P[-2]['responde_a']=P[-1]['id']                 # quien entra de turno de noche le cuenta cosas a alguien
 for p in P:                                     # el día completo, sin huecos ni solapes
     r=sorted(p['rutina'],key=lambda b:b['desde'])
     for i,b in enumerate(r): b['hasta']=r[(i+1)%len(r)]['desde']

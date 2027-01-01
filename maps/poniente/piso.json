@@ -1,4 +1,4 @@
-{"id": "piso", "nombre": "Tu piso, 2.º 1", "planos": ["fisico"], "barreras": {"espiritus": 6, "muertos": 7}, "fondo": [-24, 12], "vista": "patio", "noche": "#585668", "dia": "#adabb0",
+{"id": "piso", "nombre": "Tu piso, 2.º 1", "edificio": "portal3", "puerta": ["rellano", 5, 4], "planos": ["fisico"], "barreras": {"espiritus": 6, "muertos": 7}, "fondo": [-24, 12], "vista": "patio", "noche": "#585668", "dia": "#adabb0",
 "celdas": [
 "                                ",
 "                                ",

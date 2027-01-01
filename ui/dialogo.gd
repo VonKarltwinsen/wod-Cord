@@ -36,7 +36,7 @@ func hablar(id: String) -> void:
 			if Narrativa.cumple(o.get("si", [])): ops.append(o)
 		var t: Array = nodo.get("t", [])
 		for k in t.size():
-			await decir(Narrativa.texto(t[k]), nodo.get("quien", f.get("quien", "")), ops.is_empty() or k < t.size() - 1)
+			await decir(Narrativa.texto(t[k]), Narrativa.texto(nodo.get("quien", f.get("quien", ""))), ops.is_empty() or k < t.size() - 1)
 		if ops:
 			var lista := []
 			for o in ops: lista.append({"t": Narrativa.texto(o.t)})
@@ -53,14 +53,20 @@ func hablar(id: String) -> void:
 
 func _prueba(p: Dictionary) -> String:
 	var per := Partida.personaje
-	var dif: int = Ficha.modulo(per).voluntad(per, Tiempo.minuto) if p.contra is String else int(p.contra)
-	var r := Reglas.tirada(int(p.reserva), dif)
+	var dif := 6
+	if p.contra is String and p.contra == "otro": dif = clampi(3 + int(Memoria.peso(Memoria.peor(Narrativa.otro, per.id)) / 2.0) + Poblacion.caracter(Narrativa.otro, "rencor") / 2 if not Memoria.peor(Narrativa.otro, per.id).is_empty() else 4, 3, 9)
+	elif p.contra is String: dif = Ficha.modulo(per).voluntad(per, Tiempo.minuto)
+	else: dif = int(p.contra)
+	var dados := 0
+	if p.reserva is Array: for a in p.reserva: dados += int(per.atributos[a])      # lo que cuenta es tu ficha
+	else: dados = int(p.reserva)
+	var r := Reglas.tirada(dados, dif)
 	return p.si_vence if r.exitos >= int(p.get("exitos", 1)) else p.si_no
 
 func _efectos(lista: Array) -> bool:
 	## false = la conversación se corta aquí (muerte o viaje)
 	for e in lista:
-		if e.has("dormir") or e.has("pasar") or e.has("viaja") or e.has("ascensor") or e.has("muere") or e.has("guardar"):
+		if e.has("dormir") or e.has("pasar") or e.has("viaja") or e.has("ascensor") or e.has("muere") or e.has("pelea") or e.has("guardar"):
 			visible = false
 			if not await Juego.i.efecto(e): return false
 		else: Narrativa.aplicar([e])

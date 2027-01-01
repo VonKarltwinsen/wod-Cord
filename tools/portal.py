@@ -34,12 +34,12 @@ for n in range(1,6):
     if n!=3: ob.append(o('felpudo',9,3,dx=2,dy=-4,capa='suelo'))
     lu=[luz(7.3,2.2,c,e=e,anim=an),luz(12.8,2.0,'#ffb45e','luz_media',.8 if n!=3 else .3),luz(2.2,1.5,'#8a90b8','luz_media',.6)]
     if n==2: lu.append(luz(12.7,6.0,'#ffc463','luz_media',.9,anim='vela',si=NAV))
-    graba(dict(id=IDS[n],nombre=NOM[n]+', portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=4 if n==3 else 6),noche='#54566e',dia='#97979c',
+    graba(dict(id=IDS[n],edificio='portal3',nombre=NOM[n]+', portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=4 if n==3 else 6),noche='#54566e',dia='#97979c',
       celdas=['#'*16]*3+['#'+'r'*14+'#']*4+['#'*16],leyenda=dict(r=dict(suelo='marmol',pared='portal',sala=NOM[n])),
       entradas=dict(inicio=[5,3,'abajo'],puerta=[5,3,'abajo'],puerta_b=[9,3,'abajo'],sube=[2,3,'abajo'],baja=[12,3,'abajo'],ascensor=[7,3,'abajo']),entrada_vecinos=[9,3],objetos=ob,luces=lu))
 # --- portal ---
 cel=['#'*22]*3+['#'+'r'*20+'#']*5+['#'*9+'rrrr'+'#'*9]+['#'*22]
-graba(dict(id='portal',nombre='Portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=6),noche='#565970',dia='#a3a3a6',celdas=cel,leyenda=dict(r=dict(suelo='marmol',pared='portal',sala='Portal 3')),
+graba(dict(id='portal',nombre='Portal 3',edificio='portal3',planos=['fisico'],barreras=dict(espiritus=7,muertos=6),noche='#565970',dia='#a3a3a6',celdas=cel,leyenda=dict(r=dict(suelo='marmol',pared='portal',sala='Portal 3')),
  entradas=dict(inicio=[10,7,'arriba'],calle=[10,7,'arriba'],patio=[14,3,'abajo'],sube=[2,3,'abajo'],ascensor=[9,3,'abajo'],baja=[18,3,'abajo']),entrada_vecinos=[9,3],
  objetos=[o('escalera_sube',1,2,capa='pared',nombre='Subir',pasa=['planta1','baja'],sonido='escalera',toca=[1,2,3,1]),
   o('buzones',4,2,dx=8,dy=-7,capa='pared',nombre='Buzones',habla='portal/buzones',toca=[4,2,4,1]),

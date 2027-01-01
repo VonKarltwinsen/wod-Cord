@@ -1,4 +1,5 @@
 {"id": "planta3",
+"edificio": "portal3",
 "nombre": "Tercera planta, portal 3",
 "planos": ["fisico"],
 "barreras": {"espiritus": 7, "muertos": 4},
