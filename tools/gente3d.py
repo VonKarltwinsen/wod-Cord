@@ -140,7 +140,7 @@ def p_piel(a,v): return tela(a,v,'piel',.03)
 def p_zapato(a,v): T=tela(a,v,'zapato',.06); T[...,:3]*=1.05; return linea(T,(v>.45)&(v<.52),.7)
 def p_suela(a,v): T=tela(a,v,'zapato',.05); T[...,:3]*=.55; return T
 def p_pelo(a,v): T=tela(a,v,'pelo',.05); h,w=a.shape; T[...,:3]*=(.82+.30*(np.sin(np.arange(w)*2.1+np.sin(np.arange(w)*.7)*2)>.1))[None,:,None]; T[...,:3]*=(1.12-.35*v)[...,None]; return T
-CARAS=dict(m=[dict(barba=1),dict(joven=1,ojo=(.30,.30,.20)),dict(barba=3,quijada=1.03),dict(barba=1,viejo=1,nariz=.25,ojo=(.33,.38,.42)),dict(barba=2,nariz=.15,quijada=1.06)],
+CARAS=dict(m=[dict(barba=1),dict(joven=1,ojo=(.30,.30,.20)),dict(barba=3,quijada=1.03,ceno=1),dict(barba=1,viejo=1,nariz=.25,ojo=(.33,.38,.42)),dict(barba=2,nariz=.15,quijada=1.06)],
            f=[dict(labio=1),dict(joven=1,labio=2,raya=1,ojo=(.25,.33,.24)),dict(labio=1,madura=1,quijada=1.05),dict(viejo=1,quijada=1.04,nariz=.18,ojo=(.33,.38,.42)),dict(ceja=1,nariz=.12)])      # caras distintas de cada cuerpo
 def p_cabeza(c,q={}):
     f=c.tipo=='f'
@@ -156,7 +156,7 @@ def p_cabeza(c,q={}):
         crudo(T,en(2,5,o,o+1),(.84,.82,.78)); crudo(T,en(3,4,o,o+1),q.get('ojo',(.27,.18,.14))); crudo(T,en(3,3,o,o),(.10,.07,.08)); crudo(T,en(2,5,o-1,o-1),(.15,.09,.10) if not vi else (.32,.22,.20))
         if f and not vi: crudo(T,en(6,6,o-1,o-1),(.15,.09,.10)); T[en(2,5,o-2,o-2),:3]*=(.93,.84,.86)
         if q.get('raya'): crudo(T,en(6,6,o-2,o-2)|en(5,5,o+1,o+1),(.15,.09,.12)); T[en(2,5,o-2,o-2),:3]*=(.80,.66,.78)
-        ceja=en(2,5,o-4,o-4)|en(6,6,o-3,o-3) if f and not q.get('ceja') else en(2,6,o-4,o-4)|en(2,3,o-3,o-3); T[ceja]=(.78,.78,.78,MAT['pelo'])
+        ceja=en(2,5,o-4,o-4)|en(6,6,o-3,o-3) if f and not q.get('ceja') else en(2,6,o-4,o-4)|(en(2,3,o-3,o-3) if q.get('ceno') else en(6,7,o-3,o-3) if vi or jo else en(3,5,o-5,o-5)&((X+Y)%2==0)); T[ceja]=(.78,.78,.78,MAT['pelo'])
         T[en(1,1,na,na),:3]*=.58; T[en(0,0,na,na),:3]*=.80; T[en(2,2,na-1,na),:3]*=.86; T[en(0,0,o,na-2),:3]*=1.06; T[en(1,1,o+1,na-2),:3]*=.95      # nariz
         an=2 if not f else 1; la=q.get('labio',0)
         T[en(0,an,b,b)]=(.50,.28,.27,0) if not f else ((.52,.22,.25,0) if la else (.50,.30,.28,0)); T[en(0,1,b+3,b+3),:3]*=.88
