@@ -40,6 +40,7 @@ static func estado(id: String) -> String:
 	## En qué punto está. Lo que tenía que pasar solo mientras no mirabas, ya ha pasado.
 	var h: Dictionary = _todas().get(id, {})
 	if h.is_empty(): return ""
+	if not Poblacion.cambio(h.p, "vivo", true): return "muerte"                 # se acabó con él
 	var pasos: Dictionary = Catalogo.ficha("hebra", id).pasos
 	for _n in pasos.size():
 		var c: Array = pasos.get(h.e, {}).get("caduca", [])

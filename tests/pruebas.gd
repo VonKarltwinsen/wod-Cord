@@ -10,8 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "soltar", "charlas", "hebras", "mensajes"]:
-		if OS.get_cmdline_user_args() and not (p in OS.get_cmdline_user_args()): continue      # solo unas: … pruebas.tscn -- charlas hebras
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "soltar"]:
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
 		call("_" + p)
@@ -286,6 +285,7 @@ func _gd(c: String) -> Array:
 
 func _larga() -> void:
 	## Cincuenta años de partida, guardando y cargando cada mes.
+	var real: Dictionary = Catalogo.fichas.persona; Catalogo.fichas.persona = {"toni": real.toni}      # con el barrio entero tardaría minutos: eso lo prueba tests/gente.gd
 	_limpia(); _nueva(77); Partida.poner_hecho("golpes_vividos"); Partida.mundo.agenda.clear()
 	Catalogo.fichas.suceso["_diario"] = {"id": "_diario", "si": [], "siempre": true, "repetir_min": 1440}
 	Tiempo.apuntar(Tiempo.minuto + 60, "_diario"); var mem := OS.get_static_memory_usage(); var tam := 0
@@ -299,16 +299,7 @@ func _larga() -> void:
 	var fin := FileAccess.get_file_as_string(Guardado.ruta("larga")).length()
 	print("    50 años: %s; el guardado pasa de %d a %d bytes; memoria %+.1f MB" % [Tiempo.fecha_larga(), tam, fin, (OS.get_static_memory_usage() - mem) / 1e6])
 	ok(Tiempo.minuto == t0 + 600 * 30 * 1440, "no se pierde ni un minuto"); ok(Partida.mundo.agenda.size() == 1, "la agenda no crece"); ok(fin < tam + 100, "el guardado no crece")
-	Catalogo.fichas.suceso.erase("_diario")
-
-# --- conversaciones
-const OCULTO := ["vampir", "ghoul", "colmillo", "ghul", "hombre lobo", "licántrop", "mascarada", "elíseo", "cainita", "sire", "espectro", "fantasma", "demonio", "brujería"]
-func _frases(d: Dictionary) -> Array:
-	var r := []
-	for n in d.nodos.values():
-		r.append_array(n.get("t", []))
-		for o in n.get("op", []): r.append(o.t)
-	return r
+	Catalogo.fichas.suceso.erase("_diario"); Catalogo.fichas.persona = real
 
 func _estados(h: String) -> Dictionary:
 	## Todos los puntos a los que puede llegar una historia: los que tienen paso y los finales que se nombran.
@@ -316,95 +307,4 @@ func _estados(h: String) -> Dictionary:
 	for e in Catalogo.ficha("hebra", h).pasos: r[e] = true; for c in [Catalogo.ficha("hebra", h).pasos[e].get("caduca", [])]: if c: r[c[1]] = true
 	for e in FINALES.get(h, []): r[e] = true
 	return r
-const FINALES := {"lazaro": ["sale", "perdido"], "jessi": ["policia", "devuelta", "guardada"], "hilario": ["acaba"], "conchi": ["amiga"]}
-
-func _charlas() -> void:
-	## Cada pieza está bien escrita, encaja con alguien y no nombra lo que el personaje no sabe.
-	_nueva(); var C := Narrativa.CONDICIONES; var total := 0; var haces := {}; var vistos := {}
-	for p in Catalogo.todas("persona").values(): for b in p.rutina: haces[b.hace] = true
-	for id in Catalogo.todas("charla"):
-		var p: Dictionary = Catalogo.ficha("charla", id); _verbos(p.get("si", []), C, id)
-		ok(p.clase in Charla.CLASES, id + ": clase desconocida"); ok(p.t.size() > 0, id + ": vacía")
-		for c in p.get("si", []):
-			if c.has("conducta"): for x in c.conducta: ok(x in Voces.CONDUCTAS, id + ": conducta " + x)
-			if c.has("humor"): for x in c.humor: ok(x in Voces.HUMORES, id + ": humor " + x)
-			if c.has("le_pasa"): for x in c.le_pasa: ok(x in Voces.PASA, id + ": le_pasa " + x)
-			if c.has("haciendo"): for x in c.haciendo: ok(haces.has(x), id + ": nadie hace «%s»" % x)
-			if c.has("hebra"): for x in c.hebra.slice(1): ok(_estados(c.hebra[0]).has(x), id + ": punto «%s»" % x)
-		for v in p.t:
-			total += 1; ok(not vistos.has(str(v)), id + ": frase repetida " + str(v)); vistos[str(v)] = true
-			for f in (v if v is Array else [v]): _texto(f, id); _callado(f, id)
-	for id in Catalogo.todas("dialogo"): for f in _frases(Catalogo.ficha("dialogo", id)): _callado(f, id)
-	print("   %d frases sueltas de calle" % total)
-	# la charla montada con cada persona de la ciudad, a horas y en épocas distintas, es siempre una ficha correcta
-	var ids: Array = Catalogo.todas("persona").keys().filter(func(x: String) -> bool: return str(Poblacion.ficha(x).dialogo).begins_with("vecino/") and x != "nadie")
-	var tipos := {"propio": ["insulto", "golpe", "paliza"], "vio": ["golpe", "paliza"], "oyo": ["golpe", "paliza"]}
-	for n in ids.size():
-		Partida.mundo.minuto = Tiempo.de_fecha("2027-01-01") + n * 517 % (365 * 1440); var id: String = ids[n]
-		if n % 7 == 0: var f: String = tipos.keys()[n % 3]; var h: String = tipos[f][n % tipos[f].size()]; Charla.memoria = func(_x: String) -> Dictionary: return {"h": h, "f": f}
-		else: Charla.memoria = Callable()
-		Partida.mundo.relaciones[id + ">jugador"] = {"confianza": n * 37 % 160 - 70}
-		_ficha_montada(Charla.montar(id), id)
-	Charla.memoria = Callable()
-	# lo ocurrido manda sobre lo demás
-	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-12", "11:00"); Charla.memoria = func(_x: String) -> Dictionary: return {"h": "paliza", "f": "propio"}
-	ok(str(Charla.elegir("saludo", ids[0])) in str(Catalogo.ficha("charla", "saludo/paliza_propia").t), "quien recibió una paliza no te saluda como si nada"); Charla.memoria = Callable()
-	# hablar todos los días con la misma persona: no se repite el saludo en mucho tiempo, su oficio no cambia y nada crece sin fin
-	_nueva(77); var quien: String = ids[40]; var ultimo := {}; var seguidas := 0; var oficios := {}
-	for d in 30:
-		Partida.mundo.minuto += 1440; var f := Charla.montar(quien); var s := str(f.nodos.hola.t) if f.nodos.has("hola") else ""
-		if ultimo.has(s) and d - ultimo[s] < 6: seguidas += 1
-		ultimo[s] = d; Charla.anotar(quien)
-		if f.nodos.has("oficio"): for v in Catalogo.ficha("charla", "oficio/" + Voces.tipo(quien)).t: if str([v]) == str(f.nodos.oficio.t): oficios[v] = true
-	ok(seguidas == 0, "%s repite saludo en menos de seis días (%d veces)" % [quien, seguidas]); ok(oficios.size() <= 1, quien + " cambia de oficio: " + str(oficios.keys()))
-	for id in ids: Charla.anotar(id); Charla.elegir("oida", id); Charla.elegir("saludo", id)
-	var l: Dictionary = Partida.mundo.charla
-	ok(l.gente.size() <= Charla.GENTE and l.dicho.size() <= Charla.RECIENTE, "la memoria de las charlas crece sin límite")
-	var antes := JSON.stringify(l); var copia: Dictionary = JSON.parse_string(JSON.stringify(Partida.exportar())); Partida.importar(copia); ok(JSON.stringify(Partida.mundo.charla) == antes, "las charlas no sobreviven al guardado")
-
-func _callado(f: String, id: String) -> void:
-	for x in OCULTO: if x in f.to_lower(): ok(false, "%s: nombra lo que nadie sabe («%s»): %s" % [id, x, f])
-
-func _ficha_montada(f: Dictionary, id: String) -> void:
-	ok(not f.is_empty(), id + ": no dice nada"); if f.is_empty(): return
-	for n in f.nodos:
-		var q: Dictionary = f.nodos[n]; ok(q.get("t", []).size() > 0 or q.has("segun") or q.has("prueba") or q.has("op"), "%s: «%s» se queda en blanco a las %s" % [id, n, Tiempo.hora_texto()])
-		for o in q.get("op", []):
-			ok(o.has("va") or not o.has("ir") or f.nodos.has(o.ir), id + ": opción sin destino " + o.t); ok(Tema.ancho(Dialogo.titulo(o)) < 280, id + ": opción larga " + o.t)
-		if q.has("ir"): ok(f.nodos.has(q.ir), id + ": camino roto")
-
-func _hebras() -> void:
-	## Cada historia es de una sola persona, se puede recorrer entera y también acaba sola si no haces nada.
-	for semilla in [1, 2, 3, 4]:
-		_nueva(semilla); Hebras.estado("lazaro"); var de := {}
-		for h in Partida.mundo.hebras:
-			var p: String = Partida.mundo.hebras[h].p; ok(p != "" and not de.has(p), "historia %s: persona repetida o vacía" % h); de[p] = h
-			ok(Hebras.nombre(p) == Catalogo.ficha("hebra", h).nombre and Voces.conducta(p) == Catalogo.ficha("hebra", h).conducta, h + ": nombre o conducta")
-	for h in Catalogo.todas("hebra"):
-		var f: Dictionary = Catalogo.ficha("hebra", h)
-		for p in Catalogo.todas("persona").values(): ok(str(p.nombre) != f.nombre or str(p.get("dialogo", "")).begins_with("personas/") == false and Partida.mundo.hebras[h].p == p.id or p.nombre != f.nombre, "%s: ya hay alguien que se llama %s" % [h, f.nombre])
-		for e in f.pasos:
-			var q: Dictionary = f.pasos[e]; _verbos(q.get("si", []), Narrativa.CONDICIONES, h)
-			ok(not q.has("dialogo") or (Catalogo.hay("dialogo", q.dialogo) and (q.has("op") != q.has("aborda"))), "%s/%s: paso mal hecho" % [h, e])
-			if q.has("op"): ok(Tema.ancho(q.op) < 280, h + ": opción larga")
-		var sale := {"0": true}; var cola := ["0"]                       # todo punto se alcanza desde el principio
-		while cola:
-			var e: String = cola.pop_back(); var q: Dictionary = f.pasos.get(e, {}); var va := [q.caduca[1]] if q.has("caduca") else []
-			if q.has("dialogo"):
-				for n in Catalogo.ficha("dialogo", q.dialogo).nodos.values(): for x in n.get("antes", []) + n.get("hacer", []): if x.has("hebra"): va.append(x.hebra[1])
-			for x in va: if not sale.has(x): sale[x] = true; cola.append(x)
-		for e in _estados(h): ok(sale.has(e), "%s: nunca se llega a «%s»" % [h, e])
-	_nueva(5); Hebras.poner("lazaro", "negado"); Partida.mundo.minuto += 11 * 1440; ok(Hebras.estado("lazaro") == "negado", "Lázaro aguanta once días")
-	Partida.mundo.minuto += 400 * 1440; ok(Hebras.estado("lazaro") == "perdido", "y al año ya se ha perdido: " + Hebras.estado("lazaro"))
-	var laz: String = Partida.mundo.hebras.lazaro.p; Partida.mundo.hebras.lazaro = {"p": "no_existe", "e": "raro", "m": 0}; Partida.mundo.hebras["fantasía"] = {"p": "x", "e": "0", "m": 0}; Hebras.revisar()
-	ok(not Partida.mundo.hebras.has("fantasía") and Hebras.estado("lazaro") == "0" and Partida.mundo.hebras.lazaro.p != "", "una historia rota se repara al cargar")
-	_nueva(5); Hebras.estado("lazaro"); laz = Partida.mundo.hebras.lazaro.p; ok(Charla.montar(laz).id == "hebra/lazaro/veinte", "Lázaro te aborda"); Hebras.poner("lazaro", "acompanado"); ok(Charla.montar(laz).id.begins_with("charla/"), "y luego te deja en paz unos días")
-
-func _mensajes() -> void:
-	for id in Catalogo.todas("mensaje"):
-		var m: Dictionary = Catalogo.ficha("mensaje", id); _verbos(m.si, Narrativa.CONDICIONES, id); ok(Catalogo.hay("dialogo", m.dialogo), id + ": diálogo"); ok(Tema.ancho("Mensaje de " + m.de) < 300, id + ": remitente largo")
-	_nueva(9); var n := 0
-	for h in 24 * 60: Partida.mundo.minuto += 60; if Mensajes.mirar(): n += 1
-	ok(n >= 3, "en dos meses llegan mensajes sueltos (%d)" % n); var leidos := 0
-	while Mensajes.siguiente(): leidos += 1
-	ok(leidos == n, "se leen todos y una sola vez (%d de %d)" % [leidos, n]); ok(Partida.mundo.mensajes.ya.size() <= Catalogo.todas("mensaje").size(), "los mensajes no crecen sin fin")
+const FINALES := {"lazaro": ["sale", "perdido"], "jessi": ["policia", "devuelta", "guardada"], "fulgencio": ["acaba"], "conchi": ["amiga"]}

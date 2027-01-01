@@ -3,7 +3,7 @@
 {"id": "lazaro_perdido", "de": "Lázaro (portal 9)", "si": [{"hebra": ["lazaro", "perdido"]}, {"hora": [22, 3]}], "dialogo": "mensaje/lazaro_perdido"},
 {"id": "oculto", "de": "número oculto", "si": [{"hebra": ["virtudes", "encargo", "calla"]}, {"no": "virtudes_mintio"}, {"hora": [3, 4]}], "dialogo": "mensaje/oculto"},
 {"id": "jessi_gracias", "de": "Jessi", "si": [{"hebra": ["jessi", "guardada"]}, {"hora": [12, 23]}], "dialogo": "mensaje/jessi"},
-{"id": "fede_foto", "de": "Fede (celador)", "si": [{"hecho": "fotos_fede"}, {"hebra": ["fede", "olvido"]}], "dialogo": "mensaje/fede"},
+{"id": "telmo_foto", "de": "Telmo (celador)", "si": [{"hecho": "fotos_telmo"}, {"hebra": ["telmo", "olvido"]}], "dialogo": "mensaje/telmo"},
 {"id": "comunidad_1", "de": "Comunidad Portal 3", "si": [{"desde": ["2027-01-01", "12:00"]}, {"hora": [12, 15]}], "dialogo": "mensaje/comunidad_1"},
 {"id": "comunidad_2", "de": "Comunidad Portal 3", "si": [{"desde": ["2027-01-07", "19:00"]}, {"hora": [19, 23]}], "dialogo": "mensaje/comunidad_2"},
 {"id": "equivocado_1", "de": "un número que no tienes", "si": [{"desde": ["2027-01-03", "18:00"]}, {"hora": [18, 23]}], "dialogo": "mensaje/equivocado_1"},

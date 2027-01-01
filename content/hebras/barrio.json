@@ -15,16 +15,16 @@
 {"id": "jessi", "nombre": "Jessi", "sexo": "f", "tipo": ["joven"], "conducta": "rebelde", "pasos": {
  "0": {"dialogo": "hebra/jessi/bolsa", "aborda": true, "si": [{"veces": [1, 999]}]},
  "tienes": {"dialogo": "hebra/jessi/lunes", "aborda": true, "dias": 3, "caduca": [20, "guardada"]}}},
-{"id": "hilario", "nombre": "Hilario", "sexo": "m", "tipo": ["mayor"], "conducta": "hosco", "pasos": {
- "0": {"dialogo": "hebra/hilario/fichas", "op": "¿Con quién juega usted?"},
- "1": {"dialogo": "hebra/hilario/seis_doble", "op": "¿Echamos la partida?", "dias": 2},
- "2": {"dialogo": "hebra/hilario/ultima", "op": "¿Echamos la partida?", "dias": 3}}},
-{"id": "fede", "nombre": "Fede", "sexo": "m", "tipo": ["noche"], "conducta": "solitario", "pasos": {
- "0": {"dialogo": "hebra/fede/noche", "op": "Traes mala cara", "si": [{"veces": [1, 999]}]},
+{"id": "fulgencio", "nombre": "Fulgencio", "sexo": "m", "tipo": ["mayor"], "conducta": "hosco", "pasos": {
+ "0": {"dialogo": "hebra/fulgencio/fichas", "op": "¿Con quién juega usted?"},
+ "1": {"dialogo": "hebra/fulgencio/seis_doble", "op": "¿Echamos la partida?", "dias": 2},
+ "2": {"dialogo": "hebra/fulgencio/ultima", "op": "¿Echamos la partida?", "dias": 3}}},
+{"id": "telmo", "nombre": "Telmo", "sexo": "m", "tipo": ["noche"], "conducta": "solitario", "pasos": {
+ "0": {"dialogo": "hebra/telmo/noche", "op": "Traes mala cara", "si": [{"veces": [1, 999]}]},
  "borrada": {"caduca": [9, "olvido"]},
- "foto": {"dialogo": "hebra/fede/nada", "aborda": true, "dias": 2, "caduca": [12, "olvido"]},
+ "foto": {"dialogo": "hebra/telmo/nada", "aborda": true, "dias": 2, "caduca": [12, "olvido"]},
  "denuncia": {"caduca": [4, "olvido"]},
- "olvido": {"dialogo": "hebra/fede/que_fotos", "op": "¿Y lo de las fotos?"}}},
+ "olvido": {"dialogo": "hebra/telmo/que_fotos", "op": "¿Y lo de las fotos?"}}},
 {"id": "conchi", "nombre": "Conchi", "sexo": "f", "tipo": ["recados"], "conducta": "confabulador", "pasos": {
  "0": {"dialogo": "hebra/conchi/papel", "aborda": true, "si": [{"veces": [1, 999]}]},
  "sospechas": {"dialogo": "hebra/conchi/tinta", "op": "Lo del papel del ascensor…", "dias": 1},

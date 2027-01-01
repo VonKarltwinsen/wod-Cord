@@ -27,5 +27,9 @@
 {"id": "que_tal/hambre", "clase": "que_tal", "si": [{"le_pasa": ["hambre"]}], "t": ["Con un hambre que me comería a uno por los pies. Con zapatos.", "Dieta. El médico. No me hables de pan."]},
 {"id": "que_tal/lluvia", "clase": "que_tal", "si": [{"llueve": true}], "t": ["Con goteras. En el techo y en general.", "La humedad se me mete en el tornillo de la cadera. Da la previsión mejor que la tele."]},
 {"id": "que_tal/verano", "clase": "que_tal", "si": [{"estacion": "verano"}], "t": ["Durmiendo en el suelo del pasillo, que es donde corre el aire. Toda la familia en fila, como sardinas.", "El aire acondicionado o comer. Este mes estoy con el aire."]},
-{"id": "que_tal/te_debe_respeto", "clase": "que_tal", "si": [{"recuerda": ["golpe", "propio"]}], "peso": 8, "t": ["Me cruje cuando mastico. Gracias por preguntar."]}
+{"id": "que_tal/te_debe_respeto", "clase": "que_tal", "si": [{"recuerda": ["golpe", "propio"]}], "peso": 8, "t": ["Me cruje cuando mastico. Gracias por preguntar."]},
+{"id": "que_tal/pareja", "clase": "que_tal", "si": [{"pareja": true}], "t": ["{pareja} ronca. Yo no ronco. Yo oigo.", "Bien. {pareja} me ha dicho «tenemos que hablar» y luego no ha dicho nada más. Hace dos días.", "Hoy {pareja} ha hecho la cena sin que se lo pida nadie. Estoy esperando a ver qué ha roto."]},
+{"id": "que_tal/pareja_bien", "clase": "que_tal", "si": [{"pareja": true}, {"humor": ["bien"]}], "t": ["Anoche me desperté y {pareja} me estaba tapando. Nos hicimos los dos como que no.", "Esta mañana {pareja} me ha mirado como antes. Ha durado lo que el café."]},
+{"id": "que_tal/pareja_mal", "clase": "que_tal", "si": [{"pareja": true}, {"humor": ["mal"]}], "t": ["{pareja} y yo llevamos una semana hablándonos a través de la nevera. Con imanes.", ["Anoche miré a {pareja} dormir y pensé una cosa.", "*Espera a que le preguntes cuál. Cuando vas a hacerlo, niega con la cabeza."]]},
+{"id": "que_tal/sin_pareja", "clase": "que_tal", "si": [{"pareja": false}, {"humor": ["mal", "regular"]}], "t": ["Pongo la tele para que hable alguien. Ayer le contesté.", "Hago la cama por los dos lados. Por si acaso."]}
 ]

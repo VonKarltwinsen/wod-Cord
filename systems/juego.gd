@@ -297,7 +297,8 @@ func guardar(s: String) -> bool:
 	_anotar_sitio(); return Guardado.guardar(s)
 
 func autoguardar() -> void:
-	if not guardar("auto"): Avisos.nota.emit("ERROR al autoguardar: " + Guardado.ultimo_error)
+	_anotar_sitio()
+	if not Guardado.guardar("auto", true): Avisos.nota.emit("ERROR al autoguardar: " + Guardado.ultimo_error)
 
 # --- muerte (por ahora, final de partida) ---
 func morir(persona: String, texto: String) -> void:

@@ -25,8 +25,8 @@
 {"id": "barrio/jessi_guardada", "clase": "barrio", "si": [{"hebra": ["jessi", "guardada"]}], "peso": 4, "t": ["El hermano de la Jessi está poniendo la casa patas arriba. Busca algo y no dice qué. Mientras lo busca, por lo menos, no está en la calle."]},
 {"id": "barrio/jessi_devuelta", "clase": "barrio", "si": [{"hebra": ["jessi", "devuelta"]}], "peso": 4, "t": ["Anoche vino una ambulancia a casa de la Jessi. El padre salió por su pie, con un paño en la mano. El hermano no ha salido."]},
 {"id": "barrio/jessi_policia", "clase": "barrio", "si": [{"hebra": ["jessi", "policia"]}], "peso": 4, "t": ["Se han llevado al hermano de la Jessi. Alguien fue con el cuento. Ella no ha llorado: se ha sentado en el portal a mirar quién pasa."]},
-{"id": "barrio/fede", "clase": "barrio", "si": [{"hebra": ["fede", "olvido"]}], "peso": 4, "t": ["¿Te acuerdas de Fede, el celador? Le pregunté por lo de las fotos del depósito y me dijo: «¿Qué fotos?». Sonreía. No me dio miedo que no se acordara. Me dio miedo la sonrisa."]},
+{"id": "barrio/telmo", "clase": "barrio", "si": [{"hebra": ["telmo", "olvido"]}], "peso": 4, "t": ["¿Te acuerdas de Telmo, el celador? Le pregunté por lo de las fotos del depósito y me dijo: «¿Qué fotos?». Sonreía. No me dio miedo que no se acordara. Me dio miedo la sonrisa."]},
 {"id": "barrio/conchi_dictada", "clase": "barrio", "si": [{"hebra": ["conchi", "dictada"]}], "peso": 4, "t": ["Otro anónimo en el ascensor. Este va contra el que los escribe. Ya no sabe una ni a quién odiar."]},
 {"id": "barrio/conchi_descubierta", "clase": "barrio", "si": [{"hebra": ["conchi", "descubierta"]}], "peso": 4, "t": ["Era Conchi. Los papelitos del ascensor eran de Conchi. Ahora nadie le habla y, mira tú, nadie se entera de nada."]},
-{"id": "barrio/hilario", "clase": "barrio", "si": [{"hebra": ["hilario", "acaba"]}], "peso": 4, "t": ["Hilario vuelve a jugar al dominó con gente viva. Pierde siempre. Está encantado."]}
+{"id": "barrio/fulgencio", "clase": "barrio", "si": [{"hebra": ["fulgencio", "acaba"]}], "peso": 4, "t": ["Fulgencio vuelve a jugar al dominó con gente viva. Pierde siempre. Está encantado."]}
 ]

@@ -8,7 +8,7 @@ const PREGUNTAS := ["que_tal", "barrio", "oficio"]
 const RECIENTE := 160            # piezas que se recuerdan para no repetirlas
 const GENTE := 300               # personas con las que se recuerda haber hablado; se olvida la más antigua
 static var _por_clase := {}
-static var memoria := Callable() # la pone el sistema de recuerdos: func(id) -> {h: qué hiciste, f: "propio"|"vio"|"oyo"}
+static var memoria := Callable() # solo para las pruebas: sustituye a lo que recuerda Vida
 
 static func piezas(clase: String) -> Array:
 	if _por_clase.is_empty():
@@ -16,7 +16,33 @@ static func piezas(clase: String) -> Array:
 	return _por_clase.get(clase, [])
 
 static func recuerdo(id: String) -> Dictionary:
-	return memoria.call(id) if memoria.is_valid() else {}
+	## Lo peor que recuerda de ti: {h: qué hiciste, f: "propio" (se lo hiciste), "vio" u "oyo"}, o vacío.
+	if memoria.is_valid(): return memoria.call(id)
+	var t := Vida.c.t; var i := Vida.n(id); var j := Vida.n(Partida.personaje.id); var s := -1 if i < 0 or j < 0 else t.peor(i, j, Tiempo.minuto)
+	return {} if s < 0 else {"h": t.hechos[t.r_hecho[s]], "f": _fuente(t, i, s)}
+
+static func _fuente(t: Trato, i: int, s: int) -> String:
+	return "propio" if t.r_a[s] == i else ("vio" if t.r_fuente[s] == Trato.VIO or t.r_fuente[s] == i else "oyo")
+
+static func rumor(id: String) -> Dictionary:
+	## Lo que más le da que hablar de otros vecinos, y que ha pasado de verdad: {h, quien, a, f}, o vacío. Lo que hizo él mismo se lo calla.
+	var t := Vida.c.t; var i := Vida.n(id); var j := Vida.n(Partida.personaje.id); var mejor := -1; var m := 0.4
+	if i < 0: return {}
+	for s in range(i * Trato.RECUERDOS, i * Trato.RECUERDOS + Trato.RECUERDOS):
+		if t.r_grav[s] == 0 or t.r_quien[s] in [i, j, -1] or t.r_a[s] in [j, -1]: continue
+		var p := t.peso(s, Tiempo.minuto)
+		if p > m: m = p; mejor = s
+	return {} if mejor < 0 else {"h": t.hechos[t.r_hecho[mejor]], "quien": t.ids[t.r_quien[mejor]], "a": t.ids[t.r_a[mejor]], "f": _fuente(t, i, mejor)}
+
+static func pareja(id: String) -> String:
+	var i := Vida.n(id); var p := Vida.c.t.pareja[i] if i >= 0 else -1
+	return Vida.c.t.ids[p] if p >= 0 else ""
+
+static func _nombres(l: Array, id: String) -> Array:
+	## Los únicos huecos de una pieza son nombres de gente de verdad: {quien} se lo hizo a {a}; {pareja}, la suya.
+	if not l.any(func(x: String) -> bool: return "{" in x): return l
+	var r := rumor(id); var p := pareja(id)
+	return l.map(func(x: String) -> String: return x.replace("{quien}", Hebras.nombre(r.quien) if r else "").replace("{a}", Hebras.nombre(r.a) if r else "").replace("{pareja}", Hebras.nombre(p) if p else ""))
 
 static func _libro() -> Dictionary:
 	return Partida.mundo.get_or_add("charla", {"gente": {}, "dicho": []})
@@ -60,7 +86,7 @@ static func elegir(clase: String, id: String) -> Array:
 		viejas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); e = viejas[0]      # todo dicho: lo que hace más que no se oye
 	dicho.erase(e[1]); dicho.append(e[1])
 	if dicho.size() > RECIENTE: dicho.pop_front()
-	return e[2] if e[2] is Array else [e[2]]
+	return _nombres(e[2] if e[2] is Array else [e[2]], id)
 
 static func montar(id: String) -> Dictionary:
 	var h := Hebras.toca(id)

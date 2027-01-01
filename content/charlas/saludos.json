@@ -47,5 +47,8 @@
 {"id": "otra_vez/aprecio", "clase": "otra_vez", "si": [{"trato": [15, 100]}], "t": ["No puedes vivir sin mí, reconócelo.", "Dime, que por ti repito."]},
 {"id": "otra_vez/hosco", "clase": "otra_vez", "si": [{"conducta": ["hosco", "solitario"]}], "t": ["No."]},
 {"id": "otra_vez/mal", "clase": "otra_vez", "si": [{"humor": ["mal"]}], "t": ["Que hoy no. ¿En qué idioma te lo digo?"]},
-{"id": "otra_vez/rebelde", "clase": "otra_vez", "si": [{"conducta": ["rebelde", "bravucon"]}], "t": ["¿Me estás siguiendo? Porque eso se hace peor de lo que tú te crees."]}
+{"id": "otra_vez/rebelde", "clase": "otra_vez", "si": [{"conducta": ["rebelde", "bravucon"]}], "t": ["¿Me estás siguiendo? Porque eso se hace peor de lo que tú te crees."]},
+{"id": "saludo/amenaza_propia", "clase": "saludo", "si": [{"recuerda": ["amenaza", "propio"]}], "peso": 8, "t": ["Ya he dicho en casa que, si me pasa algo, has sido tú. Buenas tardes."]},
+{"id": "saludo/robo_propio", "clase": "saludo", "si": [{"recuerda": ["robo", "propio"]}], "peso": 8, "t": [["*Se cambia el bolso de hombro.", "No me hagas contar delante de ti lo que llevo."]]},
+{"id": "saludo/muerte", "clase": "saludo", "si": [{"recuerda": ["muerte"]}], "peso": 12, "t": [["*Se queda sin color. No corre. Ha debido de pensar que correr era peor.", "Yo no he dicho nada. A nadie. Te lo juro por mis hijos."], ["*Ve tu cara y se cruza de acera. En la otra acera se agarra a una farola."]]}
 ]

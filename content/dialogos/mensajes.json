@@ -12,11 +12,11 @@
  "b": {"t": ["*Lo borras. El contador sigue marcando un mensaje."], "hacer": [{"diario": "Un número oculto me dejó un mensaje. Sabe de qué hablé por teléfono."}]},
  "c": {"t": ["*Esta vez, al final, hay una frase que antes no estaba.", "Tómese su tiempo."], "hacer": [{"diario": "Un número oculto me dejó un mensaje. La segunda vez que lo escuché decía algo más."}]}}},
 {"id": "mensaje/jessi", "quien": "Jessi", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["mi padre ha venido. ha comido y se ha ido", "no ha pasado nada", "nunca habia escrito eso", "borra este chat"]}}},
-{"id": "mensaje/fede", "quien": "Fede", "inicio": [{"ir": "a"}], "nodos": {
+{"id": "mensaje/telmo", "quien": "Telmo", "inicio": [{"ir": "a"}], "nodos": {
  "a": {"t": ["Hola! Perdona, me sale que te mandé unas fotos. ¿Me las puedes borrar? Es que no sé de qué son"], "op": [
   {"t": "«Ya las he borrado»", "ir": "b"}, {"t": "«¿Quién eres?»", "ir": "c"}]},
- "b": {"t": ["Gracias! De verdad que te lo agradecemos mucho", "*Te agradecemos. Lo lees otra vez. Te lo agradecemos."], "hacer": [{"hecho": "fotos_negadas"}, {"diario": "Alguien escribe desde el móvil de Fede y quiere que borre las fotos. Dijo «agradecemos»."}]},
- "c": {"t": ["Fede. El celador. Soy Fede, el celador", "*No vuelve a contestar. La foto de perfil desaparece mientras la miras."], "hacer": [{"diario": "Alguien escribe desde el móvil de Fede. No creo que sea Fede."}]}}},
+ "b": {"t": ["Gracias! De verdad que te lo agradecemos mucho", "*Te agradecemos. Lo lees otra vez. Te lo agradecemos."], "hacer": [{"hecho": "fotos_negadas"}, {"diario": "Alguien escribe desde el móvil de Telmo y quiere que borre las fotos. Dijo «agradecemos»."}]},
+ "c": {"t": ["Telmo. El celador. Soy Telmo, el celador", "*No vuelve a contestar. La foto de perfil desaparece mientras la miras."], "hacer": [{"diario": "Alguien escribe desde el móvil de Telmo. No creo que sea Telmo."}]}}},
 {"id": "mensaje/comunidad_1", "quien": "Comunidad Portal 3", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Feliz año a todos los vecinos!!", "Quien se llevó el pastor del belén, que lo devuelva. No pasa nada", "Sí pasa", "*Cuarenta y tres mensajes sin leer. El último es una foto borrosa del belén, hecha de noche. Falta el pastor. Y sobra una figura."]}}},
 {"id": "mensaje/comunidad_2", "quien": "Comunidad Portal 3", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Se recuerda que no se puede subir a la azotea después de las 23 h", "¿Y quién ha subido?", "Nadie. Por eso lo recuerdo"]}}},
 {"id": "mensaje/equivocado_1", "quien": "Desconocido", "inicio": [{"ir": "a"}], "nodos": {
