@@ -101,7 +101,8 @@ func _toca(f: Dictionary) -> void:
 func _vuelve(f: Dictionary, c: Dictionary) -> void:
 	## Lo que no ha cabido vuelve exactamente a donde estaba.
 	if f.has("p"): _cosas(f).puesto[f.p] = c
-	elif f.de == "suelo" and not f.s.de: if not Objetos.deja(mapa, f.casilla, c): Objetos.repon(mapa, f.casilla, c)
+	elif f.de == "suelo" and not f.s.de:
+		if not Objetos.deja(mapa, f.casilla, c): Objetos.repon(mapa, f.casilla, c)
 	else: f.s.lista.append(c)
 	_toca(f)
 

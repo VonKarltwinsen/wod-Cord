@@ -45,8 +45,9 @@ static func _agenda(m: Dictionary, r: PackedStringArray) -> void:
 		if not Catalogo.hay("suceso", a[1]): r.append("suceso desconocido «%s», retirado" % a[1]); continue
 		if not hay.has(a[1]): l.append([int(a[0]), a[1]]); hay[a[1]] = true
 	for id: String in Catalogo.todas("suceso"):
+		if hay.has(id) or not Catalogo.ficha("suceso", id).has("cuando"): continue
 		var c: Dictionary = Catalogo.ficha("suceso", id).cuando; var t := Tiempo.de_fecha(c.fecha, c.hora)
-		if not hay.has(id) and t > m.minuto: l.append([t, id])
+		if t > m.minuto: l.append([t, id])
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); m.agenda = l
 
 static func _persona(p: Dictionary, id: String, ahora: int, r: PackedStringArray) -> void:
@@ -62,10 +63,16 @@ static func _persona(p: Dictionary, id: String, ahora: int, r: PackedStringArray
 static func _salud(s: Variant) -> bool:
 	return s is Dictionary and (s.get("sangra") is bool or num(s.get("sangra"))) and s.get("medico") is bool and ["contundente", "letal", "agravado", "fecha"].all(func(k: String) -> bool: return num(s.get(k)))
 
+static func _corriente() -> String:
+	## Lo que es todo el mundo mientras no se diga otra cosa.
+	for id: String in Catalogo.todas("criatura"): if Catalogo.ficha("criatura", id).get("corriente", false): return id
+	return ""
+
 static func personaje(p: Dictionary, ahora: int) -> PackedStringArray:
 	var r: PackedStringArray = []
-	for k: String in {"id": "jugador", "nombre": "Sin nombre", "criatura": "humano", "lugar": "piso"}: _pon(p, k, p.get(k) is String and p[k] != "", {"id": "jugador", "nombre": "Sin nombre", "criatura": "humano", "lugar": "piso"}[k], r)
-	_pon(p, "criatura", Catalogo.hay("criatura", p.criatura), "humano", r)
+	var fija := {"id": "jugador", "nombre": "Sin nombre", "criatura": _corriente(), "lugar": "piso"}
+	for k: String in fija: _pon(p, k, p.get(k) is String and p[k] != "", fija[k], r)
+	_pon(p, "criatura", Catalogo.hay("criatura", p.criatura), fija.criatura, r)
 	_pon(p, "vivo", p.get("vivo") is bool, true, r); _pon(p, "mira", p.get("mira") in MIRA, "abajo", r)
 	p.get_or_add("casilla", null); _pon(p, "casilla", p.casilla == null or par(p.casilla), null, r); if p.casilla != null: p.casilla = [int(p.casilla[0]), int(p.casilla[1])]
 	_pon(p, "aspecto", p.get("aspecto") is Dictionary, {}, r); _pon(p, "cosas", p.get("cosas") is Dictionary, Equipo.vacio(), r)

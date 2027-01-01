@@ -45,7 +45,7 @@ func _ready() -> void:
 			var q := _cuerpo(k3, o); var de := Vector2i(int(o.x), int(o.y)) * N; for c: Vector2i in q[1]: hay[_casilla(c + de)] = true
 		for o: Dictionary in m.ficha.objetos:
 			if o.get("capa", "") in ["techo", "encima", "pared"] or o.has("si"): continue
-			n += 1; var s := MapaDatos.cuerpo(o); var de := Vector2i(int(o.x), int(o.y)) * N; var hondo := 0.0; var donde := Vector2i.ZERO
+			n += 1; var s: Array = o.get("solido", []); var de := Vector2i(int(o.x), int(o.y)) * N; var hondo := 0.0; var donde := Vector2i.ZERO
 			for c: Vector2i in _cuerpo(k3, o)[0]:
 				var z := _casilla(c + de); if not m.region.has_point(z) or not m.pisable(z): continue
 				var p := (Vector2(c + de) + Vector2(0.5, 0.5)) / N; var libre := 9.0      # a qué distancia queda lo cerrado más cercano
