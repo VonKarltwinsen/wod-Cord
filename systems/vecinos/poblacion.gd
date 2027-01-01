@@ -28,7 +28,7 @@ func cambiar(id: String, k: String, v: Variant) -> void:
 
 func donde(id: String, m: int) -> Dictionary:
 	## Bloque de rutina activo (lugar, casilla, qué hace) o vacío si no está localizable.
-	if not cambio(id, "vivo", true): return {}
+	if not cambio(id, "vivo", true) or cambio(id, "caido"): return {}
 	var ex: Variant = cambio(id, "excepcion")        # un suceso lo saca de su rutina hasta cierta hora
 	if ex and m < int(ex.hasta): return ex.bloque
 	var h := float(m % 1440) / 60.0

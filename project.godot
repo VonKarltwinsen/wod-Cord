@@ -23,6 +23,7 @@ Poblacion="*res://systems/vecinos/poblacion.gd"
 Narrativa="*res://systems/dialogos/narrativa.gd"
 Vida="*res://systems/vecinos/vida.gd"
 Objetos="*res://systems/objetos/objetos.gd"
+Cuerpos="*res://systems/vecinos/cuerpos.gd"
 Guardado="*res://core/guardado.gd"
 Sonido="*res://core/sonido.gd"
 

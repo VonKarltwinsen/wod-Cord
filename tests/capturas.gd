@@ -133,6 +133,9 @@ func _guion(que: PackedStringArray) -> void:
 		j.vestir(); await pon(13, 16, "arriba"); await foto("cosas_suelo"); await pulsa("inventario"); await espera(0.3); await foto("cosas_suelo_lista"); await pulsa("atras"); await espera(0.3)
 		if not j.ojos.activa: await pulsa("vista")
 		j.ojos.giro = 0.0; j.ojos.alza = -0.75; await espera(0.6); await foto("cosas_suelo_3d"); await pulsa("vista"); await espera(0.3)
+	if "cuerpos" in que:                                 # alguien en el suelo, en las dos vistas, y lo que lleva
+		for k in [["toni", Vector2i(13, 15), "derecha"], ["paseante_01", Vector2i(18, 17), "abajo"], ["barrio_0001", Vector2i(16, 15), "izquierda"]]: Cuerpos.tumba(k[0], "piso", k[1], k[2], 300)
+		await pon(14, 16, "arriba"); await espera(2.5); await foto("cuerpos_arriba"); await pulsa("vista"); j.ojos.giro = 0.6; j.ojos.alza = -0.6; await espera(0.6); await foto("cuerpos_3d"); await pulsa("inventario"); await espera(0.3); await foto("cuerpos_lista"); await pulsa("atras"); await espera(0.3); await pulsa("vista")
 	if "pausa" in que:
 		await pulsa("menu"); await espera(0.3); await foto("pausa"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("diario"); await pulsa("actuar"); await espera(0.2)
 		for _k in 5: await pulsa("abajo")

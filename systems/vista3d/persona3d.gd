@@ -65,6 +65,7 @@ static func _guarda(donde: Dictionary, k: String, r: RefCounted) -> void:
 func sigue(v: Actor, d: float) -> void:
 	## Hace lo que hace esa persona en el mundo: se gira poco a poco y da los pasos al ritmo de lo que avanza.
 	var hacia := Vector2(Actor.DIR[v.mira])
+	if v.caido: haz("caida", false); rotation.y = atan2(hacia.x, hacia.y); t = minf(v.t_caida * 30.0, float(_anim.caida[1]) - 1.0); _mezcla = maxf(0.0, _mezcla - d * 8.0) if v.t_caida < 1.0 else 0.0; _pon(); return
 	if v.moviendo and v != v.mapa.jugador: hacia = Vector2(v.destino - v.casilla) if v.destino != v.casilla else hacia
 	elif v.quieto and v.mapa.jugador: hacia = v.mapa.jugador.pies() - v.pies()      # a quien le habla, lo mira
 	rotation.y = lerp_angle(rotation.y, atan2(hacia.x, hacia.y), minf(1.0, d * 9.0))

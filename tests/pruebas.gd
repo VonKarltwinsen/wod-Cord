@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -77,6 +77,28 @@ func _cosas() -> void:
 	_nueva(); for k in 900: Objetos.deja("manzana", Vector2i(60 + k % 60, 30 + k / 60), Equipo.nuevo("lata_vacia"))
 	ok(Partida.mundo.cosas.size() <= Objetos.TOPE, "la calle acumula %d sitios" % Partida.mundo.cosas.size()); Objetos.deja("piso", Vector2i(13, 16), Equipo.nuevo("libro")); Partida.mundo.minuto += 3 * 1440; Objetos.limpia(); ok(Objetos.del_mapa("manzana").is_empty() and Objetos.del_mapa("piso").size() == 1, "ni se barre la calle ni se respeta tu casa: %d y %d" % [Objetos.del_mapa("manzana").size(), Objetos.del_mapa("piso").size()])
 	ok(Equipo.lastre(Partida.personaje) == 0.0, "la ropa de diario ya pesa demasiado"); Partida.personaje.cosas.manos = [Equipo.nuevo("bajo")]; ok(Equipo.lastre(Partida.personaje) < 0.5, "con el bajo no se puede ni andar"); _nueva()
+
+func _cuerpos() -> void:
+	## Heridos, sin sentido y muertos: nadie anda estando muerto, nadie se queda tendido para siempre y nadie revive.
+	_nueva(); var ids: Array = Catalogo.todas("persona").keys(); var az := RandomNumberGenerator.new(); az.seed = 5; var mapas := ["manzana", "portal", "piso", "cocheras"]; var muertos := {}
+	for v in 400:
+		var id: String = ids[az.randi() % ids.size()]; var f := Cuerpos.ficha(id); var antes := Cuerpos.estado(id)
+		if f.vivo: Salud.recibir(f, ["contundente", "letal"][az.randi() % 2], az.randf_range(4, 90), Tiempo.minuto); Cuerpos.apunta(f, mapas[az.randi() % 4], Vector2i(az.randi_range(2, 30), az.randi_range(5, 20)))
+		if az.randf() < 0.1: Cuerpos.tumba(id, "manzana", Vector2i(20, 20), "abajo", az.randi_range(-5, 400))
+		if az.randf() < 0.05: Cuerpos.mata(id, "portal", Vector2i(5, 5))
+		if az.randf() < 0.1: Cuerpos.despierta(id)
+		if antes == "muerto": ok(Cuerpos.estado(id) == "muerto", id + " ha revivido")
+		if v % 4 == 0: var a := Tiempo.minuto; Partida.mundo.minuto += az.randi_range(1, 300); Cuerpos._minuto(a, Tiempo.minuto)
+		for x in Partida.mundo.personas: if Cuerpos.estado(x) == "muerto": muertos[x] = true
+		for x in muertos: if Cuerpos.estado(x) != "muerto" or not Poblacion.donde(x, Tiempo.minuto).is_empty() or not Poblacion.donde(x, Tiempo.minuto + 900).is_empty(): ok(false, x + ": un muerto con rutina"); muertos.erase(x); break
+		ok(Cuerpos.revisar().is_empty(), "estado imposible tras %d golpes" % v)
+	ok(muertos.size() > 20, "en 400 palizas casi nadie muere: %d" % muertos.size())
+	for _k in 40: var a := Tiempo.minuto; Partida.mundo.minuto += 1440; Cuerpos._minuto(a, Tiempo.minuto)
+	for m in mapas: for id in Cuerpos.tendidos(m): ok(m == "piso" and Cuerpos.estado(id) == "muerto", "%s sigue tendido en %s al cabo de un mes" % [id, m])
+	var g: int = Partida.mundo.personas.size(); ok(Guardado.guardar("cuerpos"), "no guarda"); var c := Guardado.cargar("cuerpos"); ok(c.ok and c.arreglos.is_empty() and Partida.mundo.personas.size() == g and muertos.keys().all(func(x: String) -> bool: return Cuerpos.estado(x) == "muerto"), "al cargar, alguien ha cambiado: %s" % c)
+	_nueva(); Cuerpos.tumba("toni", "portal", Vector2i(5, 5), "abajo", 20); var t := Trasiego.new(Partida.personaje.cosas, "portal", Vector2i(5, 6)).con_persona("toni"); var h := t.suyas().filter(func(q: Dictionary) -> bool: return q.has("c") and q.has("p") and q.c.o == "jersey"); ok(h.size() == 1, "no se ve su jersey")
+	if h: t.coge(h[0]); ok(Objetos.aspecto("toni").torso == "camisa" and Equipo.busca(Partida.personaje.cosas, "jersey"), "se le quita el jersey y no se nota")
+	_nueva()
 
 func _recuento(t: Trasiego) -> int:
 	var l := [t.yo]; var n := 0

@@ -73,7 +73,7 @@ func revisar() -> PackedStringArray:
 	Hebras.revisar()
 	for p in Equipo.repasa(personaje.get_or_add("cosas", Equipo.vacio())): r.append("lo que llevas: " + p)
 	for id in mundo.get("personas", {}): if mundo.personas[id].has("cosas"): for p in Equipo.repasa(mundo.personas[id].cosas): r.append("%s: %s" % [id, p])
-	r.append_array(Objetos.revisar())
+	r.append_array(Objetos.revisar()); r.append_array(Cuerpos.revisar())
 	for p in Ficha.problemas(personaje): r.append("ficha: " + p)
 	for x in r: push_warning("Partida reparada: " + x)
 	return r

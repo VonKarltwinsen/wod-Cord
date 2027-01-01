@@ -20,7 +20,7 @@ func mias() -> Array: return _de_alguien(yo, "yo")
 
 func suyas() -> Array:
 	var r := []
-	if otro_id: r.append_array(_de_alguien(otro, "otro"))
+	if otro_id: r.append({"t": Hebras.nombre(otro_id), "vacio": false}); r.append_array(_de_alguien(otro, "otro"))
 	if mueble:
 		r.append({"t": mueble.nombre, "vacio": mueble.lista.is_empty()})
 		for c in mueble.lista: _fila(r, {"c": c, "s": mueble, "de": "mueble", "sangra": 0})

@@ -247,7 +247,7 @@ func _altura(a: Actor, d: float) -> float:
 	_hundido = lerpf(_hundido, 0.10 * minf(e.golpe / 4.0, 1.3) * sin(PI * clampf(e.aterriza / 0.22, 0.0, 1.0)), minf(1.0, d * 22.0)); return e.alto - _hundido
 
 func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
-	for v: Actor in sitio.v.vecinos.values():
+	for v: Actor in sitio.v.vecinos.values() + sitio.v.tendidos.values():
 		vivos[v] = true
 		var s: Persona3D = _gente.get(v)
 		if s and not is_same(s.viste, v.aspecto): s.queue_free(); s = null

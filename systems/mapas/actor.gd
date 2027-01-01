@@ -21,6 +21,8 @@ var ronda := 0                   # casillas que pasea alrededor de su puesto
 var se_va := false
 var bloque := {}                 # tramo de rutina que está cumpliendo
 var salida := Vector2i(-1, -1)
+var caido := ""                   # «inconsciente» o «muerto»: tendido en el suelo
+var t_caida := 99.0              # segundos desde que cayó
 var quieto := false              # conversando
 var esfuerzo: Esfuerzo           # solo quien puede correr y saltar a su antojo: de momento, el jugador
 var _dur := ANDAR
@@ -122,6 +124,7 @@ func mover(d: Vector2i) -> bool:
 
 func _process(d: float) -> void:
 	if self == mapa.jugador: return                    # lo mueve Jugador
+	if caido: t_caida += d; _foto(); return
 	if not Tiempo.corre: return                        # conversaciones, menús y móvil: el mundo se para del todo
 	if moviendo:
 		_t += d

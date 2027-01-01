@@ -234,9 +234,12 @@ func _trasiego() -> Trasiego:
 func inventario() -> void:
 	## Lo que llevas, junto a lo que tienes delante: un mueble que se abre, o solo el suelo.
 	ocupado = true; var t := _trasiego(); var o: Dictionary = jugador.objetivo.get("objeto", {})
-	if o and Objetos.mueble(o): t.con_mueble(o)
+	if jugador.objetivo.has("registra"): t.con_persona(jugador.objetivo.registra)
+	elif o and Objetos.mueble(o): t.con_mueble(o)
 	var v := Inventario.new(t); capa_ui.add_child(v); await v.cerrado
-	v.queue_free(); vestir(); await get_tree().process_frame; ocupado = false
+	v.queue_free(); vestir()
+	if t.otro_id and vista.tendidos.has(t.otro_id): var a := Objetos.aspecto(t.otro_id); if str(a) != str(vista.tendidos[t.otro_id].aspecto): vista.tendidos[t.otro_id].aspecto = a
+	await get_tree().process_frame; ocupado = false
 
 func vestir() -> void:
 	## La ropa puesta se ve en el cuerpo, desde arriba y desde dentro.

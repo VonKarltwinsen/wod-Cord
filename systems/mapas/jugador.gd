@@ -45,6 +45,10 @@ func _mirar_delante() -> void:
 		if v.habla != "" and r.length() < mejor and r.normalized().dot(dir) > 0.55:
 			mejor = r.length(); objetivo = {"nombre": v.nombre, "habla": v.habla, "actor": v, "pasa": [], "pos": v.position + Vector2(8, -38)}
 	if objetivo: return
+	for v: Actor in actor.mapa.tendidos.values():          # quien está en el suelo
+		var r := v.pies() - pies
+		if r.length() < mejor and (r.length() < 10.0 or r.normalized().dot(dir) > 0.3): mejor = r.length(); objetivo = {"nombre": "%s, %s" % [v.nombre, "sin sentido" if v.caido == "inconsciente" else "no respira"], "habla": "", "registra": v.ficha_id, "pasa": [], "pos": v.position + Vector2(8, -12)}
+	if objetivo: return
 	for k in [0, -6, 6]:
 		var c := Vector2i(((pies + dir * 15 + lado * k) / 16.0).floor())
 		var o := actor.mapa.datos.objeto_en(c)

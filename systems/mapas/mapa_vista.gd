@@ -65,6 +65,7 @@ func _ready() -> void:
 	if not fuera: _sombras()
 	Avisos.minuto_cambiado.connect(_minuto)
 	Avisos.hecho_cambiado.connect(func(_k: String) -> void: refrescar())
+	Cuerpos.cambia.connect(func(_id: String) -> void: poner_tendidos())
 	Objetos.cambia.connect(func(m: String, c: Vector2i) -> void: if m == datos.id: _tirado(c))
 	refrescar()
 	_poner_vecinos(true)
@@ -233,8 +234,19 @@ func _a_medio_camino(l: Array[Vector2i], b: Dictionary) -> Array:
 		return [c, l.slice(k + 1)]
 	return []
 
+var tendidos := {}                # id -> Actor: quien está en el suelo, sin sentido o muerto
+func poner_tendidos() -> void:
+	var hay := Cuerpos.tendidos(datos.id)
+	for id in tendidos.keys(): if not hay.has(id) or _lejos(tendidos[id].casilla): tendidos[id].queue_free(); tendidos.erase(id)
+	for id in hay:
+		var c := Vector2i(int(hay[id].casilla[0]), int(hay[id].casilla[1]))
+		if vecinos.has(id): vecinos[id].queue_free(); vecinos.erase(id)
+		if tendidos.has(id): tendidos[id].caido = Cuerpos.estado(id); continue
+		if _lejos(c): continue
+		var a := Actor.new(self, Objetos.aspecto(id)); a.ficha_id = id; a.nombre = Hebras.nombre(id); a.caido = Cuerpos.estado(id); a.t_caida = 0.0 if Tiempo.minuto <= int(hay[id].desde) else 99.0; orden.add_child(a); tendidos[id] = a; a.colocar(c, hay[id].mira)
+
 func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
-	var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
+	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
 	for id in hay:
 		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)
 		var sale := _puerta(id, b.get("sale", ""))
