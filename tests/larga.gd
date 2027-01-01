@@ -4,6 +4,8 @@ extends Node
 var fallos := 0
 func ok(c: bool, que: String) -> void: if not c: fallos += 1; printerr("  FALLO: ", que)
 
+func _tarda(f: Callable) -> int: var t := Time.get_ticks_usec(); f.call(); return (Time.get_ticks_usec() - t) / 1000
+
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); var dias := int(a[0]) if a else 120; var semilla := int(a[1]) if a.size() > 1 else 1; var az := RandomNumberGenerator.new(); az.seed = semilla; Guardado.carpeta = "user://larga_%d" % semilla
 	Partida.nueva(Ficha.crear("jugador", "Larga", "cero", {"pelo": "corto"}, Tiempo.de_fecha("2027-01-01", "07:10")), semilla)
@@ -28,7 +30,7 @@ func _ready() -> void:
 			var h := Vida.c.t.huella(); ok(Guardado.guardar("1"), "día %d: no guarda" % dia); var r := Guardado.cargar("1"); ok(r.ok and r.copia == 0 and r.arreglos.is_empty(), "día %d: al cargar hay que arreglar %s" % [dia, r.get("arreglos")]); ok(h == Vida.c.t.huella(), "día %d: las relaciones cambian al cargar" % dia); p = Partida.personaje
 			var mal: Variant = Vida.c.t.revisar(Tiempo.minuto); ok(mal.is_empty(), "día %d: %s" % [dia, mal])
 		if dia % maxi(1, dias / 8) == maxi(1, dias / 8) - 1:
-			var m := {"dia": dia + 1, "kb": FileAccess.get_file_as_bytes(Guardado.ruta("1")).size() / 1024, "personas": Partida.mundo.personas.size(), "cosas": Partida.mundo.cosas.size(), "hechos": Partida.mundo.hechos.size(), "charla": Partida.mundo.charla.gente.size(), "anclas": Partida.mundo.anclas.size(), "agenda": Partida.mundo.agenda.size(), "conocidos": Poblacion.conocidos("jugador").size(), "mem_mb": OS.get_static_memory_usage() / 1048576, "objetos": Performance.get_monitor(Performance.OBJECT_COUNT), "peor_hora_ms": lento / 1000}
+			var m := {"dia": dia + 1, "kb": FileAccess.get_file_as_bytes(Guardado.ruta("1")).size() / 1024, "personas": Partida.mundo.personas.size(), "cosas": Partida.mundo.cosas.size(), "hechos": Partida.mundo.hechos.size(), "charla": Partida.mundo.charla.gente.size(), "anclas": Partida.mundo.anclas.size(), "agenda": Partida.mundo.agenda.size(), "conocidos": Poblacion.conocidos("jugador").size(), "mem_mb": OS.get_static_memory_usage() / 1048576, "objetos": Performance.get_monitor(Performance.OBJECT_COUNT), "peor_hora_ms": lento / 1000, "foto_ms": _tarda(Partida.exportar), "portada_ms": _tarda(Guardado.cabecera.bind("1")), "guardar_ms": _tarda(Guardado.guardar.bind("1"))}
 			notas.append(m); print("  ", m); lento = 0
 	for k: String in Partida.mundo.personas: for q: String in Partida.mundo.personas[k]: cuenta[q] = int(cuenta.get(q, 0)) + 1
 	print("  apuntado de la gente: ", cuenta); print("LARGA: %d días, %d fallos" % [dias, fallos])
