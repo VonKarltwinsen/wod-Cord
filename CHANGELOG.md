@@ -1,4 +1,8 @@
 # Cambios
+## Sin publicar: relaciones y recuerdos
+- Cada persona siente cosas por las demás, recuerda lo que le hacen, lo cuenta, se forma parejas y enemistades y decide qué hacer. Aún no se ve en el juego: falta conectarlo.
+- El autoguardado ya no para el juego: se escribe aparte.
+- Las partidas anteriores se siguen abriendo.
 ## 0.4.1 (1 de enero de 2027)
 - Arreglado: edificios sin planta baja y negocios que se veían del revés a través del hueco. La lámina de dibujos había crecido más de lo que cabía y se perdía el final. Una prueba mira ahora todas las paredes del barrio.
 - Arreglado: luces de los coches cambiadas de lado en los laterales.
