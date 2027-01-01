@@ -1,0 +1,23 @@
+[
+{"id": "teletienda/0", "clase": "teletienda", "t": ["¿Harto de no encontrar las llaves? Con Llavefiel, las llaves le encuentran a usted. Vienen solas. No las tire, que vuelven."]},
+{"id": "teletienda/1", "clase": "teletienda", "t": ["¡El cuchillo que lo corta todo! Un tomate. Un zapato. Una lata.", "*Hay un corte en la emisión. Vuelve con una venda y la misma sonrisa."]},
+{"id": "teletienda/2", "clase": "teletienda", "t": ["Faja Milagro. Dos tallas menos en diez minutos. ¿Y dónde va lo que sobra? Señora, usted no pregunte."]},
+{"id": "teletienda/3", "clase": "teletienda", "t": ["Colección de cucharas de las cincuenta provincias. La primera, gratis. Las otras cuarenta y nueve se las mandamos aunque se mude."]},
+{"id": "teletienda/4", "clase": "teletienda", "t": ["Sillón Abrazo. Se reclina, da masaje y detecta cuándo se ha dormido.", "*La señora del sillón lleva todo el programa sin moverse. Le suben la manta."]},
+{"id": "teletienda/5", "clase": "teletienda", "t": ["Lupa con luz para leer la letra pequeña. La letra pequeña de la lupa la leemos otro día."]},
+{"id": "teletienda/6", "clase": "teletienda", "t": ["Pantuflas térmicas. Testimonio real: «Desde que las tengo no siento los pies».", "Eso es bueno, doña Pilar."]},
+{"id": "teletienda/7", "clase": "teletienda", "t": ["Quitamanchas Borrón. Sangre, vino, tinta. Tres botes. Si llama en cinco minutos no le preguntamos para qué."]},
+{"id": "teletienda/8", "clase": "teletienda", "t": ["Linterna sin pilas, a manivela. Alumbra mientras le da vueltas. En cuanto para, se queda usted donde estaba."]},
+{"id": "teletienda/9", "clase": "teletienda", "t": ["Sartén antiadherente Nada. No se pega nada. Mire: nada. Ni el huevo. ¿Dónde está el huevo?"]},
+{"id": "teletienda/10", "clase": "teletienda", "t": ["Cofre de recuerdos con candado. Meta lo que no quiera ver. Nosotros guardamos la copia de la llave, por si se arrepiente."]},
+{"id": "teletienda/11", "clase": "teletienda", "t": ["Quedan solo once unidades. Diez. Nueve. Usted ya sabe que es mentira.", "Ocho."]},
+{"id": "silvana/0", "clase": "silvana", "t": ["Veo una persona sentada. O de pie. Con el mando en la mano. No sea tonta esa persona y no me cambie."]},
+{"id": "silvana/1", "clase": "silvana", "t": ["*Una voz al teléfono: «¿Volverá?». Doña Silvana echa tres cartas. Las recoge. «Vuelve», dice. «Cámbiate de piso»."]},
+{"id": "silvana/2", "clase": "silvana", "t": ["Le ha salido La Torre. No se asuste. Es la comunidad: derrama."]},
+{"id": "silvana/3", "clase": "silvana", "t": ["Amor, dinero, salud. Elija dos. ¿Cómo que por qué? Porque es lo que hay, cielo."]},
+{"id": "silvana/4", "clase": "silvana", "t": ["*Una voz: «¿Me oye mi madre?». Doña Silvana baja la música. «Te oía cuando vivía», dice. «Aprovecha y cuelga, que esto es caro»."]},
+{"id": "silvana/5", "clase": "silvana", "t": ["Alguien que me está viendo ha dejado una puerta sin cerrar. No es la de la calle. Es un consejo gratis, el único de la noche."]},
+{"id": "silvana/6", "clase": "silvana", "si": [{"hora": [0, 6]}], "peso": 1, "t": ["*Doña Silvana mira la carta que acaba de sacar. La devuelve al mazo sin enseñarla. «Vamos a publicidad», dice. No hay publicidad. Se queda mirando."]},
+{"id": "silvana/7", "clase": "silvana", "t": ["Con {luna} no echo las cartas de noche a los hombres que llaman con prisa. Manías mías. Siguiente llamada."]},
+{"id": "silvana/8", "clase": "silvana", "si": [{"hora": [0, 6]}], "peso": 1, "t": ["Yo esto lo hacía de mentira, ¿sabe? Once años de mentira. Y el mes pasado acerté una.", "*Se sirve agua. Le tiembla poco."]}
+]

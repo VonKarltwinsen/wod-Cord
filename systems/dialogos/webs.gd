@@ -109,7 +109,7 @@ static func _saca(b: Dictionary, s: String) -> Array:
 		if p.has("suceso"):
 			for x in quedan:
 				if not (x.h in p.suceso) or (x.quien == Partida.personaje.id) != p.get("tuyo", false) or x.a == Partida.personaje.id or (p.get("firma", false) and x.sabe.filter(_publico).is_empty()): continue
-				if _nota([p.id, _clave(x)]) % 3 == 0 or p.get("tuyo", false): con = x; break
+				if x.h == "muerte" or _nota([p.id, _clave(x)]) % 3 == 0 or p.get("tuyo", false): con = x; break      # una muerte sale siempre
 			if con.is_empty(): continue
 		if not p.get("firma", false) and not Narrativa.cumple(p.get("si", [])): continue
 		l.append([p.get("si", []).size() * 2 + int(p.get("peso", 0)) + (6 if p.has("suceso") else 0), _nota([dia, p.id]), p, con])
@@ -167,7 +167,7 @@ static func _prevision(n: int) -> Array:
 		var moja := []
 		for k in 4: if Tiempo.llueve((hoy + d) * 1440 + k * 360 + 60) and (d > 0 or (k + 1) * 360 > Tiempo.minuto % 1440): moja.append(["de madrugada", "por la mañana", "por la tarde", "por la noche"][k])
 		var nombre: String = ["Hoy", "Mañana"][d] if d < 2 else (Tiempo.DIAS[Tiempo.partes((hoy + d) * 1440).weekday] as String).capitalize()
-		r.append("%s: %s" % [nombre, "no llueve" if moja.is_empty() else ("llueve todo el día" if moja.size() == 4 else "llueve " + " y ".join(moja))])
+		r.append("%s: %s" % [nombre, "no llueve" if moja.is_empty() else ("llueve todo el día" if moja.size() == 4 else "llueve " + ", ".join(moja.slice(0, -1)) + (" y " if moja.size() > 1 else "") + moja[-1])])
 	return r
 
 static func _esquelas(n: int) -> Array:

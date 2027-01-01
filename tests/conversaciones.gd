@@ -3,7 +3,7 @@ extends "res://tests/pruebas.gd"
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_charla"
-	for p in ["charlas", "rumores", "hebras", "mensajes", "webs", "chats", "tono"]:
+	for p in ["charlas", "rumores", "hebras", "mensajes", "webs", "tele", "chats", "tono"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... conversaciones.tscn -- webs
 		var t := Time.get_ticks_msec(); var antes := fallos
 		call("_" + p); print("%-11s %s  (%d ms)" % [p, "bien" if fallos == antes else "MAL", Time.get_ticks_msec() - t])
@@ -211,6 +211,73 @@ func _webs() -> void:
 	for q in ["", "  ", "¿?", "aa", "zzzzzz"]: ok(Webs.buscar(q).is_empty(), "buscar «%s»" % q)
 	var v := Webs.buscar(Hebras.nombre(ids[9])); ok(v.any(func(x: Dictionary) -> bool: return "corrala/u:" in x.va), "a un vecino se le encuentra por su nombre"); for x in v: if "u:" in x.va: ok(_vista(x.va).sitio == "corrala", "y tiene perfil")
 	var b: Dictionary = Webs.ver("loviyo/laberinto").cuerpo.filter(func(x: Dictionary) -> bool: return x.has("op"))[0]; ok(Webs.pulsa(b) == "loviyo/laberinto_si" and Partida.hecho("web_laberinto") and Partida.personaje.diario.any(func(x: String) -> bool: return Webs._zona(Hebras.barrio("silverio")) in x), "apuntar una pista"); ok(not Webs.ver("loviyo/laberinto").cuerpo.any(func(x: Dictionary) -> bool: return x.has("op")), "y no se apunta dos veces")
+
+func _frase_tele(f: String, de: String) -> void:
+	var x := RegEx.create_from_string("\\{(barrio(:[a-zé]+)?|quien|a|dia|vecino|Vecino|o|senas|capitulo)\\}").sub(f, "", true); _texto(x, de); _callado(f, de)
+	ok(Tema.lineas(f.replace("{senas}", "ni alta ni baja, con una cresta de color castaño").replace("{vecino}", "una vecina").replace("{barrio}", "Ciudad Jardín Norte"), 284).size() <= 4 and not "{" in x.replace("{luna}", ""), "%s: no cabe de una vez o tiene un hueco raro: %s" % [de, f])
+	if "{barrio:" in f: ok(Catalogo.hay("hebra", f.get_slice("{barrio:", 1).get_slice("}", 0)), de + ": barrio de nadie: " + f)
+
+func _tele() -> void:
+	## Lo que echan: a cualquier hora del año hay algo en todos los canales, sin huecos, y los sucesos salen como en el periódico pero sin tu nombre.
+	_nueva(41); var C := Narrativa.CONDICIONES; var ficha: Dictionary = Catalogo.ficha("dialogo", "piso/tele"); var frases := {}; var hay := {}
+	for p in Catalogo.todas("tele").values(): hay[p.clase] = true
+	for id in Catalogo.todas("tele"):
+		var p: Dictionary = Catalogo.ficha("tele", id); _verbos(p.get("si", []), C, id); ok(id.begins_with(p.clase + "/"), id + ": clase")
+		for c in p.get("si", []): if c.has("hebra"): for x in c.hebra.slice(1): ok(_estados(c.hebra[0]).has(x), id + ": punto «%s»" % x)
+		if p.clase == "canal": continue
+		if p.clase == "programa":
+			ok(Catalogo.hay("tele", "canal/" + p.canal), id + ": canal que no existe"); _frase_tele(p.n, id)
+			for x in p.pasos:
+				ok(x.keys().all(func(k: String) -> bool: return k in ["t", "quien", "si", "saca", "n", "orden", "tiempo", "sigue"]) and (x.has("t") or x.has("saca") or x.has("tiempo")), "%s: paso mal hecho %s" % [id, x])
+				for f in x.get("t", []): _frase_tele(f, id)
+				if x.has("saca") and x.saca != "avance": ok(Tele.piezas(x.saca).filter(func(q: Dictionary) -> bool: return not (q.has("si") or q.has("suceso") or q.has("racha") or q.has("calma"))).size() >= int(x.get("n", 1)), "%s: pocas piezas de «%s» para cualquier día" % [id, x.saca])
+			continue
+		ok(p.keys().all(func(k: String) -> bool: return k in ["id", "clase", "t", "quien", "si", "peso", "abre", "diario", "racha", "calma", "suceso", "tuyo", "dias", "testigos"]) and p.t.size() in [1, 2, 3], id + ": pieza mal hecha")
+		var d := str(p.t); for f: String in p.t: _frase_tele(f, id); ok(not frases.has(f), id + ": frase repetida " + f); frases[f] = true
+		for h in p.get("suceso", []): ok(h in Webs.SALEN and Tele.PESA.has(h), id + ": suceso " + h)
+		for x in ["{quien}", "{a}", "{dia}", "{barrio}", "{vecino}", "{Vecino}", "{o}"]: ok(p.has("suceso") or not x in d, id + ": habla de alguien sin que haya pasado nada")
+		ok(not "{quien}" in d, id + ": la tele no sabe quién fue"); ok(not "{senas}" in d or (p.get("tuyo", false) and p.get("testigos", false)), id + ": te describe sin que nadie te viera")
+	# todo el año y a todas horas
+	var ids: Array = Catalogo.todas("persona").keys().filter(Webs._publico); var antes := JSON.stringify(Partida.mundo); var vistas := {}; var peor := 0; var base := Tiempo.de_fecha("2027-01-01"); var salen := {}; var suma := 0
+	for k in 260:
+		Partida.mundo.minuto = base + k * 2039; var t := Time.get_ticks_usec(); var f := Tele.montar(ficha); t = Time.get_ticks_usec() - t; suma += t; peor = maxi(peor, t); _echan(f, Tiempo.fecha_larga() + " " + Tiempo.hora_texto()); vistas[str(f.nodos.alcotan_0)] = true
+		if k % 50 == 0: ok(str(f) == str(Tele.montar(ficha)), "la tele cambia sola")
+		for c in Tele.canales(): salen[Tele.programa(c.id.get_slice("/", 1)).id] = true
+		ok(f.nodos.has("nadie_0") == Tiempo.entre(2, 5), "el canal de más, solo de madrugada")
+	for p in Tele.piezas("programa"): ok(salen.has(p.id), p.id + ": no se emite nunca")
+	Partida.mundo.minuto = int(JSON.parse_string(antes).minuto); var toca := _cambia(JSON.parse_string(antes), JSON.parse_string(JSON.stringify(Partida.mundo))); ok(toca in ["[]", "[\"hebras\"]"], "ver la tele deja rastro en la partida: " + toca)      # las historias avanzan solas al mirarlas; ok(vistas.size() > 90, "el noticiario abre casi siempre igual: %d" % vistas.size()); print("    montar la tele, lo más lento: %.1f ms; de media, %.1f" % [peor / 1000.0, suma / 260000.0])
+	var ayer := {}; var otra := 0
+	for d in 40:                                           # a la misma hora, día tras día
+		Partida.mundo.minuto = Tiempo.de_fecha("2027-09-10", "14:30") + d * 1440; var hoy := {}; var f := Tele.montar(ficha); for n in 3: for x in f.nodos["alcotan_%d" % n].t.slice(2 if n == 0 else 0): hoy[x] = true
+		for x in hoy: otra += int(ayer.has(x))
+		ayer = hoy
+	ok(otra < 11, "las noticias de hoy son las de ayer (%d veces)" % otra)
+	# el apagón de Nochevieja, y apuntarlo
+	_nueva(42); var f := Tele.montar(ficha); ok("apagón" in str(f.nodos.alcotan_0.t) and f.nodos.alcotan_0.op.all(func(o: Dictionary) -> bool: return o.hacer.any(func(e: Dictionary) -> bool: return e.has("diario"))), "el apagón se cuenta y se apunta"); Partida.poner_hecho("apagada_tele")
+	ok(Narrativa.cumple(f.inicio[0].si) and f.nodos["0"].op[0].t == "Encenderla" and f.nodos["0"].op[0].ir == "alcotan_0", "apagada, se puede encender y se ve lo que echan"); ok(Catalogo.ficha("dialogo", "piso/tele").nodos.size() == 1, "montar la tele estropea su ficha")
+	var bar := Tele.montar({"id": "x", "tele": "", "inicio": [], "nodos": {}}); _echan(bar, "la de un bar"); ok(not "Apagarla" in str(bar), "la de un bar no la apagas")
+	# lo que pasa sale: el día después, a la semana, y se olvida; lo tuyo, con tus señas solo si alguien te vio
+	Partida.mundo.minuto = Tiempo.de_fecha("2027-02-10", "15:00"); var a: String = ids[30]; var z := Webs._zona(Voces.barrio(a)); Vida.sucede("jugador", "muerte", a, [ids[31], ids[32]]); Poblacion.cambiar(a, "vivo", false)
+	var s := str(Tele.montar(ficha)); ok("Abrimos en " + z in s and Tele.senas(Partida.personaje.aspecto) in s, "una muerte tuya con testigos abre el noticiario y te describe"); ok("t_muerte" in str(Webs.ver("persiana").cuerpo), "y también está en el periódico"); ok(not Partida.personaje.nombre in s, "la tele dice tu nombre")
+	Partida.mundo.minuto += 4 * 1440; s = str(Tele.montar(ficha).nodos); ok("entierro de" in s and Webs._quien(a) in s, "a los cuatro días, el entierro"); Partida.mundo.minuto += 5 * 1440; ok("quitado las flores" in str(Tele.montar(ficha).nodos), "y luego se olvida"); Partida.mundo.minuto += 9 * 1440; s = str(Tele.montar(ficha).nodos); ok(not "Ya casi nadie pregunta" in s and Tele.racha() == 0, "a los dieciocho días no se habla de eso")
+	_nueva(43); Partida.mundo.minuto = Tiempo.de_fecha("2027-02-10", "15:00"); Vida.sucede("jugador", "paliza", ids[30], []); s = str(Tele.montar(ficha).nodos); ok(not Tele.senas(Partida.personaje.aspecto) in s, "nadie te vio y te describen")
+	# entre vecinos, y en mala racha
+	_nueva(44); Partida.mundo.minuto = Tiempo.de_fecha("2027-02-10", "15:00"); for k in 9: Vida.sucede(ids[40 + k], ["paliza", "robo", "muerte"][k % 3], ids[60 + k], [ids[80 + k]] if k % 2 else [])
+	f = Tele.montar(ficha); _echan(f, "mala racha"); ok(Tele.racha() == 9 and "mala semana" in str(f.nodos.alcotan_0.t), "se nota la mala racha"); for k in 9: ok(not ("«%s»" % Webs._quien(ids[40 + k])) in str(f), "nombra a quien fue")
+	Partida.mundo.minuto += 180; f = Tele.montar(ficha); ok("cortinilla roja" in str(f.nodos), "un avance corta el programa de la tarde")
+	Vida.sucede(ids[5], "golpe", "jugador", []); _echan(Tele.montar(ficha), "te pegan a ti")
+	# señas raras y estados imposibles
+	for x in [{}, {"pelo": "calvo", "color_pelo": "#241a2c"}, {"pelo": "no_existe"}, {"pelo": "largo", "color_pelo": "#123456"}, {"talla": 9}]: var q := Tele.senas(x); ok(q != "" and not q.ends_with(" ") and not q.ends_with(" y") and not "{" in q, "señas: «%s»" % q)
+	for k in Creacion.OPC.pelo: ok(Tele.PELO.has(k[1]), "peinado sin describir: " + k[1])
+	for k in Creacion.OPC.color_pelo: ok(Tele.COLOR.has(k[1]), "color de pelo sin describir: " + k[0])
+	ok(Tele.programa("no_existe").is_empty(), "un canal que no existe no echa nada"); Partida.mundo.minuto = Tiempo.de_fecha("2026-12-31", "23:00"); _echan(Tele.montar(ficha), "antes de empezar"); Partida.mundo.minuto = Tiempo.de_fecha("2041-07-09", "03:00"); _echan(Tele.montar(ficha), "años después")
+
+func _cambia(a: Dictionary, b: Dictionary) -> String: return str((a.keys() + b.keys()).filter(func(k: String) -> bool: return a.get(k) != b.get(k)))
+func _echan(f: Dictionary, cuando: String) -> void:
+	for e in f.inicio: ok(f.nodos.has(e.ir), "tele, %s: no empieza en ninguna parte" % cuando)
+	for n in f.nodos:
+		var q: Dictionary = f.nodos[n]; ok(q.t.size() > 0 and not "{" in str(q.t).replace("{hora}", ""), "tele, %s, %s: vacía o con huecos: %s" % [cuando, n, q.t]); ok(q.op.size() >= 2, "tele, %s: de «%s» no se sale" % [cuando, n])
+		for o in q.op: ok(not o.has("ir") or f.nodos.has(o.ir), "tele, %s: «%s» no lleva a ninguna parte" % [cuando, o.t]); _verbos(o.get("hacer", []), Narrativa.EFECTOS, "piso/tele")
 
 func _chats() -> void:
 	## Pedir el teléfono y escribirse: cada cual a su manera, y nadie contesta si no puede.

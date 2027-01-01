@@ -72,4 +72,12 @@ Todo inventado: nombres, marcas y direcciones (acaban en `.cdb`). Párrafos de 2
 - Pieza: `{"id": "clase/nombre", "clase", "si"?, "peso"?, "t"?, "cuerpo": [bloques]}`. Con `firma`, la publica un vecino que cumpla el `si`. Con `suceso: ["golpe"]`, solo sale si ha pasado: `{quien}`, `{a}`, `{dia}`, `{barrio}`. Con `tuyo`, si lo hiciste tú; el periódico nunca sabe tu nombre.
 - `{barrio:petra}`: donde vive Petra en esta partida. Así una web puede llevar hasta una historia.
 
-Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (30 s; solo una parte: `-- webs`, `-- chats`).
+## La tele (`content/tele`)
+Referencia de carlos: el noticiario de Vampire: Bloodlines. Mercedes Salvatierra te cuenta, tan tranquila, algo que tú sabes cómo pasó. Canales, gente, programas y marcas, inventados; ni cadenas ni políticos reales.
+- **El mismo suceso, tres voces.** El periódico no da nombres y se calla con elegancia; la tele enseña la acera, pone el micrófono y se va; la calle dice quién fue. La tele nunca sabe tu nombre: si hubo testigos, te describe (`{senas}`).
+- **Lo raro lleva siempre explicación oficial** (clase `rara`, solo de noche): un pájaro, las cañerías, un error informático. La explicación tiene un agujero y nadie lo señala. De madrugada, un canal de más.
+- `parrilla.json`: canales y programas, con su hora en `si` y sus `pasos`. El resto son piezas por clase: `{"id": "clase/nombre", "clase", "t": [de una a tres frases], "quien"?, "si"?, "peso"?}`. `*`: lo que se ve en la pantalla. Cada frase cabe en una caja (cuatro líneas).
+- De un suceso: `suceso`, `tuyo`, `testigos` y `dias: [desde, hasta]` (si no se dice, los tres primeros): una muerte abre el noticiario, a los días hay entierro y a la semana quitan las flores. Huecos: los de las webs y `{vecino}`, `{Vecino}`, `{o}` («herid{o}»).
+- `racha: 3`, si ha habido tres cosas graves en cuatro días; `calma`, si ninguna; `abre`, va la primera.
+
+Después de escribir: `godot --headless --path . res://tests/conversaciones.tscn` (30 s; solo una parte: `-- webs`, `-- tele`, `-- chats`).
