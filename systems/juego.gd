@@ -202,14 +202,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		if r and not Ajustes.valores.pantalla_completa: OS.shell_show_in_file_manager(ProjectSettings.globalize_path(r))
 		return
 	if ocupado or vista == null or e.is_echo(): return
-	if e.is_action_pressed("actuar") and jugador.objetivo:
+	if e.is_action_pressed("saltar"): get_viewport().set_input_as_handled(); jugador.salta()      # el espacio pasa los diálogos, pero en la calle salta
+	elif e.is_action_pressed("actuar") and jugador.objetivo:
 		get_viewport().set_input_as_handled()
 		var o := jugador.objetivo
 		if o.has("actor"):
 			var v: Actor = o.actor
 			v.quieto = true; var r := jugador.actor.pies() - v.pies()
 			v.mirar(("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"))
-			await conversar(o.habla, v.ficha_id)
+			ojos.con = v; await conversar(o.habla, v.ficha_id); ojos.con = null
 			if is_instance_valid(v): v.quieto = false
 		elif o.pasa: await pasar(o.objeto)
 		else: await conversar(o.habla)

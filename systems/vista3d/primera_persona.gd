@@ -17,6 +17,9 @@ var _mio: Persona3D              # tu propio cuerpo, sin cabeza
 var _coches := {}                # nodo 2D del coche -> malla
 var _mallas_coche := {}
 var _vel_giro := 0.0
+var con: Actor                   # con quién se está hablando
+var _hundido := 0.0
+var _aparte := 0.0
 var _t := 0.0
 var _d := 0.0
 var _parpadeo := 0.0
@@ -200,13 +203,22 @@ func _process(d: float) -> void:
 	if not juego.ocupado:
 		_vel_giro = move_toward(_vel_giro, Input.get_axis("giro_der", "giro_izq") * 0.42 * Ajustes.valores.giro, d * 14.0); giro += _vel_giro * d      # arranca y para con suavidad
 		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.42, 0.75)
+	elif con and is_instance_valid(con):
+		# la cara de quien habla, a la izquierda y por encima del texto: se gira hacia ella sin prisa
+		var h := con.pies() - a.pies(); var k := 1.0 - exp(-d * 6.0); giro = lerp_angle(giro, atan2(-h.x, -h.y) - 0.50, k); alza = lerpf(alza, atan2(1.78 * float(con.aspecto.get("talla", 1.0)) - OJOS, maxf(h.length() / 16.0, 0.8)) - 0.10, k)
 	giro = wrapf(giro, -PI, PI)
 	var p: Vector2 = (a._pos + Vector2(8, -5)) / 16.0
 	var asoma := 0.17 * sin(-minf(alza, 0.0))      # al bajar la cabeza, los ojos se adelantan al pecho
-	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0)
+	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35 + _altura(a, d), p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0)
 	if _sitios.size() > 1:
 		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
 		if al_aire != _asomado: _asomado = al_aire; _hueco("dentro", [0, 0, 0, 0, 0, 0] if al_aire else juego.vista.datos.ficha.mirador.get("dentro", [0, 0, 0, 0, 0, 0]))
+	_aparte = move_toward(_aparte, clampf(1.75 - con.pies().distance_to(a.pies()) / 16.0, 0.0, 0.5) if con and is_instance_valid(con) else 0.0, d * 1.6)      # de muy cerca, medio paso atrás para verle la cara entera
+	if _aparte > 0.0:
+		var at := Vector2(sin(giro), cos(giro)) * _aparte
+		while at.length() > 0.05 and not juego.vista.datos.pisable(Vector2i((p + at * 1.5).floor())): at *= 0.7
+		camara.position += Vector3(at.x, 0, at.y)
+	_mio_visible(_aparte < 0.02)
 	var k := fmod(_t, 7.0)
 	var luz := 0.7 if (k > 6.1 and k < 6.25) or (k > 6.4 and k < 6.75) else 1.0
 	if luz != _parpadeo:
@@ -224,6 +236,13 @@ func _process(d: float) -> void:
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
 	if _lluvia.visible: _lluvia.queue_redraw()
 
+func _mio_visible(si: bool) -> void: if _mio and _mio.visible != si: _mio.visible = si
+
+func _altura(a: Actor, d: float) -> float:
+	## Lo que suben los ojos al saltar y lo poco que se hunden al caer. Nunca de golpe: marea.
+	var e := a.esfuerzo; if e == null: return 0.0
+	_hundido = lerpf(_hundido, 0.10 * minf(e.golpe / 4.0, 1.3) * sin(PI * clampf(e.aterriza / 0.22, 0.0, 1.0)), minf(1.0, d * 22.0)); return e.alto - _hundido
+
 func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 	for v: Actor in sitio.v.vecinos.values():
 		vivos[v] = true
@@ -237,7 +256,7 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 	if _mio == null: _mio = Persona3D.de(a.aspecto); _mio.sin_cabeza = true; _mundo.add_child(_mio); _mio.rotation.y = giro + PI
 	var r := rumbo(); var gira := angle_difference(_mio.rotation.y, giro + PI)
 	if a.moviendo or absf(gira) > 0.9 or alza < -0.5: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
-	_mio.position = Vector3(p.x - r.x * 0.12, 0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
+	_mio.position = Vector3(p.x - r.x * 0.12, a.esfuerzo.alto if a.esfuerzo else 0.0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
 
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:

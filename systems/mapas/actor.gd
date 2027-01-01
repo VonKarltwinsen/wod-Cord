@@ -22,6 +22,7 @@ var se_va := false
 var bloque := {}                 # tramo de rutina que está cumpliendo
 var salida := Vector2i(-1, -1)
 var quieto := false              # conversando
+var esfuerzo: Esfuerzo           # solo quien puede correr y saltar a su antojo: de momento, el jugador
 var _dur := ANDAR
 var _pos := Vector2.ZERO         # posición exacta, con decimales
 var _vel := Vector2.ZERO
@@ -68,7 +69,10 @@ func cabe(p: Vector2) -> bool:
 
 func andar(dir: Vector2, rapidez: float, d: float) -> bool:
 	## Movimiento libre del jugador. Devuelve true si algo le corta el paso.
-	_vel = _vel.move_toward(dir * rapidez, d * (900.0 if dir else 1100.0))
+	## Se arranca al momento; de una carrera se frena en unos pasos, y en el aire apenas se corrige.
+	var al_aire := esfuerzo != null and esfuerzo.en_aire
+	if al_aire: _vel = _vel.move_toward(dir * maxf(rapidez, _vel.length()), d * 150.0) if dir else _vel
+	else: _vel = _vel.move_toward(dir * rapidez, d * (900.0 if dir else 1100.0 if _vel.length() < 85.0 else 480.0))
 	if dir:
 		var eje := "derecha" if dir.x > 0 else "izquierda"; var otro := "abajo" if dir.y > 0 else "arriba"
 		if absf(dir.x) > absf(dir.y) * 1.3: mira = eje
@@ -95,7 +99,7 @@ func andar(dir: Vector2, rapidez: float, d: float) -> bool:
 	moviendo = hecho > 0.05
 	if moviendo:
 		var t := int(_trecho / 15.0); _trecho += hecho
-		if int(_trecho / 15.0) != t: Sonido.suena("paso", -20, randf_range(0.9, 1.1))
+		if int(_trecho / 15.0) != t and not al_aire: Sonido.suena("paso", -20, randf_range(0.9, 1.1))
 	else: _trecho = 0.0
 	position = _pos.round()
 	casilla = Vector2i((pies() / 16.0).floor()); destino = casilla
@@ -152,4 +156,5 @@ func _rodear() -> void:
 	if randf() < 0.5: mover(DIR.values().pick_random())
 
 func _foto() -> void:
+	if esfuerzo: _s.position.y = -roundf(esfuerzo.alto * 16.0)
 	if _s.texture and is_inside_tree(): _s.region_rect = Retratista.i.retrata(self, get_process_delta_time())

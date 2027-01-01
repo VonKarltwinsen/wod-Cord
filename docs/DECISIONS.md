@@ -27,3 +27,7 @@
 - **La gente prefiere la acera**: cruzar cuesta. Los vecinos de un portal comparten tiendas y bancos cercanos, para que se crucen.
 - **Gente del barrio provisional**: nombres y vidas inventados, también los dependientes de los negocios reales.
 - **Balcones e interiores.** El mapa de un piso se pone dentro del barrio con `mirador`. `hueco` es lo que se pisa al aire libre (nunca se dibuja el barrio ahí) y `dentro`, las habitaciones: el barrio solo se vacía ahí mientras el jugador está bajo techo. Desde fuera, el piso lo tapa la fachada de verdad. El ancho del balcón coincide con ventanas enteras, y la pared del balcón usa `fachada` en la leyenda.
+- **Toda la gente en 3D** (carlos, 1-1-2027: «te doy el visto bueno»): piezas sueltas de cuerpo y ropa que se juntan en una sola malla por persona, dos cuerpos base, sin esqueletos vivos (los huesos de cada fotograma van en una imagen). Los muñecos dibujados se retiraron para no mantener dos gentes; la vista desde arriba retrata a las mismas personas en vivo.
+- **Movimientos captados** de la base de la Universidad Carnegie Mellon (uso libre; ver `tools/mocap/LICENCIA.md`).
+- **El espacio salta en la calle y pasa los diálogos en las conversaciones**; con mando, el botón B.
+- **Al hablar en primera persona la cámara busca la cara** de la otra persona y la deja a la izquierda del texto.

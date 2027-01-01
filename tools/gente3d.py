@@ -77,6 +77,7 @@ def captado(c,R0,a):
         F.append(M)
     pies=np.array([min(M['pie0'][1][1],M['pie1'][1][1]) for M in F]); ref=pies[-1] if a=='levanta' else pies[0] if a in('caida','salto') else np.percentile(pies,8); sube=1.5-ref
     for M in F:
+        if a=='salto': sube=1.5-min(M['pie0'][1][1],M['pie1'][1][1])       # los pies, al ras: la altura la pone el juego
         y=sube+max(0,max(g-M[h][1][1]-sube for h,g in GRUESO.items()))
         for h in M: M[h]=(M[h][0],M[h][1]+V(0,y,0))
     return F,float(q['paso'])*pierna
@@ -260,8 +261,8 @@ def extra(M,q):
     if q=='gafas':
         m=lambda a,v: np.stack([np.full(a.shape,.13)]*3+[np.zeros(a.shape)],2); ve=lambda a,v: np.where((np.minimum(np.minimum(a,1-a)*6,np.minimum(v,1-v)*4)<1)[...,None],np.array([.12,.11,.13,0]),np.array([.55,.62,.68,0]))
         for sg in(-1,1):
-            M.tubo([cab([(sg*.30,CY+.75,2.72),(sg*1.55,CY+.72,2.15)][::sg]),cab([(sg*.38,CY-.12,2.78),(sg*1.45,CY-.15,2.22)][::sg])],ve,cerrado=False); M.tubo([cab([(sg*1.55,CY+.70,2.18),(sg*2.0*kx,CY+.45,-.2)][::sg]),cab([(sg*1.55,CY+.48,2.18),(sg*2.0*kx,CY+.25,-.2)][::sg])],m,cerrado=False)
-        M.tubo([cab([(-.35,CY+.55,2.74),(.35,CY+.55,2.74)]),cab([(-.35,CY+.33,2.76),(.35,CY+.33,2.76)])],m,cerrado=False)
+            M.tubo([cab([(sg*.30,CY+0.45,2.50),(sg*1.55,CY+0.42,1.92)][::sg]),cab([(sg*.38,CY-0.42,2.52),(sg*1.45,CY-0.45,1.98)][::sg])],ve,cerrado=False); M.tubo([cab([(sg*1.55,CY+0.40,1.94),(sg*2.0*kx,CY+0.15,-.2)][::sg]),cab([(sg*1.55,CY+0.18,1.94),(sg*2.0*kx,CY-0.05,-.2)][::sg])],m,cerrado=False)
+        M.tubo([cab([(-.35,CY+0.25,2.66),(.35,CY+0.25,2.66)]),cab([(-.35,CY+0.03,2.68),(.35,CY+0.03,2.68)])],m,cerrado=False)
     if q=='gorro':
         pu=lambda a,v: otro(a,v)*np.where(v>.62,.86,1.0)[...,None]**np.array([1,1,1,0])*np.where((np.indices(a.shape)[1]%2==0),.93,1.0)[...,None]**np.array([1,1,1,0])
         M.tubo([cab([(x*.6,y+1.35,z*.6) for x,y,z in f(2.72,1.5)]),cab([(x,y+.75,z) for x,y,z in f(2.25,1.28)]),cab([(x,y+.2,z) for x,y,z in f(1.5,1.24)]),cab([(x,y+.15,z) for x,y,z in f(.62,1.20)])],pu,tapa=(True,False))

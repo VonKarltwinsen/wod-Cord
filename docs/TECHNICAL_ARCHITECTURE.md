@@ -77,3 +77,10 @@ Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y s
 
 ## Pendiente a propósito
 Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate. La base los admite, pero no están hechos.
+
+## La gente en 3D
+- `tools/gente3d.py` escribe `art/gente3d/{el,ella}`: `.json` (todas las piezas en una malla, con su tramo en `piezas`), `.png` (lámina; el alfa dice de qué material es cada punto y el juego lo tiñe) y `.bin` (huesos de cada fotograma).
+- `Persona3D.de(aspecto)` junta las piezas de una ficha (`cara`, `pelo`, `torso`, `piernas`, `pies`, `extras`), la tiñe y le da `talla` y `grosor`. Las mallas y materiales se comparten y se sueltan solos (`WeakRef`). `entero()` completa los aspectos de partidas viejas.
+- `sigue(actor)` elige el gesto según lo que hace en el mundo. Un gesto nuevo: se recorta en `tools/mocap_trozos.py`, se añade a `CAPTADOS` y se llama con `haz()`.
+- `Retratista` pinta a las mismas personas para la vista desde arriba; `Retrato`, en los menús.
+- `Esfuerzo` (`rules/`) lleva el aire, la carrera y el salto del jugador; es cuenta pura, sin dibujo.

@@ -1,4 +1,14 @@
 # Cambios
+## 0.5.0 (1 de enero de 2027)
+- Todo el mundo tiene cuerpo en 3D, a la manera de los juegos de finales de los noventa: 1.500 personas con su cara, su peinado, su ropa de invierno, su estatura y su peso. Andan, corren, saltan, esperan y hablan con movimientos captados de personas de verdad.
+- Las mismas personas, vistas desde arriba: giran hacia cualquier lado y se mueven igual en las dos vistas.
+- En primera persona te ves el cuerpo al bajar la vista.
+- Creación de personaje: cuerpo, cara, peinado, estatura, complexión y ropa, prenda a prenda.
+- Carrera con arranque y frenada naturales, y salto (Espacio, botón B). El aire se acaba: la rayita de abajo solo sale cuando te falta.
+- Conversaciones: quince historias de barrio, charlas del día a día que cambian según quién, cuándo y cómo os lleváis, respuestas tuyas y mensajes en el móvil.
+- La gente se conoce entre sí, recuerda lo que le haces, lo cuenta y cambia de opinión.
+- El autoguardado ya no para el juego.
+- Pruebas nuevas: piezas de cada persona, saltos y carreras con cuerpos imposibles y a tirones, conversaciones y trato.
 ## 0.4.2 (1 de enero de 2027)
 - Arreglado: desde el balcón se veía el piso por fuera del edificio y la fachada cortada. Ahora la fachada está entera y solo se ve el interior por la puerta. Al balcón le corresponde un ancho exacto de ventanas.
 - Arreglado: la imagen de la tele y la del portátil flotaban delante del aparato.

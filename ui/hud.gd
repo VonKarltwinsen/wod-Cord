@@ -32,6 +32,7 @@ func _draw() -> void:
 		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); draw_rect(Rect2(310 - Tema.ancho(_nota), 25, Tema.ancho(_nota) + 10, 13), Color(0.05, 0.035, 0.075, 0.85 * c.a))
 		Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
 	if not Juego.i.ocupado and Juego.i.gps.destino(): _guia(Juego.i.gps)
+	if Juego.i.jugador and not Juego.i.ocupado: _aire(Juego.i.jugador.esfuerzo)
 	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.75 if objetivo else 0.3))
 	if objetivo and camara:
 		var p: Vector2 = Juego.i.pantalla.a_interfaz(objetivo.pos, camara.get_screen_center_position()).round()
@@ -44,6 +45,12 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2(5, 0), Vector2(1, 13)), Tema.SANGRE)
 		Tema.escribe(self, Ajustes.tecla("actuar"), p, Tema.SANGRE)
 		Tema.escribe(self, objetivo.nombre, p + Vector2(Tema.ancho(Ajustes.tecla("actuar") + "  "), 0), Tema.CLARO)
+
+func _aire(e: Esfuerzo) -> void:
+	## El aire que te queda: solo se ve cuando falta.
+	var k := e.aliento / e.tope(); if k > 0.97: return
+	var c := Color("#8a2b3a") if e.ahogado else Color("#c9b27a"); c.a = clampf((0.97 - k) * 12.0, 0.0, 0.9)
+	draw_rect(Rect2(139, 173, 42, 3), Color(0.05, 0.035, 0.075, c.a * 0.9)); draw_rect(Rect2(140, 174, roundf(40 * k), 1), c)
 
 func _guia(g: Gps) -> void:
 	## El móvil en la mano mientras sigues un camino: lo que te rodea, hacia dónde y cuánto falta.

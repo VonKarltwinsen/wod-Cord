@@ -43,6 +43,23 @@ func _pasillos() -> void:
 	await anda("izquierda", 1.2); ok(a.casilla.x < 8, "entra en la cocina rozando el marco: %s" % a.casilla)
 	p0 = a.position; await espera(0.3); ok(a.position == p0, "se para al soltar")
 
+func _carrera() -> void:
+	## Correr y saltar en la calle: se acelera y se frena sin tirones, y saltando contra una pared no se atraviesa nada.
+	j.ir_a("manzana", "portal"); await espera(0.5); await pon(90, 31, "derecha"); var a := j.jugador.actor; var v := []
+	Input.action_press("derecha"); Input.action_press("correr")
+	for _n in 70: await get_tree().process_frame; v.append(a._vel.x)
+	await pulsa("saltar"); var alto := 0.0; var x0 := a._pos.x; var cae := -1
+	for n in 60:
+		await get_tree().process_frame; alto = maxf(alto, a.esfuerzo.alto)
+		if cae < 0 and alto > 0 and not a.esfuerzo.en_aire: cae = n
+	ok(v[3] > 40 and v[69] > 115 and v[12] < 100, "arranca al momento y coge carrerilla: %d, %d, %d" % [v[3], v[12], v[69]]); ok(range(1, 70).all(func(k: int) -> bool: return v[k] - v[k - 1] < 20), "sin tirones")
+	ok(alto > 0.4 and alto < 0.8 and cae > 20 and cae < 45, "salta %.2f casillas y cae en %d fotogramas" % [alto, cae]); ok(a._pos.x - x0 > 90, "el salto conserva la carrera: %d" % (a._pos.x - x0))
+	Input.action_release("derecha"); Input.action_release("correr"); var p0 := a._pos.x; await espera(0.6); ok(a._pos.x - p0 > 4 and a._pos.x - p0 < 30 and a._vel == Vector2.ZERO, "frena en unos pasos: %d" % (a._pos.x - p0))
+	await pon(104, 33, "abajo"); Input.action_press("abajo")
+	for _n in 8: await pulsa("saltar"); await espera(0.15); ok(a.cabe(a._pos), "saltando contra la fachada sigue en un sitio posible: %s" % a.casilla)
+	Input.action_release("abajo"); await libre(); await espera(1.0); ok(a.esfuerzo.alto == 0.0 and j.jugador.actor.esfuerzo.aliento > 20, "acaba en el suelo")
+	j.ir_a("piso", "inicio"); await espera(0.3)
+
 func _ojos() -> void:
 	## Primera persona: cambiar con el botón, girar, andar hacia donde se mira, ir de lado, usar cosas y cruzar puertas.
 	await pon(13, 15, "derecha"); await pulsa("vista"); await espera(0.2); var a := j.jugador.actor
@@ -110,7 +127,7 @@ func _guion(_q: PackedStringArray) -> void:
 	var c0 := j.jugador.actor.casilla
 	await anda("abajo", 1.0); ok(j.jugador.actor.casilla.y > c0.y and j.vista.datos.pisable(j.jugador.actor.casilla), "anda con pulsaciones")
 	await anda("abajo", 2.0); ok(j.jugador.actor.casilla.y == 18, "se detiene en la pared")
-	await _pasillos()
+	await _pasillos(); await _carrera(); 
 	await _ojos()
 	await _movil()
 	_informe()

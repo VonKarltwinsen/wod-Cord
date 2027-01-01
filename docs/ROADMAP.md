@@ -7,7 +7,9 @@ Plan completo: https://claude.ai/artifact/QqMDxFZAW6VLkNiBtMtTCq
 - [x] 0.4.0: 660 m de Poniente alrededor de casa, su gente y el móvil con plano.
 - [x] 0.4.1: paredes que faltaban, luces de los coches, fuga de memoria y mundo parado al hablar.
 - [x] 0.4.2: balcón y fachada, tele, horizonte.
-- [ ] Siguiente: ampliar hasta cubrir todo Poniente (`datos-cordoba/mapas`).
+- [x] 0.5.0: toda la gente en 3D, tu cuerpo, carrera y salto, conversaciones y trato entre personas.
+- [ ] Siguiente: inventario y heridas, primeros duelos, gestos y luces.
+- [ ] Ampliar hasta cubrir todo Poniente (`datos-cordoba/mapas`).
 - [ ] Gente viva, en un solo diseño (carlos): necesidades para todos, jugador incluido; personalidad y rasgos de Mundo de Tinieblas sin ser puristas; objetos que están siempre en un sitio concreto; ficha completa para el jugador y los personajes importantes, con creación al estilo Bloodlines. Parte de la rama `v0.3.0-vecinos`: Recuerdos, conocimiento, objetivos y consecuencias (ver DECISIONS). Prueba: molestas a alguien, te sigue, averigua dónde vives y se presenta en tu puerta.
 - [ ] El Zoco por dentro.
 - [ ] Después: vecinos definitivos, tiendas y objetos, vida fuera de pantalla.

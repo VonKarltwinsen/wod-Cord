@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "soltar"]:
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
 		call("_" + p)
@@ -28,6 +28,22 @@ func _soltar() -> void:
 	var malla: WeakRef = weakref(p.mesh); p.free(); q.free(); ok(malla.get_ref() == null, "la malla de quien ya no está no se borra")
 	for n in 700: Persona3D._guarda(Persona3D._mats, "prueba%d" % n, RefCounted.new())
 	ok(Persona3D._mats.size() <= 601, "el ropero crece sin límite: %d" % Persona3D._mats.size()); Persona3D._mats.clear()
+
+func _esfuerzo() -> void:
+	## Saltos y carreras con cuerpos de todo tipo, ordenadores a tirones y botones aporreados.
+	for fu in range(0, 11, 2): for at in range(0, 6): for d in [1 / 144.0, 1 / 60.0, 1 / 22.0, 0.7]:
+		var e := Esfuerzo.new({"atributos": {"fuerza": fu, "resistencia": 1 + at, "destreza": fu}, "habilidades": {"atletismo": at}}); var h := 0.0; var t := 0.0
+		e.salta(); e.avanza(d, false); ok(e.en_aire, "no despega al pulsar")
+		while e.en_aire and t < 3.0: e.avanza(d, false); h = maxf(h, e.alto); t += minf(d, 0.1)
+		ok(not e.en_aire and e.alto == 0.0 and t < 1.0, "no aterriza: %s" % t); ok(d > 0.05 or absf(h - e.altura_de_salto()) < 0.06, "salta %.2f y no %.2f" % [h, e.altura_de_salto()])
+	var x := Esfuerzo.new({}); var mas := 0.0; var saltos := 0
+	for n in 3000: var va := x.en_aire; x.salta(); x.avanza(1 / 60.0, true); mas = maxf(mas, x.alto); saltos += int(x.en_aire and not va); ok(x.aliento >= 0.0 and x.aliento <= x.tope() and x.alto >= 0.0, "aire o altura imposibles")
+	ok(mas < 0.6 and saltos < 40, "aporreando el botón vuela: %.2f, %d saltos" % [mas, saltos]); ok(x.ahogado or x.aliento < 20, "corre y salta sin cansarse")
+	x = Esfuerzo.new({"atributos": {"resistencia": 2}}); var corre := 0.0
+	while x.puede_correr() and corre < 99: x.avanza(1 / 60.0, true); corre += 1 / 60.0
+	ok(corre > 8 and corre < 20, "aguanta corriendo %.1f s" % corre); var para := 0.0
+	while not x.puede_correr() and para < 99: x.avanza(1 / 60.0, false); para += 1 / 60.0
+	ok(para > 1 and para < 5, "recupera el resuello en %.1f s" % para)
 
 func _limpia() -> void:
 	if DirAccess.dir_exists_absolute(Guardado.carpeta):

@@ -114,6 +114,18 @@ func _guion(que: PackedStringArray) -> void:
 		await hora("2027-01-08", "18:20"); j.ir_a("manzana", "portal"); await espera(0.6); await pulsa("movil"); await espera(0.3); await foto("movil_2"); await pulsa("acercar"); await foto("movil_3"); await pulsa("alejar"); await pulsa("alejar")
 		await pulsa("correr"); await espera(0.2); await foto("movil_clases"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("movil_lista"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.3); await foto("movil_ruta")
 		await pulsa("alejar"); await foto("movil_todo"); await pulsa("atras"); await espera(0.5); await foto("movil_mano"); await pulsa("vista"); await espera(1.0); await foto("movil_mano_3d"); await pulsa("vista")
+	if "charla3d" in que:                                # hablar con alguien de la calle en primera persona
+		await hora("2027-01-08", "18:20"); j.ir_a("manzana", "portal"); await espera(0.6)
+		if not j.ojos.activa: await pulsa("vista")
+		await _ciudad(); Tiempo.set_process(false); var ids: Array = Catalogo.todas("persona").keys(); await pon(106, 33, "derecha"); j.ojos.giro = deg_to_rad(-90)
+		for n in 3:
+			var id: String = ids[(n * 311 + 40) % ids.size()]; for k in j.vista.vecinos.keys(): j.vista.quitar(j.vista.vecinos[k])
+			var v := Actor.new(j.vista, Poblacion.ficha(id).aspecto); j.vista.orden.add_child(v); v.ficha_id = id; v.nombre = Hebras.nombre(id); v.habla = Poblacion.ficha(id).dialogo; j.vista.vecinos[id] = v; v.colocar(Vector2i(107, 33), "izquierda")
+			await espera(0.3); await pulsa("actuar"); await espera(2.2); await foto("charla3d_%d" % n)
+			for _k in 40:
+				if not j.dialogo.abierto and not j.ocupado: break
+				await pulsa("atras"); await pulsa("actuar"); await espera(0.1)
+		Tiempo.set_process(true)
 	if "pausa" in que:
 		await pulsa("menu"); await espera(0.3); await foto("pausa"); await pulsa("abajo"); await pulsa("abajo"); await pulsa("actuar"); await espera(0.2); await foto("diario"); await pulsa("actuar"); await espera(0.2)
 		for _k in 5: await pulsa("abajo")

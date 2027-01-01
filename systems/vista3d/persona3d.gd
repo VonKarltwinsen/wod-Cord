@@ -63,11 +63,17 @@ func sigue(v: Actor, d: float) -> void:
 	## Hace lo que hace esa persona en el mundo: se gira poco a poco y da los pasos al ritmo de lo que avanza.
 	var hacia := Vector2(Actor.DIR[v.mira])
 	if v.moviendo and v != v.mapa.jugador: hacia = Vector2(v.destino - v.casilla) if v.destino != v.casilla else hacia
+	elif v.quieto and v.mapa.jugador: hacia = v.mapa.jugador.pies() - v.pies()      # a quien le habla, lo mira
 	rotation.y = lerp_angle(rotation.y, atan2(hacia.x, hacia.y), minf(1.0, d * 9.0))
+	var e := v.esfuerzo
+	if e and (e.en_aire or e.aterriza > 0.0):
+		if v._vel.length() > 60.0: haz("correr"); t = 4.0                       # en carrera, la zancada se queda abierta en el aire
+		else: haz("salto"); t = lerpf(15.0, 27.0, e.por_donde_va()) if e.en_aire else lerpf(41.0, 27.0, e.aterriza / 0.22)
+		_mezcla = maxf(0.0, _mezcla - d * 14.0); _pon(); return
 	if v.moviendo and Tiempo.corre:
-		haz("correr" if v._vel.length() > 95.0 else "andar"); _mezcla = maxf(0.0, _mezcla - d * 8.0)
+		var r := v._vel.length(); haz("correr" if r > (100.0 if gesto == "correr" else 108.0) else "trote" if r > (74.0 if gesto == "trote" else 80.0) else "andar"); _mezcla = maxf(0.0, _mezcla - d * 8.0)
 		t = v._trecho / talla / float(_anim[gesto][2]) * float(_anim[gesto][1]); _pon()
-	else: haz("hablar" if v.quieto else "quieto"); avanza(d if Tiempo.corre or v.quieto else 0.0)
+	else: haz("hablar" if v.quieto and fmod(Time.get_ticks_msec() / 1000.0, 7.0) < 3.7 else "quieto"); avanza(d if Tiempo.corre or v.quieto else 0.0)
 
 func _init(id: String, piezas: PackedStringArray, colores: Array) -> void:
 	## colores: piel, pelo, abrigo, camisa, pantalón, zapato, claro, otro (gorro, bufanda o bolso).
