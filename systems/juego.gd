@@ -99,7 +99,7 @@ func _crear() -> bool:
 	Partida.personaje.casilla = null
 	dialogo.hablar("escena/despertar")
 	await _terminar_dialogo()
-	autoguardar(); Avisos.nota.emit("%s: ver en primera persona" % Ajustes.tecla("vista"))
+	autoguardar(); Avisos.nota.emit("%s: %s" % [Ajustes.tecla("vista"), "ver desde arriba" if Ajustes.valores.vista == 1 else "ver en primera persona"])
 	return true
 
 func cargar(ranura: String) -> void:

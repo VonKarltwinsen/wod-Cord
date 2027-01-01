@@ -126,6 +126,33 @@ func _fachadas(m: MapaDatos, id: String, dibujos: Dictionary) -> void:
 		else: for y in 16: for x in 16: if im.get_pixel(int(q[0]) * 16 + x, int(q[1]) * 16 + y).a < 0.99: agujeros += 1
 		ok(agujeros == 0, "%s: la pared %s tiene %d agujeros" % [id, n, agujeros])
 
+func _colgados(m: MapaDatos, id: String) -> void:
+	## Lo que va en una pared tiene que caber en ella: si no, en primera persona asoma por la esquina.
+	if m.ficha.get("exterior", false): return
+	for o in m.ficha.objetos:
+		if o.get("capa", "") != "pared" or o.t == "puerta_balcon": continue
+		var r: Array = MapaVista._piezas[o.t]; var w: float = r[2] / 16.0 / int(o.get("fotos", 1)); var x0: float = o.x + o.get("dx", 0) / 16.0; var z := int(o.y) + 1
+		while z < m.region.end.y and not m.es_suelo(Vector2i(floori(x0 + w / 2), z)): z += 1
+		for x in range(floori(x0 + 0.04), ceili(x0 + w - 0.04)): ok(not m.es_suelo(Vector2i(x, z - 1)) and m.es_suelo(Vector2i(x, z)), "%s: %s en %d,%d se sale de su pared" % [id, o.t, o.x, o.y])
+
+func _asomado(m: MapaDatos, id: String) -> void:
+	## Lo de dentro y lo de fuera de un mismo edificio, encajados: ni el piso asoma a la calle ni la calle se mete en el piso.
+	if not m.ficha.has("mirador"): return
+	var f: Dictionary = m.ficha.mirador; var g := MapaDatos.de(f.mapa); var h: Array = f.hueco; var o := Vector2i(int(f.x), int(f.y)); var linea := int(f.borde)
+	for y in range(m.region.position.y, m.region.end.y): for x in range(m.region.position.x, m.region.end.x):
+		var c := Vector2i(x, y)
+		if m.letra(c) == " ": continue
+		if m.al_aire(c): ok(x + 0.01 > h[0] and x + 0.99 < h[3] and y + 0.99 > h[2] and y + 0.01 < h[5] + 1, "%s: el barrio atraviesa el suelo en %s" % [id, c])
+		if not f.has("dentro") or y < linea: continue
+		var q: Array = f.dentro; ok(x + 0.01 > q[0] and x + 0.99 < q[3] and y + 0.01 > q[2] and y + 0.99 < q[5] and q[4] >= Constructor3D.TECHO, "%s: el edificio se mete en el piso en %s" % [id, c])
+	if not f.has("dentro"): ok(m.ficha.leyenda.values().all(func(l: Dictionary) -> bool: return l.get("aire", false)), id + ": tiene habitaciones y el mirador no dice cuáles tapa la fachada"); return
+	ok(h[5] <= linea + 0.1, id + ": desde el balcón faltaría un trozo de fachada"); ok(m.ficha.leyenda[m.letra(Vector2i(int(h[0]), linea - 1))].has("fachada"), id + ": la pared del balcón no es la del edificio")
+	for x in range(m.region.position.x, m.region.end.x):
+		if not m.es_suelo(Vector2i(x, linea)) and m.letra(Vector2i(x, linea)) == " ": continue
+		var c := o + Vector2i(x, linea); var b := g.bloque(c); ok(not b.is_empty() and g.bloque(c + Vector2i.UP).is_empty(), "%s: no hay fachada delante del piso en x=%d" % [id, x])
+		if not b.is_empty(): ok(Constructor3D.altura(b) > Constructor3D.alto(f.altura) + Constructor3D.TECHO, "%s: el piso sobresale del tejado en x=%d" % [id, x])
+	for x in [int(h[0]), int(h[3])]: var k: Variant = g.frente(o + Vector2i(x, linea), 0); ok(k == null or k[2] in [0, 2], "%s: el balcón parte una ventana por la mitad en x=%d" % [id, x])
+
 func _mapas() -> void:
 	_nueva(); var dibujos: Dictionary = Catalogo.leer_json("res://art/casillas.json")
 	for id in Catalogo.todas("mapa"):
@@ -155,7 +182,7 @@ func _mapas() -> void:
 		for l in m.ficha.leyenda: ok(m.ficha.leyenda[l].has("suelo"), id + ": letra sin suelo " + l)
 		for y in range(m.region.position.y, m.region.end.y, 1 if not m.grande else 3): for x in range(m.region.position.x, m.region.end.x):      # en los grandes, una fila de cada tres
 			var n := m.casilla(Vector2i(x, y)); if n != "" and not dibujos.has(n): ok(false, id + ": casilla " + n)
-		_fachadas(m, id, dibujos)
+		_fachadas(m, id, dibujos); _colgados(m, id); _asomado(m, id)
 	var piso := MapaDatos.de("piso")
 	ok(not piso.pisable(Vector2i(17, 13)), "el árbol estorba en Navidad")
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-07", "12:00")
