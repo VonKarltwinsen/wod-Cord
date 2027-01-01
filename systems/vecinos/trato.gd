@@ -233,7 +233,9 @@ func recordar(i: int, quien: int, h: int, a: int, fuente: int, cert: int, minuto
 	cert = clampi(cert, 1, 100); var g := ef[h * 8 + 6]; var s := recuerdo(i, quien, h, a)
 	if s >= 0:
 		if fuente == i or fuente == VIO:          # ha vuelto a pasar
-			r_veces[s] = mini(r_veces[s] + 1, 99); r_grav[s] = mini(g + (r_veces[s] - 1) / 2, 10); r_min[s] = minuto; r_fuente[s] = fuente; r_dec[s] = SIN_DECIDIR
+			r_veces[s] = mini(r_veces[s] + 1, 99) if peso(s, minuto) > 0.0 else 1      # si ya lo había olvidado, es como la primera vez
+			r_grav[s] = mini(g + mini((r_veces[s] - 1) / 2, 3), 10 if g >= GRAVE else GRAVE - 1)      # cien desplantes no hacen una paliza
+			r_min[s] = minuto; r_fuente[s] = fuente; r_dec[s] = SIN_DECIDIR
 			r_cert[s] = maxi(r_cert[s], cert); return s
 		if cert <= r_cert[s]: return -1
 		r_cert[s] = cert; return s
