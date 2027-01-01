@@ -1,0 +1,10 @@
+[
+{"id": "piso:salon", "nombre": "la luz del salón", "vatios": 24, "general": "piso:general"},
+{"id": "piso:cocina", "nombre": "la luz de la cocina", "vatios": 18, "nace": true, "general": "piso:general"},
+{"id": "piso:dormitorio", "nombre": "la luz del dormitorio", "vatios": 15, "general": "piso:general"},
+{"id": "piso:recibidor", "nombre": "la luz del recibidor", "vatios": 12, "nace": true, "general": "piso:general"},
+{"id": "piso:bano", "nombre": "la luz del baño", "vatios": 15, "general": "piso:general"},
+{"id": "piso:general", "nombre": "el cuadro de la luz", "vatios": 90, "nace": true},
+{"id": "bloque:escalera", "nombre": "la luz de la escalera", "vatios": 120, "dura": 24},
+{"id": "bloque:cocheras", "nombre": "la luz de las cocheras", "vatios": 400, "dura": 40}
+]

@@ -254,6 +254,15 @@ def cuadro_luz():
 def cajas():
     l=L(28,30); l.caja(4,1,20,13,'m4','m5'); l.r(12,2,3,11,'h0'); l.hl(7,8,5,'m2'); l.caja(0,12,28,17,'m4'); l.r(1,13,26,4,'m5'); l.hl(1,17,26,'m3'); l.r(12,13,4,15,'h0'); l.ln(4,21,9,21,'m2'); l.ln(4,23,8,23,'m2'); return l
 @obj
+def interruptor():
+    l=L(5,6); l.r(0,0,5,6,'h3'); l.r(1,1,3,4,'h2'); l.hl(1,3,3,'h1'); return l
+@obj
+def piloto():       # la lucecita que se ve a oscuras
+    l=L(5,6); l.p(2,4,'#ff9a3c'); return l
+@obj
+def plafon():       # solo se ve en primera persona: cuelga del techo
+    l=L(12,4); l.r(0,0,12,4,'h3'); return l
+@obj
 def felpudo():
     l=L(20,10); l.r(0,1,20,8,'m2'); l.r(1,2,18,6,'m3'); l.trama(1,2,18,6,'m2',2); l.hl(5,4,10,'n1'); l.hl(7,6,6,'n1'); return l
 @obj

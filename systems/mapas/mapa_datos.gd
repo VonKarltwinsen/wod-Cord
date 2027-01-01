@@ -39,7 +39,7 @@ func leer(f: Dictionary) -> void:
 		var s: Array = o.get("solido", [])
 		var ocupa := Rect2i(int(o.x), int(o.y) - (int(s[1]) - 1 if s else 0), int(s[0]) if s else 1, int(s[1]) if s else 1)
 		if s: _pon(_solido, ocupa, o)
-		if o.has("habla") or o.has("pasa") or o.has("cruza") or Objetos.mueble(o):
+		if o.has("habla") or o.has("pasa") or o.has("cruza") or o.has("luz") or Objetos.mueble(o):
 			var t: Array = o.get("toca", [])
 			_pon(_toca, Rect2i(int(t[0]), int(t[1]), int(t[2]), int(t[3])) if t else ocupa, o)
 	for l in f.get("luces", []): _trozo(l).luces.append(l)
@@ -106,6 +106,14 @@ func pisable(c: Vector2i) -> bool:
 	if not es_suelo(c) or ficha.leyenda[letra(c)].get("solido", false): return false
 	var o: Dictionary = _solido.get(c, {})
 	return o.is_empty() or (o.has("si") and not Narrativa.cumple(o.si))      # un mueble que ya no está no estorba
+
+func se_ven(a: Vector2i, b: Vector2i) -> bool:
+	## ¿Hay línea recta sin paredes entre dos casillas? Una lámpara colgada en la pared mira hacia la habitación de debajo.
+	for _i in 4: if not es_suelo(a): a.y += 1
+	var n := maxi(absi(b.x - a.x), absi(b.y - a.y))
+	for i in range(1, n):
+		if not es_suelo(Vector2i((Vector2(a).lerp(Vector2(b), float(i) / n)).round())): return false
+	return true
 
 func objeto_en(c: Vector2i) -> Dictionary:
 	return _toca.get(c, {})

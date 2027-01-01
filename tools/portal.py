@@ -10,6 +10,8 @@ def graba(m):
             else: f.write(json.dumps(v,ensure_ascii=False))
         f.write('}\n')
 def o(t,x,y,**k): return dict(t=t,x=x,y=y,**k)
+def inter(x,y,c,dx=5,dy=-14,**k): return [o('interruptor',x,y,dx=dx,dy=dy,capa='pared',luz=c,toca=k.get('toca',[x,y,1,1])),o('piloto',x,y,dx=dx,dy=dy,capa='pared',brilla=True,si=[{"sin_luz":c}])]
+def plafon(x,y,c): return [o('plafon',x,y,si=[{"sin_luz":c}]),o('plafon',x,y,brilla=True,si=[{"luz":c}])]
 def luz(x,y,c,t='luz_grande',e=1.0,**k): return dict(t=t,x=x,y=y,color=c,energia=e,**k)
 NAV=[{"epoca":"navidad"}]
 # --- plantas: todas iguales de obra, cada una con sus trastos ---
@@ -29,17 +31,17 @@ for n in range(1,6):
         o('ascensor' if n==2 else 'ascensor_limpio',6,2,dx=4,capa='pared',nombre='Ascensor',habla='ascensor',toca=[6,2,2,1]),
         o(pb,8,2,dx=14,capa='pared',nombre=f'{n}.º 2',habla={2:'rellano/puerta_b',3:'plantas/vacio'}.get(n,'plantas/puerta'),toca=[8,2,3,1]),
         o('escalera_baja',11,2,dx=6,capa='pared',nombre='Bajar',pasa=[IDS[n-1],'sube'],sonido='escalera',toca=[11,2,3,1]),
-        o('extintor',14,2,dx=5,dy=-6,capa='pared')]+tr
+        o('extintor',14,2,dx=5,dy=-4,capa='pared')]+inter(14,2,'bloque:escalera',dx=0,dy=-18)+plafon(7,4,'bloque:escalera')+plafon(12,4,'bloque:escalera')+tr
     if n==2: ob.insert(2,o('marca_puerta',4,2,dx=11,dy=-12,capa='pared',si=[{"hecho":"golpes_vividos"}]))
     if n!=3: ob.append(o('felpudo',9,3,dx=2,dy=-4,capa='suelo'))
-    lu=[luz(7.3,2.2,c,e=e,anim=an),luz(12.8,2.0,'#ffb45e','luz_media',.8 if n!=3 else .3),luz(2.2,1.5,'#8a90b8','luz_media',.6)]
+    lu=[luz(7.3,2.2,c,e=e*1.25,radio=7.0,anim=an,si=[{"luz":"bloque:escalera"}]),luz(12.8,2.0,'#ffb45e','luz_media',.8 if n!=3 else .3,si=[{"luz":"bloque:escalera"}]),luz(2.2,1.5,'#8a90b8','luz_media',.45)]
     if n==2: lu.append(luz(12.7,6.0,'#ffc463','luz_media',.9,anim='vela',si=NAV))
-    graba(dict(id=IDS[n],nombre=NOM[n]+', portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=4 if n==3 else 6),noche='#54566e',dia='#97979c',
+    graba(dict(id=IDS[n],nombre=NOM[n]+', portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=4 if n==3 else 6),noche='#1d1f30',dia='#3c3e4c',al_pasar='bloque:escalera',
       celdas=['#'*16]*3+['#'+'r'*14+'#']*4+['#'*16],leyenda=dict(r=dict(suelo='marmol',pared='portal',sala=NOM[n])),
       entradas=dict(inicio=[5,3,'abajo'],puerta=[5,3,'abajo'],puerta_b=[9,3,'abajo'],sube=[2,3,'abajo'],baja=[12,3,'abajo'],ascensor=[7,3,'abajo']),entrada_vecinos=[9,3],objetos=ob,luces=lu))
 # --- portal ---
 cel=['#'*22]*3+['#'+'r'*20+'#']*5+['#'*9+'rrrr'+'#'*9]+['#'*22]
-graba(dict(id='portal',nombre='Portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=6),noche='#565970',dia='#a3a3a6',celdas=cel,leyenda=dict(r=dict(suelo='marmol',pared='portal',sala='Portal 3')),
+graba(dict(id='portal',nombre='Portal 3',planos=['fisico'],barreras=dict(espiritus=7,muertos=6),noche='#22253a',dia='#6c6e78',al_pasar='bloque:escalera',celdas=cel,leyenda=dict(r=dict(suelo='marmol',pared='portal',sala='Portal 3')),
  entradas=dict(inicio=[10,7,'arriba'],patio=[10,7,'arriba'],calle=[14,3,'abajo'],sube=[2,3,'abajo'],ascensor=[9,3,'abajo'],baja=[18,3,'abajo']),entrada_vecinos=[9,3],
  objetos=[o('escalera_sube',1,2,capa='pared',nombre='Subir',pasa=['planta1','baja'],sonido='escalera',toca=[1,2,3,1]),
   o('buzones',4,2,dx=8,dy=-7,capa='pared',nombre='Buzones',habla='portal/buzones',toca=[4,2,4,1]),
@@ -47,13 +49,14 @@ graba(dict(id='portal',nombre='Portal 3',planos=['fisico'],barreras=dict(espirit
   o('tablon',11,2,dx=4,dy=-9,capa='pared',nombre='Tablón de avisos',habla='portal/tablon',toca=[11,2,2,1]),
   o('puerta_calle',13,2,dx=2,capa='pared',nombre='Salir a la calle',pasa=['manzana','portal'],toca=[13,2,3,1]),
   o('escalera_baja',17,2,capa='pared',nombre='Bajar a las cocheras',pasa=['cocheras','sube'],sonido='escalera',toca=[17,2,3,1]),
+  *inter(16,2,'bloque:escalera'),*plafon(9,4,'bloque:escalera'),*plafon(4,5,'bloque:escalera'),*plafon(17,5,'bloque:escalera'),
   o('azulejo_virgen',20,2,dx=-2,dy=-8,capa='pared'),
   o('luz_suelo',9,7,dx=8,dy=6,capa='suelo',si=[{"noche":False}]),
   o('umbral',9,8,dx=0,capa='suelo'),o('umbral',11,8,dx=0,capa='suelo',nombre='Salir al patio',pasa=['manzana','patio'],toca=[9,9,4,1]),
   o('espejo_portal',1,7,dx=99,capa='pared',si=[{"noche":True},{"noche":False}]),
   o('arbol',19,6,dx=4,solido=[1,1],nombre='Árbol de Navidad',habla='portal/arbol',si=NAV),o('luces_arbol',19,6,dx=4,capa='encima',fotos=2,ritmo=1.5,brilla=True,si=NAV),
   o('aspidistra',1,7,solido=[1,1]),o('aspidistra',20,7,dx=-4,solido=[1,1]),o('banco',3,7,solido=[2,1],nombre='Banco',habla='portal/banco'),o('paraguero',7,7,solido=[1,1])],
- luces=[luz(9.6,2.4,'#dfe6c8',e=1.15),luz(4,5.5,'#dfe6c8','luz_media',.7,anim='neon'),luz(17,5.5,'#ffd9a0',e=.8),luz(11,8.4,'#ffb765','luz_media',.8,si=[{"noche":True}]),luz(11,8,'#e8ecf0',e=1.0,anim='sol'),luz(19.8,5,'#ffb0a0','luz_media',.6,si=NAV)]))
+ luces=[luz(9.6,2.4,'#dfe6c8',e=1.3,radio=7.5,si=[{"luz":"bloque:escalera"}]),luz(4,5.5,'#dfe6c8','luz_media',.7,anim='neon',si=[{"luz":"bloque:escalera"}]),luz(17,5.5,'#ffd9a0',e=1.1,radio=6.5,si=[{"luz":"bloque:escalera"}]),luz(11,8.4,'#ffb765','luz_media',.8,si=[{"noche":True}]),luz(11,8,'#e8ecf0',e=1.0,anim='sol'),luz(19.8,5,'#ffb0a0','luz_media',.6,si=NAV)]))
 m=json.load(open(D+'/portal.json')); m['objetos']=[x for x in m['objetos'] if x['t']!='espejo_portal']; graba(m)
 # --- cocheras ---
 W,H=46,26; G=[['#']*W for _ in range(H)]
@@ -78,8 +81,10 @@ for x in(11,25,42):
 lu=[]; 
 for i,(x,y) in enumerate(((7,4),(24,5),(38,5),(9,13),(23,13),(34,13),(9,21),(24,21),(38,20))):
     if (x,y)==(9,21): continue
-    lu.append(luz(x+1,y,'#d5ecd0','luz_grande',.95,anim='neon' if i%3==1 else 'fija',sombra=False))
-graba(dict(id='cocheras',nombre='Cocheras',planos=['fisico'],barreras=dict(espiritus=6,muertos=4),noche='#4d525c',dia='#4d525c',celdas=[''.join(f) for f in G],leyenda=dict(h=dict(suelo='hormigon',pared='hormigon',sala='Cocheras')),
+    lu.append(luz(x+1,y,'#d5ecd0','luz_grande',1.25,radio=8.0,anim='neon' if i%3==1 else 'fija',sombra=False,**({} if (x,y)==(24,13) else dict(si=[{"luz":'bloque:cocheras'}]))))      # una se queda siempre encendida
+    ob+=plafon(x,y,'bloque:cocheras') if (x,y)!=(24,13) else [o('plafon',x,y,brilla=True)]
+ob+=inter(4,2,'bloque:cocheras')+inter(35,2,'bloque:cocheras')
+graba(dict(id='cocheras',nombre='Cocheras',planos=['fisico'],barreras=dict(espiritus=6,muertos=4),noche='#171a20',dia='#1b1f26',al_pasar='bloque:cocheras',celdas=[''.join(f) for f in G],leyenda=dict(h=dict(suelo='hormigon',pared='hormigon',sala='Cocheras')),
  entradas=dict(inicio=[7,3,'abajo'],ascensor=[7,3,'abajo'],sube=[3,3,'abajo'],rampa=[38,3,'abajo']),entrada_vecinos=[24,3],objetos=ob,luces=lu))
 # --- azotea ---
 W=34; cel=[' '*W]*8+['z'*W]*1+['z'*12+'#'*9+'z'*13]*3+['z'*W]*7+['t'*W]*3

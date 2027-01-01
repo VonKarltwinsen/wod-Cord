@@ -36,14 +36,14 @@ func aplicar() -> void:
 	Avisos.estilo_cambiado.emit()
 
 func tecla(accion: String) -> String:
-	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "saltar": "B", "vista": "Select", "movil": "Y", "soltar": "Y", "inventario": "L3", "pegar": "RT", "cubrirse": "LT", "pensar": "LB"}[accion]
-	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "saltar": "Espacio", "vista": "V", "movil": "M", "soltar": "G", "inventario": "I", "pegar": "Clic", "cubrirse": "Clic dcho.", "pensar": "Q"}[accion]
+	if con_mando: return {"actuar": "A", "atras": "B", "menu": "Start", "correr": "X", "saltar": "B", "vista": "Select", "movil": "Y", "linterna": "Y", "soltar": "Y", "inventario": "L3", "pegar": "RT", "cubrirse": "LT", "pensar": "LB"}[accion]
+	return {"actuar": "E", "atras": "Esc", "menu": "Esc", "correr": "Mayús", "saltar": "Espacio", "vista": "V", "movil": "M", "linterna": "L", "soltar": "G", "inventario": "I", "pegar": "Clic", "cubrirse": "Clic dcho.", "pensar": "Q"}[accion]
 
 func _controles() -> void:
 	var t := {
 		"arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT],
 		"actuar": [KEY_E, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER], "atras": [KEY_ESCAPE, KEY_BACKSPACE], "menu": [KEY_ESCAPE], "inventario": [KEY_I, KEY_TAB], "soltar": [KEY_G], "pegar": [KEY_J], "cubrirse": [KEY_K], "pensar": [KEY_Q],
-		"correr": [KEY_SHIFT], "saltar": [KEY_SPACE], "pantalla": [KEY_F11], "informe": [KEY_F8], "vista": [KEY_V], "movil": [KEY_M],
+		"correr": [KEY_SHIFT], "saltar": [KEY_SPACE], "pantalla": [KEY_F11], "informe": [KEY_F8], "vista": [KEY_V], "movil": [KEY_M], "linterna": [KEY_L],
 		"lado_izq": [KEY_A], "lado_der": [KEY_D], "giro_izq": [KEY_LEFT], "giro_der": [KEY_RIGHT], "alza_vista": [KEY_PAGEUP], "baja_vista": [KEY_PAGEDOWN], "acercar": [KEY_PLUS, KEY_KP_ADD], "alejar": [KEY_MINUS, KEY_KP_SUBTRACT]}
 	var b := {
 		"arriba": [JOY_BUTTON_DPAD_UP], "abajo": [JOY_BUTTON_DPAD_DOWN], "izquierda": [JOY_BUTTON_DPAD_LEFT], "derecha": [JOY_BUTTON_DPAD_RIGHT],

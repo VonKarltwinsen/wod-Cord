@@ -55,7 +55,7 @@ func _mirar_delante() -> void:
 		var o := actor.mapa.datos.objeto_en(c)
 		if o.is_empty() or (o.has("si") and not Narrativa.cumple(o.si)): continue
 		var mue := Objetos.mueble(o)
-		objetivo = {"nombre": o.get("nombre", Catalogo.ficha("mueble", mue).nombre if mue else ""), "abre": mue != "", "habla": o.get("habla", ""), "pasa": o.get("pasa", [true] if o.get("cruza", false) else []), "objeto": o, "pos": Vector2(c * 16) + Vector2(8, -6)}
+		objetivo = {"nombre": Luces.rotulo(o.luz) if o.has("luz") else o.get("nombre", Catalogo.ficha("mueble", mue).nombre if mue else ""), "abre": mue != "", "habla": o.get("habla", ""), "pasa": o.get("pasa", [true] if o.get("cruza", false) else []), "objeto": o, "pos": Vector2(c * 16) + Vector2(8, -6)}
 		return
 	for k in [15, 4, 24]:                                  # por último, lo que haya por el suelo
 		var c := Vector2i(((pies + dir * k) / 16.0).floor())

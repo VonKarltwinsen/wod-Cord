@@ -3,7 +3,6 @@ extends Node3D
 ## Vista en primera persona del mismo mundo. El juego sigue ocurriendo en el mapa de siempre; aquí solo se mira de otra forma.
 const OJOS := 1.85
 const LEJOS := 330.0             # a esta distancia la bruma lo tapa todo
-const RADIO := {"luz_chica": 1.5, "luz_media": 3.0, "luz_grande": 5.0, "luz_farola": 7.5, "luz_ventana": 3.2}
 var juego: Juego
 var activa := false
 var giro := 0.0                  # hacia dónde se mira, en radianes: 0 es el norte del mapa
@@ -149,19 +148,12 @@ func refrescar() -> void:
 
 const LADO_LUZ := 6                # trozos de lado que abarca la imagen de luces de un mapa grande
 func _luces(s: Dictionary, alt: float) -> void:
-	var lista := []; var fuera: bool = s.obra.fuera; var d: MapaDatos = s.obra.d; var zona: Rect2i = d.region; var todas: Array = d.ficha.get("luces", []); var f := ""
+	var lista := []; var d: MapaDatos = s.obra.d; var zona: Rect2i = d.region; var f := ""
 	if s.barrio:                                          # solo lo que rodea a quien mira
-		var q := MapaDatos.trozo_de(_yo(s).x, _yo(s).y) - Vector2i(LADO_LUZ / 2, LADO_LUZ / 2); zona = Rect2i(q * MapaDatos.T, Vector2i(LADO_LUZ + 1, LADO_LUZ + 1) * MapaDatos.T); todas = []; f = "%s %s %s" % [q, s.firma, snappedf(smoothstep(0, 8, alt), 0.25)]
+		var q := MapaDatos.trozo_de(_yo(s).x, _yo(s).y) - Vector2i(LADO_LUZ / 2, LADO_LUZ / 2); zona = Rect2i(q * MapaDatos.T, Vector2i(LADO_LUZ + 1, LADO_LUZ + 1) * MapaDatos.T); f = "%s %s %s" % [q, s.firma, snappedf(smoothstep(0, 8, alt), 0.25)]
 		if s.tarea >= 0 or f == s.firma_luz: return
-		for t in d.trozos(zona): todas.append_array(d.en_trozo(t, "luces"))
-	for l in todas:
-		if l.has("si") and not Narrativa.cumple(l.si): continue
-		var col := Color(l.get("color", "#ffffff")); var en: float = l.get("energia", 1.0); var an: String = l.get("anim", "fija")
-		if an == "sol": en *= snappedf(smoothstep(-5, 10, alt), 0.1); col = Color("#ff9a6b").lerp(Color("#dfe2ea"), snappedf(smoothstep(0, 14, alt), 0.1))
-		elif fuera: en *= 1.0 - 0.9 * snappedf(smoothstep(0, 8, alt), 0.25)      # a pleno sol, una farola no se nota
-		if en < 0.02: continue
-		if not s.barrio: f += "%s,%s,%s;" % [l.x, l.y, en]
-		lista.append([l.x, l.y, RADIO.get(l.t, 4.0), col * en, an in ["neon", "vela", "tele"], not fuera])
+	lista = Luces.lamparas(d, zona)
+	if not s.barrio: for l in lista: f += "%s,%s,%s;" % [l[0], l[1], l[3]]
 	if f == s.firma_luz and not s.imagenes.is_empty(): return
 	s.firma_luz = f
 	if s.barrio and not s.imagenes.is_empty(): s.tarea = WorkerThreadPool.add_task(_iluminar.bind(s, lista, zona), false, "luces"); return
@@ -235,7 +227,9 @@ func _process(d: float) -> void:
 		if s.tarea >= 0 and WorkerThreadPool.is_task_completed(s.tarea): WorkerThreadPool.wait_for_task_completion(s.tarea); s.tarea = -1; _encender(s)
 		elif s.tarea < 0 and Engine.get_process_frames() % 20 == 0: _luces(s, Tiempo.altura_sol())
 	var vivos := {}
-	for s in _sitios: _mover_gente(s, vivos); _mover_coches(s, vivos)
+	_faros = []; for s in _sitios: _mover_gente(s, vivos); _mover_coches(s, vivos)
+	_faros.sort_custom(func(q: Vector4, w: Vector4) -> bool: return Vector2(q.x, q.y).distance_squared_to(p) < Vector2(w.x, w.y).distance_squared_to(p))
+	for i in 4: RenderingServer.global_shader_parameter_set("faro%d" % i, _faros[i] if i < _faros.size() else Vector4.ZERO)
 	for lista in [_gente, _coches]: for v in lista.keys(): if not vivos.has(v): lista[v].queue_free(); lista.erase(v)
 	_cuerpo(a, p)
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
@@ -299,6 +293,7 @@ func _tirado(c: Vector2i) -> void:
 		var m := MeshInstance3D.new(); m.mesh = Cosa3D.malla(l[k]); m.material_override = s.mats.objeto3d; var a := float(hash(str(l[k].o, k, c)) % 628) / 100.0
 		m.position = Vector3(cos(a), 0, sin(a)) * (0.0 if l.size() == 1 else 0.26); m.position.y = 0.004 * k; m.rotation.y = a * 1.7; n.add_child(m)
 
+var _faros: Array = []              # dónde y hacia dónde alumbra cada coche cercano
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:
 	if sitio.v.trafico == null: return
 	for k in sitio.v.trafico._coches:
@@ -307,7 +302,8 @@ func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:
 			if not _mallas_coche.has(k.t): _mallas_coche[k.t] = sitio.obra.coche(k.t)
 			var n := MeshInstance3D.new(); n.mesh = _mallas_coche[k.t]; n.material_override = sitio.mats.objeto3d; _mundo.add_child(n); _coches[k.n] = n
 			n.rotation.y = -k.dir.angle()
-		_coches[k.n].position = sitio.o + Vector3(k.p.x / 16.0, 0, k.p.y / 16.0)
+		_coches[k.n].position = sitio.o + Vector3(k.p.x / 16.0, 0, k.p.y / 16.0); var q: Vector3 = _coches[k.n].position
+		if k.faro.visible and sitio.o.y > -1.0: var u := Vector2.RIGHT.rotated(-_coches[k.n].rotation.y); _faros.append(Vector4(q.x + u.x * k.largo / 32.0, q.z + u.y * k.largo / 32.0, u.x, u.y))
 		_coches[k.n].rotation.y = lerp_angle(_coches[k.n].rotation.y, -k.dir.angle(), 0.12)      # en las esquinas gira poco a poco
 
 func _llueve() -> void:

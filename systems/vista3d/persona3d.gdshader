@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "focos.gdshaderinc"
 // Una persona con volumen. Los huesos de cada fotograma están en una imagen (una fila por fotograma, tres puntos por hueso):
 // se leen dos fotogramas y se mezclan, así el movimiento es continuo y mil personas no cuestan un esqueleto cada una.
 uniform sampler2D dibujo : filter_nearest, repeat_disable;     // rgb: detalle; alfa: de qué es (0, color tal cual)
@@ -18,6 +19,7 @@ uniform vec3 antebrazo;
 varying float claro;
 varying flat float cabeza;
 varying float hombro;
+varying vec3 sitio;
 mat4 hueso(float f, float h) {
 	ivec2 p = ivec2(int(h) * 3, int(f)); return transpose(mat4(texelFetch(huesos, p, 0), texelFetch(huesos, p + ivec2(1, 0), 0), texelFetch(huesos, p + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0)));
 }
@@ -40,12 +42,12 @@ void vertex() {
 		if (l < 0.0) VERTEX += -e * l * 0.42 + (d - e * l) * 0.22;
 	}
 	VERTEX = (m * vec4(VERTEX, 1.0)).xyz; NORMAL = normalize(mat3(m) * NORMAL);
-	vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL); claro = 0.60 + 0.46 * clamp(dot(n, normalize(sol)) * 0.75 + 0.25, 0.0, 1.0) + 0.06 * n.y;
+	sitio = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL); claro = 0.60 + 0.46 * clamp(dot(n, normalize(sol)) * 0.75 + 0.25, 0.0, 1.0) + 0.06 * n.y;
 }
 void fragment() {
 	if (cabeza > 0.5 && mod(antes.y, 2.0) > 0.5) discard;
 	if (antes.y > 3.5 && hombro > 0.5 && -VERTEX.z < 0.42) discard;      // peleando en primera persona, tu propio hombro no tapa al otro
 	vec4 c = texture(dibujo, UV); int k = int(floor((1.0 - c.a) * 255.0 / 16.0 + 0.5)); vec3 r = c.rgb * 1.275; if (k > 0) r *= tinte[k];
 	float s = floor(claro * 14.0 + 0.5) / 14.0;                // la luz, a escalones finos: pinta de textura, no de plástico
-	ALBEDO = clamp(mix(r * mix(claro, s, 0.6) * alumbra, niebla, smoothstep(lejos * 0.25, lejos, length(VERTEX))), 0.0, 1.0);
+	ALBEDO = clamp(mix(r * mix(claro, s, 0.6) * (alumbra + (antes.y > 0.5 && antes.y != 2.0 ? vec3(0.0) : luz_movil(sitio, VERTEX))), niebla, smoothstep(lejos * 0.25, lejos, length(VERTEX))), 0.0, 1.0);
 }

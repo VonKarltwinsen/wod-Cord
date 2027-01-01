@@ -225,10 +225,29 @@ func _process(_d: float) -> void:
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
 	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
-	_sonar()
+	_ver_en_lo_oscuro(_d); _sonar()
 	if not ocupado and _pendiente != "":
 		var d := _pendiente; _pendiente = ""
 		await conversar(d)
+
+var linterna := false            # la luz del móvil
+var _cada := 0.0
+var _hay_luz := 1.0
+var _pulsado := -1.0             # cuánto lleva apretado el botón del móvil: corto, el móvil; largo, la linterna
+func _ver_en_lo_oscuro(d: float) -> void:
+	## Los ojos tardan en hacerse a la oscuridad y se deslumbran enseguida. La linterna no deja que se acostumbren.
+	_cada -= d
+	if _cada <= 0.0: _cada = 0.5; _hay_luz = Luces.claridad(vista.datos, jugador.actor.casilla)
+	if linterna and not Equipo.busca(Partida.personaje.cosas, "movil") and lid == null: linterna = false
+	var meta := 1.0 - smoothstep(0.10, 0.32, _hay_luz + (0.15 if linterna else 0.0)); Luces.ojos = move_toward(Luces.ojos, meta, d * (0.10 if meta > Luces.ojos else 0.9)); vista.alumbra(linterna)
+	RenderingServer.global_shader_parameter_set("ojos", Luces.ojos); RenderingServer.global_shader_parameter_set("linterna", 1.0 if linterna else 0.0)
+	if _pulsado >= 0.0:
+		_pulsado += d
+		if _pulsado > 0.35: _pulsado = -1.0; encender_linterna()
+
+func encender_linterna() -> void:
+	if not Equipo.busca(Partida.personaje.cosas, "movil"): Avisos.nota.emit("No llevas el móvil"); return
+	linterna = not linterna; Sonido.suena("clic", -16)
 
 func _sonar() -> void:
 	var fuera := vista.datos.al_aire(jugador.actor.casilla)
@@ -266,6 +285,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			v.mirar(("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"))
 			ojos.con = v; await conversar(o.habla, v.ficha_id); ojos.con = null
 			if is_instance_valid(v): v.quieto = false
+		elif o.get("objeto", {}).has("luz"): Luces.pulsa(o.objeto.luz); Sonido.suena("clic", -10)
 		elif o.pasa: await pasar(o.objeto)
 		elif o.has("suelo"): recoger(o.suelo)
 		elif o.habla: await conversar(o.habla)
@@ -276,7 +296,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("vista"):
 		get_viewport().set_input_as_handled(); cambiar_vista()
 	elif e.is_action_pressed("movil"):
-		get_viewport().set_input_as_handled(); await sacar_movil()
+		get_viewport().set_input_as_handled(); _pulsado = 0.0
+	elif e.is_action_released("movil") and _pulsado >= 0.0:
+		get_viewport().set_input_as_handled(); _pulsado = -1.0; await sacar_movil()
+	elif e.is_action_pressed("linterna"): get_viewport().set_input_as_handled(); encender_linterna()
 	elif e.is_action_pressed("inventario"):
 		get_viewport().set_input_as_handled(); await inventario()
 	elif e.is_action_pressed("menu"):

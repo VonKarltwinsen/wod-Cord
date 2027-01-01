@@ -118,6 +118,7 @@ func cerca(p: Vector2, todo := false) -> void:
 	if not todo and MapaDatos.trozo_de(foco.x, foco.y) != antes: _poner_vecinos(true, false)
 
 func _objeto(o: Dictionary, t: Dictionary) -> void:
+	if o.t == "plafon": return                            # cuelga del techo: desde arriba no se ve
 	var n: int = int(o.get("fotos", 1))
 	var s := Sprite2D.new()
 	s.centered = false
@@ -140,7 +141,7 @@ func _objeto(o: Dictionary, t: Dictionary) -> void:
 
 func _luz(l: Dictionary, t: Dictionary) -> void:
 	var p := PointLight2D.new()
-	p.texture = load("res://art/interfaz/%s.png" % l.t)
+	p.texture = load("res://art/interfaz/%s.png" % l.t); if l.has("radio"): p.texture_scale = float(l.radio) / Luces.RADIO.get(l.t, l.radio)
 	p.position = Vector2(l.x * C, l.y * C)
 	p.color = Color(l.get("color", "#ffffff")); p.energy = l.get("energia", 1.0)
 	p.range_z_min = -6; p.range_z_max = 10
@@ -168,9 +169,7 @@ func _sombras() -> void:
 			else: x += 1
 
 func refrescar() -> void:
-	var alt := Tiempo.altura_sol()
-	var noche := Color(datos.ficha.get("noche", "#47405f")); var dia := Color(datos.ficha.get("dia", "#a7a2ad")); var alba := Color(datos.ficha.get("alba", "#6f5a72"))
-	ambiente.color = noche.lerp(alba, smoothstep(-9, -1, alt)).lerp(dia, smoothstep(-1, 12, alt))
+	var alt := Tiempo.altura_sol(); ambiente.color = Luces.ambiente(datos)
 	for t in _trozos.values(): _al_dia(t)
 	if _halo: _halo.visible = ambiente.color.v < 0.55
 	if lluvia: lluvia.visible = Tiempo.llueve()
@@ -187,6 +186,23 @@ func alumbrar() -> void:
 	## Claridad mínima alrededor del jugador: en lo oscuro hay que intuir, no quedarse a ciegas.
 	var l := PointLight2D.new(); l.texture = load("res://art/interfaz/luz_grande.png"); l.color = Color("#b9c4e0"); l.energy = 0.3; l.position = Vector2(8, -12); l.range_z_min = -6; l.range_z_max = 10
 	jugador.add_child(l); _halo = l; refrescar()
+	var li := PointLight2D.new(); li.texture = _cono(); li.color = Color("#e6f2ff"); li.energy = 1.0; li.range_z_min = -6; li.range_z_max = 10; li.visible = false; li.texture_scale = 2.0; jugador.add_child(li); _foco = li
+
+static var _tex_cono: ImageTexture
+static func _cono() -> ImageTexture:
+	## La luz de una linterna vista desde arriba: sale del centro hacia la derecha.
+	if _tex_cono == null:
+		var im := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+		for y in 128: for x in 128:
+			var v := Vector2(x - 63.5, y - 63.5); var r := v.length() / 63.0; var f := (1.0 - smoothstep(0.25, 1.0, r)) * smoothstep(0.80, 0.96, v.normalized().x) * smoothstep(0.02, 0.10, r); im.set_pixel(x, y, Color(1, 1, 1, f))
+		_tex_cono = ImageTexture.create_from_image(im)
+	return _tex_cono
+
+var _foco: PointLight2D
+func alumbra(si: bool) -> void:
+	## La linterna del jugador y lo que sus ojos distinguen sin luz.
+	if _halo: _halo.energy = lerpf(0.10, 0.42, Luces.ojos)
+	if _foco: _foco.visible = si; _foco.position = Vector2(8, -8); _foco.rotation = lerp_angle(_foco.rotation, Vector2(Actor.DIR[jugador.mira]).angle(), 0.2)
 
 func _process(d: float) -> void:
 	_t += d
@@ -287,7 +303,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 				if _lejos(donde): continue
 		var f := Poblacion.ficha(id); var a := Actor.new(self, Objetos.aspecto(id))
 		a.ficha_id = id; a.nombre = Hebras.nombre(id); a.habla = f.dialogo
-		orden.add_child(a); vecinos[id] = a
+		orden.add_child(a); vecinos[id] = a; if datos.ficha.has("al_pasar") and (de_paso or not de_golpe): Luces.prende.call_deferred(datos.ficha.al_pasar)      # quien pasa da la luz
 		a.colocar(donde, b.get("mira", "abajo"))
 		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso and not b.get("queda", false); a.via.assign(va[1] if va else []); a.bloque = b; a.salida = sale
 	for id in vecinos.keys():

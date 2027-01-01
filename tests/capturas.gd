@@ -120,6 +120,16 @@ func _guion(que: PackedStringArray) -> void:
 		f["inicio"] = [{"ir": tema}]; f["id"] = "charla/muestra"; Catalogo.fichas.dialogo["charla/muestra"] = f; j.conversar("charla/muestra", una); await espera(0.6)
 		while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
 		await foto("replica"); await _callar(); Catalogo.fichas.dialogo.erase("charla/muestra")
+	if "luces" in que:                                     # a oscuras, con el interruptor dado y con la linterna, en las dos vistas
+		await hora("2027-01-08", "23:30")
+		for h in ["apagada_tele", "apagada_estufa", "apagadas_velas", "apagada_lampara"]: Partida.poner_hecho(h)
+		for v in 2:
+			Ajustes.valores.vista = v
+			for z in [["piso", 15, 17, "izquierda", "piso:salon", 75.0], ["piso", 20, 24, "arriba", "piso:bano", 0.0], ["rellano", 7, 5, "abajo", "bloque:escalera", 20.0], ["cocheras", 14, 10, "abajo", "bloque:cocheras", 200.0]]:
+				Partida.personaje.casilla = [z[1], z[2]]; j.ir_a(z[0], ""); await espera(0.3); await pon(z[1], z[2], z[3]); j.ojos.giro = deg_to_rad(z[5]); Luces.ojos = 1.0; j.linterna = false
+				if Catalogo.ficha("circuito", z[4]).has("dura"): Partida.poner_hecho("luz:" + z[4], null)
+				elif Luces.encendida(z[4]): Luces.pulsa(z[4])
+				await espera(0.3); await foto("luces_%d_%s_0" % [v, z[0] + z[4].get_slice(":", 1)]); j.linterna = true; await espera(0.4); await foto("luces_%d_%s_1" % [v, z[0] + z[4].get_slice(":", 1)]); j.linterna = false; Luces.pulsa(z[4]); await espera(0.3); await foto("luces_%d_%s_2" % [v, z[0] + z[4].get_slice(":", 1)])
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:x:y:ancho:alto:fecha:hora   un trozo grande del mapa en una imagen, en casillas

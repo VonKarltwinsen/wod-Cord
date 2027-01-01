@@ -1,8 +1,8 @@
 extends Node
 ## Condiciones y efectos de la narrativa. El contenido solo usa estos verbos; nunca lleva código.
-const CONDICIONES := ["hecho", "no", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar",
+const CONDICIONES := ["hecho", "no", "luz", "sin_luz", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar",
 	"rasgo", "tipo", "conducta", "sexo", "humor", "le_pasa", "haciendo", "trato", "veces", "hace_dias", "recuerda", "hebra", "dia", "hasta", "rumor", "pareja"]      # estas, sobre quien habla contigo (`otro`), tu ficha o una historia de barrio
-const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato"]
+const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato", "luz"]
 var otro := ""                  # la persona con la que trata la escena actual
 
 func cumple(lista: Array) -> bool:
@@ -15,6 +15,8 @@ func _una(c: Dictionary) -> bool:
 	match c.keys()[0]:
 		"hecho": return bool(Partida.hecho(c.hecho, false))
 		"no": return not bool(Partida.hecho(c.no, false))
+		"luz": return Luces.encendida(c.luz)
+		"sin_luz": return not Luces.encendida(c.sin_luz)
 		"hora": return Tiempo.entre(c.hora[0], c.hora[1])
 		"necesidad": return Ficha.modulo(Partida.personaje).nivel(Partida.personaje, c.necesidad[0], m) >= int(c.necesidad[1])
 		"arquetipo": return Partida.personaje.arquetipo == c.arquetipo
@@ -61,6 +63,7 @@ func aplicar(lista: Array) -> void:
 			"charlado": Charla.anotar(e.charlado)
 			"hebra": Hebras.poner(e.hebra[0], e.hebra[1])
 			"trato": Poblacion.cambiar_relacion(otro, Partida.personaje.id, "confianza", int(e.trato))
+			"luz": Luces.pulsa(e.luz)
 			"nota": Avisos.nota.emit(e.nota)
 			_: push_error("Efecto no inmediato o desconocido: %s" % e)
 

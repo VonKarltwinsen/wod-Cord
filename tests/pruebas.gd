@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -99,6 +99,38 @@ func _cuerpos() -> void:
 	_nueva(); Cuerpos.tumba("toni", "portal", Vector2i(5, 5), "abajo", 20); var t := Trasiego.new(Partida.personaje.cosas, "portal", Vector2i(5, 6)).con_persona("toni"); var h := t.suyas().filter(func(q: Dictionary) -> bool: return q.has("c") and q.has("p") and q.c.o == "jersey"); ok(h.size() == 1, "no se ve su jersey")
 	if h: t.coge(h[0]); ok(Objetos.aspecto("toni").torso == "camisa" and Equipo.busca(Partida.personaje.cosas, "jersey"), "se le quita el jersey y no se nota")
 	_nueva()
+
+func _luces() -> void:
+	## Interruptores, temporizadores y claridad: nada se queda encendido para siempre ni crece, y lo que se ve coincide con lo que se cuenta.
+	_nueva(); var n0: int = Partida.mundo.hechos.size()
+	for id: String in Catalogo.todas("circuito"):
+		var f := Catalogo.ficha("circuito", id); ok(not f.has("general") or Catalogo.hay("circuito", str(f.general)), id + ": cuadro general"); ok(f.get("vatios", 0) > 0 and str(f.nombre) != "", id + ": ficha completa")
+		var antes := Luces.encendida(id); Luces.pulsa(id)
+		if f.has("dura"):
+			ok(not antes and Luces.encendida(id), id + ": se enciende"); Partida.mundo.minuto += int(f.dura) - 1; ok(Luces.encendida(id), id + ": aguanta"); Partida.mundo.minuto += 1; ok(not Luces.encendida(id), id + ": y se apaga sola")
+			Luces._minuto(0, Tiempo.minuto); ok(Partida.hecho("luz:" + id) == null, id + ": no deja rastro"); Partida.poner_hecho("luz:" + id, 1.0e12); ok(not Luces.encendida(id), id + ": un minuto imposible no la deja encendida"); Partida.poner_hecho("luz:" + id, null)
+		else: ok(Luces.encendida(id) != antes, id + ": cambia"); Luces.pulsa(id); ok(Luces.encendida(id) == antes, id + ": y vuelve")
+	ok(Partida.mundo.hechos.size() <= n0 + Catalogo.todas("circuito").size(), "los interruptores no llenan la partida")
+	if not Luces.encendida("piso:salon"): Luces.pulsa("piso:salon")
+	Luces.pulsa("piso:general"); ok(not Luces.encendida("piso:salon") and Luces.dada("piso:salon") and Luces.vatios() == 0.0, "sin corriente no luce nada, aunque esté dado"); Luces.pulsa("piso:general"); ok(Luces.encendida("piso:salon"), "y al darla, vuelve lo que estaba dado")
+	var k := Luces.kwh(); Partida.mundo.minuto += 600; var w := Luces.vatios(); ok(absf(Luces.kwh() - k - w / 100.0) < 0.001, "diez horas de %d vatios: %.3f kWh" % [w, Luces.kwh() - k])
+	Luces.pulsa("un:disparate"); ok(Luces.encendida("un:disparate"), "un circuito que no existe no apaga nada")
+	# en los mapas: todo interruptor manda sobre alguna luz, toda luz tiene interruptor y se llega a él
+	for m: String in Catalogo.todas("mapa"):
+		var d := MapaDatos.de(m); var tiene := {}; var manda := {}
+		for l: Dictionary in d.ficha.get("luces", []): for c: Dictionary in l.get("si", []): if c.has("luz"): tiene[c.luz] = true; ok(Catalogo.hay("circuito", str(c.luz)), m + ": circuito " + str(c.luz))
+		for o: Dictionary in d.ficha.objetos:
+			if o.has("luz"):
+				manda[o.luz] = true; var t: Array = o.toca; var llega := false
+				for dx in range(-1, int(t[2]) + 1): for dy in range(-1, int(t[3]) + 1): if (dx in [-1, int(t[2])]) != (dy in [-1, int(t[3])]) and d.pisable(Vector2i(int(t[0]) + dx, int(t[1]) + dy)): llega = true
+				ok(llega, "%s: se llega al interruptor de %s" % [m, o.luz]); ok(d.objeto_en(Vector2i(int(t[0]), int(t[1]))).get("luz", "") == o.luz, "%s: y es él quien responde (%s)" % [m, o.luz])
+		for c: String in tiene: ok(manda.has(c) or c.ends_with(":general"), "%s: %s tiene interruptor" % [m, c])
+	# claridad
+	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "01:00"); Partida.mundo.agenda.clear(); var p := MapaDatos.de("piso"); var c := Vector2i(21, 24)
+	if Luces.encendida("piso:bano"): Luces.pulsa("piso:bano")
+	var a := Luces.claridad(p, c); Luces.pulsa("piso:bano"); var b := Luces.claridad(p, c); ok(a < 0.15 and b > 0.5, "el baño, a oscuras %.2f y con luz %.2f" % [a, b])
+	var q := MapaDatos.de("manzana"); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "14:00"); var de_dia := Luces.claridad(q, Vector2i(100, 33)); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "01:00"); var de_noche := Luces.claridad(q, Vector2i(100, 33)); ok(de_dia > 0.6 and de_noche < de_dia, "en la calle, de día %.2f y de noche %.2f" % [de_dia, de_noche])
+	var t0 := Time.get_ticks_usec(); for i in 200: Luces.claridad(q, Vector2i(60 + i % 50, 33)); ok(Time.get_ticks_usec() - t0 < 200 * 1500, "medir la claridad cuesta %d µs" % ((Time.get_ticks_usec() - t0) / 200))
 
 func _pelea() -> void:
 	## Cientos de combates entre la máquina y ella misma: todos acaban, ninguno pasa por un estado imposible, y gana más quien debería.

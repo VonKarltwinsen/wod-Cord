@@ -83,6 +83,9 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			for q in [[1.36, -0.2], [1.52, 0.02]]: k.tapa(Vector3(x0 + q[0], 0.72, zm + q[1]), 0.05, 0.09, Color("#c9d6da")); k.tapa(Vector3(x0 + q[0], 0.64, zm + q[1]), 0.012, 0.06, Color("#c9d6da")); k.tapa(Vector3(x0 + q[0], 0.59, zm + q[1]), 0.04, 0.01, Color("#c9d6da"))
 			k.tapa(Vector3(x0 + 0.3, 0.62, zm + 0.2), 0.1, 0.04, Color("#4a4f58")); p(x0 + 0.24, 0.62, zm + 0.19, x0 + 0.36, 0.635, zm + 0.205, Color("#e9e3d5"))
 			p(x0 + 1.55, 0.58, zm + 0.16, x0 + 1.9, 0.62, zm + 0.26, TELA); p(x0 + 1.59, 0.62, zm + 0.19, x0 + 1.63, 0.626, zm + 0.23, Color("#d23c3e"))
+		"plafon":                                            # encendido, da luz propia (alfa 0)
+			var te := Constructor3D.TECHO; var on: bool = o.get("brilla", false); k.tapa(Vector3(x + 0.5, te - 0.0, z + 0.5), 0.34, 0.1, Color("#8d8a84"))
+			for i in 6: var a := i * TAU / 6; var b := a + TAU / 12; var e := b + TAU / 12; var c := Vector3(x + 0.5, te - 0.11, z + 0.5); k._cuadro(c, c + Vector3(cos(a), 0, sin(a)) * 0.3, c + Vector3(cos(b), 0, sin(b)) * 0.3, c + Vector3(cos(e), 0, sin(e)) * 0.3, Constructor3D.LISO, Vector3.DOWN, Color(1.0, 0.95, 0.8, 0.0) if on else Color("#c9c5b8"))
 		"papelera": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, 0.55, zm + 0.03, HIERRO); k.caja_dibujo(Rect2(px.position, Vector2(px.size.x, 17)), Vector3(xm, 0.45, zm), 0.5)
 		"silla", "mesa_bar":
 			if o.t == "silla":

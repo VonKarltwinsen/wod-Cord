@@ -49,7 +49,7 @@ func _process(d: float) -> void:
 		else: k.p += k.dir * paso
 		if _a_desmano(k.p) > mapa.alcance + 10: k.n.queue_free(); _coches.erase(k); continue
 		k.n.position = Vector2(k.p.x, k.p.y + (11 if k.hor else k.largo / 2)).round()
-		k.faro.visible = Tiempo.es_de_noche() or Tiempo.llueve()
+		k.faro.visible = Tiempo.es_de_noche() or Tiempo.llueve(); k.luz.enabled = k.faro.visible and _a_desmano(k.p) < 40
 
 func _lejos(p: Vector2) -> float: return minf(p.distance_to(mapa.jugador.position) / 40.0, 30) if mapa.jugador else 30.0
 
@@ -63,6 +63,7 @@ func _orienta(k: Dictionary) -> void:
 	var t := s.texture.get_size(); s.offset = Vector2(-t.x / 2, -t.y).floor(); var h: Sprite2D = k.faro
 	h.texture = MapaVista.pieza("faros" if k.hor else "faros_v"); h.flip_h = cara.x < 0; h.flip_v = cara.y < 0
 	h.position = Vector2(t.x / 2 - 2 if cara.x > 0 else -t.x / 2 - 38, -22) if k.hor else Vector2(-15, 0 if cara.y > 0 else -t.y - 34)
+	if k.has("luz"): k.luz.rotation = cara.angle(); k.luz.position = Vector2(cara.x * (t.x / 2 - 6), -6) if k.hor else Vector2(0, 0 if cara.y > 0 else -t.y)
 
 func _entra(ruta: Array, t: String) -> bool:
 	## El coche aparece donde su recorrido entra en lo que se alcanza a ver, no en la otra punta del barrio.
@@ -78,6 +79,7 @@ func _entra(ruta: Array, t: String) -> bool:
 	var s := Sprite2D.new(); s.centered = false; k.n = s
 	var h := Sprite2D.new(); h.centered = false; k.faro = h
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; h.material = m; s.add_child(h)
+	var li := PointLight2D.new(); li.texture = MapaVista._cono(); li.texture_scale = 2.6; li.color = Color("#ffeec0"); li.energy = 0.8; li.range_z_min = -6; li.range_z_max = 10; s.add_child(li); k.luz = li
 	_orienta(k); s.position = k.p; mapa.orden.add_child(s); _coches.append(k)
 	Sonido.suena("motor", -26 - _lejos(k.p), _az.randf_range(0.85, 1.1))
 	return true

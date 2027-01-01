@@ -24,6 +24,7 @@ Narrativa="*res://systems/dialogos/narrativa.gd"
 Vida="*res://systems/vecinos/vida.gd"
 Objetos="*res://systems/objetos/objetos.gd"
 Cuerpos="*res://systems/vecinos/cuerpos.gd"
+Luces="*res://systems/luces.gd"
 Guardado="*res://core/guardado.gd"
 Sonido="*res://core/sonido.gd"
 
@@ -42,3 +43,30 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 environment/defaults/default_clear_color=Color(0.039, 0.027, 0.063, 1)
+
+[shader_globals]
+
+linterna={
+"type": "float",
+"value": 0.0
+}
+ojos={
+"type": "float",
+"value": 1.0
+}
+faro0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+faro1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+faro2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+faro3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

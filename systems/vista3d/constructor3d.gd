@@ -342,6 +342,7 @@ func _en_pared(o: Dictionary, px: Rect2, w: float, h: float, x0: float) -> void:
 	if o.t.begins_with("toldo"):
 		_cuadro(Vector3(x0, y + h, z), Vector3(x0 + w, y + h, z), Vector3(x0 + w, y + h * 0.35, z + 1.1), Vector3(x0, y + h * 0.35, z + 1.1), px, Vector3.BACK); return
 	_de_pie(x0, z, w, minf(h, TECHO - y) if not fuera else h, px, y)
+	if o.t == "piloto": for i in range(_c.size() - 6, _c.size()): _c[i] = Color(1, 1, 1, 0)
 
 func _puerta_sur(o: Dictionary) -> void:
 	## Las salidas por abajo no se ven en la vista aérea; en primera persona hace falta ver la puerta.
@@ -549,7 +550,6 @@ func lucernario(lista: Array, r0: Rect2i) -> Array:
 	for l in lista:                                      # [x, y, radio, color·energía, viva, tapan las paredes]
 		var r: float = l[2]; var cx: float = l[0] - r0.position.x; var cy: float = l[1] - r0.position.y; var col: Color = l[3]; var b: PackedFloat32Array = im[1 if l[4] else 0]
 		var foco := Vector2i(floori(l[0]), floori(l[1]))
-		if l[5]: for _i in 4: if not d.es_suelo(foco): foco.y += 1
 		var visto := {}
 		for y in range(maxi(int((cy - r) * 2), 0), mini(int((cy + r) * 2) + 1, h)):
 			for x in range(maxi(int((cx - r) * 2), 0), mini(int((cx + r) * 2) + 1, w)):
@@ -557,15 +557,9 @@ func lucernario(lista: Array, r0: Rect2i) -> Array:
 				if q >= 1.0: continue
 				if l[5]:
 					var c := Vector2i(x / 2, y / 2) + r0.position
-					if not visto.has(c): visto[c] = _se_ven(foco, c)
+					if not visto.has(c): visto[c] = d.se_ven(foco, c)
 					if not visto[c]: continue
 				var f := (1.0 - q) * (1.0 - q * 0.6); var i := (y * w + x) * 3
 				b[i] += col.r * f; b[i + 1] += col.g * f; b[i + 2] += col.b * f
 		im[1 if l[4] else 0] = b
 	return im.map(func(a: PackedFloat32Array) -> Image: return Image.create_from_data(w, h, false, Image.FORMAT_RGBF, a.to_byte_array()))
-
-func _se_ven(a: Vector2i, b: Vector2i) -> bool:
-	var n := maxi(absi(b.x - a.x), absi(b.y - a.y))
-	for i in range(1, n):
-		if not d.es_suelo(Vector2i((Vector2(a).lerp(Vector2(b), float(i) / n)).round())): return false
-	return true

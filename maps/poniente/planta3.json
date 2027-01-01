@@ -2,8 +2,9 @@
 "nombre": "Tercera planta, portal 3",
 "planos": ["fisico"],
 "barreras": {"espiritus": 7, "muertos": 4},
-"noche": "#54566e",
-"dia": "#97979c",
+"noche": "#1d1f30",
+"dia": "#3c3e4c",
+"al_pasar": "bloque:escalera",
 "celdas": [
 "################",
 "################",
@@ -23,10 +24,16 @@
 {"t": "ascensor_limpio", "x": 6, "y": 2, "dx": 4, "capa": "pared", "nombre": "Ascensor", "habla": "ascensor", "toca": [6, 2, 2, 1]},
 {"t": "puerta_sellada", "x": 8, "y": 2, "dx": 14, "capa": "pared", "nombre": "3.º 2", "habla": "plantas/vacio", "toca": [8, 2, 3, 1]},
 {"t": "escalera_baja", "x": 11, "y": 2, "dx": 6, "capa": "pared", "nombre": "Bajar", "pasa": ["rellano", "sube"], "sonido": "escalera", "toca": [11, 2, 3, 1]},
-{"t": "extintor", "x": 14, "y": 2, "dx": 5, "dy": -6, "capa": "pared"},
+{"t": "extintor", "x": 14, "y": 2, "dx": 5, "dy": -4, "capa": "pared"},
+{"t": "interruptor", "x": 14, "y": 2, "dx": 0, "dy": -18, "capa": "pared", "luz": "bloque:escalera", "toca": [14, 2, 1, 1]},
+{"t": "piloto", "x": 14, "y": 2, "dx": 0, "dy": -18, "capa": "pared", "brilla": true, "si": [{"sin_luz": "bloque:escalera"}]},
+{"t": "plafon", "x": 7, "y": 4, "si": [{"sin_luz": "bloque:escalera"}]},
+{"t": "plafon", "x": 7, "y": 4, "brilla": true, "si": [{"luz": "bloque:escalera"}]},
+{"t": "plafon", "x": 12, "y": 4, "si": [{"sin_luz": "bloque:escalera"}]},
+{"t": "plafon", "x": 12, "y": 4, "brilla": true, "si": [{"luz": "bloque:escalera"}]},
 {"t": "cartas_suelo", "x": 9, "y": 3, "dy": 2, "capa": "suelo"},
 {"t": "cajas", "x": 13, "y": 6, "dx": -4, "solido": [2, 1]}],
 "luces": [
-{"t": "luz_grande", "x": 7.3, "y": 2.2, "color": "#c0cfe0", "energia": 0.75, "anim": "neon"},
-{"t": "luz_media", "x": 12.8, "y": 2.0, "color": "#ffb45e", "energia": 0.3},
-{"t": "luz_media", "x": 2.2, "y": 1.5, "color": "#8a90b8", "energia": 0.6}]}
+{"t": "luz_grande", "x": 7.3, "y": 2.2, "color": "#c0cfe0", "energia": 0.9375, "radio": 7.0, "anim": "neon", "si": [{"luz": "bloque:escalera"}]},
+{"t": "luz_media", "x": 12.8, "y": 2.0, "color": "#ffb45e", "energia": 0.3, "si": [{"luz": "bloque:escalera"}]},
+{"t": "luz_media", "x": 2.2, "y": 1.5, "color": "#8a90b8", "energia": 0.45}]}
