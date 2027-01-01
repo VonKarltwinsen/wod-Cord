@@ -50,6 +50,7 @@ func _ojos() -> void:
 	var p0 := a.position; await anda("arriba", 0.4); ok(a.position.x > p0.x + 10 and absf(a.position.y - p0.y) < 2, "adelante es hacia donde miras: %s" % (a.position - p0))
 	p0 = a.position; await anda("lado_der", 0.3); ok(a.position.y > p0.y + 6 and a.mira == "derecha", "paso de lado sin girar: %s" % (a.position - p0))
 	var g := j.ojos.giro; await anda("giro_izq", 0.3); ok(j.ojos.giro > g + 0.4, "gira a la izquierda")
+	g = j.ojos.giro; var rt := InputEventMouseMotion.new(); rt.relative = Vector2(200, 0); rt.screen_relative = rt.relative; Input.parse_input_event(rt); await espera(0.1); ok(j.ojos.giro < g - 0.2, "el ratón gira la vista")
 	await pon(27, 14, "arriba"); j.ojos.giro = 0.0; await espera(0.2); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "señala lo que tienes delante")
 	j.ir_a("rellano", "puerta"); await espera(0.2); await pon(12, 3, "arriba"); j.ojos.giro = 0.0; await anda("arriba", 0.5); await libre(); await espera(0.6)
 	ok(j.vista.datos.id == "planta1" and j.ojos.activa, "baja las escaleras en primera persona: " + j.vista.datos.id)

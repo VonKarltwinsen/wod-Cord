@@ -157,10 +157,11 @@ func empuje() -> Vector2:
 	var v := Input.get_vector("lado_izq", "lado_der", "arriba", "abajo", 0.25)
 	return v.rotated(-giro)
 
-func _unhandled_input(e: InputEvent) -> void:
+func raton(e: InputEvent) -> void:
+	## Lo llama Juego: esta vista vive en su propio lienzo y ahí no llegan el ratón ni las teclas.
 	if activa and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:      # el clic también vale para actuar
 		var ac := InputEventAction.new(); ac.action = "actuar"; ac.pressed = e.pressed; Input.parse_input_event(ac); return
-	if not activa or juego.ocupado or not e is InputEventMouseMotion or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return
+	if not activa or juego.ocupado or not e is InputEventMouseMotion or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless"): return
 	var s: float = 0.0005 * Ajustes.valores.raton
 	giro -= e.screen_relative.x * s; alza = clampf(alza - e.screen_relative.y * s, -0.6, 0.75)
 

@@ -184,6 +184,7 @@ func _sonar() -> void:
 	Sonido.musica(m.get("noche" if Tiempo.es_de_noche() else "calle", "") if vista.edificios else m.get("dentro", ""))
 
 func _unhandled_input(e: InputEvent) -> void:
+	ojos.raton(e)
 	if ocupado or vista == null or e.is_echo(): return
 	if e.is_action_pressed("actuar") and jugador.objetivo:
 		get_viewport().set_input_as_handled()
