@@ -37,6 +37,7 @@ func _ready() -> void:
 	var e := Environment.new(); var s := Sky.new(); s.sky_material = _cielo; s.process_mode = Sky.PROCESS_MODE_REALTIME; s.radiance_size = Sky.RADIANCE_SIZE_256
 	e.background_mode = Environment.BG_SKY; e.sky = s; e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; _entorno.environment = e
 	for k in ["mundo3d", "cartel3d", "ventana3d", "lejos3d"]: var m := ShaderMaterial.new(); m.shader = load("res://systems/vista3d/%s.gdshader" % k); _mats[k] = m
+	_mat_halo.shader = load("res://systems/vista3d/halo3d.gdshader")
 	_mats["objeto3d"] = _mats.mundo3d.duplicate(); _mats.objeto3d.set_shader_parameter("rejilla", false)
 	_mats.mundo3d.set_shader_parameter("dibujo", load("res://art/casillas.png")); _mats.ventana3d.set_shader_parameter("dibujo", load("res://art/casillas.png"))
 	for k in ["objeto3d", "cartel3d"]: _mats[k].set_shader_parameter("dibujo", load("res://art/objetos3d.png"))
@@ -141,11 +142,15 @@ func refrescar() -> void:
 				var m: Array = s.obra.objetos(s.obra.d.ficha.objetos); s.cuerpos.mesh = Constructor3D.subir(m[0]); s.carteles.mesh = Constructor3D.subir(m[1])
 				s.carteles.custom_aabb = AABB(Vector3(-5, -1, -5), Vector3(s.obra.d.ancho + 10, 20, s.obra.d.alto + 10))
 		s.ambiente = s.v.ambiente.color; var nb := bruma if s.aire else Color(0.03, 0.02, 0.04); s.niebla = Vector3(nb.r, nb.g, nb.b)
-		_luces(s, alt)
+		_luces(s, alt); var mo := 1.0 if llueve and s.obra.fuera and Ajustes.valores.noche else 0.0
+		for k in ["mundo3d", "objeto3d"]: s.mats[k].set_shader_parameter("mojado", mo)
+		_mat_halo.set_shader_parameter("bruma", 0.8 if llueve else 0.0)
 		for k in s.mats: s.mats[k].set_shader_parameter("ambiente", Vector3(s.ambiente.r, s.ambiente.g, s.ambiente.b)); s.mats[k].set_shader_parameter("niebla", s.niebla)
 		s.mats.ventana3d.set_shader_parameter("parte", oc); s.mats.ventana3d.set_shader_parameter("hora", Tiempo.hora() / 24.0); s.mats.ventana3d.set_shader_parameter("noche", 1.0 if Tiempo.es_de_noche() else 0.0)
 		s.mats.lejos3d.set_shader_parameter("ocupacion", oc); s.mats.lejos3d.set_shader_parameter("noche", 1.0 if Tiempo.es_de_noche() else 0.0)
 
+var _mat_halo := ShaderMaterial.new()
+var _mojado := 0.0
 const LADO_LUZ := 6                # trozos de lado que abarca la imagen de luces de un mapa grande
 func _luces(s: Dictionary, alt: float) -> void:
 	var lista := []; var d: MapaDatos = s.obra.d; var zona: Rect2i = d.region; var f := ""
@@ -159,10 +164,25 @@ func _luces(s: Dictionary, alt: float) -> void:
 	if s.barrio and not s.imagenes.is_empty(): s.tarea = WorkerThreadPool.add_task(_iluminar.bind(s, lista, zona), false, "luces"); return
 	_iluminar(s, lista, zona); _encender(s)
 
-static func _iluminar(s: Dictionary, lista: Array, zona: Rect2i) -> void: s.pendiente = [s.obra.lucernario(lista, zona), zona]
+static func _iluminar(s: Dictionary, lista: Array, zona: Rect2i) -> void: s.lamparas = lista; s.pendiente = [s.obra.lucernario(lista, zona), zona]
+
+func rehacer_luces() -> void:
+	for s in _sitios: if s.has("lamparas"): _halos(s)
+	refrescar()
+
+func _halos(s: Dictionary) -> void:
+	## Resplandor y haz de cada farola encendida de alrededor. Un solo dibujo repetido: cuesta lo mismo una que quinientas.
+	if not s.has("halos"):
+		var n := MultiMeshInstance3D.new(); n.multimesh = MultiMesh.new(); n.multimesh.transform_format = MultiMesh.TRANSFORM_3D; n.multimesh.use_colors = true; n.multimesh.use_custom_data = true; n.multimesh.mesh = QuadMesh.new(); n.material_override = _mat_halo; n.position = s.o; n.sorting_offset = 50.0; _mundo.add_child(n); s.halos = n
+	var l: Array = s.lamparas.filter(func(q: Array) -> bool: return q[6].has("alto")) if s.obra.fuera and Ajustes.valores.noche else []; var mm: MultiMesh = s.halos.multimesh; mm.instance_count = l.size() * 2
+	for i in l.size():
+		var q: Array = l[i]; var h: float = q[6].alto; var c: Color = Color(q[6].get("color", "#ffffff")); var z: float = q[1] + (0.95 if h > 4.0 else 1.35)
+		for k in 2: mm.set_instance_transform(i * 2 + k, Transform3D(Basis.IDENTITY, Vector3(q[0], h, z))); mm.set_instance_color(i * 2 + k, c * minf(1.0, q[3].get_luminance() * 1.4)); mm.set_instance_custom_data(i * 2 + k, Color(k, 1.0 if q[4] else 0.0, 1.3 if k == 0 else 2.6, h))
+	if l: s.halos.custom_aabb = AABB(Vector3(s.zona.position.x, -1, s.zona.position.y), Vector3(s.zona.size.x, 12, s.zona.size.y))
 
 func _encender(s: Dictionary) -> void:
 	s.imagenes = s.pendiente[0]; s.zona = s.pendiente[1]; s.pendiente = []; var l := ImageTexture.create_from_image(s.imagenes[0]); var v := ImageTexture.create_from_image(s.imagenes[1])
+	_halos(s)
 	for k in s.mats: s.mats[k].set_shader_parameter("luces", l); s.mats[k].set_shader_parameter("luces_vivas", v); s.mats[k].set_shader_parameter("esquina", Vector2(s.zona.position)); s.mats[k].set_shader_parameter("medida", Vector2(s.zona.size))
 
 func _luz_en(s: Dictionary, p: Vector2) -> Color:
@@ -221,6 +241,7 @@ func _process(d: float) -> void:
 	if luz != _parpadeo:
 		_parpadeo = luz
 		for s in _sitios: for m in s.mats.values(): m.set_shader_parameter("parpadeo", luz)
+		_mat_halo.set_shader_parameter("parpadeo", luz)
 	for s in _sitios:
 		if s.barrio == null: continue
 		s.barrio.atender(_yo(s))
@@ -293,9 +314,21 @@ func _tirado(c: Vector2i) -> void:
 		var m := MeshInstance3D.new(); m.mesh = Cosa3D.malla(l[k]); m.material_override = s.mats.objeto3d; var a := float(hash(str(l[k].o, k, c)) % 628) / 100.0
 		m.position = Vector3(cos(a), 0, sin(a)) * (0.0 if l.size() == 1 else 0.26); m.position.y = 0.004 * k; m.rotation.y = a * 1.7; n.add_child(m)
 
+func _semaforos(s: Dictionary) -> void:
+	var tr: Trafico = s.v.trafico; var firma := tr.color(true) * 3 + tr.color(false)
+	if s.get("firma_sem", -1) == firma: return
+	s.firma_sem = firma; var l := Trafico.semaforos(s.v.datos)
+	if not s.has("sem"):
+		var n := MultiMeshInstance3D.new(); n.multimesh = MultiMesh.new(); n.multimesh.transform_format = MultiMesh.TRANSFORM_3D; n.multimesh.use_colors = true; n.multimesh.use_custom_data = true; n.multimesh.mesh = QuadMesh.new(); n.multimesh.instance_count = l.size()
+		n.material_override = _mat_halo; n.position = s.o; var r: Rect2i = s.v.datos.region; n.custom_aabb = AABB(Vector3(r.position.x, -1, r.position.y), Vector3(r.size.x, 12, r.size.y)); _mundo.add_child(n); s.sem = n
+	for i in l.size():
+		var c := tr.color(l[i][1]); var p: Vector2 = l[i][0] / 16.0
+		s.sem.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(p.x - 0.09, [2.84, 3.18, 3.52][c], p.y + 0.05))); s.sem.multimesh.set_instance_color(i, Trafico.LUZ[c]); s.sem.multimesh.set_instance_custom_data(i, Color(0, 0, 0.55, 0))
+
 var _faros: Array = []              # dónde y hacia dónde alumbra cada coche cercano
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:
 	if sitio.v.trafico == null: return
+	_semaforos(sitio)
 	for k in sitio.v.trafico._coches:
 		vivos[k.n] = true
 		if not _coches.has(k.n):

@@ -134,7 +134,7 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			p(x0 + w - 0.14, 0.4, z - 0.2, x0 + w - 0.04, 2.3, z + 0.7, Color("#e9e3d5")); p(x0 + w - 0.155, 0.6, z - 0.1, x0 + w - 0.025, 2.1, z + 0.6, Color("#7a3a5a"))
 		"semaforo":
 			p(xm - 0.05, 0, zm - 0.05, xm + 0.05, 2.7, zm + 0.05, Color("#3a3f4a")); p(xm - 0.2, 2.6, zm - 0.14, xm + 0.2, 3.75, zm + 0.14, Color("#1d2026"))
-			for q in [[3.52, "#d8403a"], [3.18, "#6a4a1a"], [2.84, "#1f4a34"]]: k.disco(Vector3(xm, q[0], zm + 0.15), 0.13, Color(q[1])); k.disco(Vector3(xm, q[0], zm - 0.15), 0.13, Color(q[1]))
+			for q in [[3.52, "#5a1f22"], [3.18, "#5a431c"], [2.84, "#1f4a34"]]: k.disco(Vector3(xm, q[0], zm + 0.15), 0.13, Color(q[1])); k.disco(Vector3(xm, q[0], zm - 0.15), 0.13, Color(q[1]))
 		"platano":
 			var az := absi(hash([x, z])); var c := Color("#8f8672"); var tr := Vector3(xm, 2.6, zm)
 			p(xm - 0.2, 0, zm - 0.2, xm + 0.2, 2.7, zm + 0.2, c); p(xm - 0.24, 0.9, zm - 0.16, xm + 0.24, 1.7, zm + 0.16, Color("#a9a08a"))

@@ -207,7 +207,7 @@ def senal_prohibido(): l=L(15,46); l.vl(7,13,32,'k4'); l.vl(8,13,32,'k2'); l.el(
 @obj
 def senal_parking(): l=L(15,46); l.vl(7,13,32,'k4'); l.vl(8,13,32,'k2'); l.caja(0,0,15,15,'a2','a3'); texto(l,5,3,'P','h3'); return l
 @obj
-def semaforo(): l=L(13,62); l.vl(6,14,47,'k2'); l.vl(7,14,47,'k1'); l.caja(2,0,9,20,'n1','k2'); l.el(6,4,2,2,'r1'); l.el(6,9,2,2,'s0'); l.el(6,15,2,2,'g3'); return l
+def semaforo(): l=L(13,62); l.vl(6,14,47,'k2'); l.vl(7,14,47,'k1'); l.caja(2,0,9,20,'n1','k2'); l.el(6,4,2,2,'r1'); l.el(6,9,2,2,'s0'); l.el(6,15,2,2,'g1'); return l
 @obj
 def parada_bus():                                      # parada de autobús
     l=L(56,44); l.r(1,2,54,5,'#3b4a58'); l.hl(1,2,54,'#5b6f82'); l.hl(1,7,54,'n0'); [l.vl(x,7,36,'#4a5866') for x in(3,4,51,52)]

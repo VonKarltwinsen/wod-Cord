@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -131,6 +131,22 @@ func _luces() -> void:
 	var a := Luces.claridad(p, c); Luces.pulsa("piso:bano"); var b := Luces.claridad(p, c); ok(a < 0.15 and b > 0.5, "el baño, a oscuras %.2f y con luz %.2f" % [a, b])
 	var q := MapaDatos.de("manzana"); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "14:00"); var de_dia := Luces.claridad(q, Vector2i(100, 33)); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "01:00"); var de_noche := Luces.claridad(q, Vector2i(100, 33)); ok(de_dia > 0.6 and de_noche < de_dia, "en la calle, de día %.2f y de noche %.2f" % [de_dia, de_noche])
 	var t0 := Time.get_ticks_usec(); for i in 200: Luces.claridad(q, Vector2i(60 + i % 50, 33)); ok(Time.get_ticks_usec() - t0 < 200 * 1500, "medir la claridad cuesta %d µs" % ((Time.get_ticks_usec() - t0) / 200))
+
+func _trafico() -> void:
+	## Semáforos: nunca están los dos sentidos en verde, todos llegan a estarlo, y los coches no se quedan parados para siempre.
+	_nueva(); var vistos := {}; var paran := 0
+	for sitio: Vector2i in [Vector2i(164, 186), Vector2i(36, 180), Vector2i(-60, 192), Vector2i(-40, -140)]:
+		var v := MapaVista.new(MapaDatos.de("manzana"), sitio); add_child(v); var t := v.trafico; v.vecinos.clear(); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", "08:30"); var quieto := {}; var peor := 0.0; var montados := 0; var aqui := 0; var n := 0; Tiempo.corre = true
+		ok(Trafico.semaforos(v.datos).size() > 10, "hay semáforos")
+		for i in 3000:
+			t._process(0.1); n = maxi(n, t._coches.size()); vistos[[t.color(true), t.color(false)]] = true
+			if t.color(true) < 2 and t.color(false) < 2: ok(false, "los dos sentidos pasan a la vez")
+			for k in t._coches:
+				quieto[k.n] = quieto.get(k.n, 0.0) + 0.1 if k.v < 1.0 else 0.0; peor = maxf(peor, quieto[k.n]); aqui += int(k.espera == 10)
+				if i % 20 == 0: for o in t._coches: if o != k and o.p.distance_to(k.p) < 14.0: montados += 1
+		print("  %s: %d coches, %d ratos en rojo, %.0f s el más parado, %d encimados" % [sitio, n, aqui, peor, montados]); paran += aqui
+		ok(peor < 75.0, "nadie se queda parado más de %.0f s en %s" % [peor, sitio]); ok(montados < 110, "ni uno encima de otro: %d en %s" % [montados, sitio]); Tiempo.corre = false; v.free()
+	ok(vistos.size() == 5, "pasa por todas las combinaciones: %s" % [vistos.keys()]); ok(paran > 50, "alguno se para en rojo: %d" % paran)
 
 func _pelea() -> void:
 	## Cientos de combates entre la máquina y ella misma: todos acaban, ninguno pasa por un estado imposible, y gana más quien debería.

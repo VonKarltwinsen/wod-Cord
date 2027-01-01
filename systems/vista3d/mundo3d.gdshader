@@ -18,6 +18,7 @@ uniform vec3 ambiente = vec3(0.5);
 uniform float parpadeo = 1.0;
 uniform vec3 niebla = vec3(0.1);
 uniform float lejos = 90.0;
+uniform float mojado = 0.0;         // el suelo de la calle, cuando llueve, devuelve las luces
 varying vec3 sitio;
 varying vec3 cara;
 varying flat vec2 cas;
@@ -42,6 +43,12 @@ void fragment() {
 	l *= 1.0 - smoothstep(0.0, 0.06, length(p - clamp(p, 0.0, 1.0)));
 	l += luz_movil(sitio, VERTEX) + penumbra(ambiente.g, length(VERTEX));
 	vec3 r = COLOR.a < 0.02 ? c.rgb * COLOR.rgb * 1.15 : c.rgb * COLOR.rgb * min(ambiente + l, vec3(1.2));      // alfa 0: una pantalla encendida
+	if (mojado > 0.01 && cara.y > 0.9 && sitio.y - origen.y < 0.3) {
+		vec3 d = sitio - INV_VIEW_MATRIX[3].xyz; float lejania = length(d.xz); vec2 h = d.xz / max(lejania, 0.01); float roce = pow(clamp(1.0 + d.y / length(d), 0.0, 1.0), 2.0);
+		vec3 g = floor(sitio * 16.0); float a = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453); vec3 e = vec3(0.0);
+		for (float i = 1.0; i < 4.0; i++) { vec2 b = p + (h * i * (1.2 + lejania * 0.35) + vec2(a - 0.5, 0.0) * 0.5) / medida; e += max(texture(luces, b).rgb - 0.25, 0.0) * (1.1 - i * 0.25); }
+		r = r * (1.0 - 0.28 * mojado) + e * roce * mojado * (0.35 + 0.65 * step(0.45, a)) * 0.8;
+	}
 	r = mix(r, niebla, smoothstep(lejos * 0.25, lejos, length(VERTEX)));
 	ALBEDO = clamp(r, 0.0, 1.0);
 }

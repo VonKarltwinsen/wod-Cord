@@ -496,6 +496,7 @@ func _opciones_ojos() -> void:
 		{"t": "Velocidad del ratón", "valor": func() -> String: return str(v.raton), "cambia": func(d: int) -> void: pon.call("raton", 1, 10, d)},
 		{"t": "Velocidad del mando", "valor": func() -> String: return str(v.giro), "cambia": func(d: int) -> void: pon.call("giro", 1, 10, d)},
 		{"t": "Píxeles", "valor": func() -> String: return ["Finos", "Medios", "Retro"][v.pixelado], "cambia": func(d: int) -> void: Ajustes.poner("pixelado", posmod(v.pixelado + d, 3))},
+		{"t": "Luces de la noche", "valor": func() -> String: return "Completas" if v.noche else "Sencillas", "cambia": func(_d: int) -> void: Ajustes.poner("noche", 1 - int(v.noche)); ojos.rehacer_luces()},
 		{"t": "Volver"}]
 	var m := Menu.abrir(capa_ui, ops, Vector2(50, 46), {"ancho_fijo": 220, "titulo": "Primera persona"})
 	while true:

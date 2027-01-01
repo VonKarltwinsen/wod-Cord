@@ -225,11 +225,12 @@ for y in range(OY+1,EY-1):
     for x in range(OX+1,EX-1):
         if g(x,y) in 'ai' and not dentro(x,y) and (g(x+1,y) in 'qp' or g(x-1,y) in 'qp' or g(x,y+1) in 'qp' or g(x,y-1) in 'qp') and libre(x,y) and lejos_de(x,y,13.5):
             rej[(x//16,y//16)].append((x,y)); esp=g(x-1,y) in 'qp'
-            o('farola',x,y,dx=-14 if esp else 0,solido=[1,1],**({'espejo':True} if esp else {})); o('farola_luz',x,y,dx=-12 if esp else 19,dy=-87,capa='encima',brilla=True,si=NOCHE); luz(x+(-.3 if esp else 1.5),y-.4,t='luz_farola',e=1.15,si=NOCHE)
+            o('farola',x,y,dx=-14 if esp else 0,solido=[1,1],**({'espejo':True} if esp else {})); mal=(x*31+y*17)%53      # alguna está fundida y alguna parpadea
+            if mal!=7: o('farola_luz',x,y,dx=-12 if esp else 19,dy=-87,capa='encima',brilla=True,si=NOCHE); luz(x+(-.3 if esp else 1.5),y-.4,t='luz_farola',e=1.35,si=NOCHE,alto=5.42,**({'anim':'neon'} if mal==11 else {}))
 for y in range(OY+1,EY-1):                                                 # de globos en plazas, patios y jardines
     for x in range(OX+1,EX-1):
         if g(x,y) in 'ljbdg' and libre(x,y) and lejos_de(x,y,17) and not alrededor(x,y,'qp',2) and (x*7+y*13)%5==0:
-            rej[(x//16,y//16)].append((x,y)); o('farola_globos',x,y,dx=-5,solido=[1,1]); o('globos_luz',x,y,dx=-5,dy=-44,capa='encima',brilla=True,si=NOCHE); luz(x+.5,y-.8,'#ffdca0','luz_farola',.95,si=NOCHE)
+            rej[(x//16,y//16)].append((x,y)); o('farola_globos',x,y,dx=-5,solido=[1,1]); o('globos_luz',x,y,dx=-5,dy=-44,capa='encima',brilla=True,si=NOCHE); luz(x+.5,y-.8,'#ffdca0','luz_farola',1.1,si=NOCHE,alto=3.25)
 def arbol(t,x,y): o(t,x,y,dx={'naranjo':-11,'platano':-19,'palmera':-20,'cipres':-1}[t],solido=[1,1])
 ARB=[]
 def hay_arbol(x,y,d): return any(abs(a-x)<d and abs(c-y)<d for a,c in rejA[(x//8,y//8)]+[q for i in(-1,0,1) for j in(-1,0,1) if i or j for q in rejA[(x//8+i,y//8+j)]])

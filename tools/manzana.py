@@ -121,7 +121,7 @@ for y in(43,87): luz(VX+3,y,'#ffc98a','luz_media',.85,si=NOCHE)
 # --- farolas ---
 def farola(x,y,espejo=False):
     o('farola',x,y,dx=0 if not espejo else -14,solido=[1,1],**({'espejo':True} if espejo else {}))
-    o('farola_luz',x,y,dx=19 if not espejo else -12,dy=-87,capa='encima',brilla=True,si=NOCHE); luz(x+(1.5 if not espejo else -.3),y-.4,t='luz_farola',e=1.15,si=NOCHE)
+    o('farola_luz',x,y,dx=19 if not espejo else -12,dy=-87,capa='encima',brilla=True,si=NOCHE); luz(x+(1.5 if not espejo else -.3),y-.4,t='luz_farola',e=1.35,si=NOCHE,alto=5.42)
 for x in(47,62,72,86,101,115,133): farola(x,31)
 for x in(50,68,92,106,126): farola(x,16)
 for x in(46,60,76,92,108,124,137): farola(x,97)
@@ -229,7 +229,7 @@ for y in range(94,118,3): o('valla_lado',0,y+2,solido=[1,3],nombre='Vallas',habl
 zon=[dict(r=[VX,78,6,17],nombre='Verja del callejón'),dict(r=[VX,35,6,17],nombre='Verja de la calle'),dict(r=[BX+12,52,78,26],nombre='Patio de la comunidad'),dict(r=[BX,95,102,12],nombre='El callejón'),
  dict(r=[0,94,21,25],nombre='Plaza del Zoco'),dict(r=[164,0,20,22],nombre='Jardín de la esquina'),dict(r=[141,0,43,H],nombre='Avenida Lagartijo'),dict(r=[21,0,18,H],nombre='Calle Bocanegra'),dict(r=[BX,14,102,21],nombre='Rafael Pérez de Guzmán')]
 RUTAS=[[[150,-5],[150,124]],[[154,124],[154,-5]],[[29.5,-5],[29.5,124]],[[29.5,-5],[29.5,25.8],[150,25.8],[150,124]],[[154,124],[154,21.8],[29.5,21.8],[29.5,124]]]
-m=dict(id='manzana',vecindario=['a','q','t','n','o','t','n'],nombre='Tu manzana',planos=['fisico'],barreras=dict(espiritus=7,muertos=7),exterior=True,noche='#626782',dia='#f2f0ea',alba='#8d7f88',
+m=dict(id='manzana',vecindario=['a','q','t','n','o','t','n'],nombre='Tu manzana',planos=['fisico'],barreras=dict(espiritus=7,muertos=7),exterior=True,noche='#3f4462',dia='#f2f0ea',alba='#8d7f88',
  celdas=[''.join(f) for f in G],leyenda=ley,zonas=zon,entradas=ent,entrada_vecinos=[PX[3]+1,34],edificios=ed,
  trafico=dict(rutas=RUTAS,cada=6,coches=['coche_util_gris','coche_util_rojo','coche_berlina_negro','coche_util_azul','coche_furgon_blanco','coche_berlina_verde','coche_mini_blanco']),objetos=ob,luces=lu)
 if __name__=='__main__':
