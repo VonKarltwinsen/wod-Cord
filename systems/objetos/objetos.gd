@@ -23,13 +23,22 @@ func hay(mapa: String, c: Vector2i) -> bool: return _todas().has("%s:%d:%d" % [m
 
 func deja(mapa: String, c: Vector2i, cosa: Dictionary) -> bool:
 	## La suelta en esa casilla o en la más cercana con sitio.
+	var q := hueco(mapa, c, cosa); if q.x == 99999: return false
+	var k := "%s:%d:%d" % [mapa, q.x, q.y]; var l: Array = _todas()[k].l if _todas().has(k) else []
+	Equipo.mete(Equipo.Sitio.new("Suelo", l, SUELO, 9), cosa); _todas()[k] = {"l": l, "m": Tiempo.minuto}; _ajusta(); cambia.emit(mapa, q); return true
+
+func repon(mapa: String, c: Vector2i, cosa: Dictionary) -> void:
+	## Devuelta a la casilla de la que se acaba de coger, quepa o no.
+	_todas().get_or_add("%s:%d:%d" % [mapa, c.x, c.y], {"l": [], "m": Tiempo.minuto}).l.append(cosa); cambia.emit(mapa, c)
+
+func hueco(mapa: String, c: Vector2i, cosa: Dictionary, lejos := 1) -> Vector2i:
+	## La casilla más cercana en cuyo suelo cabe entera, o x = 99999 si no hay ninguna.
 	var d := MapaDatos.de(mapa)
-	for q in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-		if q != Vector2i.ZERO and not d.pisable(c + q): continue
-		var k := "%s:%d:%d" % [mapa, c.x + q.x, c.y + q.y]; var l: Array = _todas()[k].l if _todas().has(k) else []
-		if Equipo.caben(Equipo.Sitio.new("Suelo", l, SUELO, 9), cosa) < Equipo.cuantas(cosa): continue
-		Equipo.mete(Equipo.Sitio.new("Suelo", l, SUELO, 9), cosa); _todas()[k] = {"l": l, "m": Tiempo.minuto}; _ajusta(); cambia.emit(mapa, c + q); return true
-	return false
+	for r in lejos + 1: for recta in [true, false]: for y in range(-r, r + 1): for x in range(-r, r + 1):
+		if maxi(absi(x), absi(y)) != r or (x == 0 or y == 0) != recta: continue
+		var q := c + Vector2i(x, y)
+		if (r == 0 or d.pisable(q)) and Equipo.caben(suelo(mapa, q), cosa) >= Equipo.cuantas(cosa): return q
+	return Vector2i(99999, 0)
 
 func coge(mapa: String, c: Vector2i, cosa: Dictionary, n := 0) -> Dictionary:
 	var s := suelo(mapa, c); var r := Equipo.saca(s, cosa, n)
@@ -114,13 +123,19 @@ func limpia() -> void:
 		var mapa := k.split("#")[0].split(":")[0]
 		if propio(mapa) or Tiempo.minuto - int(_todas()[k].m) < DURA: continue
 		if "#" in k and not Catalogo.ficha("mueble", k.split("#")[1].split(":")[0]).get("comun", false): continue
-		_todas().erase(k)
-		if not "#" in k: var q := k.split(":"); cambia.emit(mapa, Vector2i(int(q[1]), int(q[2])))
+		_olvida(k)
 
 func _ajusta() -> void:
 	if _todas().size() <= TOPE: return
-	var l := _todas().keys().filter(func(k: String) -> bool: return not propio(k.split("#")[0].split(":")[0])); l.sort_custom(func(a: String, b: String) -> bool: return int(_todas()[a].m) < int(_todas()[b].m))
-	for k in l.slice(0, _todas().size() - TOPE): _todas().erase(k)
+	# antes lo tirado y los contenedores que los cajones: un cajón olvidado volvería a estar lleno
+	var l := []
+	for k: String in _todas(): if not propio(k.split("#")[0].split(":")[0]): l.append([1 if "#" in k and not Catalogo.ficha("mueble", k.split("#")[1].split(":")[0]).get("comun", false) else 0, int(_todas()[k].m), l.size(), k])
+	l.sort()
+	for x in l.slice(0, _todas().size() - TOPE): _olvida(x[3])
+
+func _olvida(k: String) -> void:
+	_todas().erase(k)
+	if not "#" in k: var q := k.split(":"); cambia.emit(q[0], Vector2i(int(q[1]), int(q[2])))
 
 func revisar() -> PackedStringArray:
 	## Al cargar una partida: nada desconocido, nada donde no cabe.

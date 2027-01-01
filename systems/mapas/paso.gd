@@ -65,7 +65,10 @@ static func arrastra(mapa: String) -> void:
 		var c := suelo(d, Vector2i(z.de_mundo(w).floor())); if c.x == 99999: continue
 		if x[3]: x[3].lugar = mapa; x[3].casilla = [c.x, c.y]; x[3].ancla = [w.x, w.y]; continue
 		var k := "%s:%d:%d" % [mapa, c.x, c.y]; var v: Dictionary = cosas[x[2]]
-		if cosas.has(k): cosas[k].l.append_array(v.l)
+		if cosas.has(k):                                     # ya hay algo ahí: se junta, y lo que no quepa, al lado
+			for q: Dictionary in v.l:
+				var h := Objetos.hueco(mapa, c, q, 8); if h.x == 99999: h = c
+				cosas.get_or_add("%s:%d:%d" % [mapa, h.x, h.y], {"l": [], "m": v.m}).l.append(q)
 		else: cosas[k] = v; anclas[k] = [w.x, w.y]
 		cosas.erase(x[2]); anclas.erase(x[2])
 
