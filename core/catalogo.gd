@@ -13,7 +13,7 @@ const A_DEMANDA := "res://maps/zonas/"      # los mapas de cada barrio pesan: se
 const POR_LINEAS := "res://content/personas/zonas/"      # la gente de cada barrio: una ficha por línea, que se guarda en crudo y se lee al mirarla
 const A_MANO := 1500              # fichas de gente que se tienen leídas; con el doble, se olvidan las que hace más que nadie mira
 var crudas := {}          # id de persona -> su línea
-var gente_de := {}        # mapa -> ids de su gente
+var gente_de := {}        # mapa -> ids de su gente, o la ruta de su archivo si aún no se ha leído
 var _leidas := {}         # las miradas hace poco…
 var _viejas := {}         # … y las de antes
 var por_leer := {}        # tipo -> id -> ruta
@@ -22,14 +22,23 @@ var _cerrojo := Mutex.new()
 func _ready() -> void:
 	recargar()
 
-func _apuntar_gente(ruta: String) -> void:
-	var l: PackedStringArray = []
-	for x in FileAccess.get_file_as_string(ruta).split("\n", false):
-		if not x.begins_with("{\"id\":\""): continue
-		var id := x.get_slice("\"", 3)
-		if crudas.has(id): errores.append("%s: identificador repetido «%s»" % [ruta, id]); continue
-		crudas[id] = x.trim_suffix(",").to_utf8_buffer(); l.append(id)
-	gente_de[ruta.get_file().get_basename()] = l
+func gente(mapa: String) -> PackedStringArray:
+	## Los ids de la gente de un barrio. La primera vez lee su archivo; se puede llamar desde cualquier hilo.
+	if not gente_de.has(mapa): return []
+	_cerrojo.lock()
+	if gente_de[mapa] is String:
+		var l: PackedStringArray = []; var ruta: String = gente_de[mapa]
+		for x in FileAccess.get_file_as_string(ruta).split("\n", false):
+			if not x.begins_with("{\"id\":\""): continue
+			var id := x.get_slice("\"", 3)
+			if crudas.has(id) or not id.begins_with(mapa + "_"): errores.append("%s: identificador repetido o de otro barrio «%s»" % [ruta, id]); push_error(errores[-1]); continue
+			crudas[id] = x.trim_suffix(",").to_utf8_buffer(); l.append(id)
+		gente_de[mapa] = l
+	var r: PackedStringArray = gente_de[mapa]; _cerrojo.unlock(); return r
+
+func _hay_cruda(id: String) -> bool:
+	if crudas.has(id): return true
+	var mapa := id.get_slice("_", 0) if id.count("_") < 2 else id.left(id.rfind("_")); return gente_de.get(mapa) is String and id in gente(mapa)
 
 func _cruda(id: String) -> Dictionary:
 	## La misma persona da siempre el mismo objeto mientras alguien la siga mirando.
@@ -41,16 +50,12 @@ func _cruda(id: String) -> Dictionary:
 		_leidas[id] = f
 	_cerrojo.unlock(); return f
 
-func ids(tipo: String) -> Array:
-	## Todas, también las que no están leídas.
-	return fichas[tipo].keys() + (crudas.keys() if tipo == "persona" else por_leer[tipo].keys().filter(func(k: String) -> bool: return not fichas[tipo].has(k)))
-
 func recargar() -> void:
 	errores.clear(); crudas.clear(); gente_de.clear(); _leidas.clear(); _viejas.clear()
 	for tipo in CARPETAS:
 		fichas[tipo] = {}; por_leer[tipo] = {}
 		for ruta in _archivos(CARPETAS[tipo]):
-			if ruta.begins_with(POR_LINEAS): _apuntar_gente(ruta); continue
+			if ruta.begins_with(POR_LINEAS): gente_de[ruta.get_file().get_basename()] = ruta; continue
 			if ruta.begins_with(A_DEMANDA): por_leer[tipo][ruta.get_file().get_basename()] = ruta; continue
 			var leido: Variant = leer_json(ruta)
 			for f in (leido if leido is Array else [leido]):
@@ -67,7 +72,7 @@ func registrar(tipo: String, f: Variant, origen := "?") -> bool:
 	return true
 
 func hay(tipo: String, id: String) -> bool:
-	return fichas.get(tipo, {}).has(id) or por_leer.get(tipo, {}).has(id) or (tipo == "persona" and crudas.has(id))
+	return fichas.get(tipo, {}).has(id) or por_leer.get(tipo, {}).has(id) or (tipo == "persona" and _hay_cruda(id))
 
 func ficha(tipo: String, id: String) -> Dictionary:
 	if not hay(tipo, id):
@@ -86,7 +91,7 @@ func soltar(tipo: String, id: String) -> void:
 	if por_leer[tipo].has(id): _cerrojo.lock(); fichas[tipo].erase(id); _cerrojo.unlock()
 
 func todas(tipo: String) -> Dictionary:
-	## Las que están en memoria: los mapas de otros barrios, solo si se han leído, y la gente de los barrios no. Para todas, ids().
+	## Las que están en memoria: los mapas de otros barrios, solo si se han leído, y la gente de los barrios no: para esa, gente().
 	return fichas[tipo]
 
 func leer_json(ruta: String) -> Variant:

@@ -1,5 +1,5 @@
 """Objetos de la calle, el patio, el portal, la azotea y las cocheras. Se suman al mismo atlas que los muebles."""
-import random
+import random,math
 from lienzo import *
 from arte_objetos import obj,O,sombra_suelo
 from fuente import M
@@ -437,3 +437,17 @@ if __name__=='__main__':
         if x+q.width+3>620: x=0; y+=al+3; al=0
         W.alpha_composite(q,(x,y)); x+=q.width+3; al=max(al,q.height)
     W.crop((0,0,620,y+al)).resize((1860,(y+al)*3),0).save('/tmp/o.png'); print(len(ns),y+al)
+# sombrillas gigantes de la plaza de Olivos Borrachos: el poste, y aparte la tela, que deja ver lo que hay debajo
+TOLDOS=[['#c8433a','#e8a23a','#3f8a5a'],['#3a6ea8','#e0c03e','#b0487e']]
+for r in range(3,8):
+    for c in range(3):
+        def poste(r=r,c=c):
+            h={3:4,4:5,5:5,6:6,7:6}[r]*16; l=L(8,h); l.vl(3,0,h,'k4'); l.vl(4,0,h,'k3'); l.r(1,h-3,6,3,'k2'); return l
+        def tela(r=r,c=c):
+            k=TOLDOS[r%2][c]; q=tuple(int(k[i:i+2],16) for i in(1,3,5)); n=r*32; l=L(n,n)
+            for y in range(n):
+                for x in range(n):
+                    a,b=x+.5-n/2,y+.5-n/2; d=math.hypot(a,b)
+                    if d<n/2: z=.86 if int((math.atan2(b,a)+math.pi)/math.tau*16)%2 else 1; z*=1.12-.3*(a+b+n/2)/n if d<n/2-2 else .6; l.p(x,y,tuple(min(255,int(v*z)) for v in q)+(185 if d<n/2-2 else 235,))
+            l.el(n//2,n//2,2,2,'k5'); return l
+        poste.__name__=f'parasol{r}_{c}'; tela.__name__=f'toldo{r}_{c}'; obj(poste); obj(tela)

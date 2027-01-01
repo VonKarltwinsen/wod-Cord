@@ -8,7 +8,7 @@ AQ=os.path.dirname(os.path.abspath(__file__)); M=64                        # cas
 ORDEN='poniente ciudad_jardin victoria centro norte noroeste oeste sur suroeste ciudad_jardin_sur ciudad_jardin_norte cruz_conde vista_alegre_este cercadilla palmeras parque_azahara miralbaida huerta_isabel_oeste alameda_norte turrunuelos_este turrunuelos_oeste alameda_sur'.split()
 NOMBRE=dict(poniente='Poniente',ciudad_jardin='Ciudad Jardín',norte='Olivos Borrachos',noroeste='Electromecánicas',oeste='Polígono de Poniente',sur='Vista Alegre',suroeste='Parque de las Avenidas',ciudad_jardin_sur='Ciudad Jardín sur',ciudad_jardin_norte='Medina Azahara',
   cruz_conde='Parque Cruz Conde',vista_alegre_este='Vista Alegre este',cercadilla='Cercadilla',palmeras='Las Palmeras',parque_azahara='Parque Azahara',miralbaida='Miralbaida',huerta_isabel_oeste='Huerta de Santa Isabel',alameda_norte='Alameda del Obispo',turrunuelos_este='Turruñuelos',turrunuelos_oeste='Camino de Turruñuelos',alameda_sur='La Alameda, hasta el río',victoria='Paseo de la Victoria',centro='Centro')
-JUGABLES=['poniente','sur']                                                # las que ya se pueden pisar: en las demás, valla
+JUGABLES='poniente sur ciudad_jardin ciudad_jardin_sur norte oeste ciudad_jardin_norte suroeste noroeste cercadilla cruz_conde vista_alegre_este miralbaida parque_azahara huerta_isabel_oeste palmeras alameda_norte turrunuelos_este turrunuelos_oeste alameda_sur'.split()      # las que se pueden pisar: en las demás, valla
 MAPA=lambda z: 'manzana' if z=='poniente' else z                           # cómo se llama su mapa en el juego
 def tr(v,A):
     k=max(1,min(len(A)-1,bisect.bisect_right([a for a,_ in A],v))); (a,p),(b,q)=A[k-1],A[k]; return p+(v-a)*(q-p)/(b-a)
@@ -89,6 +89,7 @@ def estilos(n,L,antes):
     r={}; medio=next((i for i,c in celdas.items() if n=='poniente' and (60,-20) in c),None); esquina=next((i for i,c in celdas.items() if n=='poniente' and (60,112) in c),None)
     for i,e in E.items():
         c=celdas[i]; r_=random.Random(raiz(i)*7+3); p=max(1,min(9 if n=='poniente' else 12,e['plantas'])); t=e['estilo']
+        if t=='bloque_palmeras' and e['caja'][1]>870: t='bloque_norte'      # al sur de la carretera ya es Parque Azahara
         if t=='zoco': s='zoco'
         elif i==medio: s='mayores'
         elif t=='ladrillo_naranja': s='naranja'

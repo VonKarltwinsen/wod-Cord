@@ -35,7 +35,7 @@ func _apunta(x: Array) -> void:
 func adelantar(mapa: String) -> void:
 	## Se puede llamar desde otro hilo: lee la gente de un barrio antes de que haga falta.
 	if not Catalogo.gente_de.has(mapa) or _barrios.has(mapa): return
-	var x := _indice(Catalogo.gente_de[mapa]); _cerrojo.lock(); _listos[mapa] = x; _cerrojo.unlock()
+	var x := _indice(Catalogo.gente(mapa)); _cerrojo.lock(); _listos[mapa] = x; _cerrojo.unlock()
 
 func a_punto(mapa: String) -> bool: return not Catalogo.gente_de.has(mapa) or _barrios.has(mapa) or _listos.has(mapa)
 
@@ -44,8 +44,8 @@ func del_barrio(mapa: String) -> Array:
 	if not Catalogo.gente_de.has(mapa): return []
 	if not _barrios.has(mapa):
 		_barrios[mapa] = true; _cerrojo.lock(); var x: Variant = _listos.get(mapa); _listos.erase(mapa); _cerrojo.unlock()
-		_apunta(x if x != null else _indice(Catalogo.gente_de[mapa]))
-	return Catalogo.gente_de[mapa]
+		_apunta(x if x != null else _indice(Catalogo.gente(mapa)))
+	return Catalogo.gente(mapa)
 
 func ficha(id: String) -> Dictionary:
 	return Catalogo.ficha("persona", id)

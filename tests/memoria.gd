@@ -40,10 +40,23 @@ func _un_duelo(n: int) -> void:
 	if j.lid and j.lid.yo and j.lid.yo.en_pie(): j.lid.idea("rinde")
 	await cuadros(130); await _elige(2); await cuadros(60)
 
+func _barrios(n: int) -> void:
+	## Tres barrios por vuelta, pasando andando al de al lado: se leen, se construyen, se llenan de gente y se sueltan.
+	var zs := Ciudad.zonas().filter(func(z: Ciudad.Zona) -> bool: return z.mapa != "")
+	for k in 3:
+		var z: Ciudad.Zona = zs[(n * 3 + k) % zs.size()]; var s: Array = z.salidas[(n * 7) % z.salidas.size()]; var o := Ciudad.de_mapa(s[0]); var p := Vector2(s[1] + 0.5, s[2] + 0.5)
+		j.ir_a(z.mapa, "inicio"); Partida.personaje.casilla = [int(s[1]), int(s[2])]; j.ir_a(z.mapa, ""); await cuadros(40); await dibuja()
+		if j.vista.datos.id != z.mapa: continue                # ya ha cruzado él solo
+		for _n in 900:
+			if MapaDatos.listo(o.mapa) and not j.paso._leyendo.has(o.mapa): break
+			OS.delay_msec(3); await cuadros(1)
+		var q := o.de_mundo(z.a_mundo(p)); var c := Paso.suelo(MapaDatos.de(o.mapa), Vector2i(q.floor()))
+		if c.x != 99999 and not j.ocupado: await j._otro_barrio([o.mapa, c, Ciudad.gira(z, o), q]); await cuadros(20); await dibuja()
+
 func vuelta(n: int) -> void:
 	j.ir_a("manzana", "portal"); await cuadros(3)
 	if Ajustes.valores.vista == 0: await pulsa("vista")
-	await cruza(); await pulsa("vista"); await cuadros(5); await cruza()
+	await cruza(); await pulsa("vista"); await cuadros(5); await cruza(); await _barrios(n)
 	j.ir_a("manzana", "portal")
 	for _k in 6: await pulsa("vista"); await cuadros(4); await dibuja()
 	for v in 2:

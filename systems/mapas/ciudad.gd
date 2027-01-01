@@ -64,6 +64,31 @@ static func cerca(mapa: String, p: Vector2, lejos: float) -> Array:
 		if o and o != z and o.mapa and not r.any(func(x: Array) -> bool: return x[0] == o.mapa): r.append([o.mapa, o.de_mundo(z.a_mundo(p))])
 	return r
 
+static func salida_a(de: String, p: Vector2, a: String, q: Vector2) -> Array:
+	## Por dónde conviene salir para ir andando a un punto de otro barrio, pasando por los que haga falta: [casilla de la raya, casillas que quedarán].
+	var z := de_mapa(de); var fin := de_mapa(a)
+	if z == null or fin == null or z == fin: return []
+	const RODEO := 1.25          # las calles nunca van derechas
+	var meta := fin.a_mundo(q); var abiertas := []; var hechas := {}      # [lo andado, mapa en el que se entra, dónde, por qué salida de la primera zona]
+	for s: Array in z.salidas: var w := z.a_mundo(Vector2(s[1], s[2])); abiertas.append([w.distance_to(z.a_mundo(p)) * RODEO, s[0], w, Vector2i(int(s[1]), int(s[2]))])
+	var mejor := 1e9; var r := []
+	while abiertas:
+		var k := 0
+		for i in abiertas.size(): if abiertas[i][0] < abiertas[k][0]: k = i
+		var n: Array = abiertas.pop_at(k); var clave := [n[1], n[2]]
+		if n[0] >= mejor: break
+		if hechas.has(clave): continue
+		hechas[clave] = true
+		if n[1] == a:
+			var t: float = n[0] + n[2].distance_to(meta) * RODEO
+			if t < mejor: mejor = t; r = [n[3], (t - z.a_mundo(Vector2(n[3])).distance_to(z.a_mundo(p)) * RODEO) / 0.8]
+			continue
+		var o := de_mapa(n[1])
+		for s: Array in o.salidas:
+			var w := o.a_mundo(Vector2(s[1], s[2])); var t: float = n[0] + w.distance_to(n[2]) * RODEO
+			if t < mejor and not hechas.has([s[0], w]): abiertas.append([t, s[0], w, n[3]])
+	return r
+
 static func paso_a(de: String, a: String) -> String:
 	## Para ir de un mapa a otro, a cuál hay que pasar primero. Vacío si no hay manera.
 	if de == a: return a

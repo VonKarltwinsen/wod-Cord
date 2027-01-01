@@ -326,7 +326,7 @@ func objetos(lista: Array, con_si := 0) -> Array:
 		if con_si > 0 and not o.has("si"):
 			if o.get("capa", "normal") == "normal": base[Vector2i(int(o.x), int(o.y))] = o
 			continue
-		if o.t == "farola_luz": continue                     # en 3D, la farola ya lleva su lámpara y su resplandor
+		if o.t == "farola_luz" or o.t.begins_with("toldo"): continue                     # en 3D, la farola ya lleva su lámpara y su resplandor
 		if o.get("capa", "") == "encima": carteles.append(o); continue
 		base[Vector2i(int(o.x), int(o.y))] = o if not base.has(Vector2i(int(o.x), int(o.y))) or o.get("capa", "normal") == "normal" else base[Vector2i(int(o.x), int(o.y))]
 		var bl := _bloque(Vector2i(int(o.x), int(o.y))) if fuera else {}

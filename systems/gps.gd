@@ -57,13 +57,9 @@ func calcular() -> void:
 	if de.x == 99999: return
 	var a := Vector2i(int(d[0]), int(d[1])); var mapa := mapa_de(d)
 	if mapa != plano:
-		var z := Ciudad.de_mapa(plano); var fin := Ciudad.de_mapa(mapa); var sigue := Ciudad.paso_a(plano, mapa) if z and fin else ""
-		if sigue == "": return
-		var meta := fin.a_mundo(Vector2(a)); var mejor := 1e9
-		for s: Array in z.salidas:                          # la salida que menos rodeo da
-			if s[0] != sigue: continue
-			var p := Vector2(s[1], s[2]); var queda := z.a_mundo(p).distance_to(meta) * 1.2; var t := p.distance_to(de) + queda
-			if t < mejor: mejor = t; a = Vector2i(p); _resto = queda
+		var s := Ciudad.salida_a(plano, Vector2(de), mapa, Vector2(a))
+		if s.is_empty(): return
+		a = s[0]; _resto = s[1]
 	ruta = datos().camino(de, a, true)
 
 func falta() -> Array[Vector2i]: return ruta.slice(_i)

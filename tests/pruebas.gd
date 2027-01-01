@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "gestos", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "gestos", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -301,37 +301,39 @@ func _contenido() -> void:
 			for t in q.get("t", []): _texto(t, id)
 		for x in destinos: ok(d.nodos.has(x), "%s: apunta a «%s», que no existe" % [id, x])
 		for n in d.nodos: ok(n in destinos, "%s: nodo «%s» inalcanzable" % [id, n])
-	for id in Catalogo.todas("persona"):
-		var p: Dictionary = Catalogo.ficha("persona", id)
-		ok(Ficha.problemas(p).is_empty(), id + ": " + ", ".join(Ficha.problemas(p)))
-		ok(Catalogo.hay("dialogo", p.dialogo), id + ": diálogo")
-		for dia in 7 if p.rutina.any(func(b: Dictionary) -> bool: return b.has("dias")) else 1:      # en cada momento de la semana, en un sitio y solo en uno
-			var mal := ""
-			for h in 48:
-				var n := 0
-				for b in p.rutina: if Tiempo.entre(b.desde, b.hasta, h * 30) or float(b.hasta) == 24.0: n += 1 if not b.has("dias") or float(dia) in b.dias else 0
-				if n != 1: mal = "%s: el día %d a las %.1f está en %d sitios" % [id, dia, h / 2.0, n]
-			ok(mal == "", mal)
-		for b in p.rutina:
-			if b.lugar.begins_with("~"): continue
-			if not _mapas_leidos.has(b.lugar): _mapas_leidos[b.lugar] = MapaDatos.de(b.lugar)
-			var m: MapaDatos = _mapas_leidos[b.lugar]
-			if not b.get("de_paso", false): ok(m.pisable(Vector2i(int(b.casilla[0]), int(b.casilla[1]))), "%s: su sitio %s está ocupado" % [id, b.casilla]); continue
-			if b.has("via"):
-				var l := MapaVista.puntos(b); var mal := ""; var largo := 0.0
-				for k in l.size():
-					if not m.pisable(l[k]): mal = "%s: pisa en %s" % [id, l[k]]
-					if k: largo += maxf(absi(l[k].x - l[k - 1].x), absi(l[k].y - l[k - 1].y)) + 0.42 * minf(absi(l[k].x - l[k - 1].x), absi(l[k].y - l[k - 1].y))
-					if k and not _tramos.has([l[k - 1], l[k]]): _tramos[[l[k - 1], l[k]]] = true; if m.camino(l[k - 1], l[k]).is_empty() and l[k] != l[k - 1]: mal = "%s: no pasa de %s a %s" % [id, l[k - 1], l[k]]
-				if largo * MapaVista.PASO > fposmod(float(b.hasta) - float(b.desde), 24.0) * 60 + 1: mal = "%s: no llega a tiempo a %s" % [id, b.hace]
-				ok(mal == "", mal); continue
-			var e: Array = m.ficha.entradas[b.entra]; var s: Array = m.ficha.entradas[b.sale]
-			var c := m.camino(Vector2i(int(e[0]), int(e[1])), Vector2i(int(s[0]), int(s[1])))
-			ok(c.size() > 1 and c.size() * 0.27 < fposmod(b.hasta - b.desde, 24.0) * 60, "%s: no llega de %s a %s a tiempo (%d pasos)" % [id, b.entra, b.sale, c.size()])
+	for id in Catalogo.todas("persona"): _una_persona(id)
 	for id in Catalogo.todas("suceso"):
 		var s: Dictionary = Catalogo.ficha("suceso", id)
 		_verbos(s.get("si", []), C, id); ok(Catalogo.hay("dialogo", s.dialogo), id)
 	for id in Catalogo.todas("arquetipo"): ok(Tema.ancho(Catalogo.ficha("arquetipo", id).texto) < 290, id + ": texto largo")
+
+func _una_persona(id: String) -> void:
+	var p: Dictionary = Catalogo.ficha("persona", id)
+	ok(Ficha.problemas(p).is_empty(), id + ": " + ", ".join(Ficha.problemas(p)))
+	ok(Catalogo.hay("dialogo", p.dialogo), id + ": diálogo")
+	for dia in 7 if p.rutina.any(func(b: Dictionary) -> bool: return b.has("dias")) else 1:      # en cada momento de la semana, en un sitio y solo en uno
+		var mal := ""
+		for h in 48:
+			var n := 0
+			for b in p.rutina: if Tiempo.entre(b.desde, b.hasta, h * 30) or float(b.hasta) == 24.0: n += 1 if not b.has("dias") or float(dia) in b.dias else 0
+			if n != 1: mal = "%s: el día %d a las %.1f está en %d sitios" % [id, dia, h / 2.0, n]
+		ok(mal == "", mal)
+	for b in p.rutina:
+		if b.lugar.begins_with("~"): continue
+		if not _mapas_leidos.has(b.lugar): _mapas_leidos[b.lugar] = MapaDatos.de(b.lugar)
+		var m: MapaDatos = _mapas_leidos[b.lugar]
+		if not b.get("de_paso", false): ok(m.pisable(Vector2i(int(b.casilla[0]), int(b.casilla[1]))), "%s: su sitio %s está ocupado" % [id, b.casilla]); continue
+		if b.has("via"):
+			var l := MapaVista.puntos(b); var mal := ""; var largo := 0.0
+			for k in l.size():
+				if not m.pisable(l[k]): mal = "%s: pisa en %s" % [id, l[k]]
+				if k: largo += maxf(absi(l[k].x - l[k - 1].x), absi(l[k].y - l[k - 1].y)) + 0.42 * minf(absi(l[k].x - l[k - 1].x), absi(l[k].y - l[k - 1].y))
+				if k and not _tramos.has([l[k - 1], l[k]]): _tramos[[l[k - 1], l[k]]] = true; if m.camino(l[k - 1], l[k]).is_empty() and l[k] != l[k - 1]: mal = "%s: no pasa de %s a %s" % [id, l[k - 1], l[k]]
+			if largo * MapaVista.PASO > fposmod(float(b.hasta) - float(b.desde), 24.0) * 60 + 1: mal = "%s: no llega a tiempo a %s" % [id, b.hace]
+			ok(mal == "", mal); continue
+		var e: Array = m.ficha.entradas[b.entra]; var s: Array = m.ficha.entradas[b.sale]
+		var c := m.camino(Vector2i(int(e[0]), int(e[1])), Vector2i(int(s[0]), int(s[1])))
+		ok(c.size() > 1 and c.size() * 0.27 < fposmod(b.hasta - b.desde, 24.0) * 60, "%s: no llega de %s a %s a tiempo (%d pasos)" % [id, b.entra, b.sale, c.size()])
 
 func _efecto(x: Dictionary, id: String) -> void:
 	if x.has("hebra"): ok(Catalogo.hay("hebra", x.hebra[0]) and _estados(x.hebra[0]).has(x.hebra[1]), "%s: la historia %s no tiene el punto «%s»" % [id, x.hebra[0], x.hebra[1]])
@@ -388,38 +390,74 @@ func _asomado(m: MapaDatos, id: String) -> void:
 
 func _mapas() -> void:
 	_nueva(); var dibujos: Dictionary = Catalogo.leer_json("res://art/casillas.json")
-	for id in Catalogo.todas("mapa"):
-		var m := MapaDatos.de(id)
-		ok(m.ficha.has("planos") and m.ficha.has("barreras"), id + ": faltan planos o barreras")
-		var ini := Vector2i(int(m.ficha.entradas.inicio[0]), int(m.ficha.entradas.inicio[1]))
-		for e in m.ficha.entradas.values(): ok(m.pisable(Vector2i(int(e[0]), int(e[1]))), id + ": entrada bloqueada")
-		var vistas := {ini: true}; var cola := [ini]
-		while cola:
-			var c: Vector2i = cola.pop_back()
-			for d in Actor.DIR.values():
-				var q: Vector2i = c + d
-				if m.objeto_en(q).get("cruza", false): q += d                # una verja de la que tienes llave
-				if m.pisable(q) and not vistas.has(q): vistas[q] = true; cola.append(q)
-		for k in m.ficha.entradas: ok(vistas.has(Vector2i(int(m.ficha.entradas[k][0]), int(m.ficha.entradas[k][1]))), "%s: no se llega a la entrada «%s»" % [id, k])
-		var alcance := {}                                # lo que se puede tocar desde donde se puede pisar
-		for c in vistas:
-			for d in Actor.DIR.values(): alcance[m.objeto_en(c + d).get("nombre", "") + "|" + m.objeto_en(c + d).get("habla", "") + str(m.objeto_en(c + d).get("pasa", ""))] = true
-		for o in m.ficha.objetos:
-			ok(MapaVista.existe_pieza(o.t), id + ": no hay dibujo de " + o.t)
-			if o.has("pasa"):
-				ok(Catalogo.hay("mapa", o.pasa[0]) and Catalogo.ficha("mapa", o.pasa[0]).entradas.has(o.pasa[1]), "%s: «%s» no lleva a ningún sitio" % [id, o.nombre])
-				ok(alcance.has(o.nombre + "|" + o.get("habla", "") + str(o.pasa)), "%s: no se puede llegar a «%s»" % [id, o.nombre])
-			if not o.has("habla"): continue
-			ok(Catalogo.hay("dialogo", o.habla), id + ": no existe " + o.habla)
-			ok(alcance.has(o.get("nombre", "") + "|" + o.habla + str(o.get("pasa", ""))), "%s: no se puede llegar a «%s»" % [id, o.habla])
-		for l in m.ficha.leyenda: ok(m.ficha.leyenda[l].has("suelo"), id + ": letra sin suelo " + l)
-		for y in range(m.region.position.y, m.region.end.y, 1 if not m.grande else 3): for x in range(m.region.position.x, m.region.end.x):      # en los grandes, una fila de cada tres
-			var n := m.casilla(Vector2i(x, y)); if n != "" and not dibujos.has(n): ok(false, id + ": casilla " + n)
-		_fachadas(m, id, dibujos); _colgados(m, id); _asomado(m, id)
+	for id in Catalogo.todas("mapa"): _un_mapa(id, dibujos)
 	var piso := MapaDatos.de("piso")
 	ok(not piso.pisable(Vector2i(17, 13)), "el árbol estorba en Navidad")
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-07", "12:00")
 	ok(piso.pisable(Vector2i(17, 13)), "el árbol desaparece después de Reyes")
+
+func _un_mapa(id: String, dibujos: Dictionary) -> void:
+	var m := MapaDatos.de(id)
+	ok(m.ficha.has("planos") and m.ficha.has("barreras"), id + ": faltan planos o barreras")
+	var ini := Vector2i(int(m.ficha.entradas.inicio[0]), int(m.ficha.entradas.inicio[1]))
+	for e in m.ficha.entradas.values(): ok(m.pisable(Vector2i(int(e[0]), int(e[1]))), id + ": entrada bloqueada")
+	var vistas := {ini: true}; var cola := [ini]
+	while cola:
+		var c: Vector2i = cola.pop_back()
+		for d in Actor.DIR.values():
+			var q: Vector2i = c + d
+			if m.objeto_en(q).get("cruza", false): q += d                # una verja de la que tienes llave
+			if m.pisable(q) and not vistas.has(q): vistas[q] = true; cola.append(q)
+	for k in m.ficha.entradas: ok(vistas.has(Vector2i(int(m.ficha.entradas[k][0]), int(m.ficha.entradas[k][1]))), "%s: no se llega a la entrada «%s»" % [id, k])
+	var alcance := {}                                # lo que se puede tocar desde donde se puede pisar
+	for c in vistas:
+		for d in Actor.DIR.values(): alcance[m.objeto_en(c + d).get("nombre", "") + "|" + m.objeto_en(c + d).get("habla", "") + str(m.objeto_en(c + d).get("pasa", ""))] = true
+	for o in m.ficha.objetos:
+		ok(MapaVista.existe_pieza(o.t), id + ": no hay dibujo de " + o.t)
+		if o.has("pasa"):
+			ok(Catalogo.hay("mapa", o.pasa[0]) and Catalogo.ficha("mapa", o.pasa[0]).entradas.has(o.pasa[1]), "%s: «%s» no lleva a ningún sitio" % [id, o.nombre])
+			ok(alcance.has(o.nombre + "|" + o.get("habla", "") + str(o.pasa)), "%s: no se puede llegar a «%s»" % [id, o.nombre])
+		if not o.has("habla"): continue
+		ok(Catalogo.hay("dialogo", o.habla), id + ": no existe " + o.habla)
+		ok(alcance.has(o.get("nombre", "") + "|" + o.habla + str(o.get("pasa", ""))), "%s: no se puede llegar a «%s»" % [id, o.habla])
+	for l in m.ficha.leyenda: ok(m.ficha.leyenda[l].has("suelo"), id + ": letra sin suelo " + l)
+	for y in range(m.region.position.y, m.region.end.y, 1 if not m.grande else 3): for x in range(m.region.position.x, m.region.end.x):      # en los grandes, una fila de cada tres
+		var n := m.casilla(Vector2i(x, y)); if n != "" and not dibujos.has(n): ok(false, id + ": casilla " + n)
+	_fachadas(m, id, dibujos); _colgados(m, id); _asomado(m, id)
+
+func _ciudad() -> void:
+	## Cómo encajan los barrios: ir y volver lleva al mismo sitio, de todos se sale y a todos se llega, y nada se pierde en la raya.
+	_nueva(); var az := RandomNumberGenerator.new(); az.seed = 8; var zs := Ciudad.zonas().filter(func(z: Ciudad.Zona) -> bool: return z.mapa != "")
+	for z: Ciudad.Zona in zs:
+		var peor := 0.0; var de := z.de_mundo(z.centro)
+		for _i in 300: var q := de + Vector2(az.randf_range(-500, 500), az.randf_range(-500, 500)); peor = maxf(peor, z.de_mundo(z.a_mundo(q)).distance_to(q))
+		ok(peor < 0.02, "%s: ir al mundo y volver se va %.3f casillas" % [z.id, peor]); ok(Catalogo.hay("mapa", z.mapa), z.id + ": falta su mapa"); ok(not z.salidas.is_empty() and not z.lugares.is_empty(), z.id + ": sin salidas o sin sitios para el móvil")
+		for s in z.salidas:
+			var o := Ciudad.de_mapa(s[0]); var w := z.a_mundo(Vector2(s[1] + 0.5, s[2] + 0.5)); ok(o and Ciudad.dueno(w) == o, "%s: la salida %s no da a donde dice" % [z.id, s])
+			ok(o.salidas.any(func(x: Array) -> bool: return x[0] == z.mapa), "de %s se va a %s y no se puede volver" % [z.id, o.id])
+		for o: Ciudad.Zona in zs: ok(o == z or Ciudad.paso_a(z.mapa, o.mapa) != "", "no hay camino de %s a %s" % [z.id, o.id])
+		for o: Ciudad.Zona in zs:
+			if o == z: continue
+			var a := Vector2(z.lugares[0][2], z.lugares[0][3]); var b := Vector2(o.lugares[0][2], o.lugares[0][3]); var g := Ciudad.salida_a(z.mapa, a, o.mapa, b); var recto := z.a_mundo(a).distance_to(o.a_mundo(b)) / 0.8
+			ok(not g.is_empty() and z.salidas.any(func(x: Array) -> bool: return Vector2i(int(x[1]), int(x[2])) == g[0]) and g[1] + Vector2(g[0]).distance_to(a) * 1.3 > recto * 0.95 and g[1] + Vector2(g[0]).distance_to(a) < recto * 2.6 + 250, "el móvil da un rodeo raro de %s a %s: %s, %d en línea recta" % [z.id, o.id, g, recto])
+		ok(Ciudad.cambio(z.mapa, Vector2(z.lugares[0][2], z.lugares[0][3])).is_empty(), z.id + ": en mitad del barrio no se cambia de mapa")
+	ok(Ciudad.cambio("piso", Vector2.ZERO).is_empty() and Ciudad.cambio("manzana", Vector2(1e6, 1e6)).is_empty() and Ciudad.cerca("piso", Vector2.ZERO, 40).is_empty(), "dentro de casa o fuera del mundo no hay barrio de al lado")
+	# lo tirado y lo tendido junto a la raya se ve desde los dos lados y no se mueve por mucho que se cruce
+	var s: Array = Ciudad.de_mapa("manzana").salidas.filter(func(x: Array) -> bool: return x[0] == "sur")[0]; var c := Paso.suelo(MapaDatos.de("manzana"), Vector2i(int(s[1]), int(s[2])))
+	var lejos := Vector2i(int(MapaDatos.de("manzana").ficha.entradas.inicio[0]), int(MapaDatos.de("manzana").ficha.entradas.inicio[1]))
+	for q in [c, lejos]: ok(Objetos.deja("manzana", q, Equipo.nuevo("movil")), "no se puede soltar")
+	var quien: String = Catalogo.todas("persona").keys()[20]; Cuerpos.mata(quien, "manzana", c); var antes: Array = Partida.mundo.cosas.keys(); antes.sort(); var sitios := {}
+	for k in 20:
+		Paso.arrastra("sur"); ok(Poblacion.cambio(quien, "caido").lugar == "sur" and Objetos.del_mapa("sur").size() == 1 and Objetos.del_mapa("manzana").size() == 1, "al cruzar, lo de la raya pasa al otro plano y lo de lejos no")
+		sitios[str(Poblacion.cambio(quien, "caido").casilla)] = true; Paso.arrastra("manzana"); sitios[str(Poblacion.cambio(quien, "caido").casilla)] = true
+	var luego: Array = Partida.mundo.cosas.keys(); luego.sort(); ok(antes == luego, "las cosas han cambiado de sitio: %s, %s" % [antes, luego]); ok(sitios.size() == 2, "el cuerpo se ha ido moviendo: %s" % [sitios.keys()]); ok(Partida.mundo.anclas.size() <= 2, "anclas de más")
+	Objetos.coge("manzana", c, Objetos.suelo("manzana", c).lista[0]); Paso.arrastra("sur"); ok(Partida.mundo.anclas.is_empty(), "queda el ancla de algo que ya no está")
+	# la gente de un barrio se trata desde que se llega a él, y se guarda
+	ok(Vida.n("sur_0001") < 0, "a la gente de otro barrio no se la trata antes de ir"); var n := Vida.c.t.total(); var h := Vida.c.t.huella(); Vida.llega("sur"); Vida.llega("sur"); Vida.llega("no_existe")
+	ok(Vida.c.t.total() == n + Catalogo.gente("sur").size() and Vida.c.t.huella() != h, "al llegar, se da de alta a todos una vez"); var copia := Trato.empaquetar(Vida.foto()); h = Vida.c.t.huella(); Vida.cargar(copia, 5, Tiempo.minuto, {}); ok(Vida.c.t.huella() == h and Vida._barrios == ["sur"], "y se guarda")
+	var l: Array = Catalogo.gente("sur"); ok(is_same(Poblacion.ficha(l[0]), Poblacion.ficha(l[0])), "la misma persona, la misma ficha")
+	for k in 3: for id in l: Poblacion.ficha(id)
+	ok(Catalogo._leidas.size() <= Catalogo.A_MANO and Catalogo._viejas.size() <= Catalogo.A_MANO, "se guardan más fichas de la cuenta")
 
 func _calendario() -> void:
 	_nueva()

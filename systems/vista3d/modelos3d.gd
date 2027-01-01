@@ -26,6 +26,17 @@ func reja_lado(x: float, z0: float, z1: float, h: float, paso: float, c: Color, 
 	var n := maxi(1, roundi((z1 - z0) / paso))
 	for i in n: var z := z0 + (i + 0.5) * (z1 - z0) / n; p(x - 0.018, desde, z - 0.018, x + 0.018, h - 0.07, z + 0.018, c)
 
+const TOLDOS := [["#c8433a", "#e8a23a", "#3f8a5a"], ["#3a6ea8", "#e0c03e", "#b0487e"]]      # como en tools/arte_mobiliario.py
+func _parasol(t: String, x: float, z: float, h: float) -> void:
+	## Sombrilla gigante: color por arriba, blanca por debajo, con su corona de lucecitas.
+	var r := float(t.substr(7, 1)); var c := Color(TOLDOS[int(r) % 2][int(t.get_slice("_", 1))]); var bl := Color("#e9e7e0"); const N := 16
+	p(x - 0.09, 0, z - 0.09, x + 0.09, h, z + 0.09, bl); p(x - 0.25, 0, z - 0.25, x + 0.25, 0.12, z + 0.25, Color("#b9bcc0"))
+	var cima := Vector3(x, h + 0.55, z); var bajo := Vector3(x, h - 0.1, z); var liso := Constructor3D.LISO
+	for i in N:
+		var a := i * TAU / N; var b := a + TAU / N; var u := Vector3(x + cos(a) * r, h, z + sin(a) * r); var v := Vector3(x + cos(b) * r, h, z + sin(b) * r); var ca := Vector3(0, 0.22, 0)
+		k._cuadro(cima, cima, v, u, liso, Vector3.ZERO, c * (1.0 if i % 2 else 0.93)); k._cuadro(u + ca * 0.0, v, v - ca, u - ca, liso, Vector3.ZERO, c * 0.8); k._cuadro(bajo, bajo, u - ca * 0.3, v - ca * 0.3, liso, Vector3.ZERO, bl)
+		var m := Vector3(x + cos(a) * r * 0.62, h - 0.12, z + sin(a) * r * 0.62); p(m.x - 0.09, m.y - 0.05, m.z - 0.09, m.x + 0.09, m.y, m.z + 0.09, Color("#fff3cf"))
+
 func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 	## Devuelve false si ese objeto no tiene modelo propio.
 	var x: float = o.x; var z: float = o.y; var xm := x0 + w / 2; var zm: float = z + 0.55 + o.get("dy", 0) / 16.0
@@ -34,6 +45,7 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 	if PLANTA.has(o.t):
 		var f: int = PLANTA[o.t]; var tiesto := (px.size.y - f) / 16.0
 		k.torno(Rect2(px.position + Vector2(0, f), Vector2(px.size.x, px.size.y - f)), Vector3(xm, 0, zm)); k.cruz(Rect2(px.position, Vector2(px.size.x, f + 1)), Vector3(xm, tiesto - 0.08, zm), 3); return true
+	if o.t.begins_with("parasol"): _parasol(o.t, xm, zm, h); return true
 	match o.t:
 		"barandilla": reja(x, x + 1, z + 0.08, 1.25, 0.166, HIERRO, HIERRO2)
 		"barandilla_lado":

@@ -81,9 +81,11 @@ func _movil() -> void:
 	for c in j.capa_ui.get_children(): if c is Movil: m = c
 	ok(m != null and j.ocupado and Vector2i(m.centro) == j.jugador.actor.casilla, "el móvil se abre por donde estás")
 	var c0 := m.centro; Input.action_press("derecha"); await espera(0.4); Input.action_release("derecha"); ok(m.centro.x > c0.x + 15, "la cruz se mueve por el plano"); await pulsa("vista"); ok(m.centro == c0, "y vuelve a ti")
-	await pulsa("correr"); await espera(0.1); await elige("Bares"); await espera(0.1); await elige("Pastelería"); await espera(0.2); ok(j.gps.destino().size() == 3 and j.gps.metros() > 10 and j.gps.metros() < 60, "marca el camino a la pastelería: %d m" % j.gps.metros())
+	await pulsa("correr"); await espera(0.1); await elige("Bares"); await espera(0.1); await elige("Pastelería"); await espera(0.2); ok(j.gps.destino().size() == 4 and j.gps.metros() > 10 and j.gps.metros() < 60, "marca el camino a la pastelería: %d m" % j.gps.metros())
 	await pulsa("atras"); await espera(0.2); ok(not j.ocupado, "se guarda el móvil"); await anda("derecha", 7.0); ok(j.gps.destino().is_empty(), "el GPS avisa al llegar: %s" % j.jugador.actor.casilla)
 	ok(j.gps.poner(Vector2i(-100, 60), "lejos") and j.gps.ruta.size() > 150, "y sabe ir a la otra punta del barrio: %d casillas" % j.gps.ruta.size())
+	j.ir_a("manzana", "portal"); await espera(0.3); await pulsa("movil"); await espera(0.2); await pulsa("correr"); await espera(0.1); await elige("Otros barrios"); await espera(0.1); await elige("Vista Alegre"); await espera(0.1); await elige("Bares"); await espera(0.1); await pulsa("actuar"); await espera(0.2)
+	ok(j.gps.destino().size() == 4 and j.gps.destino()[3] == "sur" and j.gps.ruta.size() > 50 and j.gps._resto > 0, "guía hasta la raya del barrio de al lado: %s" % [j.gps.destino()]); await pulsa("atras"); await espera(0.2)
 	j.ir_a("piso", "inicio"); await espera(0.4); ok(j.gps.aqui().distance_to(Vector2i(109, 34)) < 30, "en casa, el móvil te sitúa en tu portal: %s" % j.gps.aqui()); j.gps.quitar()
 
 func _informe() -> void:

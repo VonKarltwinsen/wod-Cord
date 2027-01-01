@@ -197,6 +197,7 @@ for T,m in portales:
     (fx,fy),_=LADO[T['cara']]; x=T['x']+T['px']*(3*m+1); y=T['y']+T['py']*(3*m+1)
     if (T['i']*7+m*3+T['n'])%2: luz(x+.5+fx*1.3,y+.5+fy*1.3,'#ffe2a6','luz_media',.7,si=NOCHE)
 OB0,LU0=len(ob),len(lu)                                                     # desde aquí, lo que la zona coloca y las vecinas copian en su margen
+parasol_alto=lambda r: {3:4,4:5,5:5,6:6,7:6}[r]
 SUELTO=dict([('semáforo',('semaforo',0)),('contenedor de reciclaje',('contenedor_verde',-4)),('contenedor',('contenedor_gris',-4))])
 def busca(x,y,w=1,h=1,sobre='aijl',lejos=4):
     for d in range(lejos+1):
@@ -209,6 +210,11 @@ for q in D['objetos']:
     if t=='fuente':
         c=busca(x,y,4,2,'ljabdgi',7)
         if c: o('fuente_patio',*c,solido=[4,2],nombre='Fuente',habla='patio/fuente'); o('chorro',*c,dx=15,dy=-11,capa='encima',fotos=2,ritmo=5)
+    elif t=='cubierta redonda':                                            # las sombrillas gigantes de la plaza: se pasa por debajo, solo estorba el poste
+        c=busca(x,y,1,1,'lijagdb',2); r_=min(7,max(3,round(q['radio']*.8)))
+        if c:
+            co=(x*5+y*3)%3; al=parasol_alto(r_); o(f'parasol{r_}_{co}',*c,dx=4,solido=[1,1]); o(f'toldo{r_}_{co}',*c,dx=8-r_*16,dy=(r_-al)*16,capa='encima')
+            if (x+y)%2: luz(c[0]+.5,c[1]+.5,'#fff0d8','luz_grande',.9,si=NOCHE,alto=al-.4)
     elif t=='parada de autobús':
         c=busca(x,y,3,1,'ai',5)
         if c: o('parada_bus',*c,solido=[3,1],nombre='Parada de autobús',habla='calle/parada'); luz(c[0]+1.5,c[1]-.5,'#cfe4ff','luz_media',.9,si=NOCHE)

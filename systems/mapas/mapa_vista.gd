@@ -61,7 +61,7 @@ func _ready() -> void:
 	if fuera: lluvia = Lluvia.new(); add_child(lluvia)
 	if datos.grande: cerca(Vector2(foco * C), true)
 	else: for q in datos.trozos(datos.region): _poner_trozo(q)
-	if datos.ficha.has("trafico"): trafico = Trafico.new(self); add_child(trafico)
+	if datos.ficha.get("trafico", {}).get("rutas", []): trafico = Trafico.new(self); add_child(trafico)
 	if not fuera: _sombras()
 	Avisos.minuto_cambiado.connect(_minuto)
 	Avisos.hecho_cambiado.connect(func(_k: String) -> void: refrescar())
