@@ -111,8 +111,13 @@ def genera(d):
             for i,p in enumerate(('alta','baja')):
                 t=L(16,16); t.pega(l.im.crop((0,i*16,16,i*16+16)),0,0); it.append((f'pared/{n}/{p}/{v}',t))
     for m in range(16): it.append((f'remate/{m}',remate(m)))
-    W=32; H=(len(it)+W-1)//W; A=Image.new('RGBA',(W*16,H*16),(0,0,0,0)); idx={}
-    for i,(n,t) in enumerate(it): A.paste(t.im,(i%W*16,i//W*16)); idx[n]=[i%W,i//W]
+    W=64; A=Image.new('RGBA',(W*16,W*16),(0,0,0,0)); idx={}; ya={}; i=0      # lo repetido se comparte y lo vacío no se guarda
+    for n,t in it:
+        b=t.im.tobytes(); agua=n.startswith('suelo/agua')
+        if not t.im.getbbox(): continue
+        if b in ya and not agua: idx[n]=ya[b]; continue
+        A.paste(t.im,(i%W*16,i//W*16)); idx[n]=ya[b]=[i%W,i//W]; i+=1
+    A=A.crop((0,0,W*16,-(-i//W)*16)); print(len(it),'casillas,',i,'distintas')
     A.save(f'{d}/casillas.png'); json.dump(idx,open(f'{d}/casillas.json','w'),indent=0); return A
 if __name__=='__main__':
     import os; d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','art'); A=genera(d)

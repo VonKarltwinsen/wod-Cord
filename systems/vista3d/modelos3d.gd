@@ -1,0 +1,109 @@
+class_name Modelos3D
+extends RefCounted
+## Cuerpos pensados para verse de cerca y desde cualquier lado. La ficha del mapa sigue diciendo solo qué objeto es y dónde está:
+## aquí se decide cómo se levanta. Sirve también para mirarlo desde un balcón, así que nada es un cartón.
+const TORNO := ["naranjo", "cipres", "abeto", "arbol", "bombona", "sombrilla", "bolardo", "bolardo_gris", "extintor", "deposito", "botellas"]      # se hacen girar sobre su eje
+const PLANTA := {"maceta": 12, "aspidistra": 22}      # fila del dibujo donde empieza el tiesto; lo de arriba son hojas
+const HIERRO := Color("#454c5e"); const HIERRO2 := Color("#77809a"); const MADERA := Color("#7a4c33"); const MADERA2 := Color("#94603f"); const CHAPA := Color("#cfd2cf"); const TELA := Color("#23242c")
+var k: Constructor3D
+
+func _init(obra: Constructor3D) -> void:
+	k = obra
+
+func p(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, c: Color) -> void:
+	k.prisma(Vector3(minf(x0, x1), y0, minf(z0, z1)), Vector3(maxf(x0, x1), y1, maxf(z0, z1)), c)
+
+func reja(x0: float, x1: float, z: float, h: float, paso: float, c: Color, c2: Color, desde := 0.1) -> void:
+	p(x0, h - 0.07, z - 0.05, x1, h, z + 0.05, c2); p(x0, desde, z - 0.03, x1, desde + 0.05, z + 0.03, c)
+	var n := maxi(1, roundi((x1 - x0) / paso))
+	for i in n: var x := x0 + (i + 0.5) * (x1 - x0) / n; p(x - 0.018, desde, z - 0.018, x + 0.018, h - 0.07, z + 0.018, c)
+
+func reja_lado(x: float, z0: float, z1: float, h: float, paso: float, c: Color, c2: Color, desde := 0.1) -> void:
+	p(x - 0.05, h - 0.07, z0, x + 0.05, h, z1, c2); p(x - 0.03, desde, z0, x + 0.03, desde + 0.05, z1, c)
+	var n := maxi(1, roundi((z1 - z0) / paso))
+	for i in n: var z := z0 + (i + 0.5) * (z1 - z0) / n; p(x - 0.018, desde, z - 0.018, x + 0.018, h - 0.07, z + 0.018, c)
+
+func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
+	## Devuelve false si ese objeto no tiene modelo propio.
+	var x: float = o.x; var z: float = o.y; var xm := x0 + w / 2; var zm: float = z + 0.55 + o.get("dy", 0) / 16.0
+	if o.t in TORNO: k.torno(px, Vector3(xm, 0, zm)); return true
+	if PLANTA.has(o.t):
+		var f: int = PLANTA[o.t]; var tiesto := (px.size.y - f) / 16.0
+		k.torno(Rect2(px.position + Vector2(0, f), Vector2(px.size.x, px.size.y - f)), Vector3(xm, 0, zm)); k.cruz(Rect2(px.position, Vector2(px.size.x, f + 1)), Vector3(xm, tiesto - 0.08, zm), 3); return true
+	match o.t:
+		"barandilla": reja(x, x + 1, z + 0.08, 1.25, 0.166, HIERRO, HIERRO2)
+		"barandilla_lado":
+			var lx := x + 0.08 if o.get("dx", 0) < 8 else x + 0.92
+			reja_lado(lx, z - 0.92, z + 1, 1.25, 0.166, HIERRO, HIERRO2); p(lx - 0.06, 0, z - 0.98, lx + 0.06, 1.3, z - 0.86, HIERRO2)
+		"valla": reja(x0, x0 + w, z + 0.9, h, 0.25, Color("#8f9aa8"), Color("#aab4c0")); p(xm - 0.55, h * 0.35, z + 0.86, xm + 0.55, h * 0.75, z + 0.93, Color("#33558a")); p(xm - 0.35, h * 0.52, z + 0.855, xm + 0.35, h * 0.58, z + 0.935, Color("#e6e2d6"))
+		"valla_lado": reja_lado(x + 0.5, z + 1 - h, z + 1, 1.7, 0.25, Color("#8f9aa8"), Color("#aab4c0"))
+		"valla_piscina": reja(x, x + 1, z + 0.9, 1.25, 0.25, Color("#b9c2c6"), Color("#dfe4e2"))
+		"valla_piscina_v": reja_lado(x + 0.5, z, z + 1, 1.25, 0.25, Color("#b9c2c6"), Color("#dfe4e2"))
+		"verja":
+			var lad := Color("#b08d63"); var hie := Color("#4a2f26")
+			for a: float in [x, x + 5.6]: p(a, 0, z + 0.2, a + 0.4, 3.4, z + 0.8, lad)
+			p(x, 3.0, z + 0.15, x + 6, 3.4, z + 0.85, lad.lightened(0.1))
+			for t in [[x + 0.4, x + 1.8], [x + 1.85, x + 2.98], [x + 3.02, x + 4.15], [x + 4.2, x + 5.6]]: reja(t[0], t[1], z + 0.5, 2.95, 0.17, hie, hie.lightened(0.12), 0.08); p(t[0], 1.4, z + 0.46, t[1], 1.48, z + 0.54, hie.lightened(0.08))
+			p(x + 2.8, 1.15, z + 0.42, x + 3.2, 1.5, z + 0.58, Color("#9a8a5a"))
+		"pretil": p(x, 0, z + 0.3, x + 1, 0.95, z + 0.62, Color("#d8d2c2")); p(x, 0.95, z + 0.24, x + 1, 1.06, z + 0.68, Color("#a3603f"))
+		"pergola": p(x0, 3.0, z + 0.4, x0 + w, 3.2, z + 0.6, Color("#cdb88e"))
+		"farola":
+			var f := x0 + 5.0 / 16; p(f - 0.07, 0, zm - 0.07, f + 0.07, h - 0.25, zm + 0.07, Color("#5b6678")); p(f - 0.14, 0, zm - 0.14, f + 0.14, 0.5, zm + 0.14, Color("#454c5e"))
+			p(f, h - 0.3, zm - 0.05, f + 0.95, h - 0.2, zm + 0.05, Color("#6d788c")); p(f + 0.85, h - 0.3, zm - 0.14, f + 1.5, h - 0.12, zm + 0.14, Color("#7d879a")); p(f + 0.92, h - 0.33, zm - 0.1, f + 1.44, h - 0.3, zm + 0.1, Color("#fff0c8"))
+		"farola_globos":
+			p(xm - 0.05, 0, zm - 0.05, xm + 0.05, h - 0.5, zm + 0.05, Color("#333a4c")); p(xm - 0.16, 0, zm - 0.16, xm + 0.16, 0.35, zm + 0.16, Color("#333a4c")); p(xm - 0.55, h - 0.95, zm - 0.03, xm + 0.55, h - 0.88, zm + 0.03, Color("#333a4c")); p(xm - 0.03, h - 0.95, zm - 0.55, xm + 0.03, h - 0.88, zm + 0.55, Color("#333a4c"))
+			for g in [Vector3(-0.55, 0, 0), Vector3(0.55, 0, 0), Vector3(0, 0, -0.55), Vector3(0, 0, 0.55), Vector3(0, 0.35, 0)]: k.bola(Vector3(xm, h - 0.68, zm) + g, 0.22, Color("#dfe0da"))
+		"banco":
+			for i in 3: p(x0 + 0.02, 0.5, zm - 0.3 + i * 0.2, x0 + w - 0.02, 0.57, zm - 0.14 + i * 0.2, MADERA2 if i % 2 else MADERA)
+			for i in 2: p(x0 + 0.02, 0.75 + i * 0.24, zm - 0.42, x0 + w - 0.02, 0.92 + i * 0.24, zm - 0.36, MADERA2)
+			for a: float in [x0 + 0.25, x0 + w - 0.33]: p(a, 0, zm - 0.4, a + 0.08, 1.16, zm - 0.34, HIERRO); p(a, 0, zm + 0.2, a + 0.08, 0.5, zm + 0.26, HIERRO); p(a, 0.42, zm - 0.4, a + 0.08, 0.5, zm + 0.26, HIERRO)
+		"aire":
+			p(x0, 0.12, z + 0.25, x0 + w, 1.1, z + 0.85, CHAPA); k.disco(Vector3(x0 + w * 0.38, 0.61, z + 0.86), 0.38, Color("#4a4f58")); k.disco(Vector3(x0 + w * 0.38, 0.61, z + 0.865), 0.1, CHAPA)
+			for i in 4: p(x0 + w * 0.7, 0.3 + i * 0.18, z + 0.84, x0 + w * 0.94, 0.35 + i * 0.18, z + 0.87, Color("#9aa0a2"))
+			for a: float in [x0 + 0.2, x0 + w - 0.35]: p(a, 0, z + 0.3, a + 0.15, 0.12, z + 0.8, TELA)
+		"tendedero":
+			var z0 := z + 0.1; var z1 := z + 0.9
+			for a: float in [x0 + 0.25, x0 + w - 0.29]: p(a, 0, z0 + 0.1, a + 0.04, 1.3, z0 + 0.14, CHAPA); p(a, 0, z1 - 0.14, a + 0.04, 1.3, z1 - 0.1, CHAPA)
+			for i in 5: var zz := z0 + i * 0.2; p(x0 + 0.05, 1.3, zz - 0.012, x0 + w - 0.05, 1.325, zz + 0.012, CHAPA)
+			for r in [[0.15, 0.6, 0, 0.75, "#23242c"], [0.9, 1.25, 1, 0.55, "#8a1c2a"], [1.35, 1.8, 0, 0.6, "#cfc6b4"], [0.3, 0.75, 3, 0.7, "#3b4560"], [1.1, 1.75, 4, 0.9, "#2c2e38"]]: p(x0 + r[0], 1.31 - r[3], z0 + r[2] * 0.2 - 0.02, x0 + r[1], 1.33, z0 + r[2] * 0.2 + 0.02, Color(r[4]))
+		"puerta_balcon":
+			for a in [[x0 + 0.02, -1], [x0 + w - 0.07, 1]]: p(a[0] + 0.3 * -a[1] * 0, 0, z - 1.9, a[0] + 0.05, 2.6, z - 0.9, Color("#e6e2d6")); k.vidrio(a[0] - 0.01 * a[1], z - 1.8, z - 1.0, 0.25, 2.45)
+			p(x0 + 0.5, 2.6, z - 1.95, x0 + w - 0.5, 2.75, z - 1.8, Color("#e6e2d6"))
+		"papelera": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, 0.55, zm + 0.03, HIERRO); k.caja_dibujo(Rect2(px.position, Vector2(px.size.x, 17)), Vector3(xm, 0.45, zm), 0.5)
+		"silla", "mesa_bar":
+			if o.t == "silla":
+				p(xm - 0.28, 0.5, zm - 0.28, xm + 0.28, 0.58, zm + 0.28, Color("#7a2630")); p(xm - 0.28, 0.58, zm + 0.22, xm + 0.28, 1.25, zm + 0.28, MADERA) if o.get("alreves", false) else p(xm - 0.28, 0.58, zm - 0.28, xm + 0.28, 1.25, zm - 0.22, MADERA)
+				for a: float in [-0.26, 0.2]: for b: float in [-0.26, 0.2]: p(xm + a, 0, zm + b, xm + a + 0.06, 0.5, zm + b + 0.06, MADERA)
+			else:
+				p(xm - 0.04, 0, zm - 0.04, xm + 0.04, 0.92, zm + 0.04, CHAPA); k.tapa(Vector3(xm, 0.95, zm), 0.5, 0.05, Color("#b9bdbd")); k.tapa(Vector3(xm, 0.03, zm), 0.28, 0.03, HIERRO)
+				p(xm - 0.08, 1.0, zm - 0.05, xm + 0.02, 1.16, zm + 0.05, Color("#c08a3c"))
+				for a: float in [-0.95, 0.95]:
+					p(xm + a - 0.24, 0.55, zm - 0.24, xm + a + 0.24, 0.6, zm + 0.24, CHAPA); var b := a + 0.22 * signf(a); p(xm + b - 0.02, 0.6, zm - 0.24, xm + b + 0.02, 1.15, zm + 0.24, CHAPA.darkened(0.1))
+					for q: float in [-0.22, 0.18]: for r: float in [-0.22, 0.18]: p(xm + a + q, 0, zm + r, xm + a + q + 0.04, 0.55, zm + r + 0.04, CHAPA.darkened(0.3))
+		"columpio":
+			for a: float in [x0 + 0.1, x0 + w - 0.2]: k.viga(Vector3(a, 0, zm - 0.7), Vector3(a, h, zm), 0.1, Color("#b5502f")); k.viga(Vector3(a, 0, zm + 0.7), Vector3(a, h, zm), 0.1, Color("#b5502f"))
+			p(x0, h - 0.05, zm - 0.07, x0 + w, h + 0.1, zm + 0.07, Color("#3f6aa8"))
+			for c: float in [0.33, 0.67]:
+				for a: float in [-0.25, 0.25]: p(x0 + w * c + a - 0.012, 0.6, zm - 0.012, x0 + w * c + a + 0.012, h, zm + 0.012, HIERRO2)
+				p(x0 + w * c - 0.3, 0.54, zm - 0.14, x0 + w * c + 0.3, 0.6, zm + 0.14, TELA)
+		"palmera":
+			for i in 10: var g := 0.17 - i * 0.005; p(xm - g, i * 0.42, zm - g, xm + g, (i + 1) * 0.42, zm + g, Color("#6b4a32") if i % 2 else Color("#5a3c28"))
+			for i in 11:
+				var a := i * TAU / 11; var q := Vector3(xm, 4.15, zm); var largo := 1.9 if i % 2 else 1.6; var d := Vector3(cos(a), 0, sin(a)); var c := Color("#3f6b42") if i % 3 else Color("#4f8048")
+				k.hoja(q, q + d * largo * 0.55 + Vector3(0, 0.5 if i % 2 else 0.85, 0), 0.34, c); k.hoja(q + d * largo * 0.55 + Vector3(0, 0.5 if i % 2 else 0.85, 0), q + d * largo + Vector3(0, -0.35 if i % 2 else 0.3, 0), 0.26, c.darkened(0.12))
+			k.bola(Vector3(xm, 4.1, zm), 0.24, Color("#a8692e"))
+		"antena_tele":
+			p(xm - 0.025, 0, zm - 0.025, xm + 0.025, h, zm + 0.025, HIERRO2); p(xm - 0.7, h - 0.2, zm - 0.02, xm + 0.7, h - 0.16, zm + 0.02, HIERRO2)
+			for i in 7: var a := xm - 0.65 + i * 0.21; p(a - 0.012, h - 0.19, zm - 0.45 + i * 0.03, a + 0.012, h - 0.165, zm + 0.45 - i * 0.03, HIERRO2)
+		"parabolica": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, 0.8, zm + 0.03, HIERRO2); k.disco(Vector3(xm, 0.95, zm + 0.1), 0.5, CHAPA, 0.5); k.viga(Vector3(xm, 0.75, zm + 0.1), Vector3(xm, 1.15, zm + 0.5), 0.03, HIERRO)
+		"chimenea": p(xm - 0.35, 0, zm - 0.3, xm + 0.35, h - 0.5, zm + 0.3, Color("#d8cba9")); p(xm - 0.45, h - 0.5, zm - 0.4, xm + 0.45, h - 0.38, zm + 0.4, Color("#a3603f")); p(xm - 0.18, h - 0.38, zm - 0.18, xm + 0.18, h - 0.1, zm + 0.18, TELA)
+		"claraboya": p(x0, 0, z - 0.1, x0 + w, 0.35, z + 0.95, CHAPA); p(x0 + 0.08, 0.35, z, x0 + w - 0.08, 0.4, z + 0.85, Color("#3f5f86"))
+		"ropa_tendida":
+			for a: float in [x0, x0 + w - 0.06]: p(a, 0, zm - 0.03, a + 0.06, 1.95, zm + 0.03, HIERRO2)
+			p(x0, 1.9, zm - 0.01, x0 + w, 1.92, zm + 0.01, CHAPA); k._de_pie(x0, zm, w, h, px, 1.95 - h)
+		"senal_parking", "senal_peatones", "senal_prohibido": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, h - 0.3, zm + 0.03, CHAPA); k.placa(Rect2(px.position, Vector2(px.size.x, 15)), Vector3(xm, h, zm + 0.05), CHAPA.darkened(0.3))
+		"fuente_patio":
+			var c := Vector3(x0 + w / 2, 0, z - 0.35); k.tapa(c + Vector3(0, 0.5, 0), 1.9, 0.5, Color("#b8b0a0")); k.tapa(c + Vector3(0, 0.51, 0), 1.65, 0.02, Color("#2f7480")); k.tapa(c + Vector3(0, 1.3, 0), 0.22, 1.3, Color("#c6bfae")); k.tapa(c + Vector3(0, 1.4, 0), 0.6, 0.14, Color("#d2cbba"))
+		"hamaca": p(x0, 0.35, z + 0.15, x0 + w * 0.7, 0.42, z + 0.85, Color("#e8e6de")); k.viga(Vector3(x0 + w * 0.68, 0.38, z + 0.5), Vector3(x0 + w, 0.95, z + 0.5), 0.08, Color("#e8e6de"), 0.7); p(x0 + 0.1, 0, z + 0.2, x0 + 0.16, 0.35, z + 0.8, CHAPA); p(x0 + w * 0.6, 0, z + 0.2, x0 + w * 0.6 + 0.06, 0.35, z + 0.8, CHAPA)
+		_: return false
+	return true

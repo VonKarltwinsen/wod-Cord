@@ -54,7 +54,7 @@ func _input(e: InputEvent) -> void:
 func _process(d: float) -> void: _t += d; queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 320, 180), Color(0.03, 0.02, 0.05, 0.55))
+	draw_rect(Rect2(-500, -500, 1320, 1180), Color(0.03, 0.02, 0.05, 0.55))
 	draw_style_box(Tema.marco(), Rect2(214, 10, 98, 136))
 	draw_rect(Rect2(222, 18, 82, 120), Color("#26101f"))
 	var f: int = [0, 0, 1, 2][int(_t / 1.3) % 4]; var giro := int(_t / 1.3) % 4 == 3

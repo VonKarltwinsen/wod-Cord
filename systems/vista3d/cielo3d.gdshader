@@ -8,10 +8,11 @@ uniform float estrellas = 1.0;
 uniform float fase = 0.5;
 uniform float luz = 0.0;
 uniform float ocupacion = 0.3;
-uniform sampler2D sierra : filter_nearest, repeat_enable;
-uniform sampler2D ciudad : filter_nearest, repeat_enable;
-uniform sampler2D ventanas : filter_nearest, repeat_enable;
+uniform sampler2D sierra : filter_linear, repeat_enable;
+uniform sampler2D ciudad : filter_linear, repeat_enable;
+uniform sampler2D ventanas : filter_linear, repeat_enable;
 float azar(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec4 perfil(sampler2D t, vec2 uv) { vec2 tam = vec2(textureSize(t, 0)); vec2 p = uv * tam; vec2 w = clamp(fwidth(p), vec2(0.02), vec2(1.0)); vec2 s = floor(p + 0.5); return textureLod(t, (s + clamp((p - s) / w, -0.5, 0.5)) / tam, 0.0); }
 void sky() {
 	float h = EYEDIR.y; float az = atan(EYEDIR.x, -EYEDIR.z) / TAU;
 	vec3 c = mix(bajo, medio, smoothstep(0.0, 0.25, h)); c = mix(c, alto, smoothstep(0.2, 0.8, h));
@@ -24,13 +25,13 @@ void sky() {
 		bool on = fase < 0.5 ? m.x > borde : m.x < -borde;
 		c = on ? vec3(0.91, 0.87, 0.81) : mix(c, vec3(0.12, 0.11, 0.22), 0.6);
 	}
-	vec2 uv = vec2(az * 3.0, 0.8 - h * 2.2);
+	vec2 uv = vec2(az * 3.0, 0.8 - h * mix(2.2, 5.0, smoothstep(0.1, 0.4, abs(az))));      // la sierra está al norte; al sur, campiña
 	if (uv.y > 0.0 && uv.y < 1.0) {
-		vec4 s = texture(sierra, uv); c = mix(c, s.rgb * mix(0.28, 1.0, luz), step(0.5, s.a));
-		vec2 u2 = vec2(az * 4.0, 0.72 - h * 2.6);
-		vec4 e = texture(ciudad, u2); if (u2.y > 0.0 && u2.y < 1.0) c = mix(c, e.rgb * mix(0.3, 0.95, luz), step(0.5, e.a));
-		vec4 v = texture(ventanas, u2); if (u2.y > 0.0 && u2.y < 1.0 && v.a > 0.5 && v.r < ocupacion) c = mix(mix(vec3(1.0, 0.72, 0.36), vec3(0.62, 0.78, 1.0), step(0.75, v.g)) * 0.85, c, luz);
+		vec4 s = perfil(sierra, uv); c = mix(c, mix(s.rgb * mix(0.28, 1.0, luz), suelo, 0.25 + 0.3 * luz), s.a);
+		vec2 u2 = vec2(az * 7.0, 0.72 - h * 4.4);
+		vec4 e = perfil(ciudad, u2); if (u2.y > 0.0 && u2.y < 1.0) c = mix(c, mix(e.rgb * mix(0.3, 0.95, luz), suelo, 0.3 + 0.35 * luz), e.a);
+		vec4 v = textureLod(ventanas, (floor(u2 * vec2(textureSize(ventanas, 0))) + 0.5) / vec2(textureSize(ventanas, 0)), 0.0); if (u2.y > 0.0 && u2.y < 1.0 && v.a > 0.5 && v.r < ocupacion) c = mix(mix(vec3(1.0, 0.72, 0.36), vec3(0.62, 0.78, 1.0), step(0.75, v.g)) * 0.85, c, luz);
 	}
-	if (h < -0.03) c = suelo;
+	if (h < 0.0) c = suelo;
 	COLOR = c;
 }

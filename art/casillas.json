@@ -99,2900 +99,7852 @@
 24,
 0
 ],
-"suelo/patio/0": [
+"suelo/rosa/0": [
 25,
+0
+],
+"suelo/rosa/1": [
+26,
+0
+],
+"suelo/rosa/2": [
+27,
+0
+],
+"suelo/patio/0": [
+28,
 0
 ],
 "suelo/patio/1": [
-26,
+29,
 0
 ],
 "suelo/patio/2": [
-27,
+30,
 0
 ],
 "suelo/cesped/0": [
-28,
+31,
 0
 ],
 "suelo/cesped/1": [
-29,
+32,
 0
 ],
 "suelo/cesped/2": [
-30,
+33,
 0
 ],
 "suelo/albero/0": [
-31,
+34,
 0
 ],
 "suelo/albero/1": [
-0,
-1
+35,
+0
 ],
 "suelo/albero/2": [
-1,
-1
+36,
+0
 ],
 "suelo/pista/0": [
-2,
-1
+37,
+0
 ],
 "suelo/pista/1": [
-3,
-1
+38,
+0
 ],
 "suelo/pista/2": [
-4,
-1
+39,
+0
 ],
 "suelo/teja/0": [
-5,
-1
+40,
+0
 ],
 "suelo/teja/1": [
-6,
-1
+41,
+0
 ],
 "suelo/teja/2": [
-7,
-1
+42,
+0
 ],
 "suelo/caballete/0": [
-8,
-1
+43,
+0
 ],
 "suelo/caballete/1": [
-9,
-1
+43,
+0
 ],
 "suelo/caballete/2": [
-10,
-1
+43,
+0
 ],
 "suelo/caballete_v/0": [
-11,
-1
+44,
+0
 ],
 "suelo/caballete_v/1": [
-12,
-1
+44,
+0
 ],
 "suelo/caballete_v/2": [
-13,
-1
+44,
+0
 ],
 "suelo/cubierta/0": [
-14,
-1
+45,
+0
 ],
 "suelo/cubierta/1": [
-15,
-1
+46,
+0
 ],
 "suelo/cubierta/2": [
-16,
-1
+47,
+0
 ],
 "suelo/rasilla/0": [
-17,
-1
+48,
+0
 ],
 "suelo/rasilla/1": [
-18,
-1
+49,
+0
 ],
 "suelo/rasilla/2": [
-19,
-1
+50,
+0
 ],
 "suelo/placas/0": [
-20,
-1
+51,
+0
 ],
 "suelo/placas/1": [
-21,
-1
+51,
+0
 ],
 "suelo/placas/2": [
-22,
-1
+51,
+0
 ],
 "suelo/hormigon/0": [
-23,
-1
+52,
+0
 ],
 "suelo/hormigon/1": [
-24,
-1
+53,
+0
 ],
 "suelo/hormigon/2": [
-25,
-1
+54,
+0
 ],
 "suelo/raya/0": [
-26,
-1
+55,
+0
 ],
 "suelo/raya/1": [
-27,
-1
+55,
+0
 ],
 "suelo/raya/2": [
-28,
-1
+55,
+0
 ],
 "suelo/negro/0": [
-29,
-1
+56,
+0
 ],
 "suelo/negro/1": [
-30,
-1
+56,
+0
 ],
 "suelo/negro/2": [
+56,
+0
+],
+"suelo/centro0/0": [
+57,
+0
+],
+"suelo/centro0/1": [
+57,
+0
+],
+"suelo/centro0/2": [
+57,
+0
+],
+"suelo/centro1/0": [
+58,
+0
+],
+"suelo/centro1/1": [
+58,
+0
+],
+"suelo/centro1/2": [
+58,
+0
+],
+"suelo/centro2/0": [
+59,
+0
+],
+"suelo/centro2/1": [
+59,
+0
+],
+"suelo/centro2/2": [
+59,
+0
+],
+"suelo/centro3/0": [
+58,
+0
+],
+"suelo/centro3/1": [
+58,
+0
+],
+"suelo/centro3/2": [
+58,
+0
+],
+"suelo/centro4/0": [
+60,
+0
+],
+"suelo/centro4/1": [
+60,
+0
+],
+"suelo/centro4/2": [
+60,
+0
+],
+"suelo/tapia0/0": [
+61,
+0
+],
+"suelo/tapia0/1": [
+61,
+0
+],
+"suelo/tapia0/2": [
+61,
+0
+],
+"suelo/tapia1/0": [
+62,
+0
+],
+"suelo/tapia1/1": [
+62,
+0
+],
+"suelo/tapia1/2": [
+62,
+0
+],
+"bordillo/1": [
+63,
+0
+],
+"orilla/1": [
+0,
+1
+],
+"alero/1": [
+1,
+1
+],
+"bordillo/2": [
+2,
+1
+],
+"orilla/2": [
+3,
+1
+],
+"alero/2": [
+4,
+1
+],
+"bordillo/3": [
+5,
+1
+],
+"orilla/3": [
+6,
+1
+],
+"alero/3": [
+7,
+1
+],
+"bordillo/4": [
+8,
+1
+],
+"orilla/4": [
+9,
+1
+],
+"alero/4": [
+10,
+1
+],
+"bordillo/5": [
+11,
+1
+],
+"orilla/5": [
+12,
+1
+],
+"alero/5": [
+13,
+1
+],
+"bordillo/6": [
+14,
+1
+],
+"orilla/6": [
+15,
+1
+],
+"alero/6": [
+16,
+1
+],
+"bordillo/7": [
+17,
+1
+],
+"orilla/7": [
+18,
+1
+],
+"alero/7": [
+19,
+1
+],
+"bordillo/8": [
+20,
+1
+],
+"orilla/8": [
+21,
+1
+],
+"alero/8": [
+22,
+1
+],
+"bordillo/9": [
+23,
+1
+],
+"orilla/9": [
+24,
+1
+],
+"alero/9": [
+25,
+1
+],
+"bordillo/10": [
+26,
+1
+],
+"orilla/10": [
+27,
+1
+],
+"alero/10": [
+28,
+1
+],
+"bordillo/11": [
+29,
+1
+],
+"orilla/11": [
+30,
+1
+],
+"alero/11": [
 31,
 1
 ],
-"suelo/centro0/0": [
-0,
-2
-],
-"suelo/centro0/1": [
-1,
-2
-],
-"suelo/centro0/2": [
-2,
-2
-],
-"suelo/centro1/0": [
-3,
-2
-],
-"suelo/centro1/1": [
-4,
-2
-],
-"suelo/centro1/2": [
-5,
-2
-],
-"suelo/centro2/0": [
-6,
-2
-],
-"suelo/centro2/1": [
-7,
-2
-],
-"suelo/centro2/2": [
-8,
-2
-],
-"suelo/centro3/0": [
-9,
-2
-],
-"suelo/centro3/1": [
-10,
-2
-],
-"suelo/centro3/2": [
-11,
-2
-],
-"suelo/centro4/0": [
-12,
-2
-],
-"suelo/centro4/1": [
-13,
-2
-],
-"suelo/centro4/2": [
-14,
-2
-],
-"suelo/tapia0/0": [
-15,
-2
-],
-"suelo/tapia0/1": [
-16,
-2
-],
-"suelo/tapia0/2": [
-17,
-2
-],
-"suelo/tapia1/0": [
-18,
-2
-],
-"suelo/tapia1/1": [
-19,
-2
-],
-"suelo/tapia1/2": [
-20,
-2
-],
-"bordillo/1": [
-21,
-2
-],
-"orilla/1": [
-22,
-2
-],
-"alero/1": [
-23,
-2
-],
-"bordillo/2": [
-24,
-2
-],
-"orilla/2": [
-25,
-2
-],
-"alero/2": [
-26,
-2
-],
-"bordillo/3": [
-27,
-2
-],
-"orilla/3": [
-28,
-2
-],
-"alero/3": [
-29,
-2
-],
-"bordillo/4": [
-30,
-2
-],
-"orilla/4": [
-31,
-2
-],
-"alero/4": [
-0,
-3
-],
-"bordillo/5": [
-1,
-3
-],
-"orilla/5": [
-2,
-3
-],
-"alero/5": [
-3,
-3
-],
-"bordillo/6": [
-4,
-3
-],
-"orilla/6": [
-5,
-3
-],
-"alero/6": [
-6,
-3
-],
-"bordillo/7": [
-7,
-3
-],
-"orilla/7": [
-8,
-3
-],
-"alero/7": [
-9,
-3
-],
-"bordillo/8": [
-10,
-3
-],
-"orilla/8": [
-11,
-3
-],
-"alero/8": [
-12,
-3
-],
-"bordillo/9": [
-13,
-3
-],
-"orilla/9": [
-14,
-3
-],
-"alero/9": [
-15,
-3
-],
-"bordillo/10": [
-16,
-3
-],
-"orilla/10": [
-17,
-3
-],
-"alero/10": [
-18,
-3
-],
-"bordillo/11": [
-19,
-3
-],
-"orilla/11": [
-20,
-3
-],
-"alero/11": [
-21,
-3
-],
 "bordillo/12": [
-22,
-3
+32,
+1
 ],
 "orilla/12": [
-23,
-3
+33,
+1
 ],
 "alero/12": [
-24,
-3
+34,
+1
 ],
 "bordillo/13": [
-25,
-3
+35,
+1
 ],
 "orilla/13": [
-26,
-3
+36,
+1
 ],
 "alero/13": [
-27,
-3
+37,
+1
 ],
 "bordillo/14": [
-28,
-3
+38,
+1
 ],
 "orilla/14": [
-29,
-3
+39,
+1
 ],
 "alero/14": [
-30,
-3
+40,
+1
 ],
 "bordillo/15": [
+41,
+1
+],
+"orilla/15": [
+42,
+1
+],
+"alero/15": [
+43,
+1
+],
+"fachada/beis/cornisa": [
+44,
+1
+],
+"fachada/beis/ventana/0/0/0": [
+45,
+1
+],
+"fachada/beis/ventana/0/1/0": [
+46,
+1
+],
+"fachada/beis/ventana/0/2/0": [
+47,
+1
+],
+"fachada/beis/ventana/0/0/1": [
+48,
+1
+],
+"fachada/beis/ventana/0/1/1": [
+49,
+1
+],
+"fachada/beis/ventana/0/2/1": [
+50,
+1
+],
+"luz/beis/ventana/0/calida/0/0": [
+51,
+1
+],
+"luz/beis/ventana/0/calida/1/0": [
+52,
+1
+],
+"luz/beis/ventana/0/calida/2/0": [
+53,
+1
+],
+"luz/beis/ventana/0/calida/0/1": [
+54,
+1
+],
+"luz/beis/ventana/0/calida/1/1": [
+55,
+1
+],
+"luz/beis/ventana/0/calida/2/1": [
+56,
+1
+],
+"luz/beis/ventana/0/blanca/0/0": [
+57,
+1
+],
+"luz/beis/ventana/0/blanca/1/0": [
+58,
+1
+],
+"luz/beis/ventana/0/blanca/2/0": [
+59,
+1
+],
+"luz/beis/ventana/0/blanca/0/1": [
+60,
+1
+],
+"luz/beis/ventana/0/blanca/1/1": [
+61,
+1
+],
+"luz/beis/ventana/0/blanca/2/1": [
+62,
+1
+],
+"luz/beis/ventana/0/tele/0/0": [
+63,
+1
+],
+"luz/beis/ventana/0/tele/1/0": [
+0,
+2
+],
+"luz/beis/ventana/0/tele/2/0": [
+1,
+2
+],
+"luz/beis/ventana/0/tele/0/1": [
+2,
+2
+],
+"luz/beis/ventana/0/tele/1/1": [
+3,
+2
+],
+"luz/beis/ventana/0/tele/2/1": [
+4,
+2
+],
+"fachada/beis/ventana/1/0/0": [
+5,
+2
+],
+"fachada/beis/ventana/1/1/0": [
+6,
+2
+],
+"fachada/beis/ventana/1/2/0": [
+7,
+2
+],
+"fachada/beis/ventana/1/0/1": [
+8,
+2
+],
+"fachada/beis/ventana/1/1/1": [
+9,
+2
+],
+"fachada/beis/ventana/1/2/1": [
+10,
+2
+],
+"luz/beis/ventana/1/calida/0/0": [
+11,
+2
+],
+"luz/beis/ventana/1/calida/1/0": [
+12,
+2
+],
+"luz/beis/ventana/1/calida/2/0": [
+13,
+2
+],
+"luz/beis/ventana/1/calida/0/1": [
+14,
+2
+],
+"luz/beis/ventana/1/calida/1/1": [
+15,
+2
+],
+"luz/beis/ventana/1/calida/2/1": [
+16,
+2
+],
+"luz/beis/ventana/1/blanca/0/0": [
+17,
+2
+],
+"luz/beis/ventana/1/blanca/1/0": [
+18,
+2
+],
+"luz/beis/ventana/1/blanca/2/0": [
+19,
+2
+],
+"luz/beis/ventana/1/blanca/0/1": [
+20,
+2
+],
+"luz/beis/ventana/1/blanca/1/1": [
+21,
+2
+],
+"luz/beis/ventana/1/blanca/2/1": [
+22,
+2
+],
+"luz/beis/ventana/1/tele/0/0": [
+23,
+2
+],
+"luz/beis/ventana/1/tele/1/0": [
+24,
+2
+],
+"luz/beis/ventana/1/tele/2/0": [
+25,
+2
+],
+"luz/beis/ventana/1/tele/0/1": [
+26,
+2
+],
+"luz/beis/ventana/1/tele/1/1": [
+27,
+2
+],
+"luz/beis/ventana/1/tele/2/1": [
+28,
+2
+],
+"fachada/beis/ventana/2/0/0": [
+29,
+2
+],
+"fachada/beis/ventana/2/1/0": [
+30,
+2
+],
+"fachada/beis/ventana/2/2/0": [
+31,
+2
+],
+"fachada/beis/ventana/2/0/1": [
+32,
+2
+],
+"fachada/beis/ventana/2/1/1": [
+33,
+2
+],
+"fachada/beis/ventana/2/2/1": [
+34,
+2
+],
+"fachada/beis/balcon/0/0/0": [
+35,
+2
+],
+"fachada/beis/balcon/0/1/0": [
+36,
+2
+],
+"fachada/beis/balcon/0/2/0": [
+37,
+2
+],
+"fachada/beis/balcon/0/0/1": [
+38,
+2
+],
+"fachada/beis/balcon/0/1/1": [
+39,
+2
+],
+"fachada/beis/balcon/0/2/1": [
+40,
+2
+],
+"luz/beis/balcon/0/calida/0/0": [
+41,
+2
+],
+"luz/beis/balcon/0/calida/1/0": [
+42,
+2
+],
+"luz/beis/balcon/0/calida/2/0": [
+43,
+2
+],
+"luz/beis/balcon/0/blanca/0/0": [
+44,
+2
+],
+"luz/beis/balcon/0/blanca/1/0": [
+45,
+2
+],
+"luz/beis/balcon/0/blanca/2/0": [
+46,
+2
+],
+"luz/beis/balcon/0/tele/0/0": [
+47,
+2
+],
+"luz/beis/balcon/0/tele/1/0": [
+48,
+2
+],
+"luz/beis/balcon/0/tele/2/0": [
+49,
+2
+],
+"fachada/beis/balcon/1/0/0": [
+50,
+2
+],
+"fachada/beis/balcon/1/1/0": [
+51,
+2
+],
+"fachada/beis/balcon/1/2/0": [
+52,
+2
+],
+"fachada/beis/balcon/1/0/1": [
+38,
+2
+],
+"fachada/beis/balcon/1/1/1": [
+53,
+2
+],
+"fachada/beis/balcon/1/2/1": [
+54,
+2
+],
+"luz/beis/balcon/1/calida/0/0": [
+55,
+2
+],
+"luz/beis/balcon/1/calida/1/0": [
+56,
+2
+],
+"luz/beis/balcon/1/calida/2/0": [
+57,
+2
+],
+"luz/beis/balcon/1/blanca/0/0": [
+58,
+2
+],
+"luz/beis/balcon/1/blanca/1/0": [
+59,
+2
+],
+"luz/beis/balcon/1/blanca/2/0": [
+60,
+2
+],
+"luz/beis/balcon/1/tele/0/0": [
+61,
+2
+],
+"luz/beis/balcon/1/tele/1/0": [
+62,
+2
+],
+"luz/beis/balcon/1/tele/2/0": [
+63,
+2
+],
+"fachada/beis/balcon/2/0/0": [
+0,
+3
+],
+"fachada/beis/balcon/2/1/0": [
+1,
+3
+],
+"fachada/beis/balcon/2/2/0": [
+2,
+3
+],
+"fachada/beis/balcon/2/0/1": [
+3,
+3
+],
+"fachada/beis/balcon/2/1/1": [
+53,
+2
+],
+"fachada/beis/balcon/2/2/1": [
+4,
+3
+],
+"fachada/beis/ciega/0/0/0": [
+5,
+3
+],
+"fachada/beis/ciega/0/1/0": [
+6,
+3
+],
+"fachada/beis/ciega/0/2/0": [
+7,
+3
+],
+"fachada/beis/ciega/0/0/1": [
+8,
+3
+],
+"fachada/beis/ciega/0/1/1": [
+9,
+3
+],
+"fachada/beis/ciega/0/2/1": [
+10,
+3
+],
+"fachada/beis/ciega/1/0/0": [
+11,
+3
+],
+"fachada/beis/ciega/1/1/0": [
+12,
+3
+],
+"fachada/beis/ciega/1/2/0": [
+13,
+3
+],
+"fachada/beis/ciega/1/0/1": [
+14,
+3
+],
+"fachada/beis/ciega/1/1/1": [
+15,
+3
+],
+"fachada/beis/ciega/1/2/1": [
+16,
+3
+],
+"luz/beis/ciega/1/calida/1/0": [
+17,
+3
+],
+"luz/beis/ciega/1/calida/1/1": [
+18,
+3
+],
+"luz/beis/ciega/1/blanca/1/0": [
+19,
+3
+],
+"luz/beis/ciega/1/blanca/1/1": [
+20,
+3
+],
+"luz/beis/ciega/1/tele/1/0": [
+21,
+3
+],
+"luz/beis/ciega/1/tele/1/1": [
+22,
+3
+],
+"fachada/beis/ciega/2/0/0": [
+23,
+3
+],
+"fachada/beis/ciega/2/1/0": [
+24,
+3
+],
+"fachada/beis/ciega/2/2/0": [
+25,
+3
+],
+"fachada/beis/ciega/2/0/1": [
+26,
+3
+],
+"fachada/beis/ciega/2/1/1": [
+27,
+3
+],
+"fachada/beis/ciega/2/2/1": [
+28,
+3
+],
+"fachada/ladrillo/cornisa": [
+29,
+3
+],
+"fachada/ladrillo/ventana/0/0/0": [
+30,
+3
+],
+"fachada/ladrillo/ventana/0/1/0": [
 31,
 3
 ],
-"orilla/15": [
-0,
-4
-],
-"alero/15": [
-1,
-4
-],
-"fachada/beis/cornisa": [
-2,
-4
-],
-"fachada/beis/ventana/0/0/0": [
-3,
-4
-],
-"fachada/beis/ventana/0/1/0": [
-4,
-4
-],
-"fachada/beis/ventana/0/2/0": [
-5,
-4
-],
-"fachada/beis/ventana/0/0/1": [
-6,
-4
-],
-"fachada/beis/ventana/0/1/1": [
-7,
-4
-],
-"fachada/beis/ventana/0/2/1": [
-8,
-4
-],
-"luz/beis/ventana/0/calida/0/0": [
-9,
-4
-],
-"luz/beis/ventana/0/calida/1/0": [
-10,
-4
-],
-"luz/beis/ventana/0/calida/2/0": [
-11,
-4
-],
-"luz/beis/ventana/0/calida/0/1": [
-12,
-4
-],
-"luz/beis/ventana/0/calida/1/1": [
-13,
-4
-],
-"luz/beis/ventana/0/calida/2/1": [
-14,
-4
-],
-"luz/beis/ventana/0/blanca/0/0": [
-15,
-4
-],
-"luz/beis/ventana/0/blanca/1/0": [
-16,
-4
-],
-"luz/beis/ventana/0/blanca/2/0": [
-17,
-4
-],
-"luz/beis/ventana/0/blanca/0/1": [
-18,
-4
-],
-"luz/beis/ventana/0/blanca/1/1": [
-19,
-4
-],
-"luz/beis/ventana/0/blanca/2/1": [
-20,
-4
-],
-"luz/beis/ventana/0/tele/0/0": [
-21,
-4
-],
-"luz/beis/ventana/0/tele/1/0": [
-22,
-4
-],
-"luz/beis/ventana/0/tele/2/0": [
-23,
-4
-],
-"luz/beis/ventana/0/tele/0/1": [
-24,
-4
-],
-"luz/beis/ventana/0/tele/1/1": [
-25,
-4
-],
-"luz/beis/ventana/0/tele/2/1": [
-26,
-4
-],
-"fachada/beis/ventana/1/0/0": [
-27,
-4
-],
-"fachada/beis/ventana/1/1/0": [
-28,
-4
-],
-"fachada/beis/ventana/1/2/0": [
-29,
-4
-],
-"fachada/beis/ventana/1/0/1": [
-30,
-4
-],
-"fachada/beis/ventana/1/1/1": [
-31,
-4
-],
-"fachada/beis/ventana/1/2/1": [
-0,
-5
-],
-"luz/beis/ventana/1/calida/0/0": [
-1,
-5
-],
-"luz/beis/ventana/1/calida/1/0": [
-2,
-5
-],
-"luz/beis/ventana/1/calida/2/0": [
-3,
-5
-],
-"luz/beis/ventana/1/calida/0/1": [
-4,
-5
-],
-"luz/beis/ventana/1/calida/1/1": [
-5,
-5
-],
-"luz/beis/ventana/1/calida/2/1": [
-6,
-5
-],
-"luz/beis/ventana/1/blanca/0/0": [
-7,
-5
-],
-"luz/beis/ventana/1/blanca/1/0": [
-8,
-5
-],
-"luz/beis/ventana/1/blanca/2/0": [
-9,
-5
-],
-"luz/beis/ventana/1/blanca/0/1": [
-10,
-5
-],
-"luz/beis/ventana/1/blanca/1/1": [
-11,
-5
-],
-"luz/beis/ventana/1/blanca/2/1": [
-12,
-5
-],
-"luz/beis/ventana/1/tele/0/0": [
-13,
-5
-],
-"luz/beis/ventana/1/tele/1/0": [
-14,
-5
-],
-"luz/beis/ventana/1/tele/2/0": [
-15,
-5
-],
-"luz/beis/ventana/1/tele/0/1": [
-16,
-5
-],
-"luz/beis/ventana/1/tele/1/1": [
-17,
-5
-],
-"luz/beis/ventana/1/tele/2/1": [
-18,
-5
-],
-"fachada/beis/ventana/2/0/0": [
-19,
-5
-],
-"fachada/beis/ventana/2/1/0": [
-20,
-5
-],
-"fachada/beis/ventana/2/2/0": [
-21,
-5
-],
-"fachada/beis/ventana/2/0/1": [
-22,
-5
-],
-"fachada/beis/ventana/2/1/1": [
-23,
-5
-],
-"fachada/beis/ventana/2/2/1": [
-24,
-5
-],
-"fachada/beis/balcon/0/0/0": [
-25,
-5
-],
-"fachada/beis/balcon/0/1/0": [
-26,
-5
-],
-"fachada/beis/balcon/0/2/0": [
-27,
-5
-],
-"fachada/beis/balcon/0/0/1": [
-28,
-5
-],
-"fachada/beis/balcon/0/1/1": [
-29,
-5
-],
-"fachada/beis/balcon/0/2/1": [
-30,
-5
-],
-"luz/beis/balcon/0/calida/0/0": [
-31,
-5
-],
-"luz/beis/balcon/0/calida/1/0": [
-0,
-6
-],
-"luz/beis/balcon/0/calida/2/0": [
-1,
-6
-],
-"luz/beis/balcon/0/calida/0/1": [
-2,
-6
-],
-"luz/beis/balcon/0/calida/1/1": [
-3,
-6
-],
-"luz/beis/balcon/0/calida/2/1": [
-4,
-6
-],
-"luz/beis/balcon/0/blanca/0/0": [
-5,
-6
-],
-"luz/beis/balcon/0/blanca/1/0": [
-6,
-6
-],
-"luz/beis/balcon/0/blanca/2/0": [
-7,
-6
-],
-"luz/beis/balcon/0/blanca/0/1": [
-8,
-6
-],
-"luz/beis/balcon/0/blanca/1/1": [
-9,
-6
-],
-"luz/beis/balcon/0/blanca/2/1": [
-10,
-6
-],
-"luz/beis/balcon/0/tele/0/0": [
-11,
-6
-],
-"luz/beis/balcon/0/tele/1/0": [
-12,
-6
-],
-"luz/beis/balcon/0/tele/2/0": [
-13,
-6
-],
-"luz/beis/balcon/0/tele/0/1": [
-14,
-6
-],
-"luz/beis/balcon/0/tele/1/1": [
-15,
-6
-],
-"luz/beis/balcon/0/tele/2/1": [
-16,
-6
-],
-"fachada/beis/balcon/1/0/0": [
-17,
-6
-],
-"fachada/beis/balcon/1/1/0": [
-18,
-6
-],
-"fachada/beis/balcon/1/2/0": [
-19,
-6
-],
-"fachada/beis/balcon/1/0/1": [
-20,
-6
-],
-"fachada/beis/balcon/1/1/1": [
-21,
-6
-],
-"fachada/beis/balcon/1/2/1": [
-22,
-6
-],
-"luz/beis/balcon/1/calida/0/0": [
-23,
-6
-],
-"luz/beis/balcon/1/calida/1/0": [
-24,
-6
-],
-"luz/beis/balcon/1/calida/2/0": [
-25,
-6
-],
-"luz/beis/balcon/1/calida/0/1": [
-26,
-6
-],
-"luz/beis/balcon/1/calida/1/1": [
-27,
-6
-],
-"luz/beis/balcon/1/calida/2/1": [
-28,
-6
-],
-"luz/beis/balcon/1/blanca/0/0": [
-29,
-6
-],
-"luz/beis/balcon/1/blanca/1/0": [
-30,
-6
-],
-"luz/beis/balcon/1/blanca/2/0": [
-31,
-6
-],
-"luz/beis/balcon/1/blanca/0/1": [
-0,
-7
-],
-"luz/beis/balcon/1/blanca/1/1": [
-1,
-7
-],
-"luz/beis/balcon/1/blanca/2/1": [
-2,
-7
-],
-"luz/beis/balcon/1/tele/0/0": [
-3,
-7
-],
-"luz/beis/balcon/1/tele/1/0": [
-4,
-7
-],
-"luz/beis/balcon/1/tele/2/0": [
-5,
-7
-],
-"luz/beis/balcon/1/tele/0/1": [
-6,
-7
-],
-"luz/beis/balcon/1/tele/1/1": [
-7,
-7
-],
-"luz/beis/balcon/1/tele/2/1": [
-8,
-7
-],
-"fachada/beis/balcon/2/0/0": [
-9,
-7
-],
-"fachada/beis/balcon/2/1/0": [
-10,
-7
-],
-"fachada/beis/balcon/2/2/0": [
-11,
-7
-],
-"fachada/beis/balcon/2/0/1": [
-12,
-7
-],
-"fachada/beis/balcon/2/1/1": [
-13,
-7
-],
-"fachada/beis/balcon/2/2/1": [
-14,
-7
-],
-"fachada/beis/ciega/0/0/0": [
-15,
-7
-],
-"fachada/beis/ciega/0/1/0": [
-16,
-7
-],
-"fachada/beis/ciega/0/2/0": [
-17,
-7
-],
-"fachada/beis/ciega/0/0/1": [
-18,
-7
-],
-"fachada/beis/ciega/0/1/1": [
-19,
-7
-],
-"fachada/beis/ciega/0/2/1": [
-20,
-7
-],
-"fachada/beis/ciega/1/0/0": [
-21,
-7
-],
-"fachada/beis/ciega/1/1/0": [
-22,
-7
-],
-"fachada/beis/ciega/1/2/0": [
-23,
-7
-],
-"fachada/beis/ciega/1/0/1": [
-24,
-7
-],
-"fachada/beis/ciega/1/1/1": [
-25,
-7
-],
-"fachada/beis/ciega/1/2/1": [
-26,
-7
-],
-"luz/beis/ciega/1/calida/0/0": [
-27,
-7
-],
-"luz/beis/ciega/1/calida/1/0": [
-28,
-7
-],
-"luz/beis/ciega/1/calida/2/0": [
-29,
-7
-],
-"luz/beis/ciega/1/calida/0/1": [
-30,
-7
-],
-"luz/beis/ciega/1/calida/1/1": [
-31,
-7
-],
-"luz/beis/ciega/1/calida/2/1": [
-0,
-8
-],
-"luz/beis/ciega/1/blanca/0/0": [
-1,
-8
-],
-"luz/beis/ciega/1/blanca/1/0": [
-2,
-8
-],
-"luz/beis/ciega/1/blanca/2/0": [
-3,
-8
-],
-"luz/beis/ciega/1/blanca/0/1": [
-4,
-8
-],
-"luz/beis/ciega/1/blanca/1/1": [
-5,
-8
-],
-"luz/beis/ciega/1/blanca/2/1": [
-6,
-8
-],
-"luz/beis/ciega/1/tele/0/0": [
-7,
-8
-],
-"luz/beis/ciega/1/tele/1/0": [
-8,
-8
-],
-"luz/beis/ciega/1/tele/2/0": [
-9,
-8
-],
-"luz/beis/ciega/1/tele/0/1": [
-10,
-8
-],
-"luz/beis/ciega/1/tele/1/1": [
-11,
-8
-],
-"luz/beis/ciega/1/tele/2/1": [
-12,
-8
-],
-"fachada/beis/ciega/2/0/0": [
-13,
-8
-],
-"fachada/beis/ciega/2/1/0": [
-14,
-8
-],
-"fachada/beis/ciega/2/2/0": [
-15,
-8
-],
-"fachada/beis/ciega/2/0/1": [
-16,
-8
-],
-"fachada/beis/ciega/2/1/1": [
-17,
-8
-],
-"fachada/beis/ciega/2/2/1": [
-18,
-8
-],
-"fachada/ladrillo/cornisa": [
-19,
-8
-],
-"fachada/ladrillo/ventana/0/0/0": [
-20,
-8
-],
-"fachada/ladrillo/ventana/0/1/0": [
-21,
-8
-],
 "fachada/ladrillo/ventana/0/2/0": [
-22,
-8
+32,
+3
 ],
 "fachada/ladrillo/ventana/0/0/1": [
-23,
-8
+33,
+3
 ],
 "fachada/ladrillo/ventana/0/1/1": [
-24,
-8
+34,
+3
 ],
 "fachada/ladrillo/ventana/0/2/1": [
-25,
-8
+35,
+3
 ],
 "luz/ladrillo/ventana/0/calida/0/0": [
-26,
-8
+51,
+1
 ],
 "luz/ladrillo/ventana/0/calida/1/0": [
-27,
-8
+52,
+1
 ],
 "luz/ladrillo/ventana/0/calida/2/0": [
-28,
-8
+53,
+1
 ],
 "luz/ladrillo/ventana/0/calida/0/1": [
-29,
-8
+54,
+1
 ],
 "luz/ladrillo/ventana/0/calida/1/1": [
-30,
-8
+55,
+1
 ],
 "luz/ladrillo/ventana/0/calida/2/1": [
+56,
+1
+],
+"luz/ladrillo/ventana/0/blanca/0/0": [
+57,
+1
+],
+"luz/ladrillo/ventana/0/blanca/1/0": [
+58,
+1
+],
+"luz/ladrillo/ventana/0/blanca/2/0": [
+59,
+1
+],
+"luz/ladrillo/ventana/0/blanca/0/1": [
+60,
+1
+],
+"luz/ladrillo/ventana/0/blanca/1/1": [
+61,
+1
+],
+"luz/ladrillo/ventana/0/blanca/2/1": [
+62,
+1
+],
+"luz/ladrillo/ventana/0/tele/0/0": [
+63,
+1
+],
+"luz/ladrillo/ventana/0/tele/1/0": [
+0,
+2
+],
+"luz/ladrillo/ventana/0/tele/2/0": [
+1,
+2
+],
+"luz/ladrillo/ventana/0/tele/0/1": [
+2,
+2
+],
+"luz/ladrillo/ventana/0/tele/1/1": [
+3,
+2
+],
+"luz/ladrillo/ventana/0/tele/2/1": [
+4,
+2
+],
+"fachada/ladrillo/ventana/1/0/0": [
+36,
+3
+],
+"fachada/ladrillo/ventana/1/1/0": [
+37,
+3
+],
+"fachada/ladrillo/ventana/1/2/0": [
+38,
+3
+],
+"fachada/ladrillo/ventana/1/0/1": [
+39,
+3
+],
+"fachada/ladrillo/ventana/1/1/1": [
+40,
+3
+],
+"fachada/ladrillo/ventana/1/2/1": [
+41,
+3
+],
+"luz/ladrillo/ventana/1/calida/0/0": [
+11,
+2
+],
+"luz/ladrillo/ventana/1/calida/1/0": [
+12,
+2
+],
+"luz/ladrillo/ventana/1/calida/2/0": [
+13,
+2
+],
+"luz/ladrillo/ventana/1/calida/0/1": [
+14,
+2
+],
+"luz/ladrillo/ventana/1/calida/1/1": [
+15,
+2
+],
+"luz/ladrillo/ventana/1/calida/2/1": [
+16,
+2
+],
+"luz/ladrillo/ventana/1/blanca/0/0": [
+17,
+2
+],
+"luz/ladrillo/ventana/1/blanca/1/0": [
+18,
+2
+],
+"luz/ladrillo/ventana/1/blanca/2/0": [
+19,
+2
+],
+"luz/ladrillo/ventana/1/blanca/0/1": [
+20,
+2
+],
+"luz/ladrillo/ventana/1/blanca/1/1": [
+21,
+2
+],
+"luz/ladrillo/ventana/1/blanca/2/1": [
+22,
+2
+],
+"luz/ladrillo/ventana/1/tele/0/0": [
+23,
+2
+],
+"luz/ladrillo/ventana/1/tele/1/0": [
+24,
+2
+],
+"luz/ladrillo/ventana/1/tele/2/0": [
+25,
+2
+],
+"luz/ladrillo/ventana/1/tele/0/1": [
+26,
+2
+],
+"luz/ladrillo/ventana/1/tele/1/1": [
+27,
+2
+],
+"luz/ladrillo/ventana/1/tele/2/1": [
+28,
+2
+],
+"fachada/ladrillo/ventana/2/0/0": [
+42,
+3
+],
+"fachada/ladrillo/ventana/2/1/0": [
+43,
+3
+],
+"fachada/ladrillo/ventana/2/2/0": [
+44,
+3
+],
+"fachada/ladrillo/ventana/2/0/1": [
+45,
+3
+],
+"fachada/ladrillo/ventana/2/1/1": [
+46,
+3
+],
+"fachada/ladrillo/ventana/2/2/1": [
+47,
+3
+],
+"fachada/ladrillo/balcon/0/0/0": [
+48,
+3
+],
+"fachada/ladrillo/balcon/0/1/0": [
+49,
+3
+],
+"fachada/ladrillo/balcon/0/2/0": [
+50,
+3
+],
+"fachada/ladrillo/balcon/0/0/1": [
+51,
+3
+],
+"fachada/ladrillo/balcon/0/1/1": [
+52,
+3
+],
+"fachada/ladrillo/balcon/0/2/1": [
+53,
+3
+],
+"luz/ladrillo/balcon/0/calida/0/0": [
+54,
+3
+],
+"luz/ladrillo/balcon/0/calida/1/0": [
+55,
+3
+],
+"luz/ladrillo/balcon/0/calida/2/0": [
+56,
+3
+],
+"luz/ladrillo/balcon/0/calida/0/1": [
+57,
+3
+],
+"luz/ladrillo/balcon/0/calida/1/1": [
+58,
+3
+],
+"luz/ladrillo/balcon/0/calida/2/1": [
+59,
+3
+],
+"luz/ladrillo/balcon/0/blanca/0/0": [
+60,
+3
+],
+"luz/ladrillo/balcon/0/blanca/1/0": [
+61,
+3
+],
+"luz/ladrillo/balcon/0/blanca/2/0": [
+62,
+3
+],
+"luz/ladrillo/balcon/0/blanca/0/1": [
+63,
+3
+],
+"luz/ladrillo/balcon/0/blanca/1/1": [
+0,
+4
+],
+"luz/ladrillo/balcon/0/blanca/2/1": [
+1,
+4
+],
+"luz/ladrillo/balcon/0/tele/0/0": [
+2,
+4
+],
+"luz/ladrillo/balcon/0/tele/1/0": [
+3,
+4
+],
+"luz/ladrillo/balcon/0/tele/2/0": [
+4,
+4
+],
+"luz/ladrillo/balcon/0/tele/0/1": [
+5,
+4
+],
+"luz/ladrillo/balcon/0/tele/1/1": [
+6,
+4
+],
+"luz/ladrillo/balcon/0/tele/2/1": [
+7,
+4
+],
+"fachada/ladrillo/balcon/1/0/0": [
+8,
+4
+],
+"fachada/ladrillo/balcon/1/1/0": [
+9,
+4
+],
+"fachada/ladrillo/balcon/1/2/0": [
+10,
+4
+],
+"fachada/ladrillo/balcon/1/0/1": [
+11,
+4
+],
+"fachada/ladrillo/balcon/1/1/1": [
+12,
+4
+],
+"fachada/ladrillo/balcon/1/2/1": [
+13,
+4
+],
+"luz/ladrillo/balcon/1/calida/0/0": [
+14,
+4
+],
+"luz/ladrillo/balcon/1/calida/1/0": [
+15,
+4
+],
+"luz/ladrillo/balcon/1/calida/2/0": [
+16,
+4
+],
+"luz/ladrillo/balcon/1/calida/0/1": [
+17,
+4
+],
+"luz/ladrillo/balcon/1/calida/1/1": [
+18,
+4
+],
+"luz/ladrillo/balcon/1/calida/2/1": [
+19,
+4
+],
+"luz/ladrillo/balcon/1/blanca/0/0": [
+20,
+4
+],
+"luz/ladrillo/balcon/1/blanca/1/0": [
+21,
+4
+],
+"luz/ladrillo/balcon/1/blanca/2/0": [
+22,
+4
+],
+"luz/ladrillo/balcon/1/blanca/0/1": [
+23,
+4
+],
+"luz/ladrillo/balcon/1/blanca/1/1": [
+24,
+4
+],
+"luz/ladrillo/balcon/1/blanca/2/1": [
+25,
+4
+],
+"luz/ladrillo/balcon/1/tele/0/0": [
+26,
+4
+],
+"luz/ladrillo/balcon/1/tele/1/0": [
+27,
+4
+],
+"luz/ladrillo/balcon/1/tele/2/0": [
+28,
+4
+],
+"luz/ladrillo/balcon/1/tele/0/1": [
+29,
+4
+],
+"luz/ladrillo/balcon/1/tele/1/1": [
+30,
+4
+],
+"luz/ladrillo/balcon/1/tele/2/1": [
+31,
+4
+],
+"fachada/ladrillo/balcon/2/0/0": [
+32,
+4
+],
+"fachada/ladrillo/balcon/2/1/0": [
+33,
+4
+],
+"fachada/ladrillo/balcon/2/2/0": [
+34,
+4
+],
+"fachada/ladrillo/balcon/2/0/1": [
+35,
+4
+],
+"fachada/ladrillo/balcon/2/1/1": [
+12,
+4
+],
+"fachada/ladrillo/balcon/2/2/1": [
+36,
+4
+],
+"luz/ladrillo/balcon/2/calida/0/1": [
+37,
+4
+],
+"luz/ladrillo/balcon/2/calida/1/1": [
+38,
+4
+],
+"luz/ladrillo/balcon/2/calida/2/1": [
+39,
+4
+],
+"luz/ladrillo/balcon/2/blanca/0/1": [
+40,
+4
+],
+"luz/ladrillo/balcon/2/blanca/1/1": [
+41,
+4
+],
+"luz/ladrillo/balcon/2/blanca/2/1": [
+42,
+4
+],
+"luz/ladrillo/balcon/2/tele/0/1": [
+43,
+4
+],
+"luz/ladrillo/balcon/2/tele/1/1": [
+44,
+4
+],
+"luz/ladrillo/balcon/2/tele/2/1": [
+45,
+4
+],
+"fachada/ladrillo/ciega/0/0/0": [
+46,
+4
+],
+"fachada/ladrillo/ciega/0/1/0": [
+47,
+4
+],
+"fachada/ladrillo/ciega/0/2/0": [
+48,
+4
+],
+"fachada/ladrillo/ciega/0/0/1": [
+49,
+4
+],
+"fachada/ladrillo/ciega/0/1/1": [
+50,
+4
+],
+"fachada/ladrillo/ciega/0/2/1": [
+51,
+4
+],
+"fachada/ladrillo/ciega/1/0/0": [
+52,
+4
+],
+"fachada/ladrillo/ciega/1/1/0": [
+53,
+4
+],
+"fachada/ladrillo/ciega/1/2/0": [
+54,
+4
+],
+"fachada/ladrillo/ciega/1/0/1": [
+55,
+4
+],
+"fachada/ladrillo/ciega/1/1/1": [
+56,
+4
+],
+"fachada/ladrillo/ciega/1/2/1": [
+57,
+4
+],
+"luz/ladrillo/ciega/1/calida/1/0": [
+17,
+3
+],
+"luz/ladrillo/ciega/1/calida/1/1": [
+18,
+3
+],
+"luz/ladrillo/ciega/1/blanca/1/0": [
+19,
+3
+],
+"luz/ladrillo/ciega/1/blanca/1/1": [
+20,
+3
+],
+"luz/ladrillo/ciega/1/tele/1/0": [
+21,
+3
+],
+"luz/ladrillo/ciega/1/tele/1/1": [
+22,
+3
+],
+"fachada/ladrillo/ciega/2/0/0": [
+58,
+4
+],
+"fachada/ladrillo/ciega/2/1/0": [
+59,
+4
+],
+"fachada/ladrillo/ciega/2/2/0": [
+60,
+4
+],
+"fachada/ladrillo/ciega/2/0/1": [
+61,
+4
+],
+"fachada/ladrillo/ciega/2/1/1": [
+62,
+4
+],
+"fachada/ladrillo/ciega/2/2/1": [
+63,
+4
+],
+"fachada/crema/cornisa": [
+0,
+5
+],
+"fachada/crema/ventana/0/0/0": [
+1,
+5
+],
+"fachada/crema/ventana/0/1/0": [
+2,
+5
+],
+"fachada/crema/ventana/0/2/0": [
+3,
+5
+],
+"fachada/crema/ventana/0/0/1": [
+4,
+5
+],
+"fachada/crema/ventana/0/1/1": [
+5,
+5
+],
+"fachada/crema/ventana/0/2/1": [
+6,
+5
+],
+"fachada/crema/ventana/1/0/0": [
+7,
+5
+],
+"fachada/crema/ventana/1/1/0": [
+8,
+5
+],
+"fachada/crema/ventana/1/2/0": [
+9,
+5
+],
+"fachada/crema/ventana/1/0/1": [
+10,
+5
+],
+"fachada/crema/ventana/1/1/1": [
+11,
+5
+],
+"fachada/crema/ventana/1/2/1": [
+12,
+5
+],
+"fachada/crema/ventana/2/0/0": [
+13,
+5
+],
+"fachada/crema/ventana/2/1/0": [
+14,
+5
+],
+"fachada/crema/ventana/2/2/0": [
+15,
+5
+],
+"fachada/crema/ventana/2/0/1": [
+16,
+5
+],
+"fachada/crema/ventana/2/1/1": [
+17,
+5
+],
+"fachada/crema/ventana/2/2/1": [
+18,
+5
+],
+"fachada/crema/balcon/0/0/0": [
+19,
+5
+],
+"fachada/crema/balcon/0/1/0": [
+20,
+5
+],
+"fachada/crema/balcon/0/2/0": [
+21,
+5
+],
+"fachada/crema/balcon/0/0/1": [
+22,
+5
+],
+"fachada/crema/balcon/0/1/1": [
+23,
+5
+],
+"fachada/crema/balcon/0/2/1": [
+24,
+5
+],
+"fachada/crema/balcon/1/0/0": [
+25,
+5
+],
+"fachada/crema/balcon/1/1/0": [
+26,
+5
+],
+"fachada/crema/balcon/1/2/0": [
+27,
+5
+],
+"fachada/crema/balcon/1/0/1": [
+22,
+5
+],
+"fachada/crema/balcon/1/1/1": [
+28,
+5
+],
+"fachada/crema/balcon/1/2/1": [
+29,
+5
+],
+"fachada/crema/balcon/2/0/0": [
+30,
+5
+],
+"fachada/crema/balcon/2/1/0": [
+31,
+5
+],
+"fachada/crema/balcon/2/2/0": [
+32,
+5
+],
+"fachada/crema/balcon/2/0/1": [
+33,
+5
+],
+"fachada/crema/balcon/2/1/1": [
+28,
+5
+],
+"fachada/crema/balcon/2/2/1": [
+34,
+5
+],
+"fachada/crema/ciega/0/0/0": [
+35,
+5
+],
+"fachada/crema/ciega/0/1/0": [
+36,
+5
+],
+"fachada/crema/ciega/0/2/0": [
+37,
+5
+],
+"fachada/crema/ciega/0/0/1": [
+38,
+5
+],
+"fachada/crema/ciega/0/1/1": [
+39,
+5
+],
+"fachada/crema/ciega/0/2/1": [
+40,
+5
+],
+"fachada/crema/ciega/1/0/0": [
+41,
+5
+],
+"fachada/crema/ciega/1/1/0": [
+42,
+5
+],
+"fachada/crema/ciega/1/2/0": [
+43,
+5
+],
+"fachada/crema/ciega/1/0/1": [
+44,
+5
+],
+"fachada/crema/ciega/1/1/1": [
+45,
+5
+],
+"fachada/crema/ciega/1/2/1": [
+46,
+5
+],
+"fachada/crema/ciega/2/0/0": [
+47,
+5
+],
+"fachada/crema/ciega/2/1/0": [
+48,
+5
+],
+"fachada/crema/ciega/2/2/0": [
+49,
+5
+],
+"fachada/crema/ciega/2/0/1": [
+50,
+5
+],
+"fachada/crema/ciega/2/1/1": [
+51,
+5
+],
+"fachada/crema/ciega/2/2/1": [
+52,
+5
+],
+"bajo/piedra/0/0/0": [
+53,
+5
+],
+"bajo/piedra/0/1/0": [
+54,
+5
+],
+"bajo/piedra/0/2/0": [
+55,
+5
+],
+"bajo/piedra/0/0/1": [
+56,
+5
+],
+"bajo/piedra/0/1/1": [
+57,
+5
+],
+"bajo/piedra/0/2/1": [
+58,
+5
+],
+"bajo/piedra/0/0/2": [
+59,
+5
+],
+"bajo/piedra/0/1/2": [
+60,
+5
+],
+"bajo/piedra/0/2/2": [
+61,
+5
+],
+"bajo/piedra/1/0/0": [
+62,
+5
+],
+"bajo/piedra/1/1/0": [
+63,
+5
+],
+"bajo/piedra/1/2/0": [
+0,
+6
+],
+"bajo/piedra/1/0/1": [
+1,
+6
+],
+"bajo/piedra/1/1/1": [
+2,
+6
+],
+"bajo/piedra/1/2/1": [
+3,
+6
+],
+"bajo/piedra/1/0/2": [
+4,
+6
+],
+"bajo/piedra/1/1/2": [
+5,
+6
+],
+"bajo/piedra/1/2/2": [
+6,
+6
+],
+"bajo/piedra/2/0/0": [
+7,
+6
+],
+"bajo/piedra/2/1/0": [
+8,
+6
+],
+"bajo/piedra/2/2/0": [
+9,
+6
+],
+"bajo/piedra/2/0/1": [
+10,
+6
+],
+"bajo/piedra/2/1/1": [
+11,
+6
+],
+"bajo/piedra/2/2/1": [
+12,
+6
+],
+"bajo/piedra/2/0/2": [
+13,
+6
+],
+"bajo/piedra/2/1/2": [
+14,
+6
+],
+"bajo/piedra/2/2/2": [
+15,
+6
+],
+"bajo/portal/0/0/0": [
+16,
+6
+],
+"bajo/portal/0/1/0": [
+17,
+6
+],
+"bajo/portal/0/2/0": [
+18,
+6
+],
+"bajo/portal/0/0/1": [
+19,
+6
+],
+"bajo/portal/0/1/1": [
+20,
+6
+],
+"bajo/portal/0/2/1": [
+21,
+6
+],
+"bajo/portal/0/0/2": [
+22,
+6
+],
+"bajo/portal/0/1/2": [
+23,
+6
+],
+"bajo/portal/0/2/2": [
+24,
+6
+],
+"luz/bajo/portal/0/calida/0/0": [
+25,
+6
+],
+"luz/bajo/portal/0/calida/1/0": [
+26,
+6
+],
+"luz/bajo/portal/0/calida/2/0": [
+27,
+6
+],
+"luz/bajo/portal/0/calida/0/1": [
+28,
+6
+],
+"luz/bajo/portal/0/calida/1/1": [
+29,
+6
+],
+"luz/bajo/portal/0/calida/2/1": [
+30,
+6
+],
+"luz/bajo/portal/0/calida/0/2": [
+31,
+6
+],
+"luz/bajo/portal/0/calida/1/2": [
+32,
+6
+],
+"luz/bajo/portal/0/calida/2/2": [
+33,
+6
+],
+"bajo/escaparate/0/0/0": [
+34,
+6
+],
+"bajo/escaparate/0/1/0": [
+35,
+6
+],
+"bajo/escaparate/0/2/0": [
+36,
+6
+],
+"bajo/escaparate/0/0/1": [
+37,
+6
+],
+"bajo/escaparate/0/1/1": [
+38,
+6
+],
+"bajo/escaparate/0/2/1": [
+39,
+6
+],
+"bajo/escaparate/0/0/2": [
+40,
+6
+],
+"bajo/escaparate/0/1/2": [
+41,
+6
+],
+"bajo/escaparate/0/2/2": [
+42,
+6
+],
+"luz/bajo/escaparate/0/calida/0/1": [
+43,
+6
+],
+"luz/bajo/escaparate/0/calida/1/1": [
+44,
+6
+],
+"luz/bajo/escaparate/0/calida/2/1": [
+45,
+6
+],
+"luz/bajo/escaparate/0/calida/0/2": [
+46,
+6
+],
+"luz/bajo/escaparate/0/calida/1/2": [
+47,
+6
+],
+"luz/bajo/escaparate/0/calida/2/2": [
+48,
+6
+],
+"bajo/escaparate/1/0/0": [
+49,
+6
+],
+"bajo/escaparate/1/1/0": [
+50,
+6
+],
+"bajo/escaparate/1/2/0": [
+51,
+6
+],
+"bajo/escaparate/1/0/1": [
+52,
+6
+],
+"bajo/escaparate/1/1/1": [
+53,
+6
+],
+"bajo/escaparate/1/2/1": [
+54,
+6
+],
+"bajo/escaparate/1/0/2": [
+55,
+6
+],
+"bajo/escaparate/1/1/2": [
+56,
+6
+],
+"bajo/escaparate/1/2/2": [
+57,
+6
+],
+"luz/bajo/escaparate/1/calida/0/1": [
+43,
+6
+],
+"luz/bajo/escaparate/1/calida/1/1": [
+44,
+6
+],
+"luz/bajo/escaparate/1/calida/2/1": [
+45,
+6
+],
+"luz/bajo/escaparate/1/calida/0/2": [
+58,
+6
+],
+"luz/bajo/escaparate/1/calida/1/2": [
+59,
+6
+],
+"luz/bajo/escaparate/1/calida/2/2": [
+48,
+6
+],
+"bajo/escaparate/2/0/0": [
+60,
+6
+],
+"bajo/escaparate/2/1/0": [
+61,
+6
+],
+"bajo/escaparate/2/2/0": [
+62,
+6
+],
+"bajo/escaparate/2/0/1": [
+63,
+6
+],
+"bajo/escaparate/2/1/1": [
+0,
+7
+],
+"bajo/escaparate/2/2/1": [
+1,
+7
+],
+"bajo/escaparate/2/0/2": [
+2,
+7
+],
+"bajo/escaparate/2/1/2": [
+3,
+7
+],
+"bajo/escaparate/2/2/2": [
+4,
+7
+],
+"luz/bajo/escaparate/2/calida/0/1": [
+43,
+6
+],
+"luz/bajo/escaparate/2/calida/1/1": [
+44,
+6
+],
+"luz/bajo/escaparate/2/calida/2/1": [
+45,
+6
+],
+"luz/bajo/escaparate/2/calida/0/2": [
+58,
+6
+],
+"luz/bajo/escaparate/2/calida/1/2": [
+59,
+6
+],
+"luz/bajo/escaparate/2/calida/2/2": [
+48,
+6
+],
+"bajo/escaparate/3/0/0": [
+5,
+7
+],
+"bajo/escaparate/3/1/0": [
+6,
+7
+],
+"bajo/escaparate/3/2/0": [
+7,
+7
+],
+"bajo/escaparate/3/0/1": [
+8,
+7
+],
+"bajo/escaparate/3/1/1": [
+9,
+7
+],
+"bajo/escaparate/3/2/1": [
+10,
+7
+],
+"bajo/escaparate/3/0/2": [
+11,
+7
+],
+"bajo/escaparate/3/1/2": [
+12,
+7
+],
+"bajo/escaparate/3/2/2": [
+13,
+7
+],
+"luz/bajo/escaparate/3/calida/0/1": [
+14,
+7
+],
+"luz/bajo/escaparate/3/calida/1/1": [
+15,
+7
+],
+"luz/bajo/escaparate/3/calida/2/1": [
+45,
+6
+],
+"luz/bajo/escaparate/3/calida/0/2": [
+16,
+7
+],
+"luz/bajo/escaparate/3/calida/1/2": [
+17,
+7
+],
+"luz/bajo/escaparate/3/calida/2/2": [
+48,
+6
+],
+"bajo/escaparate/4/0/0": [
+18,
+7
+],
+"bajo/escaparate/4/1/0": [
+19,
+7
+],
+"bajo/escaparate/4/2/0": [
+20,
+7
+],
+"bajo/escaparate/4/0/1": [
+21,
+7
+],
+"bajo/escaparate/4/1/1": [
+22,
+7
+],
+"bajo/escaparate/4/2/1": [
+23,
+7
+],
+"bajo/escaparate/4/0/2": [
+24,
+7
+],
+"bajo/escaparate/4/1/2": [
+25,
+7
+],
+"bajo/escaparate/4/2/2": [
+26,
+7
+],
+"luz/bajo/escaparate/4/calida/0/1": [
+43,
+6
+],
+"luz/bajo/escaparate/4/calida/1/1": [
+44,
+6
+],
+"luz/bajo/escaparate/4/calida/2/1": [
+45,
+6
+],
+"luz/bajo/escaparate/4/calida/0/2": [
+58,
+6
+],
+"luz/bajo/escaparate/4/calida/1/2": [
+59,
+6
+],
+"luz/bajo/escaparate/4/calida/2/2": [
+48,
+6
+],
+"bajo/cierre/0/0/0": [
+27,
+7
+],
+"bajo/cierre/0/1/0": [
+28,
+7
+],
+"bajo/cierre/0/2/0": [
+29,
+7
+],
+"bajo/cierre/0/0/1": [
+30,
+7
+],
+"bajo/cierre/0/1/1": [
+31,
+7
+],
+"bajo/cierre/0/2/1": [
+32,
+7
+],
+"bajo/cierre/0/0/2": [
+33,
+7
+],
+"bajo/cierre/0/1/2": [
+34,
+7
+],
+"bajo/cierre/0/2/2": [
+35,
+7
+],
+"bajo/cierre/1/0/0": [
+36,
+7
+],
+"bajo/cierre/1/1/0": [
+37,
+7
+],
+"bajo/cierre/1/2/0": [
+38,
+7
+],
+"bajo/cierre/1/0/1": [
+39,
+7
+],
+"bajo/cierre/1/1/1": [
+40,
+7
+],
+"bajo/cierre/1/2/1": [
+41,
+7
+],
+"bajo/cierre/1/0/2": [
+42,
+7
+],
+"bajo/cierre/1/1/2": [
+43,
+7
+],
+"bajo/cierre/1/2/2": [
+44,
+7
+],
+"bajo/cierre/2/0/0": [
+45,
+7
+],
+"bajo/cierre/2/1/0": [
+46,
+7
+],
+"bajo/cierre/2/2/0": [
+47,
+7
+],
+"bajo/cierre/2/0/1": [
+48,
+7
+],
+"bajo/cierre/2/1/1": [
+49,
+7
+],
+"bajo/cierre/2/2/1": [
+50,
+7
+],
+"bajo/cierre/2/0/2": [
+51,
+7
+],
+"bajo/cierre/2/1/2": [
+52,
+7
+],
+"bajo/cierre/2/2/2": [
+53,
+7
+],
+"bajo/garaje/0/0/0": [
+54,
+7
+],
+"bajo/garaje/0/1/0": [
+55,
+7
+],
+"bajo/garaje/0/2/0": [
+56,
+7
+],
+"bajo/garaje/0/0/1": [
+57,
+7
+],
+"bajo/garaje/0/1/1": [
+58,
+7
+],
+"bajo/garaje/0/2/1": [
+59,
+7
+],
+"bajo/garaje/0/0/2": [
+60,
+7
+],
+"bajo/garaje/0/1/2": [
+61,
+7
+],
+"bajo/garaje/0/2/2": [
+62,
+7
+],
+"bajo/rejilla/0/0/0": [
+63,
+7
+],
+"bajo/rejilla/0/1/0": [
+0,
+8
+],
+"bajo/rejilla/0/2/0": [
+1,
+8
+],
+"bajo/rejilla/0/0/1": [
+2,
+8
+],
+"bajo/rejilla/0/1/1": [
+3,
+8
+],
+"bajo/rejilla/0/2/1": [
+4,
+8
+],
+"bajo/rejilla/0/0/2": [
+5,
+8
+],
+"bajo/rejilla/0/1/2": [
+6,
+8
+],
+"bajo/rejilla/0/2/2": [
+7,
+8
+],
+"fachada/albero/cornisa": [
+8,
+8
+],
+"fachada/albero/ventana/0/0/0": [
+9,
+8
+],
+"fachada/albero/ventana/0/1/0": [
+10,
+8
+],
+"fachada/albero/ventana/0/2/0": [
+11,
+8
+],
+"fachada/albero/ventana/0/0/1": [
+12,
+8
+],
+"fachada/albero/ventana/0/1/1": [
+13,
+8
+],
+"fachada/albero/ventana/0/2/1": [
+14,
+8
+],
+"luz/albero/ventana/0/calida/0/0": [
+15,
+8
+],
+"luz/albero/ventana/0/calida/1/0": [
+16,
+8
+],
+"luz/albero/ventana/0/calida/2/0": [
+17,
+8
+],
+"luz/albero/ventana/0/calida/0/1": [
+18,
+8
+],
+"luz/albero/ventana/0/calida/1/1": [
+19,
+8
+],
+"luz/albero/ventana/0/calida/2/1": [
+20,
+8
+],
+"luz/albero/ventana/0/blanca/0/0": [
+21,
+8
+],
+"luz/albero/ventana/0/blanca/1/0": [
+22,
+8
+],
+"luz/albero/ventana/0/blanca/2/0": [
+23,
+8
+],
+"luz/albero/ventana/0/blanca/0/1": [
+24,
+8
+],
+"luz/albero/ventana/0/blanca/1/1": [
+25,
+8
+],
+"luz/albero/ventana/0/blanca/2/1": [
+26,
+8
+],
+"luz/albero/ventana/0/tele/0/0": [
+27,
+8
+],
+"luz/albero/ventana/0/tele/1/0": [
+28,
+8
+],
+"luz/albero/ventana/0/tele/2/0": [
+29,
+8
+],
+"luz/albero/ventana/0/tele/0/1": [
+30,
+8
+],
+"luz/albero/ventana/0/tele/1/1": [
 31,
 8
 ],
-"luz/ladrillo/ventana/0/blanca/0/0": [
+"luz/albero/ventana/0/tele/2/1": [
+32,
+8
+],
+"fachada/albero/ventana/1/0/0": [
+33,
+8
+],
+"fachada/albero/ventana/1/1/0": [
+34,
+8
+],
+"fachada/albero/ventana/1/2/0": [
+35,
+8
+],
+"fachada/albero/ventana/1/0/1": [
+36,
+8
+],
+"fachada/albero/ventana/1/1/1": [
+37,
+8
+],
+"fachada/albero/ventana/1/2/1": [
+38,
+8
+],
+"luz/albero/ventana/1/calida/0/1": [
+39,
+8
+],
+"luz/albero/ventana/1/calida/1/1": [
+40,
+8
+],
+"luz/albero/ventana/1/calida/2/1": [
+41,
+8
+],
+"luz/albero/ventana/1/blanca/0/1": [
+42,
+8
+],
+"luz/albero/ventana/1/blanca/1/1": [
+43,
+8
+],
+"luz/albero/ventana/1/blanca/2/1": [
+44,
+8
+],
+"luz/albero/ventana/1/tele/0/1": [
+45,
+8
+],
+"luz/albero/ventana/1/tele/1/1": [
+46,
+8
+],
+"luz/albero/ventana/1/tele/2/1": [
+47,
+8
+],
+"fachada/albero/ventana/2/0/0": [
+48,
+8
+],
+"fachada/albero/ventana/2/1/0": [
+49,
+8
+],
+"fachada/albero/ventana/2/2/0": [
+50,
+8
+],
+"fachada/albero/ventana/2/0/1": [
+51,
+8
+],
+"fachada/albero/ventana/2/1/1": [
+52,
+8
+],
+"fachada/albero/ventana/2/2/1": [
+53,
+8
+],
+"fachada/albero/balcon/0/0/0": [
+54,
+8
+],
+"fachada/albero/balcon/0/1/0": [
+55,
+8
+],
+"fachada/albero/balcon/0/2/0": [
+56,
+8
+],
+"fachada/albero/balcon/0/0/1": [
+57,
+8
+],
+"fachada/albero/balcon/0/1/1": [
+58,
+8
+],
+"fachada/albero/balcon/0/2/1": [
+59,
+8
+],
+"luz/albero/balcon/0/calida/0/0": [
+60,
+8
+],
+"luz/albero/balcon/0/calida/1/0": [
+61,
+8
+],
+"luz/albero/balcon/0/calida/2/0": [
+62,
+8
+],
+"luz/albero/balcon/0/blanca/0/0": [
+63,
+8
+],
+"luz/albero/balcon/0/blanca/1/0": [
 0,
 9
 ],
-"luz/ladrillo/ventana/0/blanca/1/0": [
+"luz/albero/balcon/0/blanca/2/0": [
 1,
 9
 ],
-"luz/ladrillo/ventana/0/blanca/2/0": [
+"luz/albero/balcon/0/tele/0/0": [
 2,
 9
 ],
-"luz/ladrillo/ventana/0/blanca/0/1": [
+"luz/albero/balcon/0/tele/1/0": [
 3,
 9
 ],
-"luz/ladrillo/ventana/0/blanca/1/1": [
+"luz/albero/balcon/0/tele/2/0": [
 4,
 9
 ],
-"luz/ladrillo/ventana/0/blanca/2/1": [
+"fachada/albero/balcon/1/0/0": [
 5,
 9
 ],
-"luz/ladrillo/ventana/0/tele/0/0": [
+"fachada/albero/balcon/1/1/0": [
 6,
 9
 ],
-"luz/ladrillo/ventana/0/tele/1/0": [
+"fachada/albero/balcon/1/2/0": [
 7,
 9
 ],
-"luz/ladrillo/ventana/0/tele/2/0": [
+"fachada/albero/balcon/1/0/1": [
 8,
 9
 ],
-"luz/ladrillo/ventana/0/tele/0/1": [
+"fachada/albero/balcon/1/1/1": [
 9,
 9
 ],
-"luz/ladrillo/ventana/0/tele/1/1": [
+"fachada/albero/balcon/1/2/1": [
 10,
 9
 ],
-"luz/ladrillo/ventana/0/tele/2/1": [
+"luz/albero/balcon/1/calida/0/0": [
 11,
 9
 ],
-"fachada/ladrillo/ventana/1/0/0": [
+"luz/albero/balcon/1/calida/1/0": [
 12,
 9
 ],
-"fachada/ladrillo/ventana/1/1/0": [
+"luz/albero/balcon/1/calida/2/0": [
 13,
 9
 ],
-"fachada/ladrillo/ventana/1/2/0": [
+"luz/albero/balcon/1/blanca/0/0": [
 14,
 9
 ],
-"fachada/ladrillo/ventana/1/0/1": [
+"luz/albero/balcon/1/blanca/1/0": [
 15,
 9
 ],
-"fachada/ladrillo/ventana/1/1/1": [
+"luz/albero/balcon/1/blanca/2/0": [
 16,
 9
 ],
-"fachada/ladrillo/ventana/1/2/1": [
+"luz/albero/balcon/1/tele/0/0": [
 17,
 9
 ],
-"luz/ladrillo/ventana/1/calida/0/0": [
+"luz/albero/balcon/1/tele/1/0": [
 18,
 9
 ],
-"luz/ladrillo/ventana/1/calida/1/0": [
+"luz/albero/balcon/1/tele/2/0": [
 19,
 9
 ],
-"luz/ladrillo/ventana/1/calida/2/0": [
+"fachada/albero/balcon/2/0/0": [
 20,
 9
 ],
-"luz/ladrillo/ventana/1/calida/0/1": [
+"fachada/albero/balcon/2/1/0": [
 21,
 9
 ],
-"luz/ladrillo/ventana/1/calida/1/1": [
+"fachada/albero/balcon/2/2/0": [
 22,
 9
 ],
-"luz/ladrillo/ventana/1/calida/2/1": [
+"fachada/albero/balcon/2/0/1": [
 23,
 9
 ],
-"luz/ladrillo/ventana/1/blanca/0/0": [
+"fachada/albero/balcon/2/1/1": [
+9,
+9
+],
+"fachada/albero/balcon/2/2/1": [
 24,
 9
 ],
-"luz/ladrillo/ventana/1/blanca/1/0": [
+"fachada/albero/azul/0/0/0": [
 25,
 9
 ],
-"luz/ladrillo/ventana/1/blanca/2/0": [
+"fachada/albero/azul/0/1/0": [
 26,
 9
 ],
-"luz/ladrillo/ventana/1/blanca/0/1": [
+"fachada/albero/azul/0/2/0": [
 27,
 9
 ],
-"luz/ladrillo/ventana/1/blanca/1/1": [
+"fachada/albero/azul/0/0/1": [
 28,
 9
 ],
-"luz/ladrillo/ventana/1/blanca/2/1": [
+"fachada/albero/azul/0/1/1": [
 29,
 9
 ],
-"luz/ladrillo/ventana/1/tele/0/0": [
+"fachada/albero/azul/0/2/1": [
 30,
 9
 ],
-"luz/ladrillo/ventana/1/tele/1/0": [
+"luz/albero/azul/0/calida/0/0": [
+60,
+8
+],
+"luz/albero/azul/0/calida/1/0": [
+61,
+8
+],
+"luz/albero/azul/0/calida/2/0": [
+62,
+8
+],
+"luz/albero/azul/0/blanca/0/0": [
+63,
+8
+],
+"luz/albero/azul/0/blanca/1/0": [
+0,
+9
+],
+"luz/albero/azul/0/blanca/2/0": [
+1,
+9
+],
+"luz/albero/azul/0/tele/0/0": [
+2,
+9
+],
+"luz/albero/azul/0/tele/1/0": [
+3,
+9
+],
+"luz/albero/azul/0/tele/2/0": [
+4,
+9
+],
+"fachada/albero/azul/1/0/0": [
 31,
 9
 ],
-"luz/ladrillo/ventana/1/tele/2/0": [
+"fachada/albero/azul/1/1/0": [
+32,
+9
+],
+"fachada/albero/azul/1/2/0": [
+33,
+9
+],
+"fachada/albero/azul/1/0/1": [
+34,
+9
+],
+"fachada/albero/azul/1/1/1": [
+35,
+9
+],
+"fachada/albero/azul/1/2/1": [
+36,
+9
+],
+"luz/albero/azul/1/calida/0/0": [
+11,
+9
+],
+"luz/albero/azul/1/calida/1/0": [
+12,
+9
+],
+"luz/albero/azul/1/calida/2/0": [
+13,
+9
+],
+"luz/albero/azul/1/blanca/0/0": [
+14,
+9
+],
+"luz/albero/azul/1/blanca/1/0": [
+15,
+9
+],
+"luz/albero/azul/1/blanca/2/0": [
+16,
+9
+],
+"luz/albero/azul/1/tele/0/0": [
+17,
+9
+],
+"luz/albero/azul/1/tele/1/0": [
+18,
+9
+],
+"luz/albero/azul/1/tele/2/0": [
+19,
+9
+],
+"fachada/albero/azul/2/0/0": [
+37,
+9
+],
+"fachada/albero/azul/2/1/0": [
+38,
+9
+],
+"fachada/albero/azul/2/2/0": [
+39,
+9
+],
+"fachada/albero/azul/2/0/1": [
+40,
+9
+],
+"fachada/albero/azul/2/1/1": [
+41,
+9
+],
+"fachada/albero/azul/2/2/1": [
+42,
+9
+],
+"fachada/albero/ciega/0/0/0": [
+43,
+9
+],
+"fachada/albero/ciega/0/1/0": [
+44,
+9
+],
+"fachada/albero/ciega/0/2/0": [
+45,
+9
+],
+"fachada/albero/ciega/0/0/1": [
+46,
+9
+],
+"fachada/albero/ciega/0/1/1": [
+47,
+9
+],
+"fachada/albero/ciega/0/2/1": [
+48,
+9
+],
+"fachada/albero/ciega/1/0/0": [
+49,
+9
+],
+"fachada/albero/ciega/1/1/0": [
+50,
+9
+],
+"fachada/albero/ciega/1/2/0": [
+51,
+9
+],
+"fachada/albero/ciega/1/0/1": [
+52,
+9
+],
+"fachada/albero/ciega/1/1/1": [
+53,
+9
+],
+"fachada/albero/ciega/1/2/1": [
+54,
+9
+],
+"luz/albero/ciega/1/calida/1/0": [
+55,
+9
+],
+"luz/albero/ciega/1/calida/1/1": [
+56,
+9
+],
+"luz/albero/ciega/1/blanca/1/0": [
+57,
+9
+],
+"luz/albero/ciega/1/blanca/1/1": [
+58,
+9
+],
+"luz/albero/ciega/1/tele/1/0": [
+59,
+9
+],
+"luz/albero/ciega/1/tele/1/1": [
+60,
+9
+],
+"fachada/albero/ciega/2/0/0": [
+61,
+9
+],
+"fachada/albero/ciega/2/1/0": [
+62,
+9
+],
+"fachada/albero/ciega/2/2/0": [
+63,
+9
+],
+"fachada/albero/ciega/2/0/1": [
 0,
 10
 ],
-"luz/ladrillo/ventana/1/tele/0/1": [
+"fachada/albero/ciega/2/1/1": [
 1,
 10
 ],
-"luz/ladrillo/ventana/1/tele/1/1": [
+"fachada/albero/ciega/2/2/1": [
 2,
 10
 ],
-"luz/ladrillo/ventana/1/tele/2/1": [
+"luz/albero/ciega/2/calida/1/1": [
 3,
 10
 ],
-"fachada/ladrillo/ventana/2/0/0": [
+"luz/albero/ciega/2/blanca/1/1": [
 4,
 10
 ],
-"fachada/ladrillo/ventana/2/1/0": [
+"luz/albero/ciega/2/tele/1/1": [
 5,
 10
 ],
-"fachada/ladrillo/ventana/2/2/0": [
+"fachada/albero/corrida/0/0/0": [
 6,
 10
 ],
-"fachada/ladrillo/ventana/2/0/1": [
+"fachada/albero/corrida/0/1/0": [
 7,
 10
 ],
-"fachada/ladrillo/ventana/2/1/1": [
+"fachada/albero/corrida/0/2/0": [
 8,
 10
 ],
-"fachada/ladrillo/ventana/2/2/1": [
+"fachada/albero/corrida/0/0/1": [
 9,
 10
 ],
-"fachada/ladrillo/balcon/0/0/0": [
+"fachada/albero/corrida/0/1/1": [
 10,
 10
 ],
-"fachada/ladrillo/balcon/0/1/0": [
+"fachada/albero/corrida/0/2/1": [
 11,
 10
 ],
-"fachada/ladrillo/balcon/0/2/0": [
+"luz/albero/corrida/0/calida/0/0": [
+60,
+8
+],
+"luz/albero/corrida/0/calida/1/0": [
+61,
+8
+],
+"luz/albero/corrida/0/calida/2/0": [
+62,
+8
+],
+"luz/albero/corrida/0/blanca/0/0": [
+63,
+8
+],
+"luz/albero/corrida/0/blanca/1/0": [
+0,
+9
+],
+"luz/albero/corrida/0/blanca/2/0": [
+1,
+9
+],
+"luz/albero/corrida/0/tele/0/0": [
+2,
+9
+],
+"luz/albero/corrida/0/tele/1/0": [
+3,
+9
+],
+"luz/albero/corrida/0/tele/2/0": [
+4,
+9
+],
+"fachada/albero/corrida/1/0/0": [
 12,
 10
 ],
-"fachada/ladrillo/balcon/0/0/1": [
+"fachada/albero/corrida/1/1/0": [
 13,
 10
 ],
-"fachada/ladrillo/balcon/0/1/1": [
+"fachada/albero/corrida/1/2/0": [
 14,
 10
 ],
-"fachada/ladrillo/balcon/0/2/1": [
+"fachada/albero/corrida/1/0/1": [
+9,
+10
+],
+"fachada/albero/corrida/1/1/1": [
+10,
+10
+],
+"fachada/albero/corrida/1/2/1": [
+11,
+10
+],
+"luz/albero/corrida/1/calida/0/0": [
 15,
 10
 ],
-"luz/ladrillo/balcon/0/calida/0/0": [
+"luz/albero/corrida/1/calida/1/0": [
 16,
 10
 ],
-"luz/ladrillo/balcon/0/calida/1/0": [
+"luz/albero/corrida/1/calida/2/0": [
 17,
 10
 ],
-"luz/ladrillo/balcon/0/calida/2/0": [
+"luz/albero/corrida/1/blanca/0/0": [
 18,
 10
 ],
-"luz/ladrillo/balcon/0/calida/0/1": [
+"luz/albero/corrida/1/blanca/1/0": [
 19,
 10
 ],
-"luz/ladrillo/balcon/0/calida/1/1": [
+"luz/albero/corrida/1/blanca/2/0": [
 20,
 10
 ],
-"luz/ladrillo/balcon/0/calida/2/1": [
+"luz/albero/corrida/1/tele/0/0": [
 21,
 10
 ],
-"luz/ladrillo/balcon/0/blanca/0/0": [
+"luz/albero/corrida/1/tele/1/0": [
 22,
 10
 ],
-"luz/ladrillo/balcon/0/blanca/1/0": [
+"luz/albero/corrida/1/tele/2/0": [
 23,
 10
 ],
-"luz/ladrillo/balcon/0/blanca/2/0": [
+"fachada/albero/corrida/2/0/0": [
 24,
 10
 ],
-"luz/ladrillo/balcon/0/blanca/0/1": [
+"fachada/albero/corrida/2/1/0": [
 25,
 10
 ],
-"luz/ladrillo/balcon/0/blanca/1/1": [
+"fachada/albero/corrida/2/2/0": [
 26,
 10
 ],
-"luz/ladrillo/balcon/0/blanca/2/1": [
+"fachada/albero/corrida/2/0/1": [
+9,
+10
+],
+"fachada/albero/corrida/2/1/1": [
+10,
+10
+],
+"fachada/albero/corrida/2/2/1": [
+11,
+10
+],
+"fachada/naranja/cornisa": [
 27,
 10
 ],
-"luz/ladrillo/balcon/0/tele/0/0": [
+"fachada/naranja/ventana/0/0/0": [
 28,
 10
 ],
-"luz/ladrillo/balcon/0/tele/1/0": [
+"fachada/naranja/ventana/0/1/0": [
 29,
 10
 ],
-"luz/ladrillo/balcon/0/tele/2/0": [
+"fachada/naranja/ventana/0/2/0": [
 30,
 10
 ],
-"luz/ladrillo/balcon/0/tele/0/1": [
+"fachada/naranja/ventana/0/0/1": [
 31,
 10
 ],
-"luz/ladrillo/balcon/0/tele/1/1": [
+"fachada/naranja/ventana/0/1/1": [
+32,
+10
+],
+"fachada/naranja/ventana/0/2/1": [
+33,
+10
+],
+"luz/naranja/ventana/0/calida/0/0": [
+34,
+10
+],
+"luz/naranja/ventana/0/calida/1/0": [
+35,
+10
+],
+"luz/naranja/ventana/0/calida/2/0": [
+36,
+10
+],
+"luz/naranja/ventana/0/calida/0/1": [
+37,
+10
+],
+"luz/naranja/ventana/0/calida/1/1": [
+38,
+10
+],
+"luz/naranja/ventana/0/calida/2/1": [
+56,
+1
+],
+"luz/naranja/ventana/0/blanca/0/0": [
+39,
+10
+],
+"luz/naranja/ventana/0/blanca/1/0": [
+40,
+10
+],
+"luz/naranja/ventana/0/blanca/2/0": [
+41,
+10
+],
+"luz/naranja/ventana/0/blanca/0/1": [
+42,
+10
+],
+"luz/naranja/ventana/0/blanca/1/1": [
+43,
+10
+],
+"luz/naranja/ventana/0/blanca/2/1": [
+62,
+1
+],
+"luz/naranja/ventana/0/tele/0/0": [
+44,
+10
+],
+"luz/naranja/ventana/0/tele/1/0": [
+45,
+10
+],
+"luz/naranja/ventana/0/tele/2/0": [
+46,
+10
+],
+"luz/naranja/ventana/0/tele/0/1": [
+47,
+10
+],
+"luz/naranja/ventana/0/tele/1/1": [
+48,
+10
+],
+"luz/naranja/ventana/0/tele/2/1": [
+4,
+2
+],
+"fachada/naranja/ventana/1/0/0": [
+49,
+10
+],
+"fachada/naranja/ventana/1/1/0": [
+50,
+10
+],
+"fachada/naranja/ventana/1/2/0": [
+51,
+10
+],
+"fachada/naranja/ventana/1/0/1": [
+52,
+10
+],
+"fachada/naranja/ventana/1/1/1": [
+53,
+10
+],
+"fachada/naranja/ventana/1/2/1": [
+54,
+10
+],
+"luz/naranja/ventana/1/calida/0/0": [
+55,
+10
+],
+"luz/naranja/ventana/1/calida/1/0": [
+56,
+10
+],
+"luz/naranja/ventana/1/calida/2/0": [
+57,
+10
+],
+"luz/naranja/ventana/1/calida/0/1": [
+58,
+10
+],
+"luz/naranja/ventana/1/calida/1/1": [
+59,
+10
+],
+"luz/naranja/ventana/1/calida/2/1": [
+60,
+10
+],
+"luz/naranja/ventana/1/blanca/0/0": [
+61,
+10
+],
+"luz/naranja/ventana/1/blanca/1/0": [
+62,
+10
+],
+"luz/naranja/ventana/1/blanca/2/0": [
+63,
+10
+],
+"luz/naranja/ventana/1/blanca/0/1": [
 0,
 11
 ],
-"luz/ladrillo/balcon/0/tele/2/1": [
+"luz/naranja/ventana/1/blanca/1/1": [
 1,
 11
 ],
-"fachada/ladrillo/balcon/1/0/0": [
+"luz/naranja/ventana/1/blanca/2/1": [
 2,
 11
 ],
-"fachada/ladrillo/balcon/1/1/0": [
+"luz/naranja/ventana/1/tele/0/0": [
 3,
 11
 ],
-"fachada/ladrillo/balcon/1/2/0": [
+"luz/naranja/ventana/1/tele/1/0": [
 4,
 11
 ],
-"fachada/ladrillo/balcon/1/0/1": [
+"luz/naranja/ventana/1/tele/2/0": [
 5,
 11
 ],
-"fachada/ladrillo/balcon/1/1/1": [
+"luz/naranja/ventana/1/tele/0/1": [
 6,
 11
 ],
-"fachada/ladrillo/balcon/1/2/1": [
+"luz/naranja/ventana/1/tele/1/1": [
 7,
 11
 ],
-"luz/ladrillo/balcon/1/calida/0/0": [
+"luz/naranja/ventana/1/tele/2/1": [
 8,
 11
 ],
-"luz/ladrillo/balcon/1/calida/1/0": [
+"fachada/naranja/ventana/2/0/0": [
 9,
 11
 ],
-"luz/ladrillo/balcon/1/calida/2/0": [
+"fachada/naranja/ventana/2/1/0": [
 10,
 11
 ],
-"luz/ladrillo/balcon/1/calida/0/1": [
+"fachada/naranja/ventana/2/2/0": [
 11,
 11
 ],
-"luz/ladrillo/balcon/1/calida/1/1": [
+"fachada/naranja/ventana/2/0/1": [
 12,
 11
 ],
-"luz/ladrillo/balcon/1/calida/2/1": [
+"fachada/naranja/ventana/2/1/1": [
 13,
 11
 ],
-"luz/ladrillo/balcon/1/blanca/0/0": [
+"fachada/naranja/ventana/2/2/1": [
 14,
 11
 ],
-"luz/ladrillo/balcon/1/blanca/1/0": [
+"fachada/naranja/balcon/0/0/0": [
 15,
 11
 ],
-"luz/ladrillo/balcon/1/blanca/2/0": [
+"fachada/naranja/balcon/0/1/0": [
 16,
 11
 ],
-"luz/ladrillo/balcon/1/blanca/0/1": [
+"fachada/naranja/balcon/0/2/0": [
 17,
 11
 ],
-"luz/ladrillo/balcon/1/blanca/1/1": [
+"fachada/naranja/balcon/0/0/1": [
 18,
 11
 ],
-"luz/ladrillo/balcon/1/blanca/2/1": [
+"fachada/naranja/balcon/0/1/1": [
 19,
 11
 ],
-"luz/ladrillo/balcon/1/tele/0/0": [
+"fachada/naranja/balcon/0/2/1": [
 20,
 11
 ],
-"luz/ladrillo/balcon/1/tele/1/0": [
+"luz/naranja/balcon/0/calida/0/0": [
 21,
 11
 ],
-"luz/ladrillo/balcon/1/tele/2/0": [
+"luz/naranja/balcon/0/calida/1/0": [
+61,
+8
+],
+"luz/naranja/balcon/0/calida/2/0": [
 22,
 11
 ],
-"luz/ladrillo/balcon/1/tele/0/1": [
+"luz/naranja/balcon/0/blanca/0/0": [
 23,
 11
 ],
-"luz/ladrillo/balcon/1/tele/1/1": [
+"luz/naranja/balcon/0/blanca/1/0": [
+0,
+9
+],
+"luz/naranja/balcon/0/blanca/2/0": [
 24,
 11
 ],
-"luz/ladrillo/balcon/1/tele/2/1": [
+"luz/naranja/balcon/0/tele/0/0": [
 25,
 11
 ],
-"fachada/ladrillo/balcon/2/0/0": [
+"luz/naranja/balcon/0/tele/1/0": [
+3,
+9
+],
+"luz/naranja/balcon/0/tele/2/0": [
 26,
 11
 ],
-"fachada/ladrillo/balcon/2/1/0": [
+"fachada/naranja/balcon/1/0/0": [
 27,
 11
 ],
-"fachada/ladrillo/balcon/2/2/0": [
+"fachada/naranja/balcon/1/1/0": [
 28,
 11
 ],
-"fachada/ladrillo/balcon/2/0/1": [
+"fachada/naranja/balcon/1/2/0": [
 29,
 11
 ],
-"fachada/ladrillo/balcon/2/1/1": [
+"fachada/naranja/balcon/1/0/1": [
 30,
 11
 ],
-"fachada/ladrillo/balcon/2/2/1": [
+"fachada/naranja/balcon/1/1/1": [
 31,
 11
 ],
-"luz/ladrillo/balcon/2/calida/0/0": [
+"fachada/naranja/balcon/1/2/1": [
+32,
+11
+],
+"luz/naranja/balcon/1/calida/0/0": [
+33,
+11
+],
+"luz/naranja/balcon/1/calida/1/0": [
+34,
+11
+],
+"luz/naranja/balcon/1/calida/2/0": [
+35,
+11
+],
+"luz/naranja/balcon/1/blanca/0/0": [
+36,
+11
+],
+"luz/naranja/balcon/1/blanca/1/0": [
+37,
+11
+],
+"luz/naranja/balcon/1/blanca/2/0": [
+38,
+11
+],
+"luz/naranja/balcon/1/tele/0/0": [
+39,
+11
+],
+"luz/naranja/balcon/1/tele/1/0": [
+40,
+11
+],
+"luz/naranja/balcon/1/tele/2/0": [
+41,
+11
+],
+"fachada/naranja/balcon/2/0/0": [
+42,
+11
+],
+"fachada/naranja/balcon/2/1/0": [
+43,
+11
+],
+"fachada/naranja/balcon/2/2/0": [
+44,
+11
+],
+"fachada/naranja/balcon/2/0/1": [
+45,
+11
+],
+"fachada/naranja/balcon/2/1/1": [
+46,
+11
+],
+"fachada/naranja/balcon/2/2/1": [
+47,
+11
+],
+"fachada/naranja/ciega/0/0/0": [
+48,
+11
+],
+"fachada/naranja/ciega/0/1/0": [
+49,
+11
+],
+"fachada/naranja/ciega/0/2/0": [
+50,
+11
+],
+"fachada/naranja/ciega/0/0/1": [
+51,
+11
+],
+"fachada/naranja/ciega/0/1/1": [
+52,
+11
+],
+"fachada/naranja/ciega/0/2/1": [
+53,
+11
+],
+"luz/naranja/ciega/0/calida/1/0": [
+54,
+11
+],
+"luz/naranja/ciega/0/calida/1/1": [
+55,
+11
+],
+"luz/naranja/ciega/0/blanca/1/0": [
+56,
+11
+],
+"luz/naranja/ciega/0/blanca/1/1": [
+57,
+11
+],
+"luz/naranja/ciega/0/tele/1/0": [
+58,
+11
+],
+"luz/naranja/ciega/0/tele/1/1": [
+59,
+11
+],
+"fachada/naranja/ciega/1/0/0": [
+60,
+11
+],
+"fachada/naranja/ciega/1/1/0": [
+61,
+11
+],
+"fachada/naranja/ciega/1/2/0": [
+62,
+11
+],
+"fachada/naranja/ciega/1/0/1": [
+63,
+11
+],
+"fachada/naranja/ciega/1/1/1": [
 0,
 12
 ],
-"luz/ladrillo/balcon/2/calida/1/0": [
+"fachada/naranja/ciega/1/2/1": [
 1,
 12
 ],
-"luz/ladrillo/balcon/2/calida/2/0": [
+"luz/naranja/ciega/1/calida/1/0": [
 2,
 12
 ],
-"luz/ladrillo/balcon/2/calida/0/1": [
+"luz/naranja/ciega/1/calida/1/1": [
 3,
 12
 ],
-"luz/ladrillo/balcon/2/calida/1/1": [
+"luz/naranja/ciega/1/blanca/1/0": [
 4,
 12
 ],
-"luz/ladrillo/balcon/2/calida/2/1": [
+"luz/naranja/ciega/1/blanca/1/1": [
 5,
 12
 ],
-"luz/ladrillo/balcon/2/blanca/0/0": [
+"luz/naranja/ciega/1/tele/1/0": [
 6,
 12
 ],
-"luz/ladrillo/balcon/2/blanca/1/0": [
+"luz/naranja/ciega/1/tele/1/1": [
 7,
 12
 ],
-"luz/ladrillo/balcon/2/blanca/2/0": [
+"fachada/naranja/ciega/2/0/0": [
 8,
 12
 ],
-"luz/ladrillo/balcon/2/blanca/0/1": [
+"fachada/naranja/ciega/2/1/0": [
 9,
 12
 ],
-"luz/ladrillo/balcon/2/blanca/1/1": [
+"fachada/naranja/ciega/2/2/0": [
 10,
 12
 ],
-"luz/ladrillo/balcon/2/blanca/2/1": [
+"fachada/naranja/ciega/2/0/1": [
 11,
 12
 ],
-"luz/ladrillo/balcon/2/tele/0/0": [
+"fachada/naranja/ciega/2/1/1": [
 12,
 12
 ],
-"luz/ladrillo/balcon/2/tele/1/0": [
+"fachada/naranja/ciega/2/2/1": [
 13,
 12
 ],
-"luz/ladrillo/balcon/2/tele/2/0": [
+"fachada/oscuro/cornisa": [
 14,
 12
 ],
-"luz/ladrillo/balcon/2/tele/0/1": [
+"fachada/oscuro/ventana/0/0/0": [
 15,
 12
 ],
-"luz/ladrillo/balcon/2/tele/1/1": [
+"fachada/oscuro/ventana/0/1/0": [
 16,
 12
 ],
-"luz/ladrillo/balcon/2/tele/2/1": [
+"fachada/oscuro/ventana/0/2/0": [
 17,
 12
 ],
-"fachada/ladrillo/ciega/0/0/0": [
+"fachada/oscuro/ventana/0/0/1": [
 18,
 12
 ],
-"fachada/ladrillo/ciega/0/1/0": [
+"fachada/oscuro/ventana/0/1/1": [
 19,
 12
 ],
-"fachada/ladrillo/ciega/0/2/0": [
+"fachada/oscuro/ventana/0/2/1": [
 20,
 12
 ],
-"fachada/ladrillo/ciega/0/0/1": [
+"luz/oscuro/ventana/0/calida/0/0": [
+34,
+10
+],
+"luz/oscuro/ventana/0/calida/1/0": [
+35,
+10
+],
+"luz/oscuro/ventana/0/calida/2/0": [
+36,
+10
+],
+"luz/oscuro/ventana/0/calida/0/1": [
+37,
+10
+],
+"luz/oscuro/ventana/0/calida/1/1": [
+38,
+10
+],
+"luz/oscuro/ventana/0/calida/2/1": [
+56,
+1
+],
+"luz/oscuro/ventana/0/blanca/0/0": [
+39,
+10
+],
+"luz/oscuro/ventana/0/blanca/1/0": [
+40,
+10
+],
+"luz/oscuro/ventana/0/blanca/2/0": [
+41,
+10
+],
+"luz/oscuro/ventana/0/blanca/0/1": [
+42,
+10
+],
+"luz/oscuro/ventana/0/blanca/1/1": [
+43,
+10
+],
+"luz/oscuro/ventana/0/blanca/2/1": [
+62,
+1
+],
+"luz/oscuro/ventana/0/tele/0/0": [
+44,
+10
+],
+"luz/oscuro/ventana/0/tele/1/0": [
+45,
+10
+],
+"luz/oscuro/ventana/0/tele/2/0": [
+46,
+10
+],
+"luz/oscuro/ventana/0/tele/0/1": [
+47,
+10
+],
+"luz/oscuro/ventana/0/tele/1/1": [
+48,
+10
+],
+"luz/oscuro/ventana/0/tele/2/1": [
+4,
+2
+],
+"fachada/oscuro/ventana/1/0/0": [
 21,
 12
 ],
-"fachada/ladrillo/ciega/0/1/1": [
+"fachada/oscuro/ventana/1/1/0": [
 22,
 12
 ],
-"fachada/ladrillo/ciega/0/2/1": [
+"fachada/oscuro/ventana/1/2/0": [
 23,
 12
 ],
-"fachada/ladrillo/ciega/1/0/0": [
+"fachada/oscuro/ventana/1/0/1": [
 24,
 12
 ],
-"fachada/ladrillo/ciega/1/1/0": [
+"fachada/oscuro/ventana/1/1/1": [
 25,
 12
 ],
-"fachada/ladrillo/ciega/1/2/0": [
+"fachada/oscuro/ventana/1/2/1": [
 26,
 12
 ],
-"fachada/ladrillo/ciega/1/0/1": [
+"luz/oscuro/ventana/1/calida/0/0": [
+55,
+10
+],
+"luz/oscuro/ventana/1/calida/1/0": [
+56,
+10
+],
+"luz/oscuro/ventana/1/calida/2/0": [
+57,
+10
+],
+"luz/oscuro/ventana/1/calida/0/1": [
+58,
+10
+],
+"luz/oscuro/ventana/1/calida/1/1": [
+59,
+10
+],
+"luz/oscuro/ventana/1/calida/2/1": [
+60,
+10
+],
+"luz/oscuro/ventana/1/blanca/0/0": [
+61,
+10
+],
+"luz/oscuro/ventana/1/blanca/1/0": [
+62,
+10
+],
+"luz/oscuro/ventana/1/blanca/2/0": [
+63,
+10
+],
+"luz/oscuro/ventana/1/blanca/0/1": [
+0,
+11
+],
+"luz/oscuro/ventana/1/blanca/1/1": [
+1,
+11
+],
+"luz/oscuro/ventana/1/blanca/2/1": [
+2,
+11
+],
+"luz/oscuro/ventana/1/tele/0/0": [
+3,
+11
+],
+"luz/oscuro/ventana/1/tele/1/0": [
+4,
+11
+],
+"luz/oscuro/ventana/1/tele/2/0": [
+5,
+11
+],
+"luz/oscuro/ventana/1/tele/0/1": [
+6,
+11
+],
+"luz/oscuro/ventana/1/tele/1/1": [
+7,
+11
+],
+"luz/oscuro/ventana/1/tele/2/1": [
+8,
+11
+],
+"fachada/oscuro/ventana/2/0/0": [
 27,
 12
 ],
-"fachada/ladrillo/ciega/1/1/1": [
+"fachada/oscuro/ventana/2/1/0": [
 28,
 12
 ],
-"fachada/ladrillo/ciega/1/2/1": [
+"fachada/oscuro/ventana/2/2/0": [
 29,
 12
 ],
-"luz/ladrillo/ciega/1/calida/0/0": [
+"fachada/oscuro/ventana/2/0/1": [
 30,
 12
 ],
-"luz/ladrillo/ciega/1/calida/1/0": [
+"fachada/oscuro/ventana/2/1/1": [
 31,
 12
 ],
-"luz/ladrillo/ciega/1/calida/2/0": [
+"fachada/oscuro/ventana/2/2/1": [
+32,
+12
+],
+"fachada/oscuro/balcon/0/0/0": [
+33,
+12
+],
+"fachada/oscuro/balcon/0/1/0": [
+34,
+12
+],
+"fachada/oscuro/balcon/0/2/0": [
+35,
+12
+],
+"fachada/oscuro/balcon/0/0/1": [
+36,
+12
+],
+"fachada/oscuro/balcon/0/1/1": [
+37,
+12
+],
+"fachada/oscuro/balcon/0/2/1": [
+38,
+12
+],
+"luz/oscuro/balcon/0/calida/0/0": [
+21,
+11
+],
+"luz/oscuro/balcon/0/calida/1/0": [
+61,
+8
+],
+"luz/oscuro/balcon/0/calida/2/0": [
+22,
+11
+],
+"luz/oscuro/balcon/0/blanca/0/0": [
+23,
+11
+],
+"luz/oscuro/balcon/0/blanca/1/0": [
+0,
+9
+],
+"luz/oscuro/balcon/0/blanca/2/0": [
+24,
+11
+],
+"luz/oscuro/balcon/0/tele/0/0": [
+25,
+11
+],
+"luz/oscuro/balcon/0/tele/1/0": [
+3,
+9
+],
+"luz/oscuro/balcon/0/tele/2/0": [
+26,
+11
+],
+"fachada/oscuro/balcon/1/0/0": [
+39,
+12
+],
+"fachada/oscuro/balcon/1/1/0": [
+40,
+12
+],
+"fachada/oscuro/balcon/1/2/0": [
+41,
+12
+],
+"fachada/oscuro/balcon/1/0/1": [
+42,
+12
+],
+"fachada/oscuro/balcon/1/1/1": [
+37,
+12
+],
+"fachada/oscuro/balcon/1/2/1": [
+43,
+12
+],
+"luz/oscuro/balcon/1/calida/0/0": [
+33,
+11
+],
+"luz/oscuro/balcon/1/calida/1/0": [
+34,
+11
+],
+"luz/oscuro/balcon/1/calida/2/0": [
+35,
+11
+],
+"luz/oscuro/balcon/1/blanca/0/0": [
+36,
+11
+],
+"luz/oscuro/balcon/1/blanca/1/0": [
+37,
+11
+],
+"luz/oscuro/balcon/1/blanca/2/0": [
+38,
+11
+],
+"luz/oscuro/balcon/1/tele/0/0": [
+39,
+11
+],
+"luz/oscuro/balcon/1/tele/1/0": [
+40,
+11
+],
+"luz/oscuro/balcon/1/tele/2/0": [
+41,
+11
+],
+"fachada/oscuro/balcon/2/0/0": [
+44,
+12
+],
+"fachada/oscuro/balcon/2/1/0": [
+45,
+12
+],
+"fachada/oscuro/balcon/2/2/0": [
+46,
+12
+],
+"fachada/oscuro/balcon/2/0/1": [
+47,
+12
+],
+"fachada/oscuro/balcon/2/1/1": [
+48,
+12
+],
+"fachada/oscuro/balcon/2/2/1": [
+49,
+12
+],
+"fachada/oscuro/ciega/0/0/0": [
+50,
+12
+],
+"fachada/oscuro/ciega/0/1/0": [
+51,
+12
+],
+"fachada/oscuro/ciega/0/2/0": [
+52,
+12
+],
+"fachada/oscuro/ciega/0/0/1": [
+53,
+12
+],
+"fachada/oscuro/ciega/0/1/1": [
+54,
+12
+],
+"fachada/oscuro/ciega/0/2/1": [
+55,
+12
+],
+"luz/oscuro/ciega/0/calida/1/0": [
+54,
+11
+],
+"luz/oscuro/ciega/0/calida/1/1": [
+55,
+11
+],
+"luz/oscuro/ciega/0/blanca/1/0": [
+56,
+11
+],
+"luz/oscuro/ciega/0/blanca/1/1": [
+57,
+11
+],
+"luz/oscuro/ciega/0/tele/1/0": [
+58,
+11
+],
+"luz/oscuro/ciega/0/tele/1/1": [
+59,
+11
+],
+"fachada/oscuro/ciega/1/0/0": [
+56,
+12
+],
+"fachada/oscuro/ciega/1/1/0": [
+57,
+12
+],
+"fachada/oscuro/ciega/1/2/0": [
+58,
+12
+],
+"fachada/oscuro/ciega/1/0/1": [
+59,
+12
+],
+"fachada/oscuro/ciega/1/1/1": [
+60,
+12
+],
+"fachada/oscuro/ciega/1/2/1": [
+61,
+12
+],
+"luz/oscuro/ciega/1/calida/1/0": [
+2,
+12
+],
+"luz/oscuro/ciega/1/calida/1/1": [
+3,
+12
+],
+"luz/oscuro/ciega/1/blanca/1/0": [
+4,
+12
+],
+"luz/oscuro/ciega/1/blanca/1/1": [
+5,
+12
+],
+"luz/oscuro/ciega/1/tele/1/0": [
+6,
+12
+],
+"luz/oscuro/ciega/1/tele/1/1": [
+7,
+12
+],
+"fachada/oscuro/ciega/2/0/0": [
+62,
+12
+],
+"fachada/oscuro/ciega/2/1/0": [
+63,
+12
+],
+"fachada/oscuro/ciega/2/2/0": [
 0,
 13
 ],
-"luz/ladrillo/ciega/1/calida/0/1": [
+"fachada/oscuro/ciega/2/0/1": [
 1,
 13
 ],
-"luz/ladrillo/ciega/1/calida/1/1": [
+"fachada/oscuro/ciega/2/1/1": [
 2,
 13
 ],
-"luz/ladrillo/ciega/1/calida/2/1": [
+"fachada/oscuro/ciega/2/2/1": [
 3,
 13
 ],
-"luz/ladrillo/ciega/1/blanca/0/0": [
+"bajo/cafe/0/0/0": [
 4,
 13
 ],
-"luz/ladrillo/ciega/1/blanca/1/0": [
+"bajo/cafe/0/1/0": [
 5,
 13
 ],
-"luz/ladrillo/ciega/1/blanca/2/0": [
+"bajo/cafe/0/2/0": [
 6,
 13
 ],
-"luz/ladrillo/ciega/1/blanca/0/1": [
+"bajo/cafe/0/0/1": [
 7,
 13
 ],
-"luz/ladrillo/ciega/1/blanca/1/1": [
+"bajo/cafe/0/1/1": [
 8,
 13
 ],
-"luz/ladrillo/ciega/1/blanca/2/1": [
+"bajo/cafe/0/2/1": [
 9,
 13
 ],
-"luz/ladrillo/ciega/1/tele/0/0": [
+"bajo/cafe/0/0/2": [
 10,
 13
 ],
-"luz/ladrillo/ciega/1/tele/1/0": [
+"bajo/cafe/0/1/2": [
 11,
 13
 ],
-"luz/ladrillo/ciega/1/tele/2/0": [
+"bajo/cafe/0/2/2": [
 12,
 13
 ],
-"luz/ladrillo/ciega/1/tele/0/1": [
+"luz/bajo/cafe/0/calida/1/0": [
 13,
 13
 ],
-"luz/ladrillo/ciega/1/tele/1/1": [
+"luz/bajo/cafe/0/calida/2/0": [
 14,
 13
 ],
-"luz/ladrillo/ciega/1/tele/2/1": [
+"luz/bajo/cafe/0/calida/0/1": [
 15,
 13
 ],
-"fachada/ladrillo/ciega/2/0/0": [
+"luz/bajo/cafe/0/calida/1/1": [
 16,
 13
 ],
-"fachada/ladrillo/ciega/2/1/0": [
+"luz/bajo/cafe/0/calida/2/1": [
 17,
 13
 ],
-"fachada/ladrillo/ciega/2/2/0": [
+"luz/bajo/cafe/0/calida/0/2": [
 18,
 13
 ],
-"fachada/ladrillo/ciega/2/0/1": [
+"luz/bajo/cafe/0/calida/1/2": [
 19,
 13
 ],
-"fachada/ladrillo/ciega/2/1/1": [
+"luz/bajo/cafe/0/calida/2/2": [
 20,
 13
 ],
-"fachada/ladrillo/ciega/2/2/1": [
+"bajo/cafe/1/0/0": [
 21,
 13
 ],
-"fachada/crema/cornisa": [
+"bajo/cafe/1/1/0": [
 22,
 13
 ],
-"fachada/crema/ventana/0/0/0": [
+"bajo/cafe/1/2/0": [
 23,
 13
 ],
-"fachada/crema/ventana/0/1/0": [
+"bajo/cafe/1/0/1": [
 24,
 13
 ],
-"fachada/crema/ventana/0/2/0": [
+"bajo/cafe/1/1/1": [
 25,
 13
 ],
-"fachada/crema/ventana/0/0/1": [
+"bajo/cafe/1/2/1": [
 26,
 13
 ],
-"fachada/crema/ventana/0/1/1": [
+"bajo/cafe/1/0/2": [
 27,
 13
 ],
-"fachada/crema/ventana/0/2/1": [
+"bajo/cafe/1/1/2": [
 28,
 13
 ],
-"fachada/crema/ventana/1/0/0": [
+"bajo/cafe/1/2/2": [
 29,
 13
 ],
-"fachada/crema/ventana/1/1/0": [
+"luz/bajo/cafe/1/calida/0/0": [
 30,
 13
 ],
-"fachada/crema/ventana/1/2/0": [
+"luz/bajo/cafe/1/calida/1/0": [
 31,
 13
 ],
-"fachada/crema/ventana/1/0/1": [
+"luz/bajo/cafe/1/calida/0/1": [
+32,
+13
+],
+"luz/bajo/cafe/1/calida/1/1": [
+33,
+13
+],
+"luz/bajo/cafe/1/calida/2/1": [
+34,
+13
+],
+"luz/bajo/cafe/1/calida/0/2": [
+35,
+13
+],
+"luz/bajo/cafe/1/calida/1/2": [
+36,
+13
+],
+"luz/bajo/cafe/1/calida/2/2": [
+37,
+13
+],
+"bajo/cafe/2/0/0": [
+38,
+13
+],
+"bajo/cafe/2/1/0": [
+39,
+13
+],
+"bajo/cafe/2/2/0": [
+40,
+13
+],
+"bajo/cafe/2/0/1": [
+41,
+13
+],
+"bajo/cafe/2/1/1": [
+42,
+13
+],
+"bajo/cafe/2/2/1": [
+43,
+13
+],
+"bajo/cafe/2/0/2": [
+44,
+13
+],
+"bajo/cafe/2/1/2": [
+45,
+13
+],
+"bajo/cafe/2/2/2": [
+46,
+13
+],
+"luz/bajo/cafe/2/calida/0/0": [
+47,
+13
+],
+"luz/bajo/cafe/2/calida/1/0": [
+48,
+13
+],
+"bajo/agencia/0/0/0": [
+49,
+13
+],
+"bajo/agencia/0/1/0": [
+50,
+13
+],
+"bajo/agencia/0/2/0": [
+51,
+13
+],
+"bajo/agencia/0/0/1": [
+52,
+13
+],
+"bajo/agencia/0/1/1": [
+53,
+13
+],
+"bajo/agencia/0/2/1": [
+54,
+13
+],
+"bajo/agencia/0/0/2": [
+55,
+13
+],
+"bajo/agencia/0/1/2": [
+56,
+13
+],
+"bajo/agencia/0/2/2": [
+57,
+13
+],
+"bajo/agencia/1/0/0": [
+58,
+13
+],
+"bajo/agencia/1/1/0": [
+59,
+13
+],
+"bajo/agencia/1/2/0": [
+60,
+13
+],
+"bajo/agencia/1/0/1": [
+61,
+13
+],
+"bajo/agencia/1/1/1": [
+62,
+13
+],
+"bajo/agencia/1/2/1": [
+63,
+13
+],
+"bajo/agencia/1/0/2": [
 0,
 14
 ],
-"fachada/crema/ventana/1/1/1": [
+"bajo/agencia/1/1/2": [
 1,
 14
 ],
-"fachada/crema/ventana/1/2/1": [
+"bajo/agencia/1/2/2": [
 2,
 14
 ],
-"fachada/crema/ventana/2/0/0": [
+"luz/bajo/agencia/1/calida/0/0": [
 3,
 14
 ],
-"fachada/crema/ventana/2/1/0": [
+"luz/bajo/agencia/1/calida/1/0": [
 4,
 14
 ],
-"fachada/crema/ventana/2/2/0": [
+"luz/bajo/agencia/1/calida/2/0": [
 5,
 14
 ],
-"fachada/crema/ventana/2/0/1": [
+"luz/bajo/agencia/1/calida/0/1": [
 6,
 14
 ],
-"fachada/crema/ventana/2/1/1": [
+"luz/bajo/agencia/1/calida/1/1": [
 7,
 14
 ],
-"fachada/crema/ventana/2/2/1": [
+"luz/bajo/agencia/1/calida/2/1": [
 8,
 14
 ],
-"fachada/crema/balcon/0/0/0": [
+"luz/bajo/agencia/1/calida/0/2": [
 9,
 14
 ],
-"fachada/crema/balcon/0/1/0": [
+"luz/bajo/agencia/1/calida/1/2": [
 10,
 14
 ],
-"fachada/crema/balcon/0/2/0": [
+"luz/bajo/agencia/1/calida/2/2": [
 11,
 14
 ],
-"fachada/crema/balcon/0/0/1": [
+"bajo/agencia/2/0/0": [
 12,
 14
 ],
-"fachada/crema/balcon/0/1/1": [
+"bajo/agencia/2/1/0": [
 13,
 14
 ],
-"fachada/crema/balcon/0/2/1": [
+"bajo/agencia/2/2/0": [
 14,
 14
 ],
-"fachada/crema/balcon/1/0/0": [
+"bajo/agencia/2/0/1": [
 15,
 14
 ],
-"fachada/crema/balcon/1/1/0": [
+"bajo/agencia/2/1/1": [
 16,
 14
 ],
-"fachada/crema/balcon/1/2/0": [
+"bajo/agencia/2/2/1": [
 17,
 14
 ],
-"fachada/crema/balcon/1/0/1": [
+"bajo/agencia/2/0/2": [
 18,
 14
 ],
-"fachada/crema/balcon/1/1/1": [
+"bajo/agencia/2/1/2": [
 19,
 14
 ],
-"fachada/crema/balcon/1/2/1": [
+"bajo/agencia/2/2/2": [
 20,
 14
 ],
-"fachada/crema/balcon/2/0/0": [
+"luz/bajo/agencia/2/calida/0/0": [
 21,
 14
 ],
-"fachada/crema/balcon/2/1/0": [
+"luz/bajo/agencia/2/calida/1/0": [
 22,
 14
 ],
-"fachada/crema/balcon/2/2/0": [
+"luz/bajo/agencia/2/calida/2/0": [
 23,
 14
 ],
-"fachada/crema/balcon/2/0/1": [
+"luz/bajo/agencia/2/calida/0/1": [
 24,
 14
 ],
-"fachada/crema/balcon/2/1/1": [
+"luz/bajo/agencia/2/calida/1/1": [
 25,
 14
 ],
-"fachada/crema/balcon/2/2/1": [
+"luz/bajo/agencia/2/calida/2/1": [
+25,
+14
+],
+"luz/bajo/agencia/2/calida/0/2": [
 26,
 14
 ],
-"fachada/crema/ciega/0/0/0": [
+"luz/bajo/agencia/2/calida/1/2": [
 27,
 14
 ],
-"fachada/crema/ciega/0/1/0": [
+"luz/bajo/agencia/2/calida/2/2": [
+27,
+14
+],
+"bajo/agencia/3/0/0": [
 28,
 14
 ],
-"fachada/crema/ciega/0/2/0": [
+"bajo/agencia/3/1/0": [
 29,
 14
 ],
-"fachada/crema/ciega/0/0/1": [
+"bajo/agencia/3/2/0": [
 30,
 14
 ],
-"fachada/crema/ciega/0/1/1": [
+"bajo/agencia/3/0/1": [
 31,
 14
 ],
-"fachada/crema/ciega/0/2/1": [
+"bajo/agencia/3/1/1": [
+32,
+14
+],
+"bajo/agencia/3/2/1": [
+33,
+14
+],
+"bajo/agencia/3/0/2": [
+34,
+14
+],
+"bajo/agencia/3/1/2": [
+35,
+14
+],
+"bajo/agencia/3/2/2": [
+36,
+14
+],
+"luz/bajo/agencia/3/calida/0/0": [
+37,
+14
+],
+"luz/bajo/agencia/3/calida/1/0": [
+38,
+14
+],
+"luz/bajo/agencia/3/calida/0/1": [
+25,
+14
+],
+"luz/bajo/agencia/3/calida/1/1": [
+39,
+14
+],
+"luz/bajo/agencia/3/calida/2/1": [
+40,
+14
+],
+"luz/bajo/agencia/3/calida/0/2": [
+27,
+14
+],
+"luz/bajo/agencia/3/calida/1/2": [
+41,
+14
+],
+"luz/bajo/agencia/3/calida/2/2": [
+42,
+14
+],
+"bajo/agencia/4/0/0": [
+43,
+14
+],
+"bajo/agencia/4/1/0": [
+44,
+14
+],
+"bajo/agencia/4/2/0": [
+45,
+14
+],
+"bajo/agencia/4/0/1": [
+46,
+14
+],
+"bajo/agencia/4/1/1": [
+47,
+14
+],
+"bajo/agencia/4/2/1": [
+48,
+14
+],
+"bajo/agencia/4/0/2": [
+49,
+14
+],
+"bajo/agencia/4/1/2": [
+50,
+14
+],
+"bajo/agencia/4/2/2": [
+51,
+14
+],
+"luz/bajo/agencia/4/calida/1/0": [
+52,
+14
+],
+"luz/bajo/agencia/4/calida/2/0": [
+53,
+14
+],
+"luz/bajo/agencia/4/calida/0/1": [
+54,
+14
+],
+"luz/bajo/agencia/4/calida/1/1": [
+55,
+14
+],
+"luz/bajo/agencia/4/calida/2/1": [
+56,
+14
+],
+"luz/bajo/agencia/4/calida/0/2": [
+57,
+14
+],
+"luz/bajo/agencia/4/calida/1/2": [
+58,
+14
+],
+"luz/bajo/agencia/4/calida/2/2": [
+27,
+14
+],
+"bajo/agencia/5/0/0": [
+59,
+14
+],
+"bajo/agencia/5/1/0": [
+60,
+14
+],
+"bajo/agencia/5/2/0": [
+61,
+14
+],
+"bajo/agencia/5/0/1": [
+62,
+14
+],
+"bajo/agencia/5/1/1": [
+63,
+14
+],
+"bajo/agencia/5/2/1": [
 0,
 15
 ],
-"fachada/crema/ciega/1/0/0": [
+"bajo/agencia/5/0/2": [
 1,
 15
 ],
-"fachada/crema/ciega/1/1/0": [
+"bajo/agencia/5/1/2": [
 2,
 15
 ],
-"fachada/crema/ciega/1/2/0": [
+"bajo/agencia/5/2/2": [
 3,
 15
 ],
-"fachada/crema/ciega/1/0/1": [
+"bajo/rejas/0/0/0": [
 4,
 15
 ],
-"fachada/crema/ciega/1/1/1": [
+"bajo/rejas/0/1/0": [
 5,
 15
 ],
-"fachada/crema/ciega/1/2/1": [
+"bajo/rejas/0/2/0": [
 6,
 15
 ],
-"fachada/crema/ciega/2/0/0": [
+"bajo/rejas/0/0/1": [
 7,
 15
 ],
-"fachada/crema/ciega/2/1/0": [
+"bajo/rejas/0/1/1": [
 8,
 15
 ],
-"fachada/crema/ciega/2/2/0": [
+"bajo/rejas/0/2/1": [
 9,
 15
 ],
-"fachada/crema/ciega/2/0/1": [
+"bajo/rejas/0/0/2": [
 10,
 15
 ],
-"fachada/crema/ciega/2/1/1": [
+"bajo/rejas/0/1/2": [
 11,
 15
 ],
-"fachada/crema/ciega/2/2/1": [
+"bajo/rejas/0/2/2": [
 12,
 15
 ],
-"bajo/piedra/0/0/0": [
+"luz/bajo/rejas/0/calida/0/0": [
 13,
 15
 ],
-"bajo/piedra/0/1/0": [
+"luz/bajo/rejas/0/calida/1/0": [
 14,
 15
 ],
-"bajo/piedra/0/2/0": [
+"luz/bajo/rejas/0/calida/2/0": [
 15,
 15
 ],
-"bajo/piedra/0/0/1": [
+"luz/bajo/rejas/0/calida/0/1": [
 16,
 15
 ],
-"bajo/piedra/0/1/1": [
+"luz/bajo/rejas/0/calida/1/1": [
 17,
 15
 ],
-"bajo/piedra/0/2/1": [
+"luz/bajo/rejas/0/calida/2/1": [
 18,
 15
 ],
-"bajo/piedra/0/0/2": [
+"luz/bajo/rejas/0/calida/0/2": [
 19,
 15
 ],
-"bajo/piedra/0/1/2": [
+"luz/bajo/rejas/0/calida/1/2": [
 20,
 15
 ],
-"bajo/piedra/0/2/2": [
+"luz/bajo/rejas/0/calida/2/2": [
 21,
 15
 ],
-"bajo/piedra/1/0/0": [
+"bajo/rejas/1/0/0": [
 22,
 15
 ],
-"bajo/piedra/1/1/0": [
+"bajo/rejas/1/1/0": [
 23,
 15
 ],
-"bajo/piedra/1/2/0": [
+"bajo/rejas/1/2/0": [
 24,
 15
 ],
-"bajo/piedra/1/0/1": [
+"bajo/rejas/1/0/1": [
 25,
 15
 ],
-"bajo/piedra/1/1/1": [
+"bajo/rejas/1/1/1": [
 26,
 15
 ],
-"bajo/piedra/1/2/1": [
+"bajo/rejas/1/2/1": [
 27,
 15
 ],
-"bajo/piedra/1/0/2": [
+"bajo/rejas/1/0/2": [
 28,
 15
 ],
-"bajo/piedra/1/1/2": [
+"bajo/rejas/1/1/2": [
 29,
 15
 ],
-"bajo/piedra/1/2/2": [
+"bajo/rejas/1/2/2": [
 30,
 15
 ],
-"bajo/piedra/2/0/0": [
+"luz/bajo/rejas/1/calida/0/0": [
 31,
 15
 ],
-"bajo/piedra/2/1/0": [
+"luz/bajo/rejas/1/calida/1/0": [
+32,
+15
+],
+"luz/bajo/rejas/1/calida/2/0": [
+33,
+15
+],
+"luz/bajo/rejas/1/calida/0/1": [
+34,
+15
+],
+"luz/bajo/rejas/1/calida/1/1": [
+35,
+15
+],
+"luz/bajo/rejas/1/calida/2/1": [
+36,
+15
+],
+"luz/bajo/rejas/1/calida/0/2": [
+37,
+15
+],
+"luz/bajo/rejas/1/calida/1/2": [
+38,
+15
+],
+"luz/bajo/rejas/1/calida/2/2": [
+39,
+15
+],
+"bajo/clinica/0/0/0": [
+40,
+15
+],
+"bajo/clinica/0/1/0": [
+41,
+15
+],
+"bajo/clinica/0/2/0": [
+42,
+15
+],
+"bajo/clinica/0/0/1": [
+43,
+15
+],
+"bajo/clinica/0/1/1": [
+44,
+15
+],
+"bajo/clinica/0/2/1": [
+45,
+15
+],
+"bajo/clinica/0/0/2": [
+46,
+15
+],
+"bajo/clinica/0/1/2": [
+47,
+15
+],
+"bajo/clinica/0/2/2": [
+47,
+15
+],
+"luz/bajo/clinica/0/calida/0/0": [
+48,
+15
+],
+"luz/bajo/clinica/0/calida/1/0": [
+49,
+15
+],
+"luz/bajo/clinica/0/calida/2/0": [
+50,
+15
+],
+"bajo/clinica/1/0/0": [
+51,
+15
+],
+"bajo/clinica/1/1/0": [
+52,
+15
+],
+"bajo/clinica/1/2/0": [
+53,
+15
+],
+"bajo/clinica/1/0/1": [
+54,
+15
+],
+"bajo/clinica/1/1/1": [
+55,
+15
+],
+"bajo/clinica/1/2/1": [
+56,
+15
+],
+"bajo/clinica/1/0/2": [
+57,
+15
+],
+"bajo/clinica/1/1/2": [
+58,
+15
+],
+"bajo/clinica/1/2/2": [
+59,
+15
+],
+"luz/bajo/clinica/1/calida/0/0": [
+60,
+15
+],
+"luz/bajo/clinica/1/calida/1/0": [
+61,
+15
+],
+"luz/bajo/clinica/1/calida/2/0": [
+62,
+15
+],
+"luz/bajo/clinica/1/calida/0/1": [
+63,
+15
+],
+"luz/bajo/clinica/1/calida/1/1": [
 0,
 16
 ],
-"bajo/piedra/2/2/0": [
+"luz/bajo/clinica/1/calida/2/1": [
 1,
 16
 ],
-"bajo/piedra/2/0/1": [
+"luz/bajo/clinica/1/calida/0/2": [
+9,
+14
+],
+"luz/bajo/clinica/1/calida/1/2": [
 2,
 16
 ],
-"bajo/piedra/2/1/1": [
+"luz/bajo/clinica/1/calida/2/2": [
+11,
+14
+],
+"bajo/fisio/0/0/0": [
 3,
 16
 ],
-"bajo/piedra/2/2/1": [
+"bajo/fisio/0/1/0": [
 4,
 16
 ],
-"bajo/piedra/2/0/2": [
+"bajo/fisio/0/2/0": [
 5,
 16
 ],
-"bajo/piedra/2/1/2": [
+"bajo/fisio/0/0/1": [
 6,
 16
 ],
-"bajo/piedra/2/2/2": [
+"bajo/fisio/0/1/1": [
 7,
 16
 ],
-"bajo/portal/0/0/0": [
+"bajo/fisio/0/2/1": [
 8,
 16
 ],
-"bajo/portal/0/1/0": [
+"bajo/fisio/0/0/2": [
 9,
 16
 ],
-"bajo/portal/0/2/0": [
+"bajo/fisio/0/1/2": [
 10,
 16
 ],
-"bajo/portal/0/0/1": [
+"bajo/fisio/0/2/2": [
 11,
 16
 ],
-"bajo/portal/0/1/1": [
+"luz/bajo/fisio/0/calida/2/0": [
 12,
 16
 ],
-"bajo/portal/0/2/1": [
+"luz/bajo/fisio/0/calida/2/1": [
 13,
 16
 ],
-"bajo/portal/0/0/2": [
+"luz/bajo/fisio/0/calida/2/2": [
 14,
 16
 ],
-"bajo/portal/0/1/2": [
+"bajo/fisio/1/0/0": [
 15,
 16
 ],
-"bajo/portal/0/2/2": [
+"bajo/fisio/1/1/0": [
 16,
 16
 ],
-"luz/bajo/portal/0/calida/0/0": [
+"bajo/fisio/1/2/0": [
 17,
 16
 ],
-"luz/bajo/portal/0/calida/1/0": [
+"bajo/fisio/1/0/1": [
 18,
 16
 ],
-"luz/bajo/portal/0/calida/2/0": [
+"bajo/fisio/1/1/1": [
 19,
 16
 ],
-"luz/bajo/portal/0/calida/0/1": [
+"bajo/fisio/1/2/1": [
 20,
 16
 ],
-"luz/bajo/portal/0/calida/1/1": [
+"bajo/fisio/1/0/2": [
 21,
 16
 ],
-"luz/bajo/portal/0/calida/2/1": [
+"bajo/fisio/1/1/2": [
 22,
 16
 ],
-"luz/bajo/portal/0/calida/0/2": [
+"bajo/fisio/1/2/2": [
 23,
 16
 ],
-"luz/bajo/portal/0/calida/1/2": [
+"luz/bajo/fisio/1/calida/0/0": [
 24,
 16
 ],
-"luz/bajo/portal/0/calida/2/2": [
+"luz/bajo/fisio/1/calida/1/0": [
+24,
+16
+],
+"luz/bajo/fisio/1/calida/2/0": [
 25,
 16
 ],
-"bajo/escaparate/0/0/0": [
+"luz/bajo/fisio/1/calida/0/1": [
 26,
 16
 ],
-"bajo/escaparate/0/1/0": [
+"luz/bajo/fisio/1/calida/1/1": [
+26,
+16
+],
+"luz/bajo/fisio/1/calida/2/1": [
 27,
 16
 ],
-"bajo/escaparate/0/2/0": [
+"luz/bajo/fisio/1/calida/0/2": [
 28,
 16
 ],
-"bajo/escaparate/0/0/1": [
+"luz/bajo/fisio/1/calida/1/2": [
+28,
+16
+],
+"luz/bajo/fisio/1/calida/2/2": [
 29,
 16
 ],
-"bajo/escaparate/0/1/1": [
+"bajo/tinta/0/0/0": [
 30,
 16
 ],
-"bajo/escaparate/0/2/1": [
+"bajo/tinta/0/1/0": [
 31,
 16
 ],
-"bajo/escaparate/0/0/2": [
+"bajo/tinta/0/2/0": [
+32,
+16
+],
+"bajo/tinta/0/0/1": [
+33,
+16
+],
+"bajo/tinta/0/1/1": [
+34,
+16
+],
+"bajo/tinta/0/2/1": [
+35,
+16
+],
+"bajo/tinta/0/0/2": [
+36,
+16
+],
+"bajo/tinta/0/1/2": [
+37,
+16
+],
+"bajo/tinta/0/2/2": [
+38,
+16
+],
+"luz/bajo/tinta/0/calida/1/0": [
+39,
+16
+],
+"luz/bajo/tinta/0/calida/2/0": [
+40,
+16
+],
+"luz/bajo/tinta/0/calida/0/1": [
+41,
+16
+],
+"luz/bajo/tinta/0/calida/1/1": [
+42,
+16
+],
+"luz/bajo/tinta/0/calida/2/1": [
+56,
+14
+],
+"luz/bajo/tinta/0/calida/0/2": [
+26,
+14
+],
+"luz/bajo/tinta/0/calida/1/2": [
+43,
+16
+],
+"luz/bajo/tinta/0/calida/2/2": [
+44,
+16
+],
+"bajo/tinta/1/0/0": [
+45,
+16
+],
+"bajo/tinta/1/1/0": [
+46,
+16
+],
+"bajo/tinta/1/2/0": [
+47,
+16
+],
+"bajo/tinta/1/0/1": [
+48,
+16
+],
+"bajo/tinta/1/1/1": [
+49,
+16
+],
+"bajo/tinta/1/2/1": [
+50,
+16
+],
+"bajo/tinta/1/0/2": [
+51,
+16
+],
+"bajo/tinta/1/1/2": [
+52,
+16
+],
+"bajo/tinta/1/2/2": [
+53,
+16
+],
+"luz/bajo/tinta/1/calida/0/0": [
+54,
+16
+],
+"luz/bajo/tinta/1/calida/1/0": [
+55,
+16
+],
+"luz/bajo/tinta/1/calida/0/1": [
+56,
+14
+],
+"luz/bajo/tinta/1/calida/1/1": [
+55,
+14
+],
+"luz/bajo/tinta/1/calida/2/1": [
+56,
+16
+],
+"luz/bajo/tinta/1/calida/0/2": [
+44,
+16
+],
+"luz/bajo/tinta/1/calida/1/2": [
+58,
+14
+],
+"luz/bajo/tinta/1/calida/2/2": [
+57,
+16
+],
+"bajo/zapatos/0/0/0": [
+58,
+16
+],
+"bajo/zapatos/0/1/0": [
+59,
+16
+],
+"bajo/zapatos/0/2/0": [
+60,
+16
+],
+"bajo/zapatos/0/0/1": [
+61,
+16
+],
+"bajo/zapatos/0/1/1": [
+62,
+16
+],
+"bajo/zapatos/0/2/1": [
+63,
+16
+],
+"bajo/zapatos/0/0/2": [
 0,
 17
 ],
-"bajo/escaparate/0/1/2": [
+"bajo/zapatos/0/1/2": [
 1,
 17
 ],
-"bajo/escaparate/0/2/2": [
+"bajo/zapatos/0/2/2": [
 2,
 17
 ],
-"luz/bajo/escaparate/0/calida/0/0": [
+"bajo/zapatos/1/0/0": [
 3,
 17
 ],
-"luz/bajo/escaparate/0/calida/1/0": [
+"bajo/zapatos/1/1/0": [
 4,
 17
 ],
-"luz/bajo/escaparate/0/calida/2/0": [
+"bajo/zapatos/1/2/0": [
 5,
 17
 ],
-"luz/bajo/escaparate/0/calida/0/1": [
+"bajo/zapatos/1/0/1": [
 6,
 17
 ],
-"luz/bajo/escaparate/0/calida/1/1": [
+"bajo/zapatos/1/1/1": [
 7,
 17
 ],
-"luz/bajo/escaparate/0/calida/2/1": [
+"bajo/zapatos/1/2/1": [
 8,
 17
 ],
-"luz/bajo/escaparate/0/calida/0/2": [
+"bajo/zapatos/1/0/2": [
 9,
 17
 ],
-"luz/bajo/escaparate/0/calida/1/2": [
+"bajo/zapatos/1/1/2": [
 10,
 17
 ],
-"luz/bajo/escaparate/0/calida/2/2": [
+"bajo/zapatos/1/2/2": [
 11,
 17
 ],
-"bajo/escaparate/1/0/0": [
+"luz/bajo/zapatos/1/calida/0/0": [
 12,
 17
 ],
-"bajo/escaparate/1/1/0": [
+"luz/bajo/zapatos/1/calida/1/0": [
 13,
 17
 ],
-"bajo/escaparate/1/2/0": [
+"luz/bajo/zapatos/1/calida/2/0": [
+13,
+17
+],
+"luz/bajo/zapatos/1/calida/0/1": [
+41,
+16
+],
+"luz/bajo/zapatos/1/calida/1/1": [
+56,
+14
+],
+"luz/bajo/zapatos/1/calida/2/1": [
+56,
+14
+],
+"luz/bajo/zapatos/1/calida/0/2": [
+26,
+14
+],
+"luz/bajo/zapatos/1/calida/1/2": [
+27,
+14
+],
+"luz/bajo/zapatos/1/calida/2/2": [
+27,
+14
+],
+"bajo/zapatos/2/0/0": [
 14,
 17
 ],
-"bajo/escaparate/1/0/1": [
+"bajo/zapatos/2/1/0": [
 15,
 17
 ],
-"bajo/escaparate/1/1/1": [
+"bajo/zapatos/2/2/0": [
 16,
 17
 ],
-"bajo/escaparate/1/2/1": [
+"bajo/zapatos/2/0/1": [
 17,
 17
 ],
-"bajo/escaparate/1/0/2": [
+"bajo/zapatos/2/1/1": [
 18,
 17
 ],
-"bajo/escaparate/1/1/2": [
+"bajo/zapatos/2/2/1": [
 19,
 17
 ],
-"bajo/escaparate/1/2/2": [
+"bajo/zapatos/2/0/2": [
 20,
 17
 ],
-"luz/bajo/escaparate/1/calida/0/0": [
+"bajo/zapatos/2/1/2": [
 21,
 17
 ],
-"luz/bajo/escaparate/1/calida/1/0": [
+"bajo/zapatos/2/2/2": [
 22,
 17
 ],
-"luz/bajo/escaparate/1/calida/2/0": [
+"luz/bajo/zapatos/2/calida/0/0": [
+13,
+17
+],
+"luz/bajo/zapatos/2/calida/1/0": [
 23,
 17
 ],
-"luz/bajo/escaparate/1/calida/0/1": [
+"luz/bajo/zapatos/2/calida/2/0": [
+13,
+17
+],
+"luz/bajo/zapatos/2/calida/0/1": [
+56,
+14
+],
+"luz/bajo/zapatos/2/calida/1/1": [
 24,
 17
 ],
-"luz/bajo/escaparate/1/calida/1/1": [
+"luz/bajo/zapatos/2/calida/2/1": [
+56,
+14
+],
+"luz/bajo/zapatos/2/calida/0/2": [
+27,
+14
+],
+"luz/bajo/zapatos/2/calida/1/2": [
 25,
 17
 ],
-"luz/bajo/escaparate/1/calida/2/1": [
+"luz/bajo/zapatos/2/calida/2/2": [
+27,
+14
+],
+"bajo/zapatos/3/0/0": [
 26,
 17
 ],
-"luz/bajo/escaparate/1/calida/0/2": [
+"bajo/zapatos/3/1/0": [
 27,
 17
 ],
-"luz/bajo/escaparate/1/calida/1/2": [
+"bajo/zapatos/3/2/0": [
 28,
 17
 ],
-"luz/bajo/escaparate/1/calida/2/2": [
+"bajo/zapatos/3/0/1": [
 29,
 17
 ],
-"bajo/escaparate/2/0/0": [
+"bajo/zapatos/3/1/1": [
 30,
 17
 ],
-"bajo/escaparate/2/1/0": [
+"bajo/zapatos/3/2/1": [
 31,
 17
 ],
-"bajo/escaparate/2/2/0": [
+"bajo/zapatos/3/0/2": [
+32,
+17
+],
+"bajo/zapatos/3/1/2": [
+33,
+17
+],
+"bajo/zapatos/3/2/2": [
+34,
+17
+],
+"luz/bajo/zapatos/3/calida/0/0": [
+13,
+17
+],
+"luz/bajo/zapatos/3/calida/1/0": [
+13,
+17
+],
+"luz/bajo/zapatos/3/calida/2/0": [
+35,
+17
+],
+"luz/bajo/zapatos/3/calida/0/1": [
+56,
+14
+],
+"luz/bajo/zapatos/3/calida/1/1": [
+56,
+14
+],
+"luz/bajo/zapatos/3/calida/2/1": [
+56,
+16
+],
+"luz/bajo/zapatos/3/calida/0/2": [
+27,
+14
+],
+"luz/bajo/zapatos/3/calida/1/2": [
+27,
+14
+],
+"luz/bajo/zapatos/3/calida/2/2": [
+57,
+16
+],
+"bajo/bar/0/0/0": [
+36,
+17
+],
+"bajo/bar/0/1/0": [
+37,
+17
+],
+"bajo/bar/0/2/0": [
+38,
+17
+],
+"bajo/bar/0/0/1": [
+39,
+17
+],
+"bajo/bar/0/1/1": [
+40,
+17
+],
+"bajo/bar/0/2/1": [
+41,
+17
+],
+"bajo/bar/0/0/2": [
+42,
+17
+],
+"bajo/bar/0/1/2": [
+43,
+17
+],
+"bajo/bar/0/2/2": [
+44,
+17
+],
+"luz/bajo/bar/0/calida/1/0": [
+45,
+17
+],
+"luz/bajo/bar/0/calida/2/0": [
+46,
+17
+],
+"luz/bajo/bar/0/calida/0/1": [
+47,
+17
+],
+"luz/bajo/bar/0/calida/1/1": [
+48,
+17
+],
+"luz/bajo/bar/0/calida/2/1": [
+48,
+17
+],
+"luz/bajo/bar/0/calida/0/2": [
+49,
+17
+],
+"luz/bajo/bar/0/calida/1/2": [
+44,
+16
+],
+"luz/bajo/bar/0/calida/2/2": [
+44,
+16
+],
+"bajo/bar/1/0/0": [
+50,
+17
+],
+"bajo/bar/1/1/0": [
+51,
+17
+],
+"bajo/bar/1/2/0": [
+52,
+17
+],
+"bajo/bar/1/0/1": [
+53,
+17
+],
+"bajo/bar/1/1/1": [
+54,
+17
+],
+"bajo/bar/1/2/1": [
+55,
+17
+],
+"bajo/bar/1/0/2": [
+56,
+17
+],
+"bajo/bar/1/1/2": [
+57,
+17
+],
+"bajo/bar/1/2/2": [
+58,
+17
+],
+"luz/bajo/bar/1/calida/0/0": [
+59,
+17
+],
+"luz/bajo/bar/1/calida/1/0": [
+60,
+17
+],
+"luz/bajo/bar/1/calida/0/1": [
+61,
+17
+],
+"luz/bajo/bar/1/calida/1/1": [
+62,
+17
+],
+"luz/bajo/bar/1/calida/2/1": [
+63,
+17
+],
+"luz/bajo/bar/1/calida/0/2": [
 0,
 18
 ],
-"bajo/escaparate/2/0/1": [
+"luz/bajo/bar/1/calida/1/2": [
 1,
 18
 ],
-"bajo/escaparate/2/1/1": [
+"luz/bajo/bar/1/calida/2/2": [
+11,
+14
+],
+"bajo/bar/2/0/0": [
 2,
 18
 ],
-"bajo/escaparate/2/2/1": [
+"bajo/bar/2/1/0": [
 3,
 18
 ],
-"bajo/escaparate/2/0/2": [
+"bajo/bar/2/2/0": [
 4,
 18
 ],
-"bajo/escaparate/2/1/2": [
+"bajo/bar/2/0/1": [
 5,
 18
 ],
-"bajo/escaparate/2/2/2": [
+"bajo/bar/2/1/1": [
 6,
 18
 ],
-"luz/bajo/escaparate/2/calida/0/0": [
+"bajo/bar/2/2/1": [
 7,
 18
 ],
-"luz/bajo/escaparate/2/calida/1/0": [
+"bajo/bar/2/0/2": [
 8,
 18
 ],
-"luz/bajo/escaparate/2/calida/2/0": [
+"bajo/bar/2/1/2": [
 9,
 18
 ],
-"luz/bajo/escaparate/2/calida/0/1": [
+"bajo/bar/2/2/2": [
 10,
 18
 ],
-"luz/bajo/escaparate/2/calida/1/1": [
+"bajo/mural/0/0/0": [
 11,
 18
 ],
-"luz/bajo/escaparate/2/calida/2/1": [
+"bajo/mural/0/1/0": [
 12,
 18
 ],
-"luz/bajo/escaparate/2/calida/0/2": [
+"bajo/mural/0/2/0": [
 13,
 18
 ],
-"luz/bajo/escaparate/2/calida/1/2": [
+"bajo/mural/0/0/1": [
 14,
 18
 ],
-"luz/bajo/escaparate/2/calida/2/2": [
+"bajo/mural/0/1/1": [
 15,
 18
 ],
-"bajo/escaparate/3/0/0": [
+"bajo/mural/0/2/1": [
 16,
 18
 ],
-"bajo/escaparate/3/1/0": [
+"bajo/mural/0/0/2": [
 17,
 18
 ],
-"bajo/escaparate/3/2/0": [
+"bajo/mural/0/1/2": [
 18,
 18
 ],
-"bajo/escaparate/3/0/1": [
+"bajo/mural/0/2/2": [
 19,
 18
 ],
-"bajo/escaparate/3/1/1": [
+"luz/bajo/mural/0/calida/0/0": [
 20,
 18
 ],
-"bajo/escaparate/3/2/1": [
+"luz/bajo/mural/0/calida/1/0": [
 21,
 18
 ],
-"bajo/escaparate/3/0/2": [
+"luz/bajo/mural/0/calida/2/0": [
 22,
 18
 ],
-"bajo/escaparate/3/1/2": [
+"luz/bajo/mural/0/calida/0/1": [
 23,
 18
 ],
-"bajo/escaparate/3/2/2": [
+"luz/bajo/mural/0/calida/1/1": [
 24,
 18
 ],
-"luz/bajo/escaparate/3/calida/0/0": [
+"luz/bajo/mural/0/calida/2/1": [
 25,
 18
 ],
-"luz/bajo/escaparate/3/calida/1/0": [
+"luz/bajo/mural/0/calida/0/2": [
 26,
 18
 ],
-"luz/bajo/escaparate/3/calida/2/0": [
+"luz/bajo/mural/0/calida/1/2": [
 27,
 18
 ],
-"luz/bajo/escaparate/3/calida/0/1": [
+"luz/bajo/mural/0/calida/2/2": [
 28,
 18
 ],
-"luz/bajo/escaparate/3/calida/1/1": [
+"bajo/ropa/0/0/0": [
 29,
 18
 ],
-"luz/bajo/escaparate/3/calida/2/1": [
+"bajo/ropa/0/1/0": [
 30,
 18
 ],
-"luz/bajo/escaparate/3/calida/0/2": [
+"bajo/ropa/0/2/0": [
 31,
 18
 ],
-"luz/bajo/escaparate/3/calida/1/2": [
+"bajo/ropa/0/0/1": [
+32,
+18
+],
+"bajo/ropa/0/1/1": [
+33,
+18
+],
+"bajo/ropa/0/2/1": [
+34,
+18
+],
+"bajo/ropa/0/0/2": [
+35,
+18
+],
+"bajo/ropa/0/1/2": [
+36,
+18
+],
+"bajo/ropa/0/2/2": [
+37,
+18
+],
+"luz/bajo/ropa/0/calida/0/1": [
+38,
+18
+],
+"luz/bajo/ropa/0/calida/1/1": [
+39,
+18
+],
+"luz/bajo/ropa/0/calida/2/1": [
+40,
+18
+],
+"luz/bajo/ropa/0/calida/0/2": [
+41,
+18
+],
+"luz/bajo/ropa/0/calida/1/2": [
+42,
+18
+],
+"luz/bajo/ropa/0/calida/2/2": [
+43,
+18
+],
+"bajo/ropa/1/0/0": [
+44,
+18
+],
+"bajo/ropa/1/1/0": [
+45,
+18
+],
+"bajo/ropa/1/2/0": [
+46,
+18
+],
+"bajo/ropa/1/0/1": [
+47,
+18
+],
+"bajo/ropa/1/1/1": [
+48,
+18
+],
+"bajo/ropa/1/2/1": [
+49,
+18
+],
+"bajo/ropa/1/0/2": [
+50,
+18
+],
+"bajo/ropa/1/1/2": [
+51,
+18
+],
+"bajo/ropa/1/2/2": [
+52,
+18
+],
+"luz/bajo/ropa/1/calida/0/1": [
+38,
+18
+],
+"luz/bajo/ropa/1/calida/1/1": [
+53,
+18
+],
+"luz/bajo/ropa/1/calida/2/1": [
+54,
+18
+],
+"luz/bajo/ropa/1/calida/0/2": [
+41,
+18
+],
+"luz/bajo/ropa/1/calida/1/2": [
+55,
+18
+],
+"luz/bajo/ropa/1/calida/2/2": [
+56,
+18
+],
+"bajo/ropa/2/0/0": [
+57,
+18
+],
+"bajo/ropa/2/1/0": [
+58,
+18
+],
+"bajo/ropa/2/2/0": [
+59,
+18
+],
+"bajo/ropa/2/0/1": [
+60,
+18
+],
+"bajo/ropa/2/1/1": [
+61,
+18
+],
+"bajo/ropa/2/2/1": [
+62,
+18
+],
+"bajo/ropa/2/0/2": [
+63,
+18
+],
+"bajo/ropa/2/1/2": [
 0,
 19
 ],
-"luz/bajo/escaparate/3/calida/2/2": [
+"bajo/ropa/2/2/2": [
 1,
 19
 ],
-"bajo/escaparate/4/0/0": [
+"luz/bajo/ropa/2/calida/0/1": [
+38,
+18
+],
+"luz/bajo/ropa/2/calida/1/1": [
+39,
+18
+],
+"luz/bajo/ropa/2/calida/2/1": [
+40,
+18
+],
+"luz/bajo/ropa/2/calida/0/2": [
+41,
+18
+],
+"luz/bajo/ropa/2/calida/1/2": [
+42,
+18
+],
+"luz/bajo/ropa/2/calida/2/2": [
+43,
+18
+],
+"bajo/farmacia/0/0/0": [
 2,
 19
 ],
-"bajo/escaparate/4/1/0": [
+"bajo/farmacia/0/1/0": [
 3,
 19
 ],
-"bajo/escaparate/4/2/0": [
+"bajo/farmacia/0/2/0": [
 4,
 19
 ],
-"bajo/escaparate/4/0/1": [
+"bajo/farmacia/0/0/1": [
 5,
 19
 ],
-"bajo/escaparate/4/1/1": [
+"bajo/farmacia/0/1/1": [
 6,
 19
 ],
-"bajo/escaparate/4/2/1": [
+"bajo/farmacia/0/2/1": [
 7,
 19
 ],
-"bajo/escaparate/4/0/2": [
+"bajo/farmacia/0/0/2": [
 8,
 19
 ],
-"bajo/escaparate/4/1/2": [
+"bajo/farmacia/0/1/2": [
 9,
 19
 ],
-"bajo/escaparate/4/2/2": [
+"bajo/farmacia/0/2/2": [
 10,
 19
 ],
-"luz/bajo/escaparate/4/calida/0/0": [
+"luz/bajo/farmacia/0/calida/1/0": [
 11,
 19
 ],
-"luz/bajo/escaparate/4/calida/1/0": [
+"luz/bajo/farmacia/0/calida/2/0": [
 12,
 19
 ],
-"luz/bajo/escaparate/4/calida/2/0": [
+"luz/bajo/farmacia/0/calida/0/1": [
 13,
 19
 ],
-"luz/bajo/escaparate/4/calida/0/1": [
+"luz/bajo/farmacia/0/calida/1/1": [
+56,
+14
+],
+"luz/bajo/farmacia/0/calida/2/1": [
+56,
+14
+],
+"luz/bajo/farmacia/0/calida/0/2": [
 14,
 19
 ],
-"luz/bajo/escaparate/4/calida/1/1": [
+"luz/bajo/farmacia/0/calida/1/2": [
+19,
+13
+],
+"luz/bajo/farmacia/0/calida/2/2": [
+19,
+13
+],
+"bajo/farmacia/1/0/0": [
 15,
 19
 ],
-"luz/bajo/escaparate/4/calida/2/1": [
+"bajo/farmacia/1/1/0": [
 16,
 19
 ],
-"luz/bajo/escaparate/4/calida/0/2": [
+"bajo/farmacia/1/2/0": [
 17,
 19
 ],
-"luz/bajo/escaparate/4/calida/1/2": [
+"bajo/farmacia/1/0/1": [
 18,
 19
 ],
-"luz/bajo/escaparate/4/calida/2/2": [
+"bajo/farmacia/1/1/1": [
 19,
 19
 ],
-"bajo/cierre/0/0/0": [
+"bajo/farmacia/1/2/1": [
 20,
 19
 ],
-"bajo/cierre/0/1/0": [
+"bajo/farmacia/1/0/2": [
 21,
 19
 ],
-"bajo/cierre/0/2/0": [
+"bajo/farmacia/1/1/2": [
 22,
 19
 ],
-"bajo/cierre/0/0/1": [
+"bajo/farmacia/1/2/2": [
 23,
 19
 ],
-"bajo/cierre/0/1/1": [
+"luz/bajo/farmacia/1/calida/0/0": [
 24,
 19
 ],
-"bajo/cierre/0/2/1": [
+"luz/bajo/farmacia/1/calida/1/0": [
 25,
 19
 ],
-"bajo/cierre/0/0/2": [
+"luz/bajo/farmacia/1/calida/0/1": [
 26,
 19
 ],
-"bajo/cierre/0/1/2": [
+"luz/bajo/farmacia/1/calida/1/1": [
 27,
 19
 ],
-"bajo/cierre/0/2/2": [
+"luz/bajo/farmacia/1/calida/2/1": [
 28,
 19
 ],
-"bajo/cierre/1/0/0": [
+"luz/bajo/farmacia/1/calida/0/2": [
 29,
 19
 ],
-"bajo/cierre/1/1/0": [
+"luz/bajo/farmacia/1/calida/1/2": [
 30,
 19
 ],
-"bajo/cierre/1/2/0": [
+"luz/bajo/farmacia/1/calida/2/2": [
 31,
 19
 ],
-"bajo/cierre/1/0/1": [
+"bajo/muevete/0/0/0": [
+32,
+19
+],
+"bajo/muevete/0/1/0": [
+33,
+19
+],
+"bajo/muevete/0/2/0": [
+34,
+19
+],
+"bajo/muevete/0/0/1": [
+35,
+19
+],
+"bajo/muevete/0/1/1": [
+36,
+19
+],
+"bajo/muevete/0/2/1": [
+37,
+19
+],
+"bajo/muevete/0/0/2": [
+38,
+19
+],
+"bajo/muevete/0/1/2": [
+39,
+19
+],
+"bajo/muevete/0/2/2": [
+40,
+19
+],
+"luz/bajo/muevete/0/calida/1/0": [
+41,
+19
+],
+"luz/bajo/muevete/0/calida/2/0": [
+42,
+19
+],
+"luz/bajo/muevete/0/calida/0/1": [
+41,
+16
+],
+"luz/bajo/muevete/0/calida/1/1": [
+56,
+14
+],
+"luz/bajo/muevete/0/calida/2/1": [
+56,
+14
+],
+"luz/bajo/muevete/0/calida/0/2": [
+43,
+19
+],
+"luz/bajo/muevete/0/calida/1/2": [
+44,
+19
+],
+"luz/bajo/muevete/0/calida/2/2": [
+45,
+19
+],
+"bajo/muevete/1/0/0": [
+46,
+19
+],
+"bajo/muevete/1/1/0": [
+47,
+19
+],
+"bajo/muevete/1/2/0": [
+48,
+19
+],
+"bajo/muevete/1/0/1": [
+49,
+19
+],
+"bajo/muevete/1/1/1": [
+50,
+19
+],
+"bajo/muevete/1/2/1": [
+51,
+19
+],
+"bajo/muevete/1/0/2": [
+52,
+19
+],
+"bajo/muevete/1/1/2": [
+53,
+19
+],
+"bajo/muevete/1/2/2": [
+54,
+19
+],
+"luz/bajo/muevete/1/calida/0/0": [
+55,
+19
+],
+"luz/bajo/muevete/1/calida/1/0": [
+56,
+19
+],
+"luz/bajo/muevete/1/calida/0/1": [
+56,
+16
+],
+"luz/bajo/muevete/1/calida/1/1": [
+57,
+19
+],
+"luz/bajo/muevete/1/calida/2/1": [
+28,
+19
+],
+"luz/bajo/muevete/1/calida/0/2": [
+57,
+16
+],
+"luz/bajo/muevete/1/calida/1/2": [
+58,
+19
+],
+"luz/bajo/muevete/1/calida/2/2": [
+31,
+19
+],
+"bajo/toldoverde/0/0/0": [
+59,
+19
+],
+"bajo/toldoverde/0/1/0": [
+60,
+19
+],
+"bajo/toldoverde/0/2/0": [
+61,
+19
+],
+"bajo/toldoverde/0/0/1": [
+62,
+19
+],
+"bajo/toldoverde/0/1/1": [
+63,
+19
+],
+"bajo/toldoverde/0/2/1": [
 0,
 20
 ],
-"bajo/cierre/1/1/1": [
+"bajo/toldoverde/0/0/2": [
 1,
 20
 ],
-"bajo/cierre/1/2/1": [
+"bajo/toldoverde/0/1/2": [
 2,
 20
 ],
-"bajo/cierre/1/0/2": [
+"bajo/toldoverde/0/2/2": [
 3,
 20
 ],
-"bajo/cierre/1/1/2": [
+"luz/bajo/toldoverde/0/calida/0/1": [
 4,
 20
 ],
-"bajo/cierre/1/2/2": [
+"luz/bajo/toldoverde/0/calida/1/1": [
 5,
 20
 ],
-"bajo/cierre/2/0/0": [
+"luz/bajo/toldoverde/0/calida/0/2": [
 6,
 20
 ],
-"bajo/cierre/2/1/0": [
+"luz/bajo/toldoverde/0/calida/1/2": [
 7,
 20
 ],
-"bajo/cierre/2/2/0": [
+"bajo/toldoverde/1/0/0": [
 8,
 20
 ],
-"bajo/cierre/2/0/1": [
+"bajo/toldoverde/1/1/0": [
 9,
 20
 ],
-"bajo/cierre/2/1/1": [
+"bajo/toldoverde/1/2/0": [
 10,
 20
 ],
-"bajo/cierre/2/2/1": [
+"bajo/toldoverde/1/0/1": [
 11,
 20
 ],
-"bajo/cierre/2/0/2": [
+"bajo/toldoverde/1/1/1": [
 12,
 20
 ],
-"bajo/cierre/2/1/2": [
+"bajo/toldoverde/1/2/1": [
 13,
 20
 ],
-"bajo/cierre/2/2/2": [
+"bajo/toldoverde/1/0/2": [
 14,
 20
 ],
-"bajo/garaje/0/0/0": [
+"bajo/toldoverde/1/1/2": [
 15,
 20
 ],
-"bajo/garaje/0/1/0": [
+"bajo/toldoverde/1/2/2": [
 16,
 20
 ],
-"bajo/garaje/0/2/0": [
+"luz/bajo/toldoverde/1/calida/1/1": [
 17,
 20
 ],
-"bajo/garaje/0/0/1": [
+"luz/bajo/toldoverde/1/calida/2/1": [
 18,
 20
 ],
-"bajo/garaje/0/1/1": [
+"luz/bajo/toldoverde/1/calida/1/2": [
+26,
+18
+],
+"luz/bajo/toldoverde/1/calida/2/2": [
+28,
+18
+],
+"bajo/turquesa/0/0/0": [
 19,
 20
 ],
-"bajo/garaje/0/2/1": [
+"bajo/turquesa/0/1/0": [
 20,
 20
 ],
-"bajo/garaje/0/0/2": [
+"bajo/turquesa/0/2/0": [
 21,
 20
 ],
-"bajo/garaje/0/1/2": [
+"bajo/turquesa/0/0/1": [
 22,
 20
 ],
-"bajo/garaje/0/2/2": [
+"bajo/turquesa/0/1/1": [
 23,
 20
 ],
-"bajo/rejilla/0/0/0": [
+"bajo/turquesa/0/2/1": [
 24,
 20
 ],
-"bajo/rejilla/0/1/0": [
+"bajo/turquesa/0/0/2": [
 25,
 20
 ],
-"bajo/rejilla/0/2/0": [
+"bajo/turquesa/0/1/2": [
 26,
 20
 ],
-"bajo/rejilla/0/0/1": [
+"bajo/turquesa/0/2/2": [
 27,
 20
 ],
-"bajo/rejilla/0/1/1": [
+"luz/bajo/turquesa/0/calida/0/1": [
+55,
+14
+],
+"luz/bajo/turquesa/0/calida/1/1": [
+56,
+14
+],
+"luz/bajo/turquesa/0/calida/2/1": [
+56,
+14
+],
+"luz/bajo/turquesa/0/calida/0/2": [
 28,
 20
 ],
-"bajo/rejilla/0/2/1": [
+"luz/bajo/turquesa/0/calida/1/2": [
 29,
 20
 ],
-"bajo/rejilla/0/0/2": [
+"luz/bajo/turquesa/0/calida/2/2": [
+29,
+20
+],
+"bajo/turquesa/1/0/0": [
 30,
 20
 ],
-"bajo/rejilla/0/1/2": [
+"bajo/turquesa/1/1/0": [
 31,
 20
 ],
-"bajo/rejilla/0/2/2": [
+"bajo/turquesa/1/2/0": [
+32,
+20
+],
+"bajo/turquesa/1/0/1": [
+33,
+20
+],
+"bajo/turquesa/1/1/1": [
+34,
+20
+],
+"bajo/turquesa/1/2/1": [
+35,
+20
+],
+"bajo/turquesa/1/0/2": [
+36,
+20
+],
+"bajo/turquesa/1/1/2": [
+37,
+20
+],
+"bajo/turquesa/1/2/2": [
+38,
+20
+],
+"bajo/turquesa/2/0/0": [
+39,
+20
+],
+"bajo/turquesa/2/1/0": [
+40,
+20
+],
+"bajo/turquesa/2/2/0": [
+41,
+20
+],
+"bajo/turquesa/2/0/1": [
+42,
+20
+],
+"bajo/turquesa/2/1/1": [
+43,
+20
+],
+"bajo/turquesa/2/2/1": [
+44,
+20
+],
+"bajo/turquesa/2/0/2": [
+45,
+20
+],
+"bajo/turquesa/2/1/2": [
+46,
+20
+],
+"bajo/turquesa/2/2/2": [
+47,
+20
+],
+"luz/bajo/turquesa/2/calida/0/0": [
+48,
+20
+],
+"luz/bajo/turquesa/2/calida/1/0": [
+49,
+20
+],
+"luz/bajo/turquesa/2/calida/2/0": [
+50,
+20
+],
+"luz/bajo/turquesa/2/calida/0/1": [
+51,
+20
+],
+"luz/bajo/turquesa/2/calida/1/1": [
+56,
+14
+],
+"luz/bajo/turquesa/2/calida/2/1": [
+8,
+14
+],
+"luz/bajo/turquesa/2/calida/0/2": [
+52,
+20
+],
+"luz/bajo/turquesa/2/calida/1/2": [
+29,
+20
+],
+"luz/bajo/turquesa/2/calida/2/2": [
+53,
+20
+],
+"bajo/turquesa/3/0/0": [
+54,
+20
+],
+"bajo/turquesa/3/1/0": [
+55,
+20
+],
+"bajo/turquesa/3/2/0": [
+56,
+20
+],
+"bajo/turquesa/3/0/1": [
+57,
+20
+],
+"bajo/turquesa/3/1/1": [
+58,
+20
+],
+"bajo/turquesa/3/2/1": [
+59,
+20
+],
+"bajo/turquesa/3/0/2": [
+60,
+20
+],
+"bajo/turquesa/3/1/2": [
+61,
+20
+],
+"bajo/turquesa/3/2/2": [
+62,
+20
+],
+"luz/bajo/turquesa/3/calida/0/0": [
+49,
+20
+],
+"luz/bajo/turquesa/3/calida/1/0": [
+49,
+20
+],
+"luz/bajo/turquesa/3/calida/2/0": [
+63,
+20
+],
+"luz/bajo/turquesa/3/calida/0/1": [
+56,
+14
+],
+"luz/bajo/turquesa/3/calida/1/1": [
+56,
+14
+],
+"luz/bajo/turquesa/3/calida/2/1": [
 0,
 21
+],
+"luz/bajo/turquesa/3/calida/0/2": [
+29,
+20
+],
+"luz/bajo/turquesa/3/calida/1/2": [
+29,
+20
+],
+"luz/bajo/turquesa/3/calida/2/2": [
+1,
+21
+],
+"bajo/oficina/0/0/0": [
+2,
+21
+],
+"bajo/oficina/0/1/0": [
+3,
+21
+],
+"bajo/oficina/0/2/0": [
+4,
+21
+],
+"bajo/oficina/0/0/1": [
+5,
+21
+],
+"bajo/oficina/0/1/1": [
+6,
+21
+],
+"bajo/oficina/0/2/1": [
+7,
+21
+],
+"bajo/oficina/0/0/2": [
+8,
+21
+],
+"bajo/oficina/0/1/2": [
+9,
+21
+],
+"bajo/oficina/0/2/2": [
+10,
+21
+],
+"luz/bajo/oficina/0/calida/1/0": [
+11,
+21
+],
+"luz/bajo/oficina/0/calida/2/0": [
+12,
+21
+],
+"luz/bajo/oficina/0/calida/0/1": [
+13,
+21
+],
+"luz/bajo/oficina/0/calida/1/1": [
+24,
+18
+],
+"luz/bajo/oficina/0/calida/2/1": [
+14,
+21
+],
+"luz/bajo/oficina/0/calida/0/2": [
+14,
+19
+],
+"luz/bajo/oficina/0/calida/1/2": [
+19,
+13
+],
+"luz/bajo/oficina/0/calida/2/2": [
+15,
+21
+],
+"bajo/oficina/1/0/0": [
+16,
+21
+],
+"bajo/oficina/1/1/0": [
+17,
+21
+],
+"bajo/oficina/1/2/0": [
+18,
+21
+],
+"bajo/oficina/1/0/1": [
+19,
+21
+],
+"bajo/oficina/1/1/1": [
+20,
+21
+],
+"bajo/oficina/1/2/1": [
+21,
+21
+],
+"bajo/oficina/1/0/2": [
+22,
+21
+],
+"bajo/oficina/1/1/2": [
+23,
+21
+],
+"bajo/oficina/1/2/2": [
+24,
+21
+],
+"luz/bajo/oficina/1/calida/0/0": [
+25,
+21
+],
+"luz/bajo/oficina/1/calida/1/0": [
+26,
+21
+],
+"luz/bajo/oficina/1/calida/2/0": [
+27,
+21
+],
+"luz/bajo/oficina/1/calida/0/1": [
+28,
+21
+],
+"luz/bajo/oficina/1/calida/1/1": [
+29,
+21
+],
+"luz/bajo/oficina/1/calida/2/1": [
+24,
+18
+],
+"luz/bajo/oficina/1/calida/0/2": [
+30,
+21
+],
+"luz/bajo/oficina/1/calida/1/2": [
+31,
+21
+],
+"luz/bajo/oficina/1/calida/2/2": [
+19,
+13
+],
+"bajo/oficina/2/0/0": [
+32,
+21
+],
+"bajo/oficina/2/1/0": [
+33,
+21
+],
+"bajo/oficina/2/2/0": [
+34,
+21
+],
+"bajo/oficina/2/0/1": [
+35,
+21
+],
+"bajo/oficina/2/1/1": [
+36,
+21
+],
+"bajo/oficina/2/2/1": [
+37,
+21
+],
+"bajo/oficina/2/0/2": [
+38,
+21
+],
+"bajo/oficina/2/1/2": [
+39,
+21
+],
+"bajo/oficina/2/2/2": [
+40,
+21
+],
+"luz/bajo/oficina/2/calida/0/0": [
+41,
+21
+],
+"luz/bajo/oficina/2/calida/0/1": [
+24,
+18
+],
+"luz/bajo/oficina/2/calida/1/1": [
+24,
+18
+],
+"luz/bajo/oficina/2/calida/2/1": [
+42,
+21
+],
+"luz/bajo/oficina/2/calida/0/2": [
+19,
+13
+],
+"luz/bajo/oficina/2/calida/1/2": [
+19,
+13
+],
+"luz/bajo/oficina/2/calida/2/2": [
+43,
+21
+],
+"bajo/granate/0/0/0": [
+44,
+21
+],
+"bajo/granate/0/1/0": [
+45,
+21
+],
+"bajo/granate/0/2/0": [
+46,
+21
+],
+"bajo/granate/0/0/1": [
+47,
+21
+],
+"bajo/granate/0/1/1": [
+48,
+21
+],
+"bajo/granate/0/2/1": [
+49,
+21
+],
+"bajo/granate/0/0/2": [
+50,
+21
+],
+"bajo/granate/0/1/2": [
+51,
+21
+],
+"bajo/granate/0/2/2": [
+52,
+21
+],
+"luz/bajo/granate/0/calida/1/0": [
+53,
+21
+],
+"luz/bajo/granate/0/calida/2/0": [
+54,
+21
+],
+"luz/bajo/granate/0/calida/0/1": [
+15,
+13
+],
+"luz/bajo/granate/0/calida/1/1": [
+16,
+13
+],
+"luz/bajo/granate/0/calida/2/1": [
+16,
+13
+],
+"luz/bajo/granate/0/calida/0/2": [
+55,
+21
+],
+"luz/bajo/granate/0/calida/1/2": [
+56,
+21
+],
+"luz/bajo/granate/0/calida/2/2": [
+56,
+21
+],
+"bajo/granate/1/0/0": [
+57,
+21
+],
+"bajo/granate/1/1/0": [
+58,
+21
+],
+"bajo/granate/1/2/0": [
+59,
+21
+],
+"bajo/granate/1/0/1": [
+60,
+21
+],
+"bajo/granate/1/1/1": [
+61,
+21
+],
+"bajo/granate/1/2/1": [
+62,
+21
+],
+"bajo/granate/1/0/2": [
+63,
+21
+],
+"bajo/granate/1/1/2": [
+0,
+22
+],
+"bajo/granate/1/2/2": [
+1,
+22
+],
+"luz/bajo/granate/1/calida/0/0": [
+2,
+22
+],
+"luz/bajo/granate/1/calida/1/0": [
+3,
+22
+],
+"luz/bajo/granate/1/calida/0/1": [
+4,
+22
+],
+"luz/bajo/granate/1/calida/1/1": [
+5,
+22
+],
+"luz/bajo/granate/1/calida/2/1": [
+6,
+22
+],
+"luz/bajo/granate/1/calida/0/2": [
+7,
+22
+],
+"luz/bajo/granate/1/calida/1/2": [
+30,
+19
+],
+"luz/bajo/granate/1/calida/2/2": [
+31,
+19
+],
+"bajo/ojo/0/0/0": [
+8,
+22
+],
+"bajo/ojo/0/1/0": [
+9,
+22
+],
+"bajo/ojo/0/2/0": [
+10,
+22
+],
+"bajo/ojo/0/0/1": [
+11,
+22
+],
+"bajo/ojo/0/1/1": [
+12,
+22
+],
+"bajo/ojo/0/2/1": [
+13,
+22
+],
+"bajo/ojo/0/0/2": [
+14,
+22
+],
+"bajo/ojo/0/1/2": [
+15,
+22
+],
+"bajo/ojo/0/2/2": [
+16,
+22
+],
+"luz/bajo/ojo/0/calida/1/0": [
+17,
+22
+],
+"luz/bajo/ojo/0/calida/1/1": [
+18,
+22
+],
+"bajo/portal0/0/0/0": [
+19,
+22
+],
+"bajo/portal0/0/1/0": [
+20,
+22
+],
+"bajo/portal0/0/2/0": [
+21,
+22
+],
+"bajo/portal0/0/0/1": [
+22,
+22
+],
+"bajo/portal0/0/1/1": [
+23,
+22
+],
+"bajo/portal0/0/2/1": [
+24,
+22
+],
+"bajo/portal0/0/0/2": [
+25,
+22
+],
+"bajo/portal0/0/1/2": [
+26,
+22
+],
+"bajo/portal0/0/2/2": [
+27,
+22
+],
+"luz/bajo/portal0/0/calida/0/0": [
+28,
+22
+],
+"luz/bajo/portal0/0/calida/1/0": [
+29,
+22
+],
+"luz/bajo/portal0/0/calida/2/0": [
+30,
+22
+],
+"luz/bajo/portal0/0/calida/0/1": [
+31,
+22
+],
+"luz/bajo/portal0/0/calida/1/1": [
+32,
+22
+],
+"luz/bajo/portal0/0/calida/2/1": [
+33,
+22
+],
+"luz/bajo/portal0/0/calida/0/2": [
+34,
+22
+],
+"luz/bajo/portal0/0/calida/1/2": [
+35,
+22
+],
+"luz/bajo/portal0/0/calida/2/2": [
+36,
+22
+],
+"bajo/portal1/0/0/0": [
+37,
+22
+],
+"bajo/portal1/0/1/0": [
+38,
+22
+],
+"bajo/portal1/0/2/0": [
+39,
+22
+],
+"bajo/portal1/0/0/1": [
+40,
+22
+],
+"bajo/portal1/0/1/1": [
+23,
+22
+],
+"bajo/portal1/0/2/1": [
+41,
+22
+],
+"bajo/portal1/0/0/2": [
+42,
+22
+],
+"bajo/portal1/0/1/2": [
+26,
+22
+],
+"bajo/portal1/0/2/2": [
+43,
+22
+],
+"luz/bajo/portal1/0/calida/0/0": [
+28,
+22
+],
+"luz/bajo/portal1/0/calida/1/0": [
+29,
+22
+],
+"luz/bajo/portal1/0/calida/2/0": [
+30,
+22
+],
+"luz/bajo/portal1/0/calida/0/1": [
+31,
+22
+],
+"luz/bajo/portal1/0/calida/1/1": [
+32,
+22
+],
+"luz/bajo/portal1/0/calida/2/1": [
+33,
+22
+],
+"luz/bajo/portal1/0/calida/0/2": [
+34,
+22
+],
+"luz/bajo/portal1/0/calida/1/2": [
+35,
+22
+],
+"luz/bajo/portal1/0/calida/2/2": [
+36,
+22
+],
+"bajo/portal3/0/0/0": [
+44,
+22
+],
+"bajo/portal3/0/1/0": [
+45,
+22
+],
+"bajo/portal3/0/2/0": [
+46,
+22
+],
+"bajo/portal3/0/0/1": [
+47,
+22
+],
+"bajo/portal3/0/1/1": [
+23,
+22
+],
+"bajo/portal3/0/2/1": [
+48,
+22
+],
+"bajo/portal3/0/0/2": [
+49,
+22
+],
+"bajo/portal3/0/1/2": [
+26,
+22
+],
+"bajo/portal3/0/2/2": [
+50,
+22
+],
+"luz/bajo/portal3/0/calida/0/0": [
+28,
+22
+],
+"luz/bajo/portal3/0/calida/1/0": [
+29,
+22
+],
+"luz/bajo/portal3/0/calida/2/0": [
+30,
+22
+],
+"luz/bajo/portal3/0/calida/0/1": [
+31,
+22
+],
+"luz/bajo/portal3/0/calida/1/1": [
+32,
+22
+],
+"luz/bajo/portal3/0/calida/2/1": [
+33,
+22
+],
+"luz/bajo/portal3/0/calida/0/2": [
+34,
+22
+],
+"luz/bajo/portal3/0/calida/1/2": [
+35,
+22
+],
+"luz/bajo/portal3/0/calida/2/2": [
+36,
+22
+],
+"bajo/portal5/0/0/0": [
+51,
+22
+],
+"bajo/portal5/0/1/0": [
+52,
+22
+],
+"bajo/portal5/0/2/0": [
+53,
+22
+],
+"bajo/portal5/0/0/1": [
+54,
+22
+],
+"bajo/portal5/0/1/1": [
+23,
+22
+],
+"bajo/portal5/0/2/1": [
+55,
+22
+],
+"bajo/portal5/0/0/2": [
+56,
+22
+],
+"bajo/portal5/0/1/2": [
+26,
+22
+],
+"bajo/portal5/0/2/2": [
+57,
+22
+],
+"luz/bajo/portal5/0/calida/0/0": [
+28,
+22
+],
+"luz/bajo/portal5/0/calida/1/0": [
+29,
+22
+],
+"luz/bajo/portal5/0/calida/2/0": [
+30,
+22
+],
+"luz/bajo/portal5/0/calida/0/1": [
+31,
+22
+],
+"luz/bajo/portal5/0/calida/1/1": [
+32,
+22
+],
+"luz/bajo/portal5/0/calida/2/1": [
+33,
+22
+],
+"luz/bajo/portal5/0/calida/0/2": [
+34,
+22
+],
+"luz/bajo/portal5/0/calida/1/2": [
+35,
+22
+],
+"luz/bajo/portal5/0/calida/2/2": [
+36,
+22
+],
+"bajo/portal7/0/0/0": [
+58,
+22
+],
+"bajo/portal7/0/1/0": [
+59,
+22
+],
+"bajo/portal7/0/2/0": [
+60,
+22
+],
+"bajo/portal7/0/0/1": [
+61,
+22
+],
+"bajo/portal7/0/1/1": [
+23,
+22
+],
+"bajo/portal7/0/2/1": [
+62,
+22
+],
+"bajo/portal7/0/0/2": [
+63,
+22
+],
+"bajo/portal7/0/1/2": [
+26,
+22
+],
+"bajo/portal7/0/2/2": [
+0,
+23
+],
+"luz/bajo/portal7/0/calida/0/0": [
+28,
+22
+],
+"luz/bajo/portal7/0/calida/1/0": [
+29,
+22
+],
+"luz/bajo/portal7/0/calida/2/0": [
+30,
+22
+],
+"luz/bajo/portal7/0/calida/0/1": [
+31,
+22
+],
+"luz/bajo/portal7/0/calida/1/1": [
+32,
+22
+],
+"luz/bajo/portal7/0/calida/2/1": [
+33,
+22
+],
+"luz/bajo/portal7/0/calida/0/2": [
+34,
+22
+],
+"luz/bajo/portal7/0/calida/1/2": [
+35,
+22
+],
+"luz/bajo/portal7/0/calida/2/2": [
+36,
+22
+],
+"bajo/portal9/0/0/0": [
+1,
+23
+],
+"bajo/portal9/0/1/0": [
+2,
+23
+],
+"bajo/portal9/0/2/0": [
+3,
+23
+],
+"bajo/portal9/0/0/1": [
+4,
+23
+],
+"bajo/portal9/0/1/1": [
+23,
+22
+],
+"bajo/portal9/0/2/1": [
+5,
+23
+],
+"bajo/portal9/0/0/2": [
+6,
+23
+],
+"bajo/portal9/0/1/2": [
+26,
+22
+],
+"bajo/portal9/0/2/2": [
+7,
+23
+],
+"luz/bajo/portal9/0/calida/0/0": [
+28,
+22
+],
+"luz/bajo/portal9/0/calida/1/0": [
+29,
+22
+],
+"luz/bajo/portal9/0/calida/2/0": [
+30,
+22
+],
+"luz/bajo/portal9/0/calida/0/1": [
+31,
+22
+],
+"luz/bajo/portal9/0/calida/1/1": [
+32,
+22
+],
+"luz/bajo/portal9/0/calida/2/1": [
+33,
+22
+],
+"luz/bajo/portal9/0/calida/0/2": [
+34,
+22
+],
+"luz/bajo/portal9/0/calida/1/2": [
+35,
+22
+],
+"luz/bajo/portal9/0/calida/2/2": [
+36,
+22
+],
+"bajo/cerrado0/0/0/0": [
+8,
+23
+],
+"bajo/cerrado0/0/1/0": [
+9,
+23
+],
+"bajo/cerrado0/0/2/0": [
+10,
+23
+],
+"bajo/cerrado0/0/0/1": [
+11,
+23
+],
+"bajo/cerrado0/0/1/1": [
+12,
+23
+],
+"bajo/cerrado0/0/2/1": [
+13,
+23
+],
+"bajo/cerrado0/0/0/2": [
+14,
+23
+],
+"bajo/cerrado0/0/1/2": [
+15,
+23
+],
+"bajo/cerrado0/0/2/2": [
+16,
+23
+],
+"bajo/mayores0/0/0/0": [
+17,
+23
+],
+"bajo/mayores0/0/1/0": [
+18,
+23
+],
+"bajo/mayores0/0/2/0": [
+19,
+23
+],
+"bajo/mayores0/0/0/1": [
+20,
+23
+],
+"bajo/mayores0/0/1/1": [
+21,
+23
+],
+"bajo/mayores0/0/2/1": [
+22,
+23
+],
+"bajo/mayores0/0/0/2": [
+23,
+23
+],
+"bajo/mayores0/0/1/2": [
+24,
+23
+],
+"bajo/mayores0/0/2/2": [
+25,
+23
+],
+"bajo/cerrado1/0/0/0": [
+26,
+23
+],
+"bajo/cerrado1/0/1/0": [
+27,
+23
+],
+"bajo/cerrado1/0/2/0": [
+28,
+23
+],
+"bajo/cerrado1/0/0/1": [
+29,
+23
+],
+"bajo/cerrado1/0/1/1": [
+30,
+23
+],
+"bajo/cerrado1/0/2/1": [
+31,
+23
+],
+"bajo/cerrado1/0/0/2": [
+32,
+23
+],
+"bajo/cerrado1/0/1/2": [
+33,
+23
+],
+"bajo/cerrado1/0/2/2": [
+34,
+23
+],
+"bajo/mayores1/0/0/0": [
+35,
+23
+],
+"bajo/mayores1/0/1/0": [
+36,
+23
+],
+"bajo/mayores1/0/2/0": [
+37,
+23
+],
+"bajo/mayores1/0/0/1": [
+38,
+23
+],
+"bajo/mayores1/0/1/1": [
+39,
+23
+],
+"bajo/mayores1/0/2/1": [
+40,
+23
+],
+"bajo/mayores1/0/0/2": [
+41,
+23
+],
+"bajo/mayores1/0/1/2": [
+42,
+23
+],
+"bajo/mayores1/0/2/2": [
+43,
+23
+],
+"bajo/cerrado2/0/0/0": [
+44,
+23
+],
+"bajo/cerrado2/0/1/0": [
+45,
+23
+],
+"bajo/cerrado2/0/2/0": [
+46,
+23
+],
+"bajo/cerrado2/0/0/1": [
+47,
+23
+],
+"bajo/cerrado2/0/1/1": [
+48,
+23
+],
+"bajo/cerrado2/0/2/1": [
+49,
+23
+],
+"bajo/cerrado2/0/0/2": [
+50,
+23
+],
+"bajo/cerrado2/0/1/2": [
+51,
+23
+],
+"bajo/cerrado2/0/2/2": [
+52,
+23
+],
+"bajo/mayores2/0/0/0": [
+53,
+23
+],
+"bajo/mayores2/0/1/0": [
+54,
+23
+],
+"bajo/mayores2/0/2/0": [
+55,
+23
+],
+"bajo/mayores2/0/0/1": [
+56,
+23
+],
+"bajo/mayores2/0/1/1": [
+57,
+23
+],
+"bajo/mayores2/0/2/1": [
+58,
+23
+],
+"bajo/mayores2/0/0/2": [
+59,
+23
+],
+"bajo/mayores2/0/1/2": [
+60,
+23
+],
+"bajo/mayores2/0/2/2": [
+61,
+23
+],
+"luz/bajo/mayores2/0/calida/0/1": [
+62,
+23
+],
+"luz/bajo/mayores2/0/calida/1/1": [
+63,
+23
+],
+"luz/bajo/mayores2/0/calida/0/2": [
+0,
+24
+],
+"luz/bajo/mayores2/0/calida/1/2": [
+1,
+24
+],
+"bajo/rejabaja0/0/0/0": [
+2,
+24
+],
+"bajo/rejabaja0/0/1/0": [
+3,
+24
+],
+"bajo/rejabaja0/0/2/0": [
+4,
+24
+],
+"bajo/rejabaja0/0/0/1": [
+5,
+24
+],
+"bajo/rejabaja0/0/1/1": [
+6,
+24
+],
+"bajo/rejabaja0/0/2/1": [
+7,
+24
+],
+"bajo/rejabaja0/0/0/2": [
+8,
+24
+],
+"bajo/rejabaja0/0/1/2": [
+9,
+24
+],
+"bajo/rejabaja0/0/2/2": [
+10,
+24
+],
+"luz/bajo/rejabaja0/0/calida/0/0": [
+11,
+24
+],
+"luz/bajo/rejabaja0/0/calida/1/0": [
+12,
+24
+],
+"luz/bajo/rejabaja0/0/calida/2/0": [
+13,
+24
+],
+"luz/bajo/rejabaja0/0/calida/0/1": [
+14,
+24
+],
+"luz/bajo/rejabaja0/0/calida/1/1": [
+15,
+24
+],
+"luz/bajo/rejabaja0/0/calida/2/1": [
+16,
+24
+],
+"bajo/rejabaja1/0/0/0": [
+17,
+24
+],
+"bajo/rejabaja1/0/1/0": [
+18,
+24
+],
+"bajo/rejabaja1/0/2/0": [
+19,
+24
+],
+"bajo/rejabaja1/0/0/1": [
+20,
+24
+],
+"bajo/rejabaja1/0/1/1": [
+6,
+24
+],
+"bajo/rejabaja1/0/2/1": [
+21,
+24
+],
+"bajo/rejabaja1/0/0/2": [
+22,
+24
+],
+"bajo/rejabaja1/0/1/2": [
+23,
+24
+],
+"bajo/rejabaja1/0/2/2": [
+24,
+24
+],
+"luz/bajo/rejabaja1/0/calida/0/0": [
+11,
+24
+],
+"luz/bajo/rejabaja1/0/calida/1/0": [
+12,
+24
+],
+"luz/bajo/rejabaja1/0/calida/2/0": [
+13,
+24
+],
+"luz/bajo/rejabaja1/0/calida/0/1": [
+14,
+24
+],
+"luz/bajo/rejabaja1/0/calida/1/1": [
+15,
+24
+],
+"luz/bajo/rejabaja1/0/calida/2/1": [
+16,
+24
 ],
 "suelo/parquet/0": [
-1,
-21
+25,
+24
 ],
 "suelo/parquet/1": [
-2,
-21
+26,
+24
 ],
 "suelo/parquet/2": [
-3,
-21
+27,
+24
 ],
 "suelo/parquet/3": [
-4,
-21
+28,
+24
 ],
 "suelo/hidraulico/0": [
-5,
-21
+29,
+24
 ],
 "suelo/hidraulico/1": [
-6,
-21
+30,
+24
 ],
 "suelo/hidraulico/2": [
-7,
-21
+31,
+24
 ],
 "suelo/bano/0": [
-8,
-21
+32,
+24
 ],
 "suelo/bano/1": [
-9,
-21
+33,
+24
 ],
 "suelo/bano/2": [
-10,
-21
+34,
+24
 ],
 "suelo/terrazo/0": [
-11,
-21
+35,
+24
 ],
 "suelo/terrazo/1": [
-12,
-21
+36,
+24
 ],
 "suelo/terrazo/2": [
-13,
-21
+37,
+24
 ],
 "suelo/balcon/0": [
-14,
-21
+38,
+24
 ],
 "suelo/balcon/1": [
-15,
-21
+39,
+24
 ],
 "suelo/marmol/0": [
-16,
-21
+40,
+24
 ],
 "suelo/marmol/1": [
-17,
-21
+41,
+24
 ],
 "suelo/marmol/2": [
-18,
-21
+42,
+24
 ],
 "pared/damasco/alta/0": [
-19,
-21
+43,
+24
 ],
 "pared/damasco/baja/0": [
-20,
-21
+44,
+24
 ],
 "pared/damasco/alta/1": [
-21,
-21
+45,
+24
 ],
 "pared/damasco/baja/1": [
-22,
-21
+44,
+24
 ],
 "pared/damasco/alta/2": [
-23,
-21
+46,
+24
 ],
 "pared/damasco/baja/2": [
-24,
-21
+47,
+24
 ],
 "pared/yeso/alta/0": [
-25,
-21
+48,
+24
 ],
 "pared/yeso/baja/0": [
-26,
-21
+49,
+24
 ],
 "pared/yeso/alta/1": [
-27,
-21
+50,
+24
 ],
 "pared/yeso/baja/1": [
-28,
-21
+51,
+24
 ],
 "pared/yeso/alta/2": [
-29,
-21
+52,
+24
 ],
 "pared/yeso/baja/2": [
-30,
-21
+53,
+24
 ],
 "pared/cocina/alta/0": [
-31,
-21
+54,
+24
 ],
 "pared/cocina/baja/0": [
-0,
-22
+55,
+24
 ],
 "pared/cocina/alta/1": [
-1,
-22
+56,
+24
 ],
 "pared/cocina/baja/1": [
-2,
-22
+57,
+24
 ],
 "pared/cocina/alta/2": [
-3,
-22
+58,
+24
 ],
 "pared/cocina/baja/2": [
-4,
-22
+55,
+24
 ],
 "pared/bano/alta/0": [
-5,
-22
+59,
+24
 ],
 "pared/bano/baja/0": [
-6,
-22
+60,
+24
 ],
 "pared/bano/alta/1": [
-7,
-22
+61,
+24
 ],
 "pared/bano/baja/1": [
-8,
-22
+60,
+24
 ],
 "pared/bano/alta/2": [
-9,
-22
+62,
+24
 ],
 "pared/bano/baja/2": [
-10,
-22
+60,
+24
 ],
 "pared/portal/alta/0": [
-11,
-22
+63,
+24
 ],
 "pared/portal/baja/0": [
-12,
-22
+0,
+25
 ],
 "pared/portal/alta/1": [
-13,
-22
+1,
+25
 ],
 "pared/portal/baja/1": [
-14,
-22
+2,
+25
 ],
 "pared/portal/alta/2": [
-15,
-22
+3,
+25
 ],
 "pared/portal/baja/2": [
-16,
-22
+4,
+25
 ],
 "pared/hormigon/alta/0": [
-17,
-22
+5,
+25
 ],
 "pared/hormigon/baja/0": [
-18,
-22
+6,
+25
 ],
 "pared/hormigon/alta/1": [
-19,
-22
+7,
+25
 ],
 "pared/hormigon/baja/1": [
-20,
-22
+8,
+25
 ],
 "pared/hormigon/alta/2": [
-21,
-22
+9,
+25
 ],
 "pared/hormigon/baja/2": [
-22,
-22
+10,
+25
 ],
 "pared/cal/alta/0": [
-23,
-22
+11,
+25
 ],
 "pared/cal/baja/0": [
-24,
-22
+12,
+25
 ],
 "pared/cal/alta/1": [
-25,
-22
+13,
+25
 ],
 "pared/cal/baja/1": [
-26,
-22
+14,
+25
 ],
 "pared/cal/alta/2": [
-27,
-22
+15,
+25
 ],
 "pared/cal/baja/2": [
-28,
-22
+16,
+25
 ],
 "remate/0": [
-29,
-22
+17,
+25
 ],
 "remate/1": [
-30,
-22
+18,
+25
 ],
 "remate/2": [
-31,
-22
+19,
+25
 ],
 "remate/3": [
-0,
-23
+20,
+25
 ],
 "remate/4": [
-1,
-23
+21,
+25
 ],
 "remate/5": [
-2,
-23
+22,
+25
 ],
 "remate/6": [
-3,
-23
+23,
+25
 ],
 "remate/7": [
-4,
-23
+24,
+25
 ],
 "remate/8": [
-5,
-23
+25,
+25
 ],
 "remate/9": [
-6,
-23
+26,
+25
 ],
 "remate/10": [
-7,
-23
+27,
+25
 ],
 "remate/11": [
-8,
-23
+28,
+25
 ],
 "remate/12": [
-9,
-23
+29,
+25
 ],
 "remate/13": [
-10,
-23
+30,
+25
 ],
 "remate/14": [
-11,
-23
+31,
+25
 ],
 "remate/15": [
-12,
-23
+32,
+25
 ]
 }

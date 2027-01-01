@@ -2,7 +2,10 @@ class_name Edificios
 extends Node2D
 ## Levanta fachadas a partir de una ficha corta: ancho, plantas, estilo, semilla y qué hay en cada bajo.
 ## Cada columna de ventanas se repite en todas las plantas, como en un bloque de verdad.
+## Ficha: {x, y, modulos, plantas, estilo, semilla, bajos: [[local, trozo, horario]...], columnas, primera, cara}
+## «cara» dice hacia dónde mira: desde arriba solo se ven las del sur; las demás las usa la vista en primera persona.
 const COLUMNAS := ["ventana", "balcon", "balcon", "ventana", "ciega"]
+const TIPOS := {"v": "ventana", "b": "balcon", "z": "azul", "c": "ciega", "k": "corrida"}
 var muros := TileMapLayer.new()
 var orla := TileMapLayer.new()
 var luces := TileMapLayer.new()
@@ -20,16 +23,26 @@ func _pon(capa: TileMapLayer, c: Vector2i, n: String) -> void:
 func _modulo(c: Vector2i, n: String, alto: int) -> void:
 	for y in alto: for x in 3: _pon(muros, c + Vector2i(x, y), "%s/%d/%d" % [n, x, y])
 
+static func modulo(e: Dictionary, k: int, f: int) -> Array:
+	## [tipo, variante, azar] del hueco de la columna k en la planta f
+	var t: String = COLUMNAS[posmod(k + int(e.semilla), COLUMNAS.size())]
+	if e.has("columnas"):
+		t = e.columnas[posmod(k, e.columnas.length())]
+		if f == 0 and e.has("primera") and e.primera[posmod(k, e.primera.length())] != ".": t = e.primera[posmod(k, e.primera.length())]
+		t = TIPOS[t]
+		if t in ["corrida", "azul"] and e.estilo != "albero": t = "balcon"
+	var az := absi(hash([int(e.semilla), k, f]))
+	return [t, posmod(k + int(e.semilla), 3) if t == "ciega" else az % 3, az]
+
 func levantar(e: Dictionary) -> void:
+	if e.get("cara", "sur") != "sur": return
 	var x0 := int(e.x); var base := int(e.y); var n := int(e.modulos); var p := int(e.plantas)
 	for k in n:
 		var x := x0 + k * 3
-		var col: String = COLUMNAS[(k + int(e.semilla)) % COLUMNAS.size()] if not e.has("columnas") else e.columnas[k % e.columnas.size()]
 		for f in p:
-			var az := absi(hash([e.semilla, k, f]))
-			var v := (k + int(e.semilla)) % 3 if col == "ciega" else az % 3
+			var m := modulo(e, k, f); var az: int = m[2]
 			var c := Vector2i(x, base - 4 - f * 2)
-			var clave := "%s/%s/%d" % [e.estilo, col, v]
+			var clave := "%s/%s/%d" % [e.estilo, m[0], m[1]]
 			_modulo(c, "fachada/" + clave, 2)
 			_ventanas.append([c, "luz/" + clave, 2, az, null])
 		for i in 3: _pon(muros, Vector2i(x + i, base - 3 - p * 2), "fachada/%s/cornisa" % e.estilo)

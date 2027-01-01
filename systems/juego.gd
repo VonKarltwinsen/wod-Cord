@@ -3,7 +3,10 @@ extends Node
 ## Director: portada, creación de personaje, exploración, pausa y final de partida.
 const MUSICA_PORTADA := "humano_noche"
 static var i: Juego
+var pantalla := Pantalla.new()
 var mundo := Node2D.new()
+var mirador: MapaVista               # el barrio visto al fondo desde un balcón o la azotea
+var camara_mirador := Camera2D.new()
 var capa_ui := CanvasLayer.new()
 var filtro := ColorRect.new()
 var negro := ColorRect.new()
@@ -20,13 +23,15 @@ var _hueco := 0.0
 
 func _ready() -> void:
 	i = self; process_priority = 10      # después de mover a la gente: si no, la cámara va un paso por detrás y la imagen tiembla
-	add_child(mundo); add_child(camara); ojos = PrimeraPersona.new(self); add_child(ojos)
+	add_child(pantalla); pantalla.mundo.add_child(mundo); pantalla.mundo.add_child(camara); pantalla.abajo.add_child(camara_mirador); ojos = PrimeraPersona.new(self); pantalla.ojos.add_child(ojos)
 	var cf := CanvasLayer.new(); cf.layer = 5; add_child(cf)
 	filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = load("res://ui/filtro.gdshader"); filtro.material = m; cf.add_child(filtro)
 	capa_ui.layer = 10; add_child(capa_ui)
 	var ch := CanvasLayer.new(); ch.layer = 6; add_child(ch)
 	hud.visible = false; hud.camara = camara; ch.add_child(hud); capa_ui.add_child(dialogo)
+	for c in [capa_ui, ch]: pantalla.interfaz(c)
+	pantalla.ajustar()
 	var cn := CanvasLayer.new(); cn.layer = 8; add_child(cn)      # el negro tapa el mundo, no los diálogos
 	negro.color = Color("#08050e"); negro.set_anchors_preset(Control.PRESET_FULL_RECT); negro.mouse_filter = Control.MOUSE_FILTER_IGNORE; cn.add_child(negro)
 	Avisos.estilo_cambiado.connect(_estilo); _estilo()
@@ -41,7 +46,13 @@ func _estilo() -> void:
 	## La mirada depende de lo que seas: la ficha de cada criatura dice con qué color ve el mundo.
 	var f: Dictionary = Catalogo.ficha("criatura", Partida.personaje.criatura).get("mirada", Ajustes.MIRADA) if Partida.personaje.has("criatura") else Ajustes.MIRADA
 	filtro.material.set_shader_parameter("estilo", int(f.estilo)); filtro.material.set_shader_parameter("fuerza", clampf(f.fuerza * Ajustes.valores.color, 0, 1))
-	filtro.material.set_shader_parameter("tramado", Ajustes.valores.tramado)
+	pantalla.ajustar(); ojos.opciones()
+	_trama()
+
+func _trama() -> void:
+	# el tramado va al tamaño del píxel del mundo; en primera persona a toda resolución cansaría la vista
+	filtro.material.set_shader_parameter("tramado", Ajustes.valores.tramado and (not ojos.activa or Ajustes.valores.pixelado == 2))
+	filtro.material.set_shader_parameter("grano", float(pantalla.normal() if ojos.activa else pantalla._meta)); filtro.material.set_shader_parameter("origen", pantalla._ver.mundo.position)
 
 func fundido(a: float, dur := 0.4) -> void:
 	var t := create_tween(); t.tween_property(negro, "color:a", a, dur); await t.finished
@@ -49,7 +60,7 @@ func fundido(a: float, dur := 0.4) -> void:
 # --- portada y creación ---
 func portada() -> void:
 	ocupado = true; Partida.en_juego = false; Tiempo.corre = false; hud.visible = false
-	_limpiar(); camara.position = Vector2(160, 90); camara.make_current()
+	_limpiar(); camara.position = Vector2(160, 90); camara.make_current(); pantalla.lugar("dentro", true)
 	filtro.material.set_shader_parameter("golpe", 0.0)
 	Sonido.musica(MUSICA_PORTADA); ojos.poner(false); _portada = Portada.new(); mundo.add_child(_portada)
 	Sonido.ambiente("lluvia", -60); Sonido.ambiente("zumbido", -16); Sonido.ambiente("casa", -60)
@@ -101,6 +112,7 @@ func cargar(ranura: String) -> void:
 
 func _limpiar() -> void:
 	for n in mundo.get_children(): mundo.remove_child(n); n.queue_free()
+	if mirador: pantalla.abajo.remove_child(mirador); mirador.queue_free(); mirador = null
 	if jugador: jugador.queue_free(); jugador = null
 	vista = null; hud.objetivo = {}
 
@@ -122,7 +134,8 @@ func ir_a(mapa: String, entrada: String) -> void:
 	var a := Actor.new(vista, p.aspecto); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)
 	p.lugar = mapa; _anotar_sitio(); _estilo()
-	camara.position_smoothing_enabled = false
+	if d.ficha.has("mirador"): mirador = MapaVista.new(MapaDatos.de(d.ficha.mirador.mapa)); pantalla.abajo.add_child(mirador); camara_mirador.make_current()
+	pantalla.lugar(_altura(), true)
 	_camara(); hud.visible = true; hud._sala = ""
 	ojos.poner(Ajustes.valores.vista == 1)
 	Avisos.mapa_cambiado.emit(mapa)
@@ -133,17 +146,24 @@ func _anotar_sitio() -> void:
 
 func _camara() -> void:
 	var w := vista.datos.ancho * 16; var h := vista.datos.alto * 16
-	var p := jugador.actor.position + Vector2(8, -42 if vista.edificios else -14)      # en la calle, más fachada
-	p.x = w / 2.0 if w < 320 else clampf(p.x, 160, w - 160)
-	p.y = h / 2.0 if h < 180 else clampf(p.y, 90, h - 90)
+	var p := jugador.actor.position + Vector2(8, -20 if vista.edificios else -14)
+	var m := pantalla.vista() / 2
+	if mirador == null or pantalla.sitio != "alto":      # con el barrio debajo no hay borde que tapar
+		p.x = w / 2.0 if w < m.x * 2 else clampf(p.x, m.x, w - m.x)
+		p.y = h / 2.0 if h < m.y * 2 else clampf(p.y, m.y, h - m.y)
 	# si el diálogo taparía al personaje, la cámara baja un poco
 	var tapa := dialogo.visible and jugador.actor.position.y - p.y > 8
 	_hueco = move_toward(_hueco, minf(jugador.actor.position.y - p.y + 4, 62) if tapa else 0.0, get_process_delta_time() * 220)
 	camara.position = (p + Vector2(0, _hueco)).round()
+	if mirador: camara_mirador.position = camara.position + Vector2(vista.datos.ficha.mirador.x, vista.datos.ficha.mirador.y) * 16; mirador.cerca(camara_mirador.position)
+
+func _altura() -> String:
+	if vista.datos.ficha.has("mirador") and vista.datos.al_aire(jugador.actor.casilla): return "alto"
+	return "calle" if vista.edificios else "dentro"
 
 func _process(_d: float) -> void:
 	if vista == null: return
-	_camara(); vista.cerca(camara.position)
+	pantalla.lugar(_altura()); _trama(); _camara(); vista.cerca(camara.position)
 	jugador.activo = not ocupado; Tiempo.corre = not ocupado
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
@@ -173,13 +193,16 @@ func _unhandled_input(e: InputEvent) -> void:
 			if is_instance_valid(v): v.quieto = false
 		elif o.pasa: await pasar(o.objeto)
 		else: await conversar(o.habla)
+	elif (e.is_action_pressed("acercar") or e.is_action_pressed("alejar")) and not ojos.activa:
+		get_viewport().set_input_as_handled()
+		if not pantalla.acercar(1 if e.is_action_pressed("acercar") else -1): Sonido.suena("atras", -24)
 	elif e.is_action_pressed("vista"):
 		get_viewport().set_input_as_handled(); cambiar_vista()
 	elif e.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled(); await pausa()
 
 func cambiar_vista() -> void:
-	Ajustes.poner("vista", 1 - int(Ajustes.valores.vista)); ojos.poner(Ajustes.valores.vista == 1)
+	Ajustes.poner("vista", 1 - int(Ajustes.valores.vista)); ojos.poner(Ajustes.valores.vista == 1); _trama()
 
 func pasar(o: Dictionary) -> void:
 	## Puertas y escaleras: se usan andando contra ellas o con «actuar».
@@ -302,7 +325,7 @@ func opciones() -> void:
 		{"t": "Vista", "valor": func() -> String: return ["Desde arriba", "Primera persona"][v.vista], "cambia": func(_d: int) -> void:
 			if vista: cambiar_vista()
 			else: Ajustes.poner("vista", 1 - int(v.vista))},
-		{"t": "Ratón", "valor": func() -> String: return ["Lento", "Normal", "Rápido"][v.raton], "cambia": func(d: int) -> void: rota.call("raton", 3, d)},
+		{"t": "Primera persona", "valor": func() -> String: return "Ajustar", "abre": _opciones_ojos},
 		{"t": "Color", "valor": func() -> String: return Ajustes.COLOR[v.color], "cambia": func(d: int) -> void: rota.call("color", 3, d)},
 		{"t": "Tramado retro", "valor": func() -> String: return "Sí" if v.tramado else "No", "cambia": func(_d: int) -> void: Ajustes.poner("tramado", not v.tramado)},
 		{"t": "Volumen", "valor": func() -> String: return str(v.volumen), "cambia": func(d: int) -> void: Ajustes.poner("volumen", clampi(v.volumen + d, 0, 10))},
@@ -312,6 +335,22 @@ func opciones() -> void:
 		{"t": "Pantalla completa", "valor": func() -> String: return "Sí" if v.pantalla_completa else "No", "cambia": func(_d: int) -> void: Ajustes.poner("pantalla_completa", not v.pantalla_completa)},
 		{"t": "Volver"}]
 	var m := Menu.abrir(capa_ui, ops, Vector2(78, 5), {"ancho_fijo": 236})
+	while true:
+		var k: int = await m.elegido
+		if k == -1 or k == ops.size() - 1: break
+		if ops[k].has("abre"): m.activo = false; m.visible = false; await ops[k].abre.call(); m.visible = true; m.activo = true
+		else: ops[k].cambia.call(1)
+	m.activo = false; m.queue_free()
+
+func _opciones_ojos() -> void:
+	var v := Ajustes.valores; var pon := func(k: String, a: int, b: int, d: int) -> void: Ajustes.poner(k, clampi(v[k] + d, a, b))
+	var ops := [
+		{"t": "Campo de visión", "valor": func() -> String: return "%d°" % v.campo, "cambia": func(d: int) -> void: pon.call("campo", 60, 105, d * 5)},
+		{"t": "Velocidad del ratón", "valor": func() -> String: return str(v.raton), "cambia": func(d: int) -> void: pon.call("raton", 1, 10, d)},
+		{"t": "Velocidad del mando", "valor": func() -> String: return str(v.giro), "cambia": func(d: int) -> void: pon.call("giro", 1, 10, d)},
+		{"t": "Píxeles", "valor": func() -> String: return ["Finos", "Medios", "Retro"][v.pixelado], "cambia": func(d: int) -> void: Ajustes.poner("pixelado", posmod(v.pixelado + d, 3))},
+		{"t": "Volver"}]
+	var m := Menu.abrir(capa_ui, ops, Vector2(50, 46), {"ancho_fijo": 220, "titulo": "Primera persona"})
 	while true:
 		var k: int = await m.elegido
 		if k == -1 or k == ops.size() - 1: break

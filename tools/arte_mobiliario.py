@@ -42,6 +42,67 @@ def coche(forma,c):
 COL={'blanco':('#c9c9c4','#eeeeea','#8f9094'),'gris':('#82868c','#a9adb1','#56595f'),'negro':('#2b2d34','#4f535d','#17181d'),'rojo':('#9c2b2b','#c9504a','#5f171c'),'azul':('#33506f','#5b7fa3','#1e3048'),'verde':('#3f5d4a','#64846a','#263a2f')}
 for f,cs in(('util',('blanco','gris','rojo','azul')),('berlina',('negro','gris','verde')),('furgon',('blanco',)),('camper',('blanco',)),('mini',('blanco','azul'))):
     for c in cs: O[f'coche_{f}_{c}']=(lambda f=f,c=c:coche(f,COL[c]))
+COL['celeste']=('#86a9b8','#b4ced6','#577b8b')
+def picasso(c=COL['celeste']):       # el coche del protagonista
+    l=L(62,35); m,luz,som=c; b=29
+    l.poli([(3,18),(8,9),(17,3),(24,2),(34,2),(43,5),(52,15),(58,18),(61,22),(61,28),(1,28),(1,21)],m); l.hl(18,3,18,'#6d7f88'); l.hl(20,2,14,'#8d9aa0')
+    l.poli([(7,17),(11,10),(17,6),(17,17)],'#2a3a4c'); l.poli([(19,17),(19,6),(29,5),(29,17)],'#2a3a4c'); l.poli([(31,17),(31,5),(36,5),(43,9),(47,17)],'#2a3a4c'); l.poli([(49,17),(45,10),(51,16)],'#2a3a4c')
+    for x0 in(9,21,33): l.ln(x0+2,16,x0+6,8,'#5d7488')
+    l.hl(3,18,54,luz); l.hl(2,24,57,som); l.r(8,24,44,2,'#4b6370'); l.vl(30,18,8,som); l.vl(18,18,6,som); l.r(21,20,4,1,som); l.r(33,20,4,1,som); l.r(55,19,5,3,'s4'); l.r(1,18,2,6,'r4'); l.r(1,27,60,2,som); l.r(46,15,3,3,'#3b4d58')
+    for x in(12,49): l.el(x,b,6,5.6,'n0'); l.el(x,b,4.4,4.2,'k4'); l.el(x,b,2,2,'k5'); l.p(x,b,'k1'); l.hl(x-3,b,7,'k2'); l.vl(x,b-3,7,'k2')
+    l.borde(); return l
+O['coche_picasso_celeste']=picasso
+def coche_v(forma,c,norte):          # visto a lo largo: norte=True enseña la trasera; si no, el morro
+    w,n,hb=dict(util=(29,50,13),berlina=(29,56,12),furgon=(32,62,17),camper=(35,70,22),mini=(25,36,13),picasso=(30,52,15))[forma]; m,luz,som=c; H=n+hb; l=L(w,H); cr='#2a3a4c'
+    l.r(1,0,w-2,H-3,m); [l.p(x,y,(0,0,0,0)) for x in(1,2,w-3,w-2) for y in(0,1) if x in(1,w-2) or y==0]; l.vl(1,2,H-6,luz); l.vl(w-2,2,H-6,som)
+    alto=forma in('furgon','camper'); y=H-hb                 # y: arista entre la cara que se ve y el techo
+    l.r(1,y,w-2,hb-2,m); l.hl(2,y,w-4,luz)
+    if norte:
+        ca=8 if forma!='berlina' else 15                      # luneta (con maletero delante en la berlina)
+        if alto: l.r(4,y+3,w-8,6,cr); l.vl(w//2,y+1,hb-4,som)
+        else:
+            if forma=='berlina': l.hl(2,y-7,w-4,som); y-=7
+            l.poli([(5,y-7),(w-6,y-7),(w-4,y),(3,y)],cr); l.ln(7,y-1,10,y-6,'#5d7488'); l.hl(5,y-8,w-10,som)
+        for x in(2,w-5): l.r(x,H-hb+3,3,5,'r4')
+        if not alto: l.hl(4,9,w-8,som); l.poli([(4,10),(w-5,10),(w-6,13),(5,13)],cr)        # asoma el parabrisas
+    else:
+        if alto: l.poli([(4,y-2),(w-5,y-2),(w-4,y+6),(3,y+6)],cr); l.ln(7,y+5,10,y-1,'#5d7488')
+        else:
+            cap=10 if forma in('mini','picasso') else 14; l.hl(3,y-cap,w-6,som); l.poli([(5,y-cap-9),(w-6,y-cap-9),(w-4,y-cap),(3,y-cap)],cr); l.ln(7,y-cap-1,11,y-cap-8,'#5d7488'); l.vl(w//2-4,y-cap+2,cap-3,luz); l.vl(w//2+4,y-cap+2,cap-3,som)
+        for x in(2,w-7): l.r(x,H-hb+2,5,4,'s4')
+        l.r(8,H-hb+4,w-16,3,'k1')
+    l.r(1,H-6,w-2,3,som); l.r(w//2-5,H-7,10,3,'k5')
+    for x in(2,w-7): l.r(x,H-3,5,3,'n0')
+    if forma=='picasso': [l.vl(x,16,H-hb-26,'#6d7f88') for x in(4,w-5)]
+    l.borde(); return l
+for _n in [k for k in O if k.startswith('coche_')]:
+    _f,_c=_n.split('_')[1:]
+    for _s in 'ns': O[f'{_n}_{_s}']=(lambda f=_f,c=_c,s=_s:coche_v(f,COL[c],s=='n'))
+@obj
+def cubeta():            # cubeta de obra con escombros
+    l=L(68,26); R=R_(5); l.poli([(6,8),(61,8),(67,10),(58,25),(9,25),(1,10)],'#2f4a78'); l.hl(1,9,66,'#5b7fb0'); l.hl(1,10,66,'#1d2f52')
+    for _ in range(46): x=R.randint(5,58); y=R.randint(2,8); l.r(x,y,R.randint(2,6),R.randint(1,3),R.choice(['#c9b49a','#a98f78','#8d8074','#d9d0c0','#9a6a50']))
+    l.r(2,10,7,5,'#c9982f'); l.r(59,10,7,5,'#c9982f'); l.r(20,14,26,5,'#24395f'); l.ruido(8,12,52,12,'#7a4a34',.1,3); l.borde(); return l
+@obj
+def naranjas(): l=L(34,16); R=R_(8); [ (l.r(x,y,2,2,'s2'),l.p(x,y,'s3')) for x,y in((R.randrange(31),R.randrange(13)) for _ in range(6))]; l.r(20,6,4,2,'s1'); l.hl(19,8,6,'s0'); return l
+@obj
+def bolardo_gris(): l=L(6,20); l.r(1,1,4,18,'k2'); l.r(1,3,4,3,'h3'); l.vl(4,6,13,'k1'); l.borde(); return l
+@obj
+def senal_peatones(): l=L(15,46); l.vl(7,13,32,'k4'); l.vl(8,13,32,'k2'); l.caja(0,0,15,15,'#2f5fb0','#5b8fd0'); l.poli([(7,2),(12,12),(2,12)],'h3'); l.vl(7,5,4,'n1'); l.ln(7,9,5,11,'n1'); l.ln(7,9,9,11,'n1'); return l
+@obj
+def senal_ceda(): l=L(15,46); l.vl(7,10,35,'k4'); l.vl(8,10,35,'k2'); l.poli([(0,0),(14,0),(7,12)],'r3'); l.poli([(4,2),(10,2),(7,8)],'h3'); return l
+def marquesina(n,c,d):   # lo que asoma de un local cuya fachada da al norte
+    l=L(48*n,9)
+    for x in range(1,48*n-1): l.vl(x,1,6,c if (x//6)%2 or c==d else d)
+    l.hl(1,1,48*n-2,'h1'); l.hl(1,7,48*n-2,(10,7,16,120)); l.hl(1,8,48*n-2,(10,7,16,60)); return l
+for _n,_w,_c,_d in(('cafe',3,'#4a2d22','#4a2d22'),('agencia',6,'#26343a','#26343a'),('clinica',2,'#1b2436','#1b2436'),('fisio',2,'#1f9486','#e4e1d8'),('tinta',2,'#5b2a78','#5b2a78'),('zapatos',4,'#8f979a','#8f979a'),('generica',1,'#8f5644','#c6ae87')): O['marq_'+_n]=(lambda n=_w,c=_c,d=_d:marquesina(n,c,d))
+@obj
+def faros_v():
+    l=L(30,40)
+    for y in range(40):
+        for x in range(30):
+            if min(abs(x-7),abs(x-22))<2+y*.2 and (x+y)%2==0: l.p(x,y,(255,240,190,max(0,150-y*4)))
+    return l
 @obj
 def faros():
     l=L(40,20)
@@ -133,6 +194,8 @@ def contenedor_verde(): return contenedor('g2','g3','g1')
 @obj
 def contenedor_azul(): return contenedor('a2','a3','a1')
 @obj
+def contenedor_gris(): return contenedor('k2','k3','k1')
+@obj
 def contenedor_amarillo(): return contenedor('#b8923a','#d9b75a','#7f6224')
 @obj
 def bolsas(): 
@@ -202,7 +265,7 @@ def rotulo(t,f,c,neon=False,esc=1,icono=None):
     return l
 ROT={'bar':('BAR LUCERO','r1','#ff8f6a'),'tinta':('TINTA NEGRA','n1','#d07ae0'),'farmacia':('FARMACIA','g1','#7ef0a0'),'fisio':('FISIO','b4','a2'),'imprenta':('COPISTERÍA','a1','h2'),'pan':('OBRADOR','m1','s3'),'outlet':('SALDOS','r3','h3'),'centro':('CENTRO COMERCIAL','k0','#ffe0a0'),'pelu':('PELUQUERÍA','n2','p3'),'locutorio':('LOCUTORIO 24 H','n0','#7fd6e8'),'gym':('GIMNASIO','k0','s2')}
 for n,(t,f,c) in ROT.items(): O['rotulo_'+n]=(lambda t=t,f=f,c=c:rotulo(t,f,c,f in('r1','n1','n0')))
-for n in(1,3,5,7,11,13): O[f'numero_{n}']=(lambda n=n:rotulo(str(n),'a2','h3'))
+for n in(1,3,5,7,9,11,13): O[f'numero_{n}']=(lambda n=n:rotulo(str(n),'a2','h3'))
 def cruz(l,x):
     l.r(x+5,0,6,16,'#35c46a'); l.r(x,5,16,6,'#35c46a'); l.r(x+6,1,4,14,'#0c2018'); l.r(x+1,6,14,4,'#0c2018')
 @obj
@@ -214,19 +277,24 @@ def cruz_farmacia():
 def grafiti_a(): l=L(40,20); pts=[(2,16,7,3),(7,3,12,16),(4,11,10,11),(16,3,16,16),(16,16,23,15),(27,4,27,16),(27,4,34,4),(27,10,33,10),(27,16,35,16)]; [l.ln(a,b,c,d,'#6f3f88') or l.ln(a+1,b,c+1,d,'#9a5ab0') for a,b,c,d in pts]; return l
 # --- verjas y pérgola ---
 @obj
-def verja():             # 80 px de ancho: dos tramos con puerta abierta en el centro
-    l=L(80,54)
-    for x in(0,74): l.caja(x,0,6,54,'b1','b3','b0')
-    l.r(0,0,80,8,'b1'); l.hl(0,0,80,'b3'); l.hl(0,7,80,'b0')
-    for x0,x1 in((6,29),(51,74)):
+def verja():             # 96 px de ancho: dos tramos con puerta abierta en el centro
+    l=L(96,54)
+    for x in(0,90): l.caja(x,0,6,54,'b1','b3','b0')
+    l.r(0,0,96,8,'b1'); l.hl(0,0,96,'b3'); l.hl(0,7,96,'b0')
+    for x0,x1 in((6,34),(62,90)):
         for x in range(x0,x1,4): l.vl(x,8,45,'#4a2f26'); l.vl(x+1,8,45,'#2e1c18')
         for y in(8,28,50): l.hl(x0,y,x1-x0,'#5f3d30'); l.hl(x0,y+1,x1-x0,'#2e1c18')
-    for x in(28,51): l.r(x,8,2,46,'#5f3d30')
-    for x0 in(30,47):    # hojas abiertas, de canto
-        l.r(x0,26,3,28,'#3a241d'); l.vl(x0,26,28,'#5f3d30')
+    for x in(33,61): l.r(x,8,2,46,'#5f3d30')
+    for x0 in(35,58): l.r(x0,26,3,28,'#3a241d'); l.vl(x0,26,28,'#5f3d30')
     return l
 @obj
-def pergola(): l=L(80,7); l.r(0,0,80,5,'b2'); l.hl(0,0,80,'b4'); l.hl(0,4,80,'b0'); l.hl(0,5,80,(10,7,16,110)); l.hl(0,6,80,(10,7,16,60)); return l
+def pergola(): l=L(96,7); l.r(0,0,96,5,'b2'); l.hl(0,0,96,'b4'); l.hl(0,4,96,'b0'); l.hl(0,5,96,(10,7,16,110)); l.hl(0,6,96,(10,7,16,60)); return l
+@obj
+def aplique(): l=L(7,9); l.r(2,0,3,2,'k2'); l.r(1,2,5,5,'#ffe2a6'); l.vl(3,2,5,'#fff4d6'); l.borde(); return l
+@obj
+def raya_v(): l=L(3,20,'w3'); l.ruido(0,0,3,20,'q2',.25,3); return l
+@obj
+def rampa(): l=L(48,20); l.r(0,4,48,16,'w1'); l.hl(0,4,48,'w3'); l.r(4,0,40,20,'k2'); [l.hl(5,y,38,'k1') for y in range(2,20,3)]; l.vl(4,0,20,'#b9a24a'); l.vl(43,0,20,'#b9a24a'); l.r(6,0,36,3,'n1'); return l
 # --- patio ---
 @obj
 def fuente_patio():

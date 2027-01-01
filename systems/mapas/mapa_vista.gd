@@ -53,7 +53,7 @@ func _ready() -> void:
 				if not k.ends_with("/0"): continue
 				s.create_tile(at); s.set_tile_animation_frames_count(at, 4)
 				for f in 4: s.set_tile_animation_frame_duration(at, f, 0.45)
-			else: s.create_tile(at)
+			elif not s.has_tile(at): s.create_tile(at)          # lo repetido comparte casilla
 		_tiles.add_source(s, 0)
 	if datos.ficha.has("fondo"):
 		fondo = FondoCiudad.new(); fondo.tipo = datos.ficha.get("vista", "barrio"); fondo.z_index = -10; fondo.position = Vector2(datos.ficha.fondo[0], datos.ficha.fondo[1]); add_child(fondo)
@@ -143,8 +143,8 @@ func refrescar() -> void:
 func cerca(p: Vector2) -> void:
 	## Lo que queda lejos de la cámara no se calcula.
 	if edificios == null: return
-	lluvia.position = p - Vector2(160, 90)
-	for l in _luces: l[0].enabled = absf(l[0].position.x - p.x) < 250 and absf(l[0].position.y - p.y) < 180
+	var m := Vector2(get_viewport().size) / 2; lluvia.position = (p - m).floor()
+	for l in _luces: l[0].enabled = absf(l[0].position.x - p.x) < m.x + 110 and absf(l[0].position.y - p.y) < m.y + 110
 
 func alumbrar() -> void:
 	## Claridad mínima alrededor del jugador: en lo oscuro hay que intuir, no quedarse a ciegas.

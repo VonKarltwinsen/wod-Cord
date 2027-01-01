@@ -32,7 +32,7 @@ func _draw() -> void:
 		Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
 	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.75 if objetivo else 0.3))
 	if objetivo and camara:
-		var p: Vector2 = (objetivo.pos - camara.get_screen_center_position() + Vector2(160, 90)).round()
+		var p: Vector2 = Juego.i.pantalla.a_interfaz(objetivo.pos, camara.get_screen_center_position()).round()
 		if primera: p = Vector2(160, 136)
 		p.y += -1 if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5 else 0
 		var txt := "%s  %s" % [Ajustes.tecla("actuar"), objetivo.nombre]

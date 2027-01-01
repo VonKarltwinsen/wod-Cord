@@ -46,7 +46,7 @@ func _pasillos() -> void:
 func _ojos() -> void:
 	## Primera persona: cambiar con el botón, girar, andar hacia donde se mira, ir de lado, usar cosas y cruzar puertas.
 	await pon(13, 15, "derecha"); await pulsa("vista"); await espera(0.2); var a := j.jugador.actor
-	ok(j.ojos.activa and not j.mundo.visible and j.ojos.camara.current, "se pone en primera persona")
+	ok(j.ojos.activa and j.pantalla._ver.ojos.visible and j.ojos.camara.current, "se pone en primera persona")
 	var p0 := a.position; await anda("arriba", 0.4); ok(a.position.x > p0.x + 10 and absf(a.position.y - p0.y) < 2, "adelante es hacia donde miras: %s" % (a.position - p0))
 	p0 = a.position; await anda("lado_der", 0.3); ok(a.position.y > p0.y + 6 and a.mira == "derecha", "paso de lado sin girar: %s" % (a.position - p0))
 	var g := j.ojos.giro; await anda("giro_izq", 0.3); ok(j.ojos.giro > g + 0.4, "gira a la izquierda")
@@ -54,7 +54,7 @@ func _ojos() -> void:
 	j.ir_a("rellano", "puerta"); await espera(0.2); await pon(12, 3, "arriba"); j.ojos.giro = 0.0; await anda("arriba", 0.5); await libre(); await espera(0.6)
 	ok(j.vista.datos.id == "planta1" and j.ojos.activa, "baja las escaleras en primera persona: " + j.vista.datos.id)
 	j.ir_a("manzana", "portal"); await espera(0.5); ok(absf(absf(j.ojos.giro) - PI) < 0.01 and j.ojos._carteles.mesh.get_surface_count() > 0, "sale a la calle mirando al frente")
-	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
+	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.pantalla._ver.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
 	j.ir_a("piso", "inicio"); await espera(0.3)
 
 func _portal() -> void:

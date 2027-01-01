@@ -4,6 +4,8 @@ uniform sampler2D pantalla : hint_screen_texture, filter_nearest;
 uniform int estilo = 2;
 uniform float fuerza = 0.35;  // 0 = colores reales; 1 = estilo al máximo. Cada criatura trae los suyos en su ficha («mirada»)
 uniform bool tramado = true;
+uniform float grano = 1.0;    // cuántos píxeles de pantalla mide un píxel del dibujo
+uniform vec2 origen = vec2(0.0);
 uniform float golpe = 0.0;   // enrojece al morir
 const float B[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 void fragment() {
@@ -27,7 +29,7 @@ void fragment() {
 	c *= 1.0 - dot(v, v) * mix(0.25, 0.75, fuerza);
 	c = mix(c, vec3(g * 0.9 + 0.05, 0.0, 0.02), golpe);
 	if (tramado) {
-		ivec2 p = ivec2(FRAGCOORD.xy) % 4;
+		ivec2 p = ivec2(floor((FRAGCOORD.xy - origen) / grano) + 400.0) % 4;
 		float n = 22.0;
 		c = floor(c * n + (B[p.x + p.y * 4] + 0.5) / 16.0) / n;
 	}

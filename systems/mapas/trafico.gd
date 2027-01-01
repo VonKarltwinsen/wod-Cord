@@ -1,9 +1,10 @@
 class_name Trafico
 extends Node
 ## Coches que pasan. Solo existen mientras miras la calle; frenan si hay alguien delante.
-## Ficha: {"carriles": [{"y": fila, "de": x, "a": x}], "coches": [...], "cada": segundos de media en hora punta}
+## Ficha: {"rutas": [[[x, y], [x, y]...]...], "coches": [...], "cada": segundos de media en hora punta}. Las rutas van por el centro del carril.
+const ANCHO := 30.0
 var mapa: MapaVista
-var _coches: Array = []          # {n, x, carril, v, largo}
+var _coches: Array = []          # {n, t, ruta, tramo, p (centro), dir, v, largo, faro, pito, parado}
 var _falta := 2.0
 var _az := RandomNumberGenerator.new()
 
@@ -14,9 +15,15 @@ static func movimiento(h: float) -> float:
 	## Cuánto tráfico hay a cada hora (1 = hora punta)
 	return 0.08 if h < 6 else (1.0 if h < 10 else (0.6 if h < 17 else (0.9 if h < 21 else 0.3)))
 
+func _hueco(k: Dictionary, delante := 0.0) -> Rect2:
+	## Lo que ocupa un coche en el suelo o, con «delante», lo que va a ocupar.
+	var s := Vector2(k.largo, ANCHO) if k.dir.x != 0 else Vector2(ANCHO, k.largo); var r := Rect2(k.p - s / 2, s)
+	if delante == 0.0: return r
+	var m: Vector2 = k.p + k.dir * (k.largo + delante) / 2; var q := Vector2(delante, ANCHO - 6) if k.dir.x != 0 else Vector2(ANCHO - 6, delante)
+	return Rect2(m - q / 2, q)
+
 func ocupa(c: Vector2i) -> bool:
-	for k in _coches:
-		if c.y == k.fila and c.x * 16 + 15 > k.x and c.x * 16 < k.x + k.largo: return true
+	for k in _coches: if _hueco(k).intersects(Rect2(c * 16, Vector2(16, 16))): return true
 	return false
 
 func _process(d: float) -> void:
@@ -25,33 +32,38 @@ func _process(d: float) -> void:
 	_falta -= d
 	if _falta <= 0:
 		_falta = f.cada * _az.randf_range(0.5, 1.6) / movimiento(Tiempo.hora())
-		_entra(f.carriles[_az.randi() % f.carriles.size()], f.coches[_az.randi() % f.coches.size()])
+		_entra(f.rutas[_az.randi() % f.rutas.size()], f.coches[_az.randi() % f.coches.size()])
 	for k in _coches.duplicate():
-		var s: float = signf(k.hasta - k.x)
-		var morro: float = k.x + k.largo if s > 0 else k.x
-		var v := 74.0
-		for otro in _coches:                                     # distancia con el de delante
-			if otro != k and otro.fila == k.fila and (otro.x - k.x) * s > 0 and absf(otro.x - k.x) - k.largo < 26: v = 0
+		var ve := _hueco(k, 46.0); var v := 74.0; var gente := false
 		for a in [mapa.jugador] + mapa.vecinos.values():
-			if a and absi(a.destino.y - k.fila) <= 1:
-				var dist: float = (a.position.x + 8 - morro) * s
-				if dist > -4 and dist < 44: v = 0
-		if v == 0 and k.v > 20 and not k.pito: k.pito = true; Sonido.suena("claxon", -16, _az.randf_range(0.9, 1.1))
-		k.v = move_toward(k.v, v, d * (220 if v == 0 else 60)); k.x += s * k.v * d
-		k.n.position.x = roundf(k.x)
+			if a and ve.grow(4).has_point(a.position + Vector2(8, 10)): v = 0; gente = true; break
+		if k.parado < 5.0: for otro in _coches: if otro != k and ve.intersects(_hueco(otro)): v = 0; break      # si llevan mucho cediéndose el paso, alguien se decide
+		k.parado = k.parado + d if v == 0 and not gente else maxf(k.parado - d * 2, 0)
+		if gente and k.v > 20 and not k.pito: k.pito = true; Sonido.suena("claxon", -16 - _lejos(k.p), _az.randf_range(0.9, 1.1))
+		k.v = move_toward(k.v, v, d * (220 if v == 0 else 60))
+		var meta := Vector2(k.ruta[k.tramo + 1][0], k.ruta[k.tramo + 1][1]) * 16; var paso: float = k.v * d
+		if k.p.distance_to(meta) <= paso + 0.01:
+			k.p = meta; k.tramo += 1
+			if k.tramo >= k.ruta.size() - 1: k.n.queue_free(); _coches.erase(k); continue
+			_orienta(k)
+		else: k.p += k.dir * paso
+		k.n.position = Vector2(k.p.x, k.p.y + (11 if k.dir.x != 0 else k.largo / 2)).round()
 		k.faro.visible = Tiempo.es_de_noche() or Tiempo.llueve()
-		if (k.hasta - k.x) * s < 2: k.n.queue_free(); _coches.erase(k)
 
-func _entra(c: Dictionary, t: String) -> void:
-	for k in _coches:
-		if k.fila == int(c.y) and absf(k.x - c.de * 16) < 110: return
-	var s := Sprite2D.new(); s.centered = false; s.texture = MapaVista.pieza(t); s.offset.y = -s.texture.get_height()
-	var dcha: bool = c.a > c.de
-	s.flip_h = not dcha
-	s.position = Vector2(c.de * 16, (int(c.y) + 1) * 16)
-	var w := s.texture.get_width()
-	var h := Sprite2D.new(); h.centered = false; h.texture = MapaVista.pieza("faros"); h.flip_h = not dcha; h.position = Vector2(w - 2 if dcha else -38, -22)
+func _lejos(p: Vector2) -> float: return minf(p.distance_to(mapa.jugador.position) / 40.0, 30) if mapa.jugador else 30.0
+
+func _orienta(k: Dictionary) -> void:
+	var a: Array = k.ruta[k.tramo]; var b: Array = k.ruta[k.tramo + 1]; k.dir = Vector2(signf(b[0] - a[0]), signf(b[1] - a[1]))
+	var s: Sprite2D = k.n; s.texture = MapaVista.pieza(k.t + ("_n" if k.dir.y < 0 else ("_s" if k.dir.y > 0 else ""))); s.flip_h = k.dir.x < 0
+	var t := s.texture.get_size(); s.offset = Vector2(-t.x / 2, -t.y).floor(); var h: Sprite2D = k.faro
+	h.texture = MapaVista.pieza("faros" if k.dir.x != 0 else "faros_v"); h.flip_h = k.dir.x < 0; h.flip_v = k.dir.y < 0
+	h.position = Vector2(t.x / 2 - 2 if k.dir.x > 0 else -t.x / 2 - 38, -22) if k.dir.x != 0 else Vector2(-15, 0 if k.dir.y > 0 else -t.y - 34)
+
+func _entra(ruta: Array, t: String) -> void:
+	var w := MapaVista.pieza(t).get_size().x; var k := {"t": t, "ruta": ruta, "tramo": 0, "p": Vector2(ruta[0][0], ruta[0][1]) * 16, "v": 74.0, "largo": w, "pito": false, "parado": 0.0}
+	for otro in _coches: if otro.p.distance_to(k.p) < 130: return
+	var s := Sprite2D.new(); s.centered = false; k.n = s
+	var h := Sprite2D.new(); h.centered = false; k.faro = h
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; h.material = m; s.add_child(h)
-	mapa.orden.add_child(s)
-	_coches.append({"n": s, "t": t, "x": float(c.de * 16), "hasta": float(c.a * 16), "fila": int(c.y), "v": 74.0, "largo": w, "faro": h, "pito": false})
-	Sonido.suena("motor", -26 - minf(absf(mapa.jugador.position.x - s.position.x) / 60.0, 20) if mapa.jugador else -40.0, _az.randf_range(0.85, 1.1))
+	_orienta(k); s.position = k.p; mapa.orden.add_child(s); _coches.append(k)
+	Sonido.suena("motor", -26 - _lejos(k.p), _az.randf_range(0.85, 1.1))

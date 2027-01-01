@@ -10,7 +10,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); Sonido.suena("atras", -14); cerrado.emit()
 func _process(_d: float) -> void: queue_redraw()
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 320, 180), Color(0.03, 0.02, 0.05, 0.6))
+	draw_rect(Rect2(-500, -500, 1320, 1180), Color(0.03, 0.02, 0.05, 0.6))
 	draw_style_box(Tema.marco(), Rect2(128, 10, 184, 160))
 	var p := Partida.personaje
 	var y := 16

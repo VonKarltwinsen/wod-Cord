@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "pixel.gdshaderinc"
 // Árboles, farolas y objetos sueltos: dibujos planos que siempre miran a quien los ve. UV2 = esquina respecto al pie.
-uniform sampler2D dibujo : filter_nearest, repeat_disable;
+uniform sampler2D dibujo : filter_linear, repeat_disable;
 uniform sampler2D luces : filter_linear, repeat_disable;
 uniform sampler2D luces_vivas : filter_linear, repeat_disable;
 uniform vec2 medida = vec2(1.0);
@@ -19,7 +20,7 @@ void vertex() {
 	VERTEX += lado * UV2.x + vec3(0.0, UV2.y, 0.0) + hacia * (NORMAL.y * 0.02);
 }
 void fragment() {
-	vec4 c = texture(dibujo, UV);
+	vec4 c = dibujo_suelto(dibujo, UV);
 	if (c.a < 0.5) discard;
 	vec3 r = mix(c.rgb * luz, niebla, smoothstep(lejos * 0.25, lejos, length(VERTEX)));
 	ALBEDO = clamp(r, 0.0, 1.0);

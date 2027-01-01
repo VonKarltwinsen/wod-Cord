@@ -38,6 +38,13 @@ def rojizo(v):      # franja central del callejón: espiga
             k=(x+y)%8; z=(x-y)%8
             l.p(x,y,'c0' if k==0 or (z==0 and k<4) else ('c2' if (x//4+y//4+v)%3==0 else 'c1'))
     l.ruido(0,0,16,16,'c0',.08,v); l.ruido(0,0,16,16,'c3',.03,v+4); return l
+def rosa(v):        # acera ancha de Lagartijo: baldosa rosa y roja con hierba en las juntas
+    l=L(16,16,'#a97068'); R=R_(v+55)
+    for x in(0,8):
+        for y in(0,8): l.r(x,y,7,7,R.choice(['#b57c72','#a86c63','#bd8a7e','#9c5f57'])); l.hl(x,y,7,'#c4948a')
+    l.ruido(0,0,16,16,'#8a524b',.08,v+56)
+    if v==2: [l.p(x,y,'g3') for x,y in((7,3),(7,4),(3,7),(4,7),(7,11),(12,15),(8,7))]
+    return l
 def patio(v):       # baldosa de barro del patio
     l=L(16,16,'#b99c84'); q=['#b99c84','#ad8f79','#c2a890']
     for x in(0,8):
@@ -252,7 +259,7 @@ def luz_modulo(z,col):
     return l
 def casillas():
     it=[(f'suelo/agua/{f}',agua(f)) for f in range(4)]
-    for n,f in dict(asfalto=asfalto,cebra=cebra,cebra_v=cebra_v,adoquin=adoquin,acera=acera,losa=losa,rojizo=rojizo,patio=patio,cesped=cesped,albero=albero,pista=pista,teja=teja,caballete=caballete,caballete_v=caballete_v,cubierta=cubierta,rasilla=rasilla,placas=placas,hormigon=hormigon,raya=raya).items():
+    for n,f in dict(asfalto=asfalto,cebra=cebra,cebra_v=cebra_v,adoquin=adoquin,acera=acera,losa=losa,rojizo=rojizo,rosa=rosa,patio=patio,cesped=cesped,albero=albero,pista=pista,teja=teja,caballete=caballete,caballete_v=caballete_v,cubierta=cubierta,rasilla=rasilla,placas=placas,hormigon=hormigon,raya=raya).items():
         for v in range(3): it.append((f'suelo/{n}/{v}',f(v)))
     for v in range(3): it.append((f'suelo/negro/{v}',L(16,16,'n1')))
     for k in range(5):
@@ -275,7 +282,9 @@ def casillas():
         for v in range(n):
             l,z=bajo(t,v); trocea(f'bajo/{t}/{v}',l); q=luz_modulo(z,'blanca' if t=='portal' else 'calida')
             if q: trocea(f'luz/bajo/{t}/{v}/calida',q)
-    return it
+    import arte_fachadas
+    def t2(n,l): return [(f'{n}/{x}/{y}',recorte(l,x*16,y*16)) for y in range(l.h//16) for x in range(3)]
+    return it+arte_fachadas.casillas(t2,luz_modulo)
 if __name__=='__main__':
     W=L(48*9,32*3+48+16*3+8,'n0')
     for i,e in enumerate(('beis','ladrillo')):

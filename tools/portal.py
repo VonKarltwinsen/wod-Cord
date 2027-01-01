@@ -93,6 +93,6 @@ ob+=[o('puerta_metal',13,11,dx=2,capa='pared',nombre='Escalera',pasa=['planta5',
  o('parabolica',22,9,solido=[1,1]),o('parabolica',32,13,dx=-2,solido=[1,1]),o('claraboya',13,16,solido=[2,1]),o('chimenea',20,16,solido=[1,1]),o('chimenea',1,17,solido=[1,1]),o('extractor',10,17,solido=[1,1]),o('extractor',30,17,solido=[1,1]),
  o('silla',17,16,solido=[1,1],nombre='Silla',habla='azotea/silla'),o('botellas',18,16,capa='suelo')]
 ob+=[o('charco',x,y,capa='suelo',si=[{"llueve":True}]) for x,y in((7,16),(22,13),(27,17))]
-graba(dict(id='azotea',nombre='Azotea',planos=['fisico'],barreras=dict(espiritus=5,muertos=6),fondo=[-10,0],vista='azotea',noche='#5c617a',dia='#ecebe6',alba='#8d7f88',celdas=cel,
+graba(dict(id='azotea',nombre='Azotea',planos=['fisico'],barreras=dict(espiritus=5,muertos=6),mirador=dict(mapa='manzana',x=94,y=27,altura=13,hueco=[-0.2,-0.5,7.8,34.2,60,24]),noche='#5c617a',dia='#ecebe6',alba='#8d7f88',celdas=cel,
  leyenda=dict(z=dict(suelo='rasilla',pared='cal',sala='Azotea',aire=True),t=dict(suelo='teja',orla='alero',solido=True)),
  entradas=dict(inicio=[14,12,'abajo'],baja=[14,12,'abajo'],ascensor=[17,12,'abajo']),entrada_vecinos=[14,12],objetos=ob,luces=[luz(15.5,11.5,'#ffc98a',e=1.0,si=[{"noche":True}]),luz(26,6.5,'#ff4f58',e=.7,anim='neon',sombra=False,si=[{"noche":True}])]))

@@ -346,6 +346,21 @@ def sombra():
 @obj
 def aviso():             # marca de «puedes interactuar»
     l=L(9,11); l.poli([(4,0),(8,4),(4,8),(0,4)],'n0'); l.poli([(4,1),(7,4),(4,7),(1,4)],'r4'); l.p(3,3,'r5'); l.p(4,10,'n0'); return l
+def sin_borde(A):
+    """La misma hoja para la vista en 3D: el contorno negro se cambia por una sombra suave del color que rodea."""
+    import numpy as np
+    from PIL import Image
+    a=np.array(A.convert('RGBA')).astype(int); H,W=a.shape[:2]; op=a[...,3]>127; osc=op&(a[...,:3].sum(2)<75)
+    P=np.pad(op,1); junto=~(P[:-2,1:-1]&P[2:,1:-1]&P[1:-1,:-2]&P[1:-1,2:])
+    borde=osc&junto; buena=op&~borde; r=a.copy(); falta=borde.copy()
+    for paso in range(2):
+        s=np.zeros((H,W,3)); n=np.zeros((H,W))
+        for dy in(-1,0,1):
+            for dx in(-1,0,1):
+                m=np.roll(buena,(dy,dx),(0,1)); s+=np.roll(r[...,:3],(dy,dx),(0,1))*m[...,None]; n+=m
+        q=falta&(n>0); r[q,:3]=(s[q]/n[q][:,None]*.72).astype(int); buena=buena|q; falta&=~q
+    return Image.fromarray(r.astype('uint8'))
+
 def genera(d):
     """Empaqueta todo en una sola imagen (atlas) con índice."""
     piezas={n:f() for n,f in O.items()}
@@ -356,6 +371,7 @@ def genera(d):
         pos[n]=(x,y); x+=p.w+1; alto=max(alto,p.h)
     A=Image.new('RGBA',(W,y+alto+1),(0,0,0,0))
     for n,(a,b) in pos.items(): A.paste(piezas[n].im,(a,b))
+    sin_borde(A).save(f'{d}/objetos3d.png')
     A.save(f'{d}/objetos.png'); json.dump({n:[a,b,piezas[n].w,piezas[n].h] for n,(a,b) in sorted(pos.items())},open(f'{d}/objetos.json','w')); return A
 if __name__=='__main__':
     d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','art'); A=genera(d); print(A.size)

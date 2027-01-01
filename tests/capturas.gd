@@ -5,7 +5,7 @@ var j: Juego
 var destino := "/tmp/cap"
 
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args()
+	var a := OS.get_cmdline_user_args(); RenderingServer.render_loop_enabled = false      # solo se dibuja al fotografiar; exige --fixed-fps 60
 	if a.size() > 0: destino = a[0]
 	DirAccess.make_dir_recursive_absolute(destino)
 	Guardado.carpeta = "user://partidas_prueba"
@@ -21,11 +21,11 @@ func pulsa(ac: String, s := 0.05) -> void:
 		var e := InputEventAction.new(); e.action = ac; e.pressed = p; Input.parse_input_event(e)
 		await espera(s if p else 0.05)
 
-func foto(n: String, k := 4) -> void:
+func foto(n: String, _k := 4) -> void:
 	RenderingServer.render_loop_enabled = true
-	for _i in 5: await RenderingServer.frame_post_draw
+	for _i in 3: await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
-	im.resize(im.get_width() * k, im.get_height() * k, Image.INTERPOLATE_NEAREST); im.save_png("%s/%s.png" % [destino, n])
+	im.save_png("%s/%s.png" % [destino, n])
 	RenderingServer.render_loop_enabled = false      # exige --fixed-fps 60; quitar si algún día hay partículas de GPU
 
 func lee() -> void:
@@ -65,11 +65,12 @@ func _guion(que: PackedStringArray) -> void:
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:fecha:hora   el mapa entero en una imagen
 			var z := q.split(":"); await hora(z[2], z[3].replace(".", ":")); j.ir_a(z[1], "inicio"); await espera(4.0)
-			j.hud.visible = false; get_window().content_scale_size = Vector2i(j.vista.datos.ancho, j.vista.datos.alto) * 16; await espera(0.3)
-			j.set_process(false); j.camara.position = Vector2(get_window().content_scale_size) / 2
+			j.set_process(false); var v := j.pantalla.mundo; v.size = Vector2i(j.vista.datos.ancho, j.vista.datos.alto) * 16; j.camara.position = Vector2(v.size) / 2
 			for l in j.vista._luces: l[0].enabled = true
 			if j.vista.lluvia: j.vista.lluvia.visible = false
-			await foto("plano_" + z[1] + "_" + z[3], 1); j.set_process(true); get_window().content_scale_size = Vector2i(320, 180); j.hud.visible = true
+			RenderingServer.render_loop_enabled = true
+			for _i in 5: await RenderingServer.frame_post_draw
+			v.get_texture().get_image().save_png("%s/plano_%s_%s.png" % [destino, z[1], z[3]]); RenderingServer.render_loop_enabled = false; j.set_process(true); j.pantalla.ajustar()
 		if q.count(":") < 4: continue
 		if q.begins_with("3d:"): continue
 		var p := q.split(":"); await hora(p[3], p[4].replace(".", ":")); var t := Time.get_ticks_msec(); j.ir_a(p[0], "inicio"); print(p[0], " se monta en ", Time.get_ticks_msec() - t, " ms")
