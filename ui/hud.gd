@@ -6,6 +6,11 @@ var lid: Lid                      # si hay pelea, lo que se ve es otra cosa
 var camara: Camera2D
 var primera := false              # en primera persona, el aviso va al centro
 var muneca := 0.0                # cuánto ha subido el brazo con el reloj: 0, abajo; 1, delante de los ojos
+const SENYAS := preload("res://art/objetos/sintomas.png")
+const CHAPA := [Color("#c9b27a"), Color("#d08a3c"), Color("#c2512c"), Color("#a81c2c")]      # de leve a muy grave
+var notas := []                  # lo que notas de tu cuerpo: [[id, nivel]…]
+var _nuevas := {}                # id -> segundos que le quedan al nombre a la vista
+var _mirar := 0.0
 var _sala := ""
 var _t_sala := 0.0
 var _nota := ""
@@ -19,12 +24,29 @@ func sala(n: String) -> void:
 	if n != _sala: _sala = n; _t_sala = 2.2
 
 func _process(d: float) -> void:
-	_t_sala -= d; _t_nota -= d
+	_t_sala -= d; _t_nota -= d; _mirar -= d
+	for k in _nuevas.keys(): _nuevas[k] -= d; if _nuevas[k] <= 0.0: _nuevas.erase(k)
+	if _mirar <= 0.0 and Partida.en_juego: _mirar = 0.3; siente(Sintomas.de(Partida.personaje))
 	queue_redraw()
+
+func siente(l: Array) -> void:
+	## Solo se dice con palabras cuando algo empieza o va a peor; después queda la señal.
+	if l == notas: return
+	for s: Array in l: if not notas.any(func(x: Array) -> bool: return x[0] == s[0] and x[1] >= s[1]): _nuevas[s[0]] = 4.0
+	notas = l
+
+func _senyas(p: Vector2) -> void:
+	for s: Array in notas:
+		var t: float = _nuevas.get(s[0], 0.0); var c: Color = CHAPA[int(s[1]) - 1]; var q := p + (Vector2(roundf(sin(t * 40.0) * (t - 3.5) * 3.0), 0) if t > 3.5 and Ajustes.valores.sacudida else Vector2.ZERO)
+		draw_rect(Rect2(q, Vector2(16, 16)), Color(0.05, 0.035, 0.075, 0.9)); draw_rect(Rect2(q + Vector2.ONE, Vector2(14, 14)), Color(c.r, c.g, c.b, 0.28)); draw_rect(Rect2(q + Vector2(1, 14), Vector2(14, 1)), c)
+		draw_texture_rect_region(SENYAS, Rect2(q + Vector2(2, 2), Vector2(12, 12)), Rect2(Sintomas.icono(s) * 13, 0, 12, 12), c.lightened(0.35))
+		if t > 0.0: var n := Sintomas.nombre(s); var a := clampf(t, 0.0, 1.0); draw_rect(Rect2(q + Vector2(17, 2), Vector2(Tema.ancho(n) + 8, 13)), Color(0.05, 0.035, 0.075, 0.85 * a)); Tema.escribe(self, n, q + Vector2(21, 1), Color(Tema.HUESO, a), null, 13, a >= 1.0)
+		p.y += 18
 
 func _draw() -> void:
 	if not visible: return
 	if lid: _pelea(); return
+	if not Juego.i.ocupado: _senyas(Vector2(6, 28))
 	if muneca > 0.0: _reloj(Vector2(0, roundf((1.0 - muneca) * 62.0)))
 	if Ajustes.valores.fps: var f := "%d" % Engine.get_frames_per_second(); Tema.escribe(self, f, Vector2(6, 164), Tema.ORO)
 	if _t_sala > 0:

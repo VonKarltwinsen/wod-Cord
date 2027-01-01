@@ -24,5 +24,12 @@
  "quieto": {"t": ["No te mueves. Ni siquiera respiras bien.", "Pasa un minuto. Pasa otro."], "ir": "quieto2"},
  "quieto2": {"quien": "Al otro lado", "t": ["Qué lástima."], "ir": "fin"},
  "fin": {"t": ["Lo dice ya sin imitar a nadie.", "Oyes los pasos en la escalera. No bajan. Suben.", "Hasta que no clarea no te apartas de la puerta."],
-  "hacer": [{"hecho": "golpes_vividos"}, {"diario": "Alguien llamó de madrugada con la voz de Samuel. No era Samuel. Luego subió al tercero, donde no vive nadie."}, {"pasar": 305}]}}}
-]
+  "hacer": [{"hecho": "golpes_vividos"}, {"diario": "Alguien llamó de madrugada con la voz de Samuel. No era Samuel. Luego subió al tercero, donde no vive nadie."}, {"pasar": 305}]}}},
+{"id": "escena/suelo", "inicio": [{"si": [{"noche": true}], "ir": "n"}, {"ir": "a"}], "nodos": {
+ "a": {"t": ["El suelo sabe a moneda.", "Son las {hora}. Has estado ahí un buen rato, a plena vista. Alguien ha tenido que verte.", "Alguien ha tenido que dar un rodeo."]},
+ "n": {"t": ["El suelo sabe a moneda.", "Son las {hora}. La calle está igual que antes, menos una ventana que tenía luz y ya no.", "Te han colocado de lado, con la cabeza sobre tu propio brazo. No ves a nadie a quien darle las gracias."]}}},
+{"id": "escena/suelo_casa", "inicio": [{"ir": "a"}], "nodos": {
+ "a": {"t": ["Las patas de la mesa, vistas desde abajo. Alguien pegó un chicle ahí antes de que tú nacieras.", "Son las {hora}. No sabes de qué día hasta que lo piensas.", "No ha venido nadie. No ha llamado nadie. Habrías preferido no enterarte."]}}},
+{"id": "escena/hospital", "inicio": [{"si": [{"noche": true}], "ir": "n"}, {"ir": "a"}], "nodos": {
+ "a": {"t": ["Techo de corcho, con manchas. Contaste cuarenta y una antes de acordarte de tu nombre.", "Alguien llamó al 112 y no dejó el suyo. Te lo contó una enfermera mientras buscaba dónde firmar.", "En el alta pone «caída accidental». Tú no habías dicho nada. Cuando preguntaste quién lo escribió, te cambiaron el vendaje.", "En el portal nadie pregunta. Sostienen la puerta un poco más de lo normal."], "hacer": [{"diario": "Días de hospital. En el informe pone «caída accidental». Yo no dije eso."}]},
+ "n": {"t": ["Techo de corcho, con manchas. De noche se movían.", "Una voz de mujer te hablaba muy bajo las dos noches. Por la mañana, en la planta te dijeron que esa cama de al lado llevaba semanas vacía.", "En el alta pone «caída accidental». Tú no habías dicho nada.", "El portal está a oscuras. Subes agarrándote a la barandilla, escalón a escalón, para no hacer ruido. No sabes por qué."], "hacer": [{"diario": "Días de hospital. En el informe pone «caída accidental». Yo no dije eso."}]}}}]

@@ -600,7 +600,54 @@ def pinta(f,col):
         for x,q in enumerate(l):
             if q!='.': im.putpixel((x,y),(T.get(q) or h(FIJO[q]))+(255,))
     return im
+# lo que se nota en el cuerpo, 12x12 y en un color: la pantalla le pone la chapa de detrás. El orden, el «icono» de content/reglas/sintomas.json
+S=['''
+.....##.....
+.....##.....
+....####....
+....####....
+...######...
+..########..
+..###.####..
+.###..#####.
+.###.######.
+.##########.
+..########..
+....####....''','''
+............
+............
+....####....
+..##....##..
+.#..####..#.
+#..#.##.#..#
+#..#....#..#
+.#..####..#.
+..##....##..
+....####....
+............
+............''','''
+..........#.
+...##....#..
+...##...###.
+..#..#....#.
+.##..##.....
+#..##..#....
+#.####.#.#..
+...##...###.
+..####..#.#.
+..#..#......
+.##..##.....
+.#....#.....''']
+def sintomas():
+    A=Image.new('RGBA',(13*len(S),12))
+    for i,t in enumerate(S):
+        f=t.strip('\n').split('\n'); assert len(f)==12 and all(len(l)==12 for l in f),i
+        for y,l in enumerate(f):
+            for x,q in enumerate(l):
+                if q=='#': A.putpixel((i*13+x,y),(255,255,255,255))
+    A.save(R+'/art/objetos/sintomas.png')
 def main():
+    sintomas()
     F=[x for p in sorted(glob.glob(R+'/content/objetos/*.json')) for x in json.load(open(p))]; C=16; A=Image.new('RGBA',(C*13,-(-len(F)//C)*13)); J={}
     for i,x in enumerate(F):
         A.paste(pinta(I[x['icono']],'#b4b4b4' if x['clase']=='ropa' else x['col']),(i%C*13,i//C*13)); J[x['id']]=[i%C*13,i//C*13]

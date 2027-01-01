@@ -57,3 +57,6 @@ if __name__=='__main__':
     x=np.zeros(int(S*.9))
     for k,v in((0,1),(.11,.7),(.19,.45)): g=(banda(ruido(.4),40,380)*dec(.4,13)+np.sin(2*np.pi*52*t(.4))*dec(.4,12))*v; i=int(S*k); x[i:i+len(g)]+=g
     graba('cae_cuerpo',x+banda(ruido(.9),500,2600)*dec(.9,9)*.12,.95)
+    x=np.zeros(int(S*.42))      # un latido, oído por dentro
+    for k,v in((0,1),(.17,.62)): g=np.sin(2*np.pi*(44+26*dec(.24,30))*t(.24))*dec(.24,17)*v*np.minimum(1,t(.24)*90); i=int(S*k); x[i:i+len(g)]+=g
+    graba('latido',x,.9)

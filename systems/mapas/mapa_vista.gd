@@ -259,6 +259,7 @@ func salpica(en: Vector2, hacia: Vector2, clase: String, cuanto: float) -> void:
 
 var _sangre: Node2D
 signal manchado(lista: Array)
+func manchas() -> Array: return _sangre.get_meta("l", []) if _sangre else []
 func manchar(l: Array) -> void:
 	## Gotas en el suelo: [casilla con decimales, tamaño].
 	if _sangre == null: _sangre = Node2D.new(); _sangre.z_index = -3; add_child(_sangre); _sangre.draw.connect(func() -> void: for m in _sangre.get_meta("l", []): _sangre.draw_rect(Rect2((m[0] * 16.0 - Vector2(m[1], m[1] * 0.7) * 16.0).round(), (Vector2(m[1], m[1] * 0.7) * 32.0).ceil()), Color("#4a0c14")))

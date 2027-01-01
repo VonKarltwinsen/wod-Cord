@@ -7,6 +7,7 @@ uniform bool tramado = true;
 uniform float grano = 1.0;    // cuántos píxeles de pantalla mide un píxel del dibujo
 uniform vec2 origen = vec2(0.0);
 uniform float golpe = 0.0;   // enrojece al morir
+uniform float vacio = 0.0;   // sangre perdida: se va el color y se cierra la vista desde los bordes, al compás del corazón
 const float B[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 void fragment() {
 	vec3 c = texture(pantalla, SCREEN_UV).rgb;
@@ -27,6 +28,11 @@ void fragment() {
 	c = mix(real, c, fuerza * (estilo == 2 ? 1.0 - 0.75 * smoothstep(0.22, 0.6, g) : 1.0));   // lo iluminado conserva su color
 	vec2 v = (SCREEN_UV - 0.5) * vec2(1.0, 0.9);
 	c *= 1.0 - dot(v, v) * mix(0.25, 0.75, fuerza);
+	if (vacio > 0.0) {
+		float late = pow(0.5 + 0.5 * sin(TIME * mix(7.5, 12.0, vacio)), 3.0);
+		c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.94, 0.97, 1.03), vacio * 0.8);
+		c *= 1.0 - smoothstep(mix(0.5, 0.2, vacio), mix(0.9, 0.58, vacio), length(v) + late * 0.05 * vacio) * min(1.0, vacio * 1.3);
+	}
 	c = mix(c, vec3(g * 0.9 + 0.05, 0.0, 0.02), golpe);
 	if (tramado) {
 		ivec2 p = ivec2(floor((FRAGCOORD.xy - origen) / grano) + 400.0) % 4;

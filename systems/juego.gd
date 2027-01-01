@@ -40,7 +40,9 @@ func _ready() -> void:
 	Avisos.suceso.connect(func(id: String) -> void:
 		var d: String = Catalogo.ficha("suceso", id).get("dialogo", "")
 		if d != "": _pendiente = d)
+	cuerpo = MiCuerpo.new(self); add_child(cuerpo)
 	Avisos.minuto_cambiado.connect(func(antes: int, ahora: int) -> void:      # autoguardado cada hora de juego
+		cuerpo.minuto(ahora); if not Partida.personaje.get("vivo", true): return
 		if ahora / 60 != antes / 60 and Partida.en_juego:
 			var de := Mensajes.mirar()
 			if de: Avisos.nota.emit("Mensaje de " + de); Sonido.suena("telefono", -20)
@@ -186,7 +188,7 @@ func ir_a(mapa: String, entrada: String) -> void:
 	if c.x == 99999: c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
 	vista = MapaVista.new(d, c); vista.desierta = Partida.suelta; mundo.add_child(vista)
 	var a := Actor.new(vista, Equipo.aspecto(p.aspecto, p.cosas)); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
-	jugador = Jugador.new(a); add_child(jugador)
+	jugador = Jugador.new(a); add_child(jugador); cuerpo.mira()
 	p.lugar = mapa; _anotar_sitio(); _estilo()
 	if d.ficha.has("mirador"): mirador = MapaVista.new(MapaDatos.de(d.ficha.mirador.mapa), Vector2i(int(d.ficha.mirador.x), int(d.ficha.mirador.y)) + c); pantalla.abajo.add_child(mirador); camara_mirador.make_current()
 	pantalla.hondo = 0.5 if d.ficha.get("mirador", {}).get("altura", 0) > 8 else 0.75
@@ -229,10 +231,12 @@ func _process(_d: float) -> void:
 	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
 	_ver_en_lo_oscuro(_d); _sonar()
 	if not ocupado and lid == null: var q := paso.atender(_d); if q: await _otro_barrio(q); return
+	if not ocupado and lid == null and cuerpo.mal(): await cuerpo.cae(); return
 	if not ocupado and _pendiente != "":
 		var d := _pendiente; _pendiente = ""
 		await conversar(d)
 
+var cuerpo: MiCuerpo
 var linterna := false            # la luz del móvil
 var _cada := 0.0
 var _hay_luz := 1.0
@@ -421,6 +425,7 @@ func efecto(e: Dictionary) -> bool:
 			if e.has("dormir"):
 				var p := Partida.personaje
 				Ficha.modulo(p).satisfacer(p, "dormir", Tiempo.minuto)
+			if cuerpo.mal(): return false                # no se ha despertado: lo que sigue es cosa de su cuerpo
 			await get_tree().create_timer(0.5).timeout
 			if seguido or _pendiente == "": await fundido(0.0, 0.8); return true
 			return false                         # algo te ha despertado

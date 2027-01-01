@@ -26,7 +26,7 @@ var _fin := 0.0
 var _bando := ""
 var _vista: MapaVista
 
-func _init(v: MapaVista) -> void: _vista = v; name = "Lid"; reglas.suceso.connect(_suceso); salpica.connect(v.salpica)
+func _init(v: MapaVista) -> void: _vista = v; name = "Lid"; sangre = v.manchas().duplicate(); reglas.suceso.connect(_suceso); salpica.connect(v.salpica)
 
 func entra(a: Actor, ficha: Dictionary, arma: String, bando: String, manda := false) -> Combatiente:
 	var c := reglas.entra(Combatiente.new(ficha, arma, bando)); cuerpos[c] = a; a.lucha = c; c.pos = _sitio(a); c.rumbo = Vector2(Actor.DIR[a.mira])

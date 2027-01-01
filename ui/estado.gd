@@ -59,7 +59,9 @@ func _draw() -> void:
 	Tema.escribe(self, p.nombre, Vector2(138, 11), Tema.SANGRE, Tema.gotica(), 21)
 	Tema.escribe(self, Catalogo.ficha("arquetipo", p.arquetipo).nombre, Vector2(138, 34), Tema.GRIS)
 	y = 56
-	for e in Ficha.modulo(p).estados(p, Tiempo.minuto): Tema.escribe(self, e, Vector2(138, y)); y += 13
+	var como := Sintomas.de(p); como.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1]); var malo := Sintomas.nombre(como[0]) if como else ""      # lo peor que tienes
+	if malo: Tema.escribe(self, Movil._cabe(malo, 110), Vector2(138, y), Tema.SANGRE); y += 13
+	for e in Ficha.modulo(p).estados(p, Tiempo.minuto).slice(0, 2 if malo else 3): Tema.escribe(self, e, Vector2(138, y)); y += 13
 	y = 98
 	for l in [Tiempo.fecha_larga(), "%s, %s" % [Tiempo.hora_texto(), Tiempo.luna_texto()], "Lluvia" if Tiempo.llueve() else "Sin lluvia", Catalogo.ficha("mapa", p.lugar).nombre]:
 		Tema.escribe(self, l, Vector2(138, y), Tema.HUESO if y == 98 else Tema.GRIS); y += 13

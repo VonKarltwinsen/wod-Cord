@@ -27,7 +27,9 @@ static func heridas(f: Dictionary) -> int: return mini(7, ceili(total(f) / float
 
 static func nivel(f: Dictionary) -> int: return maxi(heridas(f), sin_sangre(f))      # cómo está: lo peor de las heridas y de la sangre perdida
 
-static func venas(f: Dictionary) -> Dictionary: return Catalogo.ficha("criatura", f.get("criatura", "humano")).get("sangre", {"puntos": 10, "desmayo": 5, "muerte": 8, "repone": DIA})
+static func criatura(f: Dictionary) -> Dictionary: return Catalogo.ficha("criatura", f.criatura) if f.has("criatura") else {}      # unas heridas sueltas no son de nadie
+
+static func venas(f: Dictionary) -> Dictionary: return Salud.criatura(f).get("sangre", {"puntos": 10, "desmayo": 5, "muerte": 8, "repone": DIA})
 
 static func sin_sangre(f: Dictionary) -> int:
 	var q := float(de(f).get("falta", 0.0)); if q < NOTA[0]: return 0
@@ -65,6 +67,17 @@ static func _acaba(f: Dictionary) -> void:
 static func curar(f: Dictionary, medico := false) -> void:
 	## Cortar la sangre; con médico, además, las heridas graves dejan de empeorar.
 	if f.has("salud"): f.salud.sangra = 0.0; f.salud.medico = medico or f.salud.medico; if medico: f.salud.falta = minf(float(f.salud.falta), 2.5)      # y le ponen sangre
+
+static func venda(f: Dictionary, cuanto: float) -> void:
+	## Apretar y tapar. Unas vendas de verdad lo cortan; un trapo, a medias.
+	if not f.has("salud"): return
+	var q := float(f.salud.sangra) * (1.0 - clampf(cuanto, 0.0, 1.0)); f.salud.sangra = q if q > 0.002 else 0.0
+
+static func alivia(f: Dictionary, niveles: int) -> void:
+	## Como mucho, así de mal: lo que hace un hospital, o volver en sí después de una paliza. Primero se va lo leve.
+	if not f.has("salud"): return
+	var de_mas := total(f) - niveles * PUNTOS
+	for k: String in ["contundente", "letal", "agravado"]: var q := clampi(de_mas, 0, int(f.salud[k])); f.salud[k] = int(f.salud[k]) - q; de_mas -= q
 
 static func al_dia(f: Dictionary, minuto: int) -> void:
 	## Lo que ha pasado desde la última vez que se miró: se desangra, empeora o se va curando.

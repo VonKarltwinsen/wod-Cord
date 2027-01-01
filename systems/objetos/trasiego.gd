@@ -67,6 +67,7 @@ func ordenes(f: Dictionary) -> Dictionary:
 	elif f.get("mano", false): r.correr = ["Guardar", guarda.bind(f)]
 	elif not (mio and f.get("mano", false)): r.correr = ["A la mano", a_mano.bind(f)]
 	if mio and (mueble or otro_id): r.movil = ["Al suelo", suelta.bind(f)]
+	elif mio and k.has("donde") and k.has("uso") and not f.has("p"): r.movil = [k.uso.verbo, usa.bind(f)]      # romper una camiseta para vendarse
 	elif mio and k.has("uso") and not f.get("mano", false): r.movil = ["A la mano", a_mano.bind(f)]
 	return r
 
@@ -166,13 +167,15 @@ func abre(f: Dictionary) -> String:
 
 func usa(f: Dictionary) -> String:
 	var u: Dictionary = Equipo.clase(f.c).uso; var p := Partida.personaje
-	if u.get("venda", false):
-		if not Salud.de(p).sangra: return "No sangras. Mejor guardarlas."
-		Salud.curar(p)
+	if f.c.get("g", []).any(func(x: Array) -> bool: return x.size() > 0): return "Antes, vacía los bolsillos."
+	if u.has("venda"):
+		if not Salud.de(p).sangra: return "No sangras. Mejor guardarlo."
+		Salud.venda(p, float(u.venda))
 	var c := _arranca(f, 1); if c.is_empty(): return "Ya no está."
 	Narrativa.aplicar(u.get("efectos", []))
 	if u.has("deja"):                                    # la lata, la botella: no desaparecen
-		var q := Equipo.nuevo(u.deja); var s := Equipo.mejor_sitio(yo, q)
+		var q := Equipo.nuevo(u.deja); if u.has("deja_n"): q.n = int(u.deja_n)
+		var s := Equipo.mejor_sitio(yo, q)
 		if s: Equipo.mete(s, q)
 		elif not Objetos.deja(mapa, casilla, q) and f.has("s"): f.s.lista.append(q); _toca(f)      # se queda donde estaba llena
 	return u.dice

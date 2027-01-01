@@ -1,0 +1,9 @@
+{"id": "sintomas",
+"_": "Lo que nota quien está mal, sin un solo número. De 1 a 4, de peor a mucho peor. «icono» es su sitio en art/objetos/sintomas.png (tools/objetos.py). Cada criatura puede decir en su ficha cuáles nota («sintomas»); si no dice nada, todos.",
+"orden": ["sangra", "palidez", "golpes"],
+"sangra": {"icono": 0, "nombres": ["Un corte", "Sangras", "Sangras mucho", "Te desangras"],
+ "dice": ["Un hilo. Se para solo, si lo dejas en paz.", "La manga está mojada, y no llueve.", "Vas dejando un rastro que cualquiera sabría leer.", "Sale a golpes, al compás del corazón."]},
+"palidez": {"icono": 1, "nombres": ["Tienes frío", "Te mareas", "No te tienes", "Te vas"],
+ "dice": ["Tienes frío. Hace un rato no lo hacía.", "Las luces llevan un cerco. El suelo llega tarde.", "Oyes tu corazón por encima de la calle.", "Ves como por una cerradura."]},
+"golpes": {"icono": 2, "nombres": ["Te duele", "Estás mal", "Estás muy mal", "No puedes más"],
+ "dice": ["Te duele al respirar hondo. No respires hondo.", "Hay una postura en la que no duele. Todavía no la has encontrado.", "Cada paso lo consultas antes con las costillas.", "Algo que debería ir por dentro se mueve suelto."]}}

@@ -231,7 +231,9 @@ func _process(d: float) -> void:
 	var asoma := 0.17 * sin(-minf(alza, 0.0))      # al bajar la cabeza, los ojos se adelantan al pecho
 	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35 + _altura(a, d) - baja.y, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0); camara.position += Vector3(baja.x, 0, baja.z)
 	if juego.lid: _en_pelea(p, d)
-	elif camara.fov != float(Ajustes.valores.campo): opciones()
+	else:
+		_al_suelo(1.0 if a.caido else 0.0, d * 1.5, a.caido != "")
+		if camara.fov != float(Ajustes.valores.campo): opciones()
 	if _sitios.size() > 1:
 		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
 		if al_aire != _asomado: _asomado = al_aire; _hueco("dentro", [0, 0, 0, 0, 0, 0] if al_aire else juego.vista.datos.ficha.mirador.get("dentro", [0, 0, 0, 0, 0, 0]))
@@ -277,12 +279,14 @@ func _en_pelea(p: Vector2, d: float) -> void:
 	camara.fov = float(Ajustes.valores.campo) - juego.lid.tiron; var yo := juego.lid.yo
 	if not juego.lid.salpica.is_connected(_salpica): juego.lid.salpica.connect(_salpica)
 	var tumba := yo != null and yo.estado == "derribado" and yo.t_estado < yo.dura * 0.55
-	_suelo = move_toward(_suelo, 1.0 if yo and (yo.estado == "caido" or tumba) else 0.0, d * (2.6 if tumba else 1.5))
+	_al_suelo(1.0 if yo and (yo.estado == "caido" or tumba) else 0.0, d * (2.6 if tumba else 1.5), yo != null and yo.estado == "caido")
+
+func _al_suelo(meta: float, d: float, del_todo: bool) -> void:
+	_suelo = move_toward(_suelo, meta, d)
 	if _suelo > 0.0:
-		var k := _suelo * _suelo * (3.0 - 2.0 * _suelo); var del_todo := yo != null and yo.estado == "caido"; var atras := rumbo() * -0.5 * k
+		var k := _suelo * _suelo * (3.0 - 2.0 * _suelo); var atras := rumbo() * -0.5 * k
 		camara.position = Vector3(camara.position.x + atras.x, lerpf(camara.position.y, 0.3, k), camara.position.z + atras.y)
 		camara.rotation.z += (1.1 if del_todo else 0.45) * k; camara.rotation.x = lerpf(camara.rotation.x, 0.12 if del_todo else 0.5, k)
-	if juego.lid.yo == null: _suelo = 0.0
 
 func _salpica(en: Vector2, hacia: Vector2, clase: String, cuanto: float) -> void:
 	## Gotas de sangre o polvo de la ropa que saltan con un golpe y caen. Duran menos de un segundo.

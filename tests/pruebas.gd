@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "sangre", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -61,7 +61,8 @@ func _cosas() -> void:
 		for _k in 150:
 			var fs: Array = (t.mias() if az.randf() < 0.5 else t.suyas()).filter(func(q: Dictionary) -> bool: return q.has("c")); if fs.is_empty(): continue
 			var f: Dictionary = fs[az.randi() % fs.size()]; var o := t.ordenes(f); var b: String = o.keys()[az.randi() % o.size()]; var deja: int = int(Equipo.clase(f.c).get("uso", {}).has("deja")); var venda: bool = o[b][0] == "Vendarte"
-			var gasta: bool = o[b][0] in ["Comer", "Beber", "Tomar"]; t.explica(f); o[b][1].call(); if gasta: come += 1 - deja
+			var gasta: bool = o[b][0] in ["Comer", "Beber", "Tomar"]; t.explica(f); var dijo: String = o[b][1].call(); if gasta: come += 1 - deja
+			if o[b][0] == "Hacer tiras" and not dijo.begins_with("Antes"): come -= 3      # de una prenda, cuatro tiras
 			var ahora := _recuento(t); var r := Equipo.repasa(p.cosas.duplicate(true)); var so := Equipo.sitios(p.cosas)
 			if ahora != antes - come: mal = "tras «%s» de %s había %d cosas y hay %d" % [o[b][0], f.c.o, antes - come, ahora]
 			elif r.size(): mal = "tras «%s» de %s: %s" % [o[b][0], f.c.o, r]
@@ -77,6 +78,34 @@ func _cosas() -> void:
 	_nueva(); for k in 900: Objetos.deja("manzana", Vector2i(60 + k % 60, 30 + k / 60), Equipo.nuevo("lata_vacia"))
 	ok(Partida.mundo.cosas.size() <= Objetos.TOPE, "la calle acumula %d sitios" % Partida.mundo.cosas.size()); Objetos.deja("piso", Vector2i(13, 16), Equipo.nuevo("libro")); Partida.mundo.minuto += 3 * 1440; Objetos.limpia(); ok(Objetos.del_mapa("manzana").is_empty() and Objetos.del_mapa("piso").size() == 1, "ni se barre la calle ni se respeta tu casa: %d y %d" % [Objetos.del_mapa("manzana").size(), Objetos.del_mapa("piso").size()])
 	ok(Equipo.lastre(Partida.personaje) == 0.0, "la ropa de diario ya pesa demasiado"); Partida.personaje.cosas.manos = [Equipo.nuevo("bajo")]; ok(Equipo.lastre(Partida.personaje) < 0.5, "con el bajo no se puede ni andar"); _nueva()
+
+func _sangre() -> void:
+	## Sangrar, notarlo, vendarse, caer y volver en sí. Nada de números para quien juega, y nadie se queda a medias entre vivo y muerto.
+	var r := Sintomas.reglas(); for k: String in r.orden: ok(r[k].nombres.size() == 4 and r[k].dice.size() == 4, "síntoma a medias: " + k); for t: String in r[k].nombres + r[k].dice: _texto(t, "síntoma " + k); ok(not t.to_lower().contains("punto"), "un síntoma con números: " + t)
+	_nueva(); var p := Partida.personaje; var t0 := Tiempo.minuto; ok(Sintomas.de(p).is_empty(), "se empieza con algo malo")
+	# un tajo: se nota la sangre antes que la palidez, y sin tocarlo va a peor
+	Salud.recibir(p, "letal", 22.0, t0); var antes := Sintomas.nivel(p, "sangra"); ok(antes >= 1 and Sintomas.nivel(p, "palidez") == 0, "un tajo no se nota como debe: %s" % [Sintomas.de(p)])
+	p.salud.sangra = 0.3; Salud.al_dia(p, t0 + 8); ok(Sintomas.nivel(p, "palidez") >= 1, "sangrando mucho no se pone pálido"); var falta: float = p.salud.falta
+	for n in [0.3, 0.1, 0.05, 0.01]: p.salud.sangra = n; for s: Array in Sintomas.de(p): ok(Sintomas.nombre(s) != "" and Sintomas.dice(s) != "" and s[1] in [1, 2, 3, 4], "síntoma imposible")
+	# vendas: las buenas cortan; un trapo, a medias; sin sangrar no se gastan
+	for c: Array in [["vendas", 0.0], ["tiras", 0.35]]:
+		p.salud.sangra = 0.2; p.cosas.manos = [Equipo.nuevo(c[0])]; var tr := Trasiego.new(p.cosas, "piso", Vector2i(13, 16)); var fila: Dictionary = tr.mias().filter(func(x: Dictionary) -> bool: return x.has("c") and x.c.o == c[0])[0]
+		tr.usa(fila); ok(is_equal_approx(p.salud.sangra, 0.2 * c[1]) and not Equipo.busca(p.cosas, c[0]), "%s: no venda bien (%s)" % [c[0], p.salud.sangra]); ok(is_equal_approx(p.salud.falta, falta), "vendarse no devuelve la sangre")
+		p.salud.sangra = 0.0; p.cosas.manos = [Equipo.nuevo(c[0])]; fila = tr.mias().filter(func(x: Dictionary) -> bool: return x.has("c") and x.c.o == c[0])[0]; tr.usa(fila); ok(Equipo.busca(p.cosas, c[0]), "gasta vendas sin sangrar")
+	p.cosas.manos = [Equipo.nuevo("camiseta")]; var tt := Trasiego.new(p.cosas, "piso", Vector2i(13, 16)); var fc: Dictionary = tt.mias().filter(func(x: Dictionary) -> bool: return x.has("c") and x.c.o == "camiseta" and not x.has("p"))[0]
+	ok(tt.ordenes(fc).get("movil", [""])[0] == "Hacer tiras", "una camiseta no se puede romper: %s" % [tt.ordenes(fc).keys()]); tt.usa(fc); ok(Equipo.cuenta(p.cosas).get("tiras", 0) == 4 and Equipo.repasa(p.cosas.duplicate(true)).is_empty(), "de una camiseta no salen cuatro tiras")
+	# caer: se vuelve en sí o se muere, pero siempre se acaba, y en pie
+	var vistas := {}; var az := RandomNumberGenerator.new(); az.seed = 9
+	_nueva(); p = Partida.personaje
+	for v in 240:
+		p.erase("salud"); p.vivo = true; p.lugar = ["piso", "manzana", "portal", "cocheras"][v % 4]; t0 = Tiempo.minuto; var k := 0
+		while p.vivo and Salud.nivel(p) < 7 and k < 60: k += 1; Salud.recibir(p, ["contundente", "letal"][int(az.randf() < [0.0, 0.3, 1.0][v % 3])], az.randf_range(4, 30), Tiempo.minuto)
+		if v % 8 == 4: p.vivo = true; p.salud = Salud.SANO.duplicate(); p.salud.merge({"letal": 22, "falta": 5.0 + az.randf(), "fecha": Tiempo.minuto, "pulso": Tiempo.minuto}, true)      # en casa, de la sangre perdida y nada más
+		if not p.vivo: continue
+		var e := MiCuerpo.vuelve(); vistas[e if p.vivo else "muere"] = vistas.get(e if p.vivo else "muere", 0) + 1
+		ok(not p.vivo or (Salud.nivel(p) < 7 and Catalogo.hay("dialogo", e)), "vuelve en sí sin poder tenerse: %s" % [p.get("salud")]); ok(Tiempo.minuto > t0 and Tiempo.minuto - t0 < 30 * 1440, "pasa un tiempo imposible"); ok(Salud.problemas(p).is_empty(), "queda con heridas imposibles: %s" % [Salud.problemas(p)])
+	for e in ["escena/suelo", "escena/suelo_casa", "escena/hospital", "muere"]: ok(vistas.get(e, 0) > 0, "al caer nunca pasa «%s»: %s" % [e, vistas])
+	print("            al caer: ", vistas); _nueva()
 
 func _cuerpos() -> void:
 	## Heridos, sin sentido y muertos: nadie anda estando muerto, nadie se queda tendido para siempre y nadie revive.

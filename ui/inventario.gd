@@ -62,7 +62,7 @@ func manda(boton: String) -> void:
 static func gesto(verbo: String, c: Dictionary) -> String:
 	## Lo que hace tu cuerpo con cada orden de la lista.
 	match verbo:
-		"Ponerte", "Quitar", "Vendarte": return "ponerse"
+		"Ponerte", "Quitar", "Vendarte", "Hacer tiras": return "ponerse"
 		"Beber": return "beber"
 		"Comer", "Tomar", "Fumar": return "comer"
 		"Abrir", "Cerrar": return "abrir"

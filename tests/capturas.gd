@@ -176,6 +176,17 @@ func _guion(que: PackedStringArray) -> void:
 			for z in [["manzana", 108, 31, "2027-01-08", "17:42", 1.0], ["piso", 15, 17, "2027-01-08", "23:30", 0.0]]:
 				await hora(z[3], z[4]); Partida.personaje.casilla = [z[1], z[2]]; j.ir_a(z[0], ""); await espera(0.4); if z[5] == 0.0: Luces.pulsa("piso:salon"); await espera(2.0)
 				j.mirar_hora(); await espera(0.8); await foto("reloj_%d_%s" % [v, z[0]]); j.mirar_hora(); await espera(0.5)
+	if "sangre" in que:                                    # lo que se nota al sangrar, de menos a más, y el desmayo
+		await hora("2027-01-08", "17:42")
+		for v in 2:
+			Ajustes.valores.vista = v
+			for z in [[0.03, 1.0, 20], [0.12, 2.6, 34], [0.25, 4.6, 40]]:
+				var p := Partida.personaje; p.erase("salud"); Partida.personaje.casilla = [108, 31]; j.ir_a("manzana", ""); await espera(0.4)
+				p.salud = Salud.SANO.duplicate(); p.salud.merge({"sangra": z[0], "falta": z[1], "letal": z[2], "fecha": Tiempo.minuto, "pulso": Tiempo.minuto}, true); j.cuerpo.mira(); await espera(3.2); await foto("sangre_%d_%d" % [v, z[2]])
+			if v == 0: await pulsa("menu"); await espera(0.4); await foto("sangre_pausa"); await pulsa("atras"); await espera(0.3)
+		Ajustes.valores.vista = 1; Partida.personaje.salud.falta = 5.4; await espera(1.1); await foto("sangre_cae"); await espera(3.5); await foto("sangre_vuelve")
+		while j.dialogo.abierto: await pulsa("actuar")
+		await espera(1.0); await foto("sangre_despues"); print("después: ", Partida.personaje.get("salud"), " ", Partida.personaje.lugar, " ", Tiempo.hora_texto())
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:x:y:ancho:alto:fecha:hora   un trozo grande del mapa en una imagen, en casillas
