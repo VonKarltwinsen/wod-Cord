@@ -234,6 +234,15 @@ func _a_medio_camino(l: Array[Vector2i], b: Dictionary) -> Array:
 		return [c, l.slice(k + 1)]
 	return []
 
+var _sangre: Node2D
+signal manchado(lista: Array)
+func manchar(l: Array) -> void:
+	## Gotas en el suelo: [casilla con decimales, tamaño].
+	if _sangre == null: _sangre = Node2D.new(); _sangre.z_index = -3; add_child(_sangre); _sangre.draw.connect(func() -> void: for m in _sangre.get_meta("l", []): _sangre.draw_rect(Rect2((m[0] * 16.0 - Vector2(m[1], m[1] * 0.7) * 16.0).round(), (Vector2(m[1], m[1] * 0.7) * 32.0).ceil()), Color("#4a0c14")))
+	_sangre.set_meta("l", l); _sangre.queue_redraw(); manchado.emit(l)
+
+var rivales := {}                 # id -> Actor: quien pelea; los mueve systems/combate/lid.gd
+var desierta := false             # en un duelo no pasa nadie más
 var tendidos := {}                # id -> Actor: quien está en el suelo, sin sentido o muerto
 func poner_tendidos() -> void:
 	var hay := Cuerpos.tendidos(datos.id)
@@ -246,6 +255,7 @@ func poner_tendidos() -> void:
 		var a := Actor.new(self, Objetos.aspecto(id)); a.ficha_id = id; a.nombre = Hebras.nombre(id); a.caido = Cuerpos.estado(id); a.t_caida = 0.0 if Tiempo.minuto <= int(hay[id].desde) else 99.0; orden.add_child(a); tendidos[id] = a; a.colocar(c, hay[id].mira)
 
 func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
+	if desierta: return
 	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
 	for id in hay:
 		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)

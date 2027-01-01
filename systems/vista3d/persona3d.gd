@@ -13,6 +13,10 @@ var bucle := true
 var sin_cabeza := false
 var talla := 1.0
 var grosor := 0.0                 # de -0.02 a 0.05: lo que abulta de más el cuerpo
+var piernas := ""                 # qué hacen las piernas por su cuenta; vacío, lo mismo que el resto
+var t_piernas := 0.0
+var _yo: Dictionary
+var _cosas: Array = [null, null]  # lo que lleva en la mano izquierda y en la derecha
 var _anim: Dictionary
 var _antes := 0.0
 var _mezcla := 0.0
@@ -24,7 +28,7 @@ static func _cuerpo(id: String) -> Dictionary:
 		v.append(Vector3(f.v[i * 3], f.v[i * 3 + 1], f.v[i * 3 + 2])); n.append(Vector3(f.n[i * 3], f.n[i * 3 + 1], f.n[i * 3 + 2])); u.append(Vector2(f.uv[i * 2], f.uv[i * 2 + 1])); w.append_array([f.h[i * 2], f.h[i * 2 + 1], f.w[i], 0.0])
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_CUSTOM0] = w; a[Mesh.ARRAY_INDEX] = PackedInt32Array(f.t)
 	var b := Image.create_from_data(int(f.huesos) * 3, int(f.filas), false, Image.FORMAT_RGBAF, FileAccess.get_file_as_bytes("res://art/gente3d/%s.bin" % id))
-	_hechas[id] = {"datos": a, "piezas": f.piezas, "dibujo": load("res://art/gente3d/%s.png" % id), "huesos": ImageTexture.create_from_image(b), "anim": f.anim}
+	_hechas[id] = {"datos": a, "piezas": f.piezas, "dibujo": load("res://art/gente3d/%s.png" % id), "huesos": ImageTexture.create_from_image(b), "anim": f.anim, "cadera": Vector3(f.cadera[0], f.cadera[1], f.cadera[2]), "manos": f.manos.map(func(q: Array) -> Transform3D: return Transform3D(Basis(Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]), Vector3(q[6], q[7], q[8])), Vector3(q[9], q[10], q[11]))), "cifras": b.get_data().to_float32_array()}
 	return _hechas[id]
 
 static func entero(a: Dictionary) -> Dictionary:
@@ -41,7 +45,9 @@ static func de(aspecto: Dictionary) -> Persona3D:
 	if a.torso == "abrigo" and a.piernas == "falda": a.piernas = "medias"                                            # el abrigo la tapa
 	var q := PackedStringArray(["cara_%d" % (int(a.cara) % CARAS), "pelo_" + str(a.pelo), "torso_" + str(a.torso), "piernas_" + str(a.piernas), "pies_" + str(a.pies)])
 	for x in a.extras: q.append("extra_" + str(x))
-	var p := Persona3D.new("ella" if a.cuerpo == "f" else "el", q, [a.piel, a.color_pelo, a.abrigo, a.camisa, a.pantalon, a.zapatos, a.claro, a.col_gorro, a.col_bufanda, a.col_mochila, a.col_bolso]); p.viste = aspecto; p.talla = float(a.talla); p.scale = Vector3.ONE * p.talla; p.grosor = float(a.grosor); p._pon(); return p
+	var p := Persona3D.new("ella" if a.cuerpo == "f" else "el", q, [a.piel, a.color_pelo, a.abrigo, a.camisa, a.pantalon, a.zapatos, a.claro, a.col_gorro, a.col_bufanda, a.col_mochila, a.col_bolso]); p.viste = aspecto; p.talla = float(a.talla); p.scale = Vector3.ONE * p.talla; p.grosor = float(a.grosor)
+	if a.has("en_mano"): p.lleva({}, Equipo.nuevo(str(a.en_mano)))
+	p._pon(); return p
 
 static func _junta(id: String, piezas: PackedStringArray) -> ArrayMesh:
 	## Una sola malla con las piezas que lleva puestas. Dos personas con lo mismo la comparten.
@@ -65,6 +71,7 @@ static func _guarda(donde: Dictionary, k: String, r: RefCounted) -> void:
 func sigue(v: Actor, d: float) -> void:
 	## Hace lo que hace esa persona en el mundo: se gira poco a poco y da los pasos al ritmo de lo que avanza.
 	var hacia := Vector2(Actor.DIR[v.mira])
+	if v.lucha: _pelea(v, d); return
 	if v.caido: haz("caida", false); rotation.y = atan2(hacia.x, hacia.y); t = minf(v.t_caida * 30.0, float(_anim.caida[1]) - 1.0); _mezcla = maxf(0.0, _mezcla - d * 8.0) if v.t_caida < 1.0 else 0.0; _pon(); return
 	if v.moviendo and v != v.mapa.jugador: hacia = Vector2(v.destino - v.casilla) if v.destino != v.casilla else hacia
 	elif v.quieto and v.mapa.jugador: hacia = v.mapa.jugador.pies() - v.pies()      # a quien le habla, lo mira
@@ -79,14 +86,37 @@ func sigue(v: Actor, d: float) -> void:
 		t = v._trecho / talla / float(_anim[gesto][2]) * float(_anim[gesto][1]); _pon()
 	else: haz("hablar" if v.quieto and fmod(Time.get_ticks_msec() / 1000.0, 7.0) < 3.7 else "quieto"); avanza(d if Tiempo.corre or v.quieto else 0.0)
 
+const GOLPES := {"rapido": ["jab", 6.0], "fuerte": ["cruzado", 13.0], "fuerte_arma": ["gancho", 14.0]}      # gesto y fotograma en el que llega
+func _pelea(v: Actor, d: float) -> void:
+	## En una pelea: los brazos hacen lo que diga el combate y las piernas, lo que se ande.
+	var c := v.lucha; rotation.y = lerp_angle(rotation.y, atan2(c.rumbo.x, c.rumbo.y), minf(1.0, d * 14.0)); _mezcla = maxf(0.0, _mezcla - d * 11.0)
+	var anda := v._vel.length(); var ad := v._vel.dot(c.rumbo); var inclina := Vector2.ZERO; piernas = ""
+	match c.estado:
+		"caido": haz("caida", false); t = minf(c.t_estado * 30.0, float(_anim.caida[1]) - 1.0)
+		"rendido": haz("rendido"); t = 0.0
+		"fuera": haz("correr"); t += d * 30.0
+		"prepara", "pega", "recupera":
+			var g: Array = GOLPES["fuerte_arma" if c.golpe == "fuerte" and c.arma != "punos" else c.golpe]; haz(g[0], false); var n := float(_anim[g[0]][1]) - 1.0; var k := clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0)
+			if c.estado == "prepara": t = g[1] * (k * 0.45 if k < 0.6 else 0.27 + (k - 0.6) / 0.4 * 0.73)      # carga despacio y suelta de golpe
+			else: t = float(g[1]) if c.estado == "pega" else lerpf(g[1], n, k)
+		"bloquea": haz("bloqueo"); t = 0.0
+		"aturdido": haz("caida", false); var k := c.t_estado / maxf(c.dura, 0.01); t = 7.0 * sin(PI * clampf(k * 0.9 + 0.1, 0.0, 1.0))
+		_:
+			haz("guardia"); t += d * 20.0
+			if c.estado == "esquiva": inclina = c.hacia * 0.35 * sin(PI * clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0))
+	if anda > 12.0 and c.estado in ["libre", "bloquea", "esquiva", "prepara"]: piernas = "andar" if anda < 90.0 else "trote"; t_piernas += d * anda / 16.0 / talla / float(_anim[piernas][2]) * 16.0 * float(_anim[piernas][1]) * (1.0 if ad > -6.0 else -1.0)
+	rotation.x = 0.0; rotation.z = 0.0
+	if inclina: rotate(Vector3(inclina.y, 0, -inclina.x).normalized(), inclina.length())
+	_pon()
+
 func _init(id: String, piezas: PackedStringArray, colores: Array) -> void:
 	## colores: piel, pelo, abrigo, camisa, pantalón, zapato, claro, gorro, bufanda, mochila, bolso.
-	var c := _cuerpo(id); mesh = _junta(id, piezas); _anim = c.anim; var k := id + str(colores); var m: ShaderMaterial = (_mats[k] as WeakRef).get_ref() if _mats.has(k) else null
+	var c := _cuerpo(id); mesh = _junta(id, piezas); _yo = c; _anim = c.anim; var k := id + str(colores); var m: ShaderMaterial = (_mats[k] as WeakRef).get_ref() if _mats.has(k) else null
 	if m == null:
 		m = ShaderMaterial.new(); m.shader = load("res://systems/vista3d/persona3d.gdshader"); var l := PackedVector3Array([Vector3.ONE])
 		for q in colores: var h := Color(q); l.append(Vector3(h.r, h.g, h.b))
 		while l.size() < 12: l.append(Vector3(0.4, 0.3, 0.3))
-		m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); _guarda(_mats, k, m)
+		m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); m.set_shader_parameter("cadera", c.cadera); _guarda(_mats, k, m)
 	material_override = m; _pon()
 
 func haz(g: String, en_bucle := true) -> void:
@@ -101,5 +131,33 @@ func avanza(d: float, ritmo := 1.0) -> void:
 	if not bucle and t >= _anim[gesto][1] - 1 and gesto not in ["caida"]: haz("quieto" if gesto in ["levanta", "salto"] else "guardia")
 	_pon()
 
+func _hueso(f: float, h: int) -> Transform3D:
+	var q: PackedFloat32Array = _yo.cifras; var i := (int(f) * 45 + h * 3) * 4; return Transform3D(Basis(Vector3(q[i], q[i + 4], q[i + 8]), Vector3(q[i + 1], q[i + 5], q[i + 9]), Vector3(q[i + 2], q[i + 6], q[i + 10])), Vector3(q[i + 3], q[i + 7], q[i + 11]))
+
+func _pose(h: int) -> Transform3D:
+	## Lo mismo que calcula el sombreador, para colgar cosas de un hueso.
+	var m := _hueso(_fila(0), h).interpolate_with(_hueso(_fila(1), h), t - floorf(t)); return m.interpolate_with(_hueso(_antes, h), _mezcla) if _mezcla > 0.0 else m
+
+func mano(k: int) -> Transform3D:
+	var m := _pose(5 if k == 0 else 8)
+	if piernas: var c: Vector3 = _yo.cadera; var g := _gesto(piernas, t_piernas); m.origin += _hueso(g.x, 0).interpolate_with(_hueso(g.y, 0), g.z) * c - _pose(0) * c
+	return m * (_yo.manos[k] as Transform3D)
+
+func lleva(izq: Dictionary, der: Dictionary) -> void:
+	## Lo que se le ve en las manos.
+	for k in 2:
+		var c := izq if k == 0 else der
+		if _cosas[k]: _cosas[k].queue_free(); _cosas[k] = null
+		if c: var n := MeshInstance3D.new(); n.mesh = Cosa3D.malla(c, true); n.material_override = Cosa3D.material(); add_child(n); _cosas[k] = n
+	_cuelga()
+
+func _cuelga() -> void: for k in 2: if _cosas[k]: _cosas[k].transform = mano(k)
+
+func _gesto(g: String, q: float) -> Vector3:
+	var a: Array = _anim[g]; var n := int(a[1]); return Vector3(float(a[0]) + posmod(int(floorf(q)), n), float(a[0]) + posmod(int(floorf(q)) + 1, n), q - floorf(q))
+
 func _pon() -> void:
+	if piernas: var g := _gesto(piernas, t_piernas); set_instance_shader_parameter("piernas", Vector4(g.x, g.y, g.z, 1.0))
+	else: set_instance_shader_parameter("piernas", Vector4.ZERO)
+	_cuelga()
 	set_instance_shader_parameter("cuadro", Vector4(_fila(0), _fila(1), t - floorf(t), _mezcla)); set_instance_shader_parameter("antes", Vector3(_antes, 1.0 if sin_cabeza else 0.0, grosor))

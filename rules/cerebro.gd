@@ -53,6 +53,10 @@ func _defiende(_r: Combatiente, dir: Vector2, flojo: bool) -> void:
 		yo.bloquea(false); yo.pide("esquiva", -dir + Vector2(-dir.y, dir.x) * _ronda * azar.randf_range(0.3, 1.6))
 	else: yo.bloquea(true); _bloquea = azar.randf_range(0.45, 0.9)
 
+func cede(ante: Combatiente) -> bool:
+	## ¿Lo deja si se lo piden? Quien va perdiendo y tiene poco temple, sí; quien va ganando, no.
+	var n := Salud.nivel(yo.ficha); return n >= 1 + temple / 2 and n >= Salud.nivel(ante.ficha) and azar.randf() < 0.35 + 0.12 * (n - temple) + 0.05 * (int(ante.ficha.atributos.manipulacion) - 2)
+
 func _miedo(r: Combatiente, dir: Vector2) -> bool:
 	## Casi nadie pelea hasta caer: cuando va perdiendo de largo, se rinde o echa a correr.
 	var n := Salud.nivel(yo.ficha); var suyo := Salud.nivel(r.ficha)

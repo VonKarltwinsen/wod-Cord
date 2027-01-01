@@ -15,6 +15,7 @@ func _init(a: Actor) -> void:
 func salta() -> void: if activo: esfuerzo.salta()
 
 func _process(d: float) -> void:
+	if actor.lucha: objetivo = {}; corriendo = false; esfuerzo.aliento = minf(actor.lucha.aliento, esfuerzo.tope()); return      # lo lleva la pelea
 	_mirar_delante()
 	if not activo: corriendo = false; _ritmo = Actor.VEL_ANDAR; _cuerpo(d); actor.andar(Vector2.ZERO, 0, d); return
 	var ojos := Juego.i.ojos

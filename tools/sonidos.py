@@ -43,3 +43,4 @@ if __name__=='__main__':
     s=3.2; x=np.sin(2*np.pi*(110*np.exp(-t(s)*.5))*t(s))*dec(s,1.1)+banda(ruido(s),40,300)*dec(s,1.6)*.8
     for k in(0,.9,2.0): g=np.sin(2*np.pi*48*t(.3))*dec(.3,14); i=int(S*k); x[i:i+len(g)]+=g*1.6
     graba('muerte',x,.9); print('Sonidos generados')
+    graba('aire',banda(ruido(.22),500,2600)*np.sin(np.pi*t(.22)/.22)**3,.6); graba('bloqueo',banda(ruido(.18),120,1400)*dec(.18,30)+np.sin(2*np.pi*190*t(.18))*dec(.18,34)*.6,.85); graba('corte',banda(ruido(.26),1400,6500)*dec(.26,26)*.8+banda(ruido(.26),60,420)*dec(.26,20),.85)      # al final: así los de arriba salen siempre iguales

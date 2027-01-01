@@ -88,6 +88,7 @@ func construir() -> void:
 	_vaciar()
 	_mundo = Node3D.new(); add_child(_mundo)
 	_sitio(juego.vista, Vector3.ZERO, juego.vista.fuera)
+	if not juego.vista.manchado.is_connected(_manchado): juego.vista.manchado.connect(_manchado)
 	if juego.mirador:
 		var m: Dictionary = juego.vista.datos.ficha.mirador; _sitio(juego.mirador, -Vector3(m.x, Constructor3D.alto(float(m.altura)) + 0.02, m.y), true)
 		_hueco("hueco", m.hueco); _asomado = -1               # aquí está lo que se pisa: el barrio no lo atraviesa
@@ -191,7 +192,7 @@ func empuje() -> Vector2:
 
 func raton(e: InputEvent) -> void:
 	## Lo llama Juego: esta vista vive en su propio lienzo y ahí no llegan el ratón ni las teclas.
-	if activa and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:      # el clic también vale para actuar
+	if activa and juego.lid == null and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:      # el clic también vale para actuar
 		var ac := InputEventAction.new(); ac.action = "actuar"; ac.pressed = e.pressed; Input.parse_input_event(ac); return
 	if not activa or juego.ocupado or not e is InputEventMouseMotion or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless"): return
 	var s: float = 0.0005 * Ajustes.valores.raton
@@ -213,6 +214,7 @@ func _process(d: float) -> void:
 	var p: Vector2 = (a._pos + Vector2(8, -5)) / 16.0
 	var asoma := 0.17 * sin(-minf(alza, 0.0))      # al bajar la cabeza, los ojos se adelantan al pecho
 	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35 + _altura(a, d), p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0)
+	if juego.lid: _en_pelea(p, d)
 	if _sitios.size() > 1:
 		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
 		if al_aire != _asomado: _asomado = al_aire; _hueco("dentro", [0, 0, 0, 0, 0, 0] if al_aire else juego.vista.datos.ficha.mirador.get("dentro", [0, 0, 0, 0, 0, 0]))
@@ -239,6 +241,25 @@ func _process(d: float) -> void:
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
 	if _lluvia.visible: _lluvia.queue_redraw()
 
+var _suelo := 0.0
+func _en_pelea(p: Vector2, d: float) -> void:
+	## El golpe se nota en la cabeza, y al caer se ve el mundo desde el suelo.
+	camara.rotation += Vector3(juego.lid.sacude.y, juego.lid.sacude.x, juego.lid.sacude.x * 0.6)
+	_suelo = move_toward(_suelo, 1.0 if juego.lid.yo and juego.lid.yo.estado == "caido" else 0.0, d * 1.5)
+	if _suelo > 0.0: var k := _suelo * _suelo * (3.0 - 2.0 * _suelo); camara.position.y = lerpf(camara.position.y, 0.28, k); camara.rotation.z += 1.1 * k; camara.rotation.x = lerpf(camara.rotation.x, 0.12, k); _mio_visible(false)
+	if juego.lid.yo == null: _suelo = 0.0
+
+var _gotas: MeshInstance3D
+func _manchado(l: Array) -> void:
+	if _mundo == null or _sitios.is_empty(): return
+	if _gotas == null or not is_instance_valid(_gotas): _gotas = MeshInstance3D.new(); _gotas.mesh = ImmediateMesh.new(); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color("#3a0910"); m.cull_mode = BaseMaterial3D.CULL_DISABLED; _gotas.material_override = m; _mundo.add_child(_gotas)
+	var im: ImmediateMesh = _gotas.mesh; im.clear_surfaces(); if l.is_empty(): return
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in l.size():
+		var c := Vector3(l[k][0].x, 0.014 + 0.0003 * k, l[k][0].y); var r: float = l[k][1]
+		for i in 7: var a := i * TAU / 7 + k; var b := a + TAU / 7; im.surface_add_vertex(c); im.surface_add_vertex(c + Vector3(cos(a), 0, sin(a)) * r * (0.75 + 0.25 * sin(i * 2.3 + k))); im.surface_add_vertex(c + Vector3(cos(b), 0, sin(b)) * r * (0.75 + 0.25 * sin((i + 1) % 7 * 2.3 + k)))
+	im.surface_end()
+
 func _mio_visible(si: bool) -> void: if _mio and _mio.visible != si: _mio.visible = si
 
 func _altura(a: Actor, d: float) -> float:
@@ -247,7 +268,7 @@ func _altura(a: Actor, d: float) -> float:
 	_hundido = lerpf(_hundido, 0.10 * minf(e.golpe / 4.0, 1.3) * sin(PI * clampf(e.aterriza / 0.22, 0.0, 1.0)), minf(1.0, d * 22.0)); return e.alto - _hundido
 
 func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
-	for v: Actor in sitio.v.vecinos.values() + sitio.v.tendidos.values():
+	for v: Actor in sitio.v.vecinos.values() + sitio.v.tendidos.values() + sitio.v.rivales.values():
 		vivos[v] = true
 		var s: Persona3D = _gente.get(v)
 		if s and not is_same(s.viste, v.aspecto): s.queue_free(); s = null
@@ -255,6 +276,7 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 		var en := (v._pos + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 		if not s.has_meta("libre"): s.sigue(v, _d)
 
+var _punyos := 0.0
 func _cuerpo(a: Actor, p: Vector2) -> void:
 	## Lo que ves de ti al mirar abajo. Va un poco por detrás de los ojos para que el cuello no tape la vista.
 	if _mio and not is_same(_mio.viste, a.aspecto): _mio.queue_free(); _mio = null
@@ -262,24 +284,18 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 	var r := rumbo(); var gira := angle_difference(_mio.rotation.y, giro + PI)
 	if a.moviendo or absf(gira) > 0.9 or alza < -0.5: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
 	_mio.position = Vector3(p.x - r.x * 0.12, a.esfuerzo.alto if a.esfuerzo else 0.0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
+	if a.lucha:                                          # en guardia, los punyos tienen que entrar en la vista
+		_punyos = move_toward(_punyos, clampf(1.0 + (alza + 0.35) * 3.0, 0.0, 1.0), _d * 4.0); _mio.position += Vector3(r.x * 0.16, 0.17, r.y * 0.16) * _punyos; _mio.rotation.y = giro + PI
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
 
 var _tirados := {}                # «mapa:casilla» -> lo que hay en el suelo
-static var _mallas_cosa := {}
 func _tirado(c: Vector2i) -> void:
 	var s: Dictionary = _sitios[0]; if _tirados.has(c): _tirados[c].queue_free(); _tirados.erase(c)
 	var l: Array = Objetos.suelo(s.v.datos.id, c).lista; if l.is_empty(): return
 	var n := Node3D.new(); n.position = s.o + Vector3(c.x + 0.5, 0.012, c.y + 0.5); _mundo.add_child(n); _tirados[c] = n
 	for k in range(maxi(0, l.size() - 6), l.size()):
-		var m := MeshInstance3D.new(); m.mesh = malla_cosa(l[k], s.obra); m.material_override = s.mats.objeto3d; var a := float(hash(str(l[k].o, k, c)) % 628) / 100.0
+		var m := MeshInstance3D.new(); m.mesh = Cosa3D.malla(l[k]); m.material_override = s.mats.objeto3d; var a := float(hash(str(l[k].o, k, c)) % 628) / 100.0
 		m.position = Vector3(cos(a), 0, sin(a)) * (0.0 if l.size() == 1 else 0.26); m.position.y = 0.004 * k; m.rotation.y = a * 1.7; n.add_child(m)
-
-static func malla_cosa(cosa: Dictionary, obra: Constructor3D) -> ArrayMesh:
-	var k := "%s%s" % [cosa.o, Equipo.color(cosa)]
-	if not _mallas_cosa.has(k):
-		if _mallas_cosa.size() > 300: _mallas_cosa.clear()
-		_mallas_cosa[k] = obra.cosa(cosa)
-	return _mallas_cosa[k]
 
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:
 	if sitio.v.trafico == null: return

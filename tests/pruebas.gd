@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -99,6 +99,37 @@ func _cuerpos() -> void:
 	_nueva(); Cuerpos.tumba("toni", "portal", Vector2i(5, 5), "abajo", 20); var t := Trasiego.new(Partida.personaje.cosas, "portal", Vector2i(5, 6)).con_persona("toni"); var h := t.suyas().filter(func(q: Dictionary) -> bool: return q.has("c") and q.has("p") and q.c.o == "jersey"); ok(h.size() == 1, "no se ve su jersey")
 	if h: t.coge(h[0]); ok(Objetos.aspecto("toni").torso == "camisa" and Equipo.busca(Partida.personaje.cosas, "jersey"), "se le quita el jersey y no se nota")
 	_nueva()
+
+func _pelea() -> void:
+	## Cientos de combates entre la máquina y ella misma: todos acaban, ninguno pasa por un estado imposible, y gana más quien debería.
+	var ids: Array = Catalogo.todas("duelista").keys(); var gana := {}; var dura := []; var fin := {}; var n := 0; var juega := {}
+	for v in (600 if "pelea" in OS.get_cmdline_user_args() else 180):
+		var a: String = ids[v % ids.size()]; var b: String = ids[(v / ids.size()) % ids.size()]; var p := Pelea.new(); var ce := []; var mal := ""; var que := {}
+		p.suceso.connect(func(q: String, _d: Dictionary) -> void: que[q] = int(que.get(q, 0)) + 1)
+		for k in 2: var f := Duelos.ficha(a if k == 0 else b, "ab"[k]); var c := p.entra(Combatiente.new(f, f.arma, "ab"[k])); c.pos = Vector2(k * 4, 0); ce.append(Cerebro.new(c, v * 7 + k))
+		var d: float = [1 / 60.0, 1 / 45.0, 1 / 144.0, 0.09][v % 4]; var quien := ""
+		while not p.acabada and p.t < 240.0:
+			for c in ce: c.piensa(d)
+			p.paso(d)
+			for c in p.gente:
+				c.pos += c.velocidad(3.6) * d
+				if absf(c.pos.x) > 6.0 or absf(c.pos.y) > 4.0: c.pos = c.pos.clamp(Vector2(-6, -4), Vector2(6, 4)); if c.empuje.length() > 2.6 and c.en_pie(): p.estampa(c)
+				if c.estado == "fuera": c.pos += Vector2(0.1, 0)
+			if int(p.t * 30) % 15 == 0: for x in p.problemas(): mal = x
+			if mal: break
+		for c in p.gente: if c.en_pie(): quien = c.bando
+		ok(mal == "", "%s contra %s: %s" % [a, b, mal]); ok(p.acabada, "%s contra %s no acaba nunca" % [a, b]); dura.append(p.t); n += 1
+		for q in ["cae", "muere", "huye", "se_rinde"]: if que.has(q): fin[q] = int(fin.get(q, 0)) + 1
+		if a != b: for k in 2: var w: String = [a, b][k]; juega[w] = int(juega.get(w, 0)) + 1; if quien == "ab"[k]: gana[w] = int(gana.get(w, 0)) + 1
+	dura.sort(); var pc := {}
+	for k in ids: pc[k] = roundi(100.0 * gana.get(k, 0) / maxf(1, juega.get(k, 1)))
+	ok(dura[n / 2] > 8.0 and dura[n / 2] < 75.0, "la pelea corriente dura %.0f s" % dura[n / 2]); ok(pc.boxeadora > pc.corriente and pc.portero > pc.corriente, "gana quien no debería: %s" % pc)
+	print("  duran %.0f / %.0f / %.0f s; ganan %% %s; acaban %s" % [dura[n / 10], dura[n / 2], dura[n * 9 / 10], pc, fin])
+	# curas y sangre, con el tiempo
+	for v in 200:
+		var f := Duelos.ficha(ids[v % ids.size()], "x"); var m := 1000
+		for _k in 1 + v % 9: Salud.recibir(f, ["contundente", "letal"][(v + _k) % 2], 3.0 + v % 17, m); m += v * 3
+		var antes := Salud.total(f); ok(Salud.problemas(f).is_empty(), "heridas imposibles"); Salud.al_dia(f, m + 400 * 1440); ok(not f.vivo or not f.has("salud") or Salud.total(f) <= antes, "al cabo de un año está peor: %s" % f.get("salud"))
 
 func _recuento(t: Trasiego) -> int:
 	var l := [t.yo]; var n := 0

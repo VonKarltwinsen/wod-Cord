@@ -167,6 +167,7 @@ static func aspecto(cuerpo: Dictionary, cosas: Dictionary) -> Dictionary:
 		if not p.has(k[0]): continue
 		x.append(clase(p[k[0]]).pieza)
 		if k[1]: r["col_" + k[1]] = color(p[k[0]])
+	if cosas.manos.size(): r.en_mano = cosas.manos[0].o
 	r.extras = x; return r
 
 static func abrigo(cosas: Dictionary) -> int:

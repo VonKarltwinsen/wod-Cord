@@ -6,6 +6,7 @@ var _v := SubViewport.new()
 var _eje := Node3D.new()
 var _p: Persona3D
 var _puesto := ""
+var mira := 0.35                  # hacia dónde mira si no da vueltas
 var gira := 0.0                   # vueltas por segundo
 
 static func pon(padre: Node, aspecto: Dictionary, sitio: Rect2, alto := 2.15, gesto := "quieto") -> Retrato:
@@ -29,4 +30,4 @@ func viste(aspecto: Dictionary, gesto := "quieto") -> void:
 
 func _process(d: float) -> void:
 	if not is_visible_in_tree(): return
-	_eje.rotation.y = fposmod(_eje.rotation.y + gira * TAU * d, TAU) if gira else 0.35; _p.avanza(d)
+	_eje.rotation.y = fposmod(_eje.rotation.y + gira * TAU * d, TAU) if gira else mira; _p.avanza(d)

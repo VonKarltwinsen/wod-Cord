@@ -1,0 +1,75 @@
+extends "res://tests/recorrido.gd"
+## Con pulsaciones: duelos de principio a fin y sin tocar lo guardado; y abrir, coger, soltar y vestirse en la partida.
+
+func _hay() -> Dictionary:
+	## Cuántas cosas de cada clase hay entre lo que llevas y el suelo de casa.
+	var r := Equipo.cuenta(Partida.personaje.cosas)
+	for l: String in Partida.mundo.cosas: if l.begins_with("piso:"): for c: Dictionary in Partida.mundo.cosas[l].l: Equipo._suma(r, c)
+	return r
+
+func duelo(donde: int, yo := 1, rival := 2, mi_arma := 0, su_arma := 0) -> void:
+	var d: Duelos = null
+	for _n in 60:
+		for c in j.capa_ui.get_children(): if c is Duelos and not c.is_queued_for_deletion(): d = c
+		if d: break
+		await espera(0.1)
+	ok(d != null, "sale la pantalla de duelos")
+	if d == null: return
+	d.i = [yo, mi_arma, rival, su_arma, donde, donde % 3]; await espera(0.2); await pulsa("actuar"); await espera(2.0)
+	ok(j.lid != null and not j.ocupado and Partida.suelta and j.lid.yo.en_pie(), "empieza el duelo en %s" % j.vista.datos.id)
+
+func menu() -> Menu:
+	for c in j.capa_ui.get_children(): if c is Menu and c.activo: return c
+	return null
+
+func hasta_el_final(s := 120.0) -> bool:
+	for _n in int(s / 0.3):
+		var m := menu()
+		if m and m.ops[0].t == "Otra vez": return true
+		await pulsa("pegar"); await espera(0.2)
+	return false
+
+func _duelos() -> void:
+	await espera(1.4); var antes := DirAccess.get_files_at(Guardado.carpeta) if DirAccess.dir_exists_absolute(Guardado.carpeta) else PackedStringArray()
+	for c in j.capa_ui.get_children(): if c is Menu and c.activo: c.i = 3
+	await pulsa("actuar")
+	# 1: azotea, a puñetazos hasta que acabe; menú rápido, pausa y las dos vistas por el camino
+	await duelo(0); var m0 := Tiempo.minuto; var x0 := j.jugador.actor.position.x; await anda("izquierda", 0.3); ok(j.jugador.actor.position.x < x0 - 4, "te mueves mientras peleas: %.0f" % (j.jugador.actor.position.x - x0))
+	await pulsa("pensar"); await espera(0.2); ok(menu() != null and j.lid.lento, "el menú rápido frena el tiempo"); await pulsa("atras"); await espera(0.2); ok(j.lid == null or not j.lid.lento, "y lo suelta al cerrarlo")
+	await pulsa("menu"); await espera(0.2); var t0 := j.lid.yo.aliento; var p0: Vector2 = j.vista.rivales.values()[0].position if j.vista.rivales.size() else Vector2.ZERO; await espera(1.0); ok(menu() != null and j.lid.yo.aliento == t0 and (j.vista.rivales.is_empty() or j.vista.rivales.values()[0].position == p0), "la pausa lo para todo"); await pulsa("actuar"); await espera(0.3)
+	await pulsa("vista"); await espera(0.3); ok(j.ojos.activa, "cambia de vista en plena pelea")
+	ok(await hasta_el_final(), "el duelo termina"); ok(Tiempo.minuto == m0, "sin que corra el reloj del juego")
+	await elige("Otra vez"); await espera(2.5); ok(j.lid != null and j.lid.yo.en_pie() and not j.ocupado, "otra vez, desde cero")
+	# 2: rendirse desde la pausa; cambiar de sitio y pelear en todos
+	await pulsa("menu"); await elige("Abandonar"); await espera(3.0); ok(menu() != null and menu().ops[0].t == "Otra vez", "abandonar acaba el duelo")
+	for k in range(1, 5):
+		await elige("Cambiar"); await espera(1.5); await duelo(k, k, (k + 2) % 6, k, 5 - k); ok(j.jugador.actor.cabe(j.jugador.actor._pos) and j.vista.rivales.size() == 1 and j.vista.rivales.values()[0].cabe(j.vista.rivales.values()[0]._pos), "los dos caben donde se ponen")
+		await pulsa("pegar"); await espera(0.5); await pulsa("pensar"); await elige("Rendirte"); await espera(3.0); ok(menu() != null and menu().ops[0].t == "Otra vez", "rendirse acaba el duelo")
+	await elige("Volver"); await espera(1.5); ok(menu() != null and menu().ops[1].t == "Nueva partida" and j.lid == null and not Partida.suelta and not j.hud.visible, "vuelve a la portada")
+	ok((DirAccess.get_files_at(Guardado.carpeta) if DirAccess.dir_exists_absolute(Guardado.carpeta) else PackedStringArray()) == antes, "y no ha guardado nada")
+
+func inv() -> Inventario:
+	for c in j.capa_ui.get_children(): if c is Inventario and not c.is_queued_for_deletion(): return c
+	return null
+
+func _cosas() -> void:
+	for c in j.capa_ui.get_children(): if c is Menu and c.activo: c.i = 1
+	await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6); await libre(); ok(j.vista.datos.id == "piso" and j.lid == null and not Partida.suelta, "después se empieza una partida normal")
+	var mias := Equipo.cuenta(Partida.personaje.cosas); ok(mias.size() > 5, "empiezas con tus cosas: %d" % mias.size()); var todo := _hay(); var m0 := Tiempo.minuto
+	await pulsa("inventario"); await espera(0.3); ok(inv() != null and j.ocupado, "se abre lo que llevas")
+	if inv() == null: return
+	inv().lado = 0; await pulsa("abajo"); await pulsa("arriba"); await pulsa("actuar"); await pulsa("actuar"); await espera(0.1); var lleva := Equipo.cuenta(Partida.personaje.cosas)
+	ok(lleva != mias and _hay() == todo, "suelta dos cosas al suelo y siguen existiendo"); inv().lado = 1; await pulsa("abajo"); await pulsa("arriba"); await pulsa("actuar"); await espera(0.1); ok(Equipo.cuenta(Partida.personaje.cosas) != lleva and _hay() == todo, "y coge una")
+	ok(Tiempo.minuto == m0, "con el tiempo parado"); await pulsa("atras"); await espera(0.3); ok(inv() == null and not j.ocupado, "se cierra")
+	for _n in 90: await pulsa(["inventario", "actuar", "abajo", "derecha", "movil", "izquierda", "saltar", "atras", "arriba", "correr"][randi() % 10])
+	for _n in 20:
+		if inv(): await pulsa("atras"); await espera(0.1)
+		elif menu(): await pulsa("atras"); await espera(0.1)
+		elif j.ocupado: await espera(0.5); await pulsa("actuar" if j.dialogo._esperando else "atras")
+	ok(not j.ocupado and inv() == null, "aporreando botones no se queda nada a medias"); ok(Guardado.guardar("2") and Guardado.cargar("2"), "y se guarda y se carga")
+
+func _guion(_q: PackedStringArray) -> void:
+	seed(4); await espera(1.4)
+	if not "cosas" in _q: await _duelos()
+	await _cosas()
+	print("RECORRIDO DE COSAS: %d fallos" % mal); get_tree().quit(1 if mal else 0)

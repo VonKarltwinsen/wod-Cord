@@ -74,8 +74,8 @@ func portada() -> void:
 	while true:
 		var u := Guardado.ultima()
 		if k == 0 and u == "": k = 1
-		var ops := [{"t": "Continuar", "apagada": u == ""}, {"t": "Nueva partida"}, {"t": "Cargar partida", "apagada": u == ""}, {"t": "Opciones"}, {"t": "Salir"}]
-		var me := Menu.abrir(capa_ui, ops, Vector2(18, 84), {"con_marco": false, "cancelable": false, "ancho_fijo": 110, "i": k})
+		var ops := [{"t": "Continuar", "apagada": u == ""}, {"t": "Nueva partida"}, {"t": "Cargar partida", "apagada": u == ""}, {"t": "Duelos"}, {"t": "Opciones"}, {"t": "Salir"}]
+		var me := Menu.abrir(capa_ui, ops, Vector2(18, 78), {"con_marco": false, "cancelable": false, "ancho_fijo": 110, "i": k})
 		k = await me.esperar()
 		match k:
 			0: await cargar(u); return
@@ -87,8 +87,55 @@ func portada() -> void:
 			2:
 				var s := await ranuras(false)
 				if s != "": await cargar(s); return
-			3: await opciones()
-			4: get_tree().quit(); return
+			3: if await duelos(): return
+			4: await opciones()
+			5: get_tree().quit(); return
+
+# --- duelos: fuera de la partida, con las mismas reglas ---
+var lid: Lid
+func duelos() -> bool:
+	var q := {}
+	while true:
+		var s := Duelos.new(); s.puesto = q; capa_ui.add_child(s); _portada.texto = false; q = await s.terminado; s.queue_free(); _portada.texto = true
+		if q.is_empty(): return false
+		var k := 0
+		while k == 0: k = await _duelo(q)
+		await fundido(1.0); _quita_lid(); Partida.suelta = false
+		if k == 2: portada(); return true
+		_limpiar(); Partida.en_juego = false; hud.visible = false; camara.position = Vector2(160, 90); pantalla.lugar("dentro", true); ojos.poner(false); _portada = Portada.new(); mundo.add_child(_portada); await fundido(0.0)
+	return false
+
+func _quita_lid() -> void:
+	if lid: lid.suelta(); lid.queue_free(); lid = null
+	hud.lid = null
+
+func _duelo(q: Dictionary) -> int:
+	ocupado = true; await fundido(1.0, 0.25); _quita_lid()
+	var f := Duelos.ficha(q.yo, "jugador"); var g := Duelos.ficha(q.rival, "rival"); Partida.nueva(f, 7); Partida.suelta = true; Partida.mundo.agenda = []; Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", q.hora)
+	var s := Duelos.sitio(q.lugar); f.lugar = q.lugar; f.casilla = [s.x, s.y]; f.mira = "derecha"; _entrar(false); hud.primera = ojos.activa
+	var a := Actor.new(vista, Duelos.vestido(g, q.su_arma)); a.ficha_id = "rival"; a.nombre = g.nombre; vista.orden.add_child(a); a.colocar(s + Vector2i(4, 0), "izquierda"); jugador.actor.aspecto = Duelos.vestido(f, q.arma)
+	lid = Lid.new(vista); add_child(lid); lid.entra(jugador.actor, f, q.arma, "jugador", true); lid.entra(a, g, q.su_arma, "rival"); lid.parada = true; hud.lid = lid; ojos.giro = -PI / 2; ojos.alza = -0.06; Sonido.musica("")
+	await fundido(0.0, 0.5); ocupado = false; lid.parada = false; lid.di("¡Ya!")
+	var gana: String = await lid.acaba; ocupado = true
+	var t := "Has ganado" if gana == "jugador" else "Has perdido"
+	var m := Menu.abrir(capa_ui, [{"t": "Otra vez"}, {"t": "Cambiar"}, {"t": "Volver a la portada"}], Vector2(92, 96), {"titulo": t, "cancelable": false, "centrado": true, "ancho_fijo": 136})
+	return await m.esperar()
+
+func pensar() -> void:
+	## En mitad de la pelea: el tiempo casi se para y se elige con calma.
+	lid.lento = true; ocupado = true; var ops := lid.ideas(); var m := Menu.abrir(capa_ui, ops, Vector2(6, 70), {"ancho_fijo": 128}); var k := await m.esperar(); await get_tree().process_frame
+	if lid: lid.lento = false; ocupado = false; if k >= 0: lid.idea(ops[k].id)
+
+func _pausa_duelo() -> void:
+	ocupado = true; lid.parada = true
+	while true:
+		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Controles"}, {"t": "Opciones"}, {"t": "Abandonar el duelo"}], Vector2(92, 56), {"titulo": "Pausa", "ancho_fijo": 136}); var k := await m.esperar()
+		if k == 1: var c := Duelos.Controles.new(); capa_ui.add_child(c); await c.cerrado; c.queue_free()
+		elif k == 2: await opciones()
+		else:
+			if k == 3: lid.parada = false; lid.yo.deja("rendido")
+			break
+	await get_tree().process_frame; lid.parada = false; ocupado = false
 
 func _crear() -> bool:
 	var c := Creacion.new(); capa_ui.add_child(c)
@@ -135,7 +182,7 @@ func ir_a(mapa: String, entrada: String) -> void:
 		var e: Array = d.ficha.entradas[entrada if entrada else "inicio"]
 		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
 	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
-	vista = MapaVista.new(d, c); mundo.add_child(vista)
+	vista = MapaVista.new(d, c); vista.desierta = Partida.suelta; mundo.add_child(vista)
 	var a := Actor.new(vista, Equipo.aspecto(p.aspecto, p.cosas)); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)
 	p.lugar = mapa; _anotar_sitio(); _estilo()
@@ -174,7 +221,7 @@ func _process(_d: float) -> void:
 	Informe.cuadro(_d)
 	if vista == null: return
 	pantalla.lugar(_altura()); _trama(); _camara(); vista.cerca(camara.position)
-	jugador.activo = not ocupado; Tiempo.corre = not ocupado
+	jugador.activo = not ocupado; Tiempo.corre = not ocupado and lid == null
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
 	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
@@ -200,6 +247,13 @@ func _unhandled_input(e: InputEvent) -> void:
 		var r := Informe.guardar(get_viewport().get_texture().get_image())
 		Avisos.nota.emit("Informe guardado" if r else "No se ha podido guardar el informe")
 		if r and not Ajustes.valores.pantalla_completa: OS.shell_show_in_file_manager(ProjectSettings.globalize_path(r))
+		return
+	if lid and not ocupado:
+		if lid.atiende(e): get_viewport().set_input_as_handled(); return
+		if e.is_echo() or not lid.yo: return
+		if e.is_action_pressed("pensar") and lid.yo.en_pie(): get_viewport().set_input_as_handled(); await pensar()
+		elif e.is_action_pressed("menu"): get_viewport().set_input_as_handled(); await _pausa_duelo()
+		elif e.is_action_pressed("vista"): get_viewport().set_input_as_handled(); cambiar_vista()
 		return
 	if ocupado or vista == null or e.is_echo(): return
 	if e.is_action_pressed("saltar"): get_viewport().set_input_as_handled(); jugador.salta()      # el espacio pasa los diálogos, pero en la calle salta

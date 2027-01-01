@@ -11,12 +11,20 @@ uniform vec3 sol = vec3(-0.45, 0.75, 0.48);
 instance uniform vec3 alumbra = vec3(1.0);       // la luz del sitio donde está
 instance uniform vec4 cuadro = vec4(0.0);        // fotograma a, fotograma b, mezcla, cuánto manda el gesto anterior
 instance uniform vec3 antes = vec3(0.0);         // z: grosor. y: 1 para no dibujar la cabeza (tu propio cuerpo). x: del gesto anterior, para pasar de uno a otro sin salto
+instance uniform vec4 piernas = vec4(0.0);       // en una pelea, las piernas andan mientras los brazos hacen otra cosa: fotogramas a y b, mezcla y 1 si se usa
+uniform vec3 cadera;
 varying float claro;
 varying flat float cabeza;
 mat4 hueso(float f, float h) {
 	ivec2 p = ivec2(int(h) * 3, int(f)); return transpose(mat4(texelFetch(huesos, p, 0), texelFetch(huesos, p + ivec2(1, 0), 0), texelFetch(huesos, p + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0)));
 }
 mat4 pose(float h) {
+	if (piernas.w > 0.5) {
+		mat4 q = hueso(piernas.x, h) * (1.0 - piernas.z) + hueso(piernas.y, h) * piernas.z; if (h == 0.0 || h >= 9.0) return q;
+		vec4 c = vec4(cadera, 1.0); mat4 a = hueso(cuadro.x, h) * (1.0 - cuadro.z) + hueso(cuadro.y, h) * cuadro.z; vec3 s = ((hueso(cuadro.x, 0.0) * (1.0 - cuadro.z) + hueso(cuadro.y, 0.0) * cuadro.z) * c).xyz;
+		if (cuadro.w > 0.0) { a = a * (1.0 - cuadro.w) + hueso(antes.x, h) * cuadro.w; s = mix(s, (hueso(antes.x, 0.0) * c).xyz, cuadro.w); }
+		a[3].xyz += ((hueso(piernas.x, 0.0) * (1.0 - piernas.z) + hueso(piernas.y, 0.0) * piernas.z) * c).xyz - s; return a;
+	}
 	mat4 m = hueso(cuadro.x, h) * (1.0 - cuadro.z) + hueso(cuadro.y, h) * cuadro.z;
 	return cuadro.w > 0.0 ? m * (1.0 - cuadro.w) + hueso(antes.x, h) * cuadro.w : m;
 }

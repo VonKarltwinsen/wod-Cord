@@ -21,6 +21,7 @@ var ronda := 0                   # casillas que pasea alrededor de su puesto
 var se_va := false
 var bloque := {}                 # tramo de rutina que está cumpliendo
 var salida := Vector2i(-1, -1)
+var lucha: Combatiente             # mientras pelea, lo mueve systems/combate/lid.gd
 var caido := ""                   # «inconsciente» o «muerto»: tendido en el suelo
 var t_caida := 99.0              # segundos desde que cayó
 var quieto := false              # conversando
@@ -64,7 +65,8 @@ func cabe(p: Vector2) -> bool:
 	for e in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		var c := Vector2i(((q + PIE * e) / 16.0).floor())
 		if not mapa.datos.pisable(c) or (mapa.trafico and mapa.trafico.ocupa(c)): return false
-	for v: Actor in mapa.vecinos.values():
+	for v: Actor in mapa.vecinos.values() + mapa.rivales.values():
+		if v == self or v.caido or (v.lucha and not v.lucha.en_pie()): continue
 		var r := (v.pies() - q).abs()
 		if r.x < 10 and r.y < 7 and (v.pies() - q).length() < (v.pies() - _pos - Vector2(8, -5)).length(): return false
 	return true
@@ -108,6 +110,17 @@ func andar(dir: Vector2, rapidez: float, d: float) -> bool:
 	_foto()
 	return choca
 
+func desliza(v: Vector2, d: float) -> bool:
+	## Movimiento mandado de fuera (una pelea): va justo a esa velocidad y devuelve true si da contra algo.
+	_vel = v; var antes := _pos; var choca := false; var paso := v * d; var n := maxi(1, ceili(maxf(absf(paso.x), absf(paso.y)) / 3.0))
+	for _i in n: for s: Vector2 in [Vector2(paso.x / n, 0), Vector2(0, paso.y / n)]:
+		if s == Vector2.ZERO: continue
+		if cabe(_pos + s): _pos += s
+		else: choca = true
+	_vel = (_pos - antes) / maxf(d, 0.0001); moviendo = _vel.length() > 3.0; var t := int(_trecho / 15.0); _trecho += _pos.distance_to(antes)
+	if int(_trecho / 15.0) != t: Sonido.suena("paso", -22, randf_range(0.9, 1.1))
+	position = _pos.round(); casilla = Vector2i((pies() / 16.0).floor()); destino = casilla; _foto(); return choca
+
 func libre(c: Vector2i) -> bool:
 	if mapa.jugador and mapa.jugador != self and (mapa.jugador.pies() - Vector2(c * 16) - Vector2(8, 11)).length() < 13: return false
 	return mapa.datos.pisable(c) and mapa.actor_en(c) == null and not (mapa.trafico and mapa.trafico.ocupa(c))
@@ -124,6 +137,7 @@ func mover(d: Vector2i) -> bool:
 
 func _process(d: float) -> void:
 	if self == mapa.jugador: return                    # lo mueve Jugador
+	if lucha: return
 	if caido: t_caida += d; _foto(); return
 	if not Tiempo.corre: return                        # conversaciones, menús y móvil: el mundo se para del todo
 	if moviendo:

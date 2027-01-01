@@ -1,0 +1,139 @@
+class_name Lid
+extends Node
+## Una pelea dentro de un mapa: une las reglas (rules/pelea.gd) con los cuerpos que se ven, el mando y la cámara. No decide nada de las heridas.
+## Sirve para los duelos y servirá para la calle: quien la empieza dice quién entra y escucha «acaba».
+signal acaba(bando: String)
+const ANDAR := 3.6               # casillas por segundo con la guardia puesta
+const CORRER := 6.6
+var reglas := Pelea.new()
+var yo: Combatiente
+var cuerpos := {}                # Combatiente -> Actor
+var cerebros: Array[Cerebro] = []
+var lento := false               # el menú rápido está abierto: todo va despacio, pero va
+var parada := false              # en pausa
+var sangre: Array = []           # manchas: [sitio, tamaño, cuándo]
+var aviso := ""                  # una palabra en pantalla: «Parado», «Esquivado»…
+var t_aviso := 0.0
+var sacude := Vector2.ZERO       # lo que se mueve la cámara con un golpe, en radianes
+var rojo := 0.0                  # el borde de la pantalla al recibir
+var _freno := 0.0
+var _mantiene := -1.0            # segundos con el botón de pegar apretado
+var _raton := 9.0                # segundos desde que se movió el ratón
+var _fin := 0.0
+var _bando := ""
+var _vista: MapaVista
+
+func _init(v: MapaVista) -> void: _vista = v; name = "Lid"; reglas.suceso.connect(_suceso)
+
+func entra(a: Actor, ficha: Dictionary, arma: String, bando: String, manda := false) -> Combatiente:
+	var c := reglas.entra(Combatiente.new(ficha, arma, bando)); cuerpos[c] = a; a.lucha = c; c.pos = _sitio(a); c.rumbo = Vector2(Actor.DIR[a.mira])
+	if manda: yo = c
+	else: cerebros.append(Cerebro.new(c, hash(ficha.id) + Time.get_ticks_usec())); _vista.rivales[ficha.id] = a
+	return c
+
+func suelta() -> void:
+	## Deja de mandar sobre todos; los cuerpos se quedan donde están.
+	for c in cuerpos: if is_instance_valid(cuerpos[c]): cuerpos[c].lucha = null
+	_vista.rivales.clear(); cuerpos.clear(); cerebros.clear(); yo = null
+
+static func _sitio(a: Actor) -> Vector2: return (a._pos + Vector2(8, -5)) / 16.0
+func rival() -> Combatiente: return reglas.rival(yo) if yo else null
+
+func _process(d: float) -> void:
+	t_aviso = maxf(0.0, t_aviso - d); sacude = sacude.lerp(Vector2.ZERO, minf(1.0, d * 9.0)); rojo = maxf(0.0, rojo - d * 1.6); _raton += d
+	if parada: return
+	if _freno > 0.0: _freno -= d; return
+	d = minf(d, 0.1) * (float(Pelea.tempo().camara_lenta) if lento else 1.0)
+	if yo and not lento: _mando(d)
+	for c in cerebros: c.piensa(d)
+	var n := ceili(d / 0.02); for _i in n: reglas.paso(d / n)
+	for c: Combatiente in cuerpos:
+		var a: Actor = cuerpos[c]
+		if not is_instance_valid(a): continue
+		if c.estado == "fuera": c.quiere = c.rumbo
+		var v := c.velocidad(CORRER if c == yo and _corre() else ANDAR) * 16.0
+		if c.estado == "fuera": v = c.rumbo * CORRER * 16.0
+		var va := c.empuje.length(); var choca := a.desliza(v, d); c.pos = _sitio(a)
+		if choca and va > 2.6 and c.en_pie(): reglas.estampa(c)
+		if c.estado == "fuera" and choca: c.rumbo = c.rumbo.rotated(1.1)
+		if c.en_pie() or c.estado == "fuera": a.mira = ("derecha" if c.rumbo.x > 0 else "izquierda") if absf(c.rumbo.x) > absf(c.rumbo.y) else ("abajo" if c.rumbo.y > 0 else "arriba")
+	if reglas.acabada:
+		_fin += d
+		if _fin > 1.6 and _fin < 90.0: _fin = 99.0; acaba.emit(_bando)
+
+func _corre() -> bool: return Input.is_action_pressed("correr") and yo.estado == "libre"
+
+func _mando(d: float) -> void:
+	if not yo.en_pie(): yo.quiere = Vector2.ZERO; return
+	var ojos := Juego.i.ojos; var r := rival(); yo.quiere = ojos.empuje() if ojos.activa else Input.get_vector("izquierda", "derecha", "arriba", "abajo", 0.25)
+	if ojos.activa:
+		if r and _raton > 0.5 and absf(Input.get_axis("giro_der", "giro_izq")) < 0.2:      # sin tocar la vista, se acompaña al rival
+			var q := r.pos - yo.pos; var hacia := atan2(-q.x, -q.y); var falta := angle_difference(ojos.giro, hacia)
+			if absf(falta) < 2.2: ojos.giro += falta * minf(1.0, d * 5.0)
+			ojos.alza = lerpf(ojos.alza, -0.06, minf(1.0, d * 2.0))
+		yo.rumbo = ojos.rumbo()
+	elif r and yo.estado in ["libre", "bloquea", "prepara"]: yo.rumbo = (r.pos - yo.pos).normalized() if r.pos.distance_to(yo.pos) > 0.05 else yo.rumbo
+	elif yo.quiere and yo.estado == "libre": yo.rumbo = yo.quiere.normalized()
+	if _mantiene >= 0.0:
+		_mantiene += d
+		if _mantiene > 0.20: _mantiene = -1.0; yo.bloquea(false); yo.pide("fuerte")
+	yo.bloquea(Input.is_action_pressed("cubrirse"))
+
+func atiende(e: InputEvent) -> bool:
+	## Pulsaciones durante la pelea. Devuelve true si eran para ella.
+	if e is InputEventMouseMotion: _raton = 0.0; return false
+	if yo == null or lento or not yo.en_pie(): return false
+	if e.is_action_pressed("pegar") and not e.is_echo(): _mantiene = 0.0; return true
+	if e.is_action_released("pegar"):
+		if _mantiene >= 0.0: _mantiene = -1.0; yo.bloquea(false); yo.pide("rapido")
+		return true
+	if e.is_action_pressed("saltar") and not e.is_echo(): yo.pide("esquiva", yo.quiere if yo.quiere.length() > 0.3 else -yo.rumbo); return true
+	return e.is_action("pegar") or e.is_action("cubrirse")
+
+# --- el menú rápido: lo que no es pegar ---
+var guardada := ""               # el arma que tienes y no llevas en la mano
+func ideas() -> Array:
+	var r := [{"t": "Seguir", "id": ""}]
+	if yo.arma != "punos": r.append({"t": "Soltar: " + str(yo.datos_arma().nombre).to_lower(), "id": "guarda"})
+	elif guardada: r.append({"t": "Sacar: " + str(Catalogo.ficha("arma", guardada).nombre).to_lower(), "id": "saca"})
+	r.append({"t": "Decirle que pare", "id": "para"}); r.append({"t": "Rendirte", "id": "rinde"}); return r
+
+func idea(k: String) -> void:
+	if yo == null or not yo.en_pie(): return
+	match k:
+		"guarda": guardada = yo.arma; yo.arma = "punos"; _tarda(0.45)
+		"saca": yo.arma = guardada; guardada = ""; _tarda(0.6)
+		"rinde": yo.deja("rendido")
+		"para":
+			var r := rival(); if r == null: return
+			var i: int = reglas.gente.find(r); var ce: Cerebro = cerebros.filter(func(c: Cerebro) -> bool: return c.yo == r)[0]; _tarda(0.4)
+			if i >= 0 and ce.cede(yo): r.deja("rendido"); di("«Vale. Vale. Ya está.»")
+			else: di(["«Ahora pares tú.»", "«Ni hablar.»", "«Haberlo pensado antes.»"][randi() % 3])
+
+func _tarda(s: float) -> void:
+	## Cambiar de mano o hablar lleva un momento, y en ese momento te pueden dar.
+	yo.golpe = ""; yo.pon("ocupado", s); cuerpos[yo].aspecto = Duelos.vestido(yo.ficha, yo.arma)
+
+func di(t: String) -> void: aviso = t; t_aviso = 0.8
+
+func _suceso(que: String, q: Dictionary) -> void:
+	var mio: bool = q.get("a") == yo; var de_mi: bool = q.get("de") == yo; var p: Array = Pelea.tempo().pausa_impacto
+	match que:
+		"prepara": Sonido.suena("aire", -24 if q.golpe == "rapido" else -18, 1.15 if q.golpe == "rapido" else 0.8)
+		"esquivado": if mio: di("Esquivado")
+		"parada": Sonido.suena("bloqueo", -6, 1.3); _freno = p[1]; di("Parado" if mio else "Te lo para" if de_mi else "")
+		"bloqueado": Sonido.suena("bloqueo", -9); _freno = p[0]; if mio: sacude += Vector2(0.012, 0.02)
+		"guardia_rota": Sonido.suena("bloqueo", -4, 0.7); di("Guardia rota")
+		"golpe", "estampado":
+			var fuerte: bool = que == "estampado" or q.golpe == "fuerte"; var corta: bool = que == "golpe" and Catalogo.ficha("arma", q.arma).danyo == "letal"; Sonido.suena("corte" if corta else "golpe", -5 if fuerte else -10, 0.85 if fuerte else 1.15); _freno = p[1] if fuerte else p[0]
+			if corta or Salud.nivel(q.a.ficha) >= 4: _mancha(q.a.pos, 0.10 if not fuerte else 0.2)
+			if mio: rojo = minf(1.0, rojo + (0.9 if fuerte else 0.5)); sacude += Vector2(randf_range(-0.05, 0.05), 0.07 if fuerte else 0.035)
+			elif de_mi: sacude += Vector2(0, -0.012)
+			if que == "estampado" and not mio: di("Contra la pared")
+		"cae", "muere": Sonido.suena("golpe", -6, 0.55)
+		"fin": _bando = q.bando
+
+func _mancha(p: Vector2, r: float) -> void:
+	for _i in randi_range(2, 4): sangre.append([p + Vector2(randf_range(-0.45, 0.45), randf_range(-0.4, 0.4)), r * randf_range(0.35, 1.0)])
+	if sangre.size() > 60: sangre = sangre.slice(-60)
+	_vista.manchar(sangre)

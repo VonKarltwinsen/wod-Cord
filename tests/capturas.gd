@@ -49,9 +49,25 @@ func pon(x: int, y: int, mira: String) -> void:
 func hora(f: String, h: String) -> void:
 	Partida.mundo.agenda.clear(); Partida.mundo.minuto = Tiempo.de_fecha(f, h); Avisos.minuto_cambiado.emit(0, Tiempo.minuto); await espera(0.1)
 
+func _duelo() -> void:
+	## Un duelo entero con pulsaciones de verdad: pantalla de elegir, pelea en las dos vistas, menú rápido y final.
+	await pulsa("abajo"); await pulsa("actuar"); await espera(1.0); await foto("duelo_elegir"); var d: Duelos = j.capa_ui.get_children().filter(func(n: Node) -> bool: return n is Duelos)[0]
+	d.i = [3, 0, 2, 0, 1, 0] if "cocheras" in OS.get_cmdline_user_args() else [1, 0, 3, 0, 0, 0]; await pulsa("actuar"); await espera(1.6); await foto("duelo_ya")
+	for k in 2:
+		if k == 1: await pulsa("vista"); await espera(0.3)
+		for n in 5:
+			if j.lid == null or j.lid.yo == null or not j.lid.yo.en_pie() or j.ocupado: break
+			await pulsa("pegar", 0.05 if n % 2 else 0.3); await espera(0.18 if n % 2 else 0.45); await foto("duelo_%d_%d" % [k, n]); await espera(0.3)
+		if k == 0: Input.action_press("cubrirse"); await espera(0.3); await foto("duelo_cubre"); Input.action_release("cubrirse"); await pulsa("pensar"); await espera(0.2); await foto("duelo_pensar"); await pulsa("atras"); await espera(0.3)
+	for _n in 400:
+		if j.ocupado: break
+		await pulsa("pegar"); await espera(0.3)
+	await espera(0.5); await foto("duelo_fin")
+
 func _guion(que: PackedStringArray) -> void:
 	await espera(1.4)
 	if que.is_empty() or "portada" in que: await foto("portada")
+	if "duelo" in que: await _duelo(); return
 	await pulsa("actuar"); await espera(0.4)       # nueva partida
 	if que.is_empty() or "creacion" in que: await foto("creacion")
 	await pulsa("arriba"); await pulsa("actuar"); await espera(1.0)

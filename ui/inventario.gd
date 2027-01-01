@@ -19,6 +19,10 @@ static func icono(c: CanvasItem, cosa: Dictionary, p: Vector2, lado_px := 12.0) 
 	if _donde.is_empty(): _donde = Catalogo.leer_json("res://art/objetos/cosas.json")
 	var q: Array = _donde[cosa.o]; c.draw_texture_rect_region(COSAS, Rect2(p, Vector2(lado_px, lado_px)), Rect2(q[0], q[1], 12, 12), tinte(cosa))
 
+static func imagen(o: String) -> Image:
+	if _donde.is_empty(): _donde = Catalogo.leer_json("res://art/objetos/cosas.json")
+	return COSAS.get_image().get_region(Rect2i(_donde[o][0], _donde[o][1], 12, 12))
+
 static func tinte(cosa: Dictionary) -> Color:
 	return Color(Equipo.color(cosa)) * Color(1.35, 1.35, 1.35) if Equipo.clase(cosa).clase == "ropa" else Color.WHITE
 

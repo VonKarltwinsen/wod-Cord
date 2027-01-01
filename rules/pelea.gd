@@ -3,7 +3,7 @@ class_name Pelea
 ## en primera persona, para los vecinos y para simular mil combates. Los tiempos están en content/pelea/tempo.json.
 ## No hay azar: si ves que un golpe te da, te da; si lo paras a tiempo, lo has parado.
 signal suceso(que: String, datos: Dictionary)      # prepara, falla, esquivado, parada, bloqueado, guardia_rota, golpe, cae, muere, huye, se_rinde, fin
-const ACTIVOS := ["libre", "prepara", "pega", "recupera", "bloquea", "esquiva", "aturdido"]
+const ACTIVOS := ["libre", "prepara", "pega", "recupera", "bloquea", "esquiva", "aturdido", "ocupado"]
 var gente: Array[Combatiente] = []
 var t := 0.0
 var acabada := false
@@ -44,6 +44,12 @@ func golpea(a: Combatiente) -> void:
 		if m.aliento > 0.0: q.merge(Salud.recibir(m.ficha, ar.danyo, danyo * float(b.deja_pasar[ar.danyo]), minuto)); m.empuje = hacia * float(g.empuja) * 0.5; suceso.emit("bloqueado", q); _mira_si_cae(m, q); return
 		m.aturdir(0.7); suceso.emit("guardia_rota", q)
 	q.merge(Salud.recibir(m.ficha, ar.danyo, danyo, minuto)); m.empuje = hacia * float(g.empuja); m.encaja(float(g.aturde), a.golpe == "fuerte"); suceso.emit("golpe", q); _mira_si_cae(m, q)
+
+func estampa(c: Combatiente) -> void:
+	## Lo han empujado contra una pared o un mueble: duele y deja un momento vendido. Saber dónde se pelea también cuenta.
+	c.empuje = Vector2.ZERO
+	if c.estado == "aturdido" and c.golpe == "pared": return
+	var q := {"de": null, "a": c, "golpe": "fuerte", "arma": "punos"}; q.merge(Salud.recibir(c.ficha, "contundente", 4.0, minuto)); c.pon("aturdido", 0.75); c.golpe = "pared"; suceso.emit("estampado", q); _mira_si_cae(c, q)
 
 func _mira_si_cae(m: Combatiente, q: Dictionary) -> void:
 	if q.muere: m.pon("caido"); suceso.emit("muere", q)

@@ -2,6 +2,7 @@ class_name Hud
 extends Control
 ## Reloj, nombre de la sala, aviso de interacción y notas breves.
 var objetivo := {}
+var lid: Lid                      # si hay pelea, lo que se ve es otra cosa
 var camara: Camera2D
 var primera := false              # en primera persona, el aviso va al centro
 var _sala := ""
@@ -22,6 +23,7 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	if not visible: return
+	if lid: _pelea(); return
 	var t := "%s  %s" % [Tiempo.fecha_corta(), Tiempo.hora_texto()]
 	var w := Tema.ancho(t) + 16
 	draw_style_box(Tema.marco(), Rect2(316 - w, 4, w, 18)); Tema.escribe(self, t, Vector2(324 - w, 6), Tema.HUESO)
@@ -47,6 +49,26 @@ func _draw() -> void:
 		Tema.escribe(self, Ajustes.tecla("actuar"), p, Tema.SANGRE)
 		Tema.escribe(self, objetivo.nombre, p + Vector2(Tema.ancho(Ajustes.tecla("actuar") + "  "), 0), Tema.CLARO)
 		if y_abre: var x0 := Tema.ancho(Ajustes.tecla("actuar") + "  " + objetivo.nombre); Tema.escribe(self, y_abre, p + Vector2(x0, 0), Tema.SANGRE); Tema.escribe(self, "Ver todo" if objetivo.has("suelo") else "Mirar dentro", p + Vector2(x0 + Tema.ancho(y_abre), 0), Tema.CLARO)
+
+func _pelea() -> void:
+	var yo := lid.yo; if yo == null: return
+	if lid.rojo > 0.01: for k in 6: draw_rect(Rect2(Vector2(-90, -60) + Vector2(k, k) * 14, Vector2(500, 300) - Vector2(k, k) * 28), Color(0.55, 0.03, 0.06, lid.rojo * 0.34 * (1.0 - k / 6.0)), false, 14.0)
+	_cuerpo(Vector2(8, 160), yo, "", 9); var r := lid.rival()
+	if r == null: for c in lid.cuerpos: if c != yo: r = c
+	if r: _cuerpo(Vector2(160 - 31, 8), r, r.ficha.nombre, 9)
+	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.5))
+	if lid.t_aviso > 0.0 and lid.aviso: var c := Tema.ORO; c.a = clampf(lid.t_aviso * 3.0, 0, 1); Tema.escribe(self, lid.aviso, Vector2(160 - Tema.ancho(lid.aviso) / 2.0, 116), c, null, 13, c.a >= 1)
+	if Ajustes.valores.fps: Tema.escribe(self, "%d" % Engine.get_frames_per_second(), Vector2(292, 164), Tema.ORO)
+
+func _cuerpo(p: Vector2, c: Combatiente, nombre: String, w: int) -> void:
+	## Siete casillas, una por nivel de herida, y debajo el aire que le queda.
+	if nombre: Tema.escribe(self, nombre, p + Vector2(31.5 - Tema.ancho(nombre) / 2.0, -5), Tema.HUESO); p.y += 9
+	var s := Salud.de(c.ficha); var mal := [int(s.agravado) + int(s.letal), Salud.total(c.ficha)]
+	for k in 7:
+		var q := Rect2(p + Vector2(k * w, 0), Vector2(w - 1, 4)); draw_rect(q.grow(1), Color(0.05, 0.035, 0.075, 0.85)); draw_rect(q, Color("#b9ab8f"))
+		for j in 2: var t := clampf((mal[1 - j] - k * 10) / 10.0, 0.0, 1.0); if t > 0.0: draw_rect(Rect2(q.position, Vector2(ceilf((w - 1) * t), 4)), Color("#4b3f52") if j == 0 else Color("#8a1622"))
+	var a := clampf(c.aliento / c.aliento_max(), 0, 1); draw_rect(Rect2(p + Vector2(-1, 6), Vector2(7 * w + 1, 3)), Color(0.05, 0.035, 0.075, 0.85)); draw_rect(Rect2(p + Vector2(0, 7), Vector2(roundf((7 * w - 1) * a), 1)), Color("#8a2b3a") if a < 0.2 else Color("#c9b27a"))
+	if nombre == "" and Salud.nivel(c.ficha) > 0: Tema.escribe(self, Salud.NOMBRES[Salud.nivel(c.ficha)], p + Vector2(7 * w + 6, -3), Tema.GRIS)
 
 func _aire(e: Esfuerzo) -> void:
 	## El aire que te queda: solo se ve cuando falta.

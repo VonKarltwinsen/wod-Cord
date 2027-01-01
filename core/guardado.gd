@@ -26,6 +26,7 @@ var _bien := true
 
 func guardar(ranura: String, de_fondo := false) -> bool:
 	## De fondo: se hace una foto de la partida al momento y se escribe en otro hilo, sin parar el juego. Si falla, avisa después.
+	if Partida.suelta: return true
 	esperar()
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	var cab := {"version": VERSION, "nombre": Partida.personaje.nombre, "fecha": Tiempo.minuto,

@@ -4,10 +4,11 @@ extends Node
 var mundo := {}
 var personaje := {}
 var en_juego := false
+var suelta := false               # un duelo: no es una partida de verdad y nunca se guarda
 var azar := RandomNumberGenerator.new()
 
 func nueva(ficha: Dictionary, semilla := 0) -> void:
-	azar.seed = semilla if semilla else randi()
+	suelta = false; azar.seed = semilla if semilla else randi()
 	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "cosas": {}, "jugado": 0.0}
 	personaje = ficha
 	Tiempo.sembrar_agenda()
@@ -34,7 +35,7 @@ func exportar() -> Dictionary:
 	return {"mundo": m, "personaje": personaje.duplicate(true)}
 
 func importar(d: Dictionary) -> PackedStringArray:
-	var vida: Variant = d.mundo.get("vida"); d.mundo.erase("vida")
+	suelta = false; var vida: Variant = d.mundo.get("vida"); d.mundo.erase("vida")
 	mundo = _enteros(d.mundo)
 	personaje = _enteros(d.personaje)
 	mundo.jugado = float(mundo.jugado)

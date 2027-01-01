@@ -4,8 +4,8 @@
  "camara_lenta": 0.10,
  "aliento": {"base": 52, "por_resistencia": 12, "recupera": 15, "espera": 0.7},
  "golpes": {
-  "rapido": {"prepara": 0.30, "pega": 0.10, "recupera": 0.32, "aliento": 9, "fuerza": 1.0, "aturde": 0.30, "empuja": 1.6, "avanza": 2.2},
-  "fuerte": {"prepara": 0.68, "pega": 0.14, "recupera": 0.58, "aliento": 21, "fuerza": 2.0, "aturde": 0.62, "empuja": 4.2, "avanza": 3.0}},
+  "rapido": {"prepara": 0.30, "pega": 0.10, "recupera": 0.32, "aliento": 9, "fuerza": 0.7, "aturde": 0.30, "empuja": 1.6, "avanza": 2.2},
+  "fuerte": {"prepara": 0.68, "pega": 0.14, "recupera": 0.58, "aliento": 21, "fuerza": 1.5, "aturde": 0.62, "empuja": 4.2, "avanza": 3.0}},
  "bloqueo": {"ventana": 0.18, "deja_pasar": {"contundente": 0.15, "letal": 0.45}, "aliento": 9, "anda": 0.45},
  "esquiva": {"dura": 0.36, "libra": [0.03, 0.27], "aliento": 14, "rapidez": 6.0},
  "parada": {"aturde": 0.85},
