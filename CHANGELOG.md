@@ -7,6 +7,7 @@
 - La gente no da media vuelta porque sí a mitad de camino.
 - Quien muere está muerto para todos: nadie sigue queriéndolo ni odiándolo como si viviera, ni se le encarga una historia.
 - Lo que recoge el barrendero desaparece también de la vista, y un mueble que has vaciado no se vuelve a llenar.
+- En Conocidos salen las caras de tus conocidos y se baja por la lista, con el último con quien hablaste el primero. En el diario se puede subir hasta la primera nota.
 - Las partidas muy largas no guardan para siempre heridas curadas ni ausencias que ya pasaron.
 ## 0.8.0 (1 de enero de 2027)
 - Todo Poniente, andando y sin pantallas de carga: veinte barrios, de Ciudad Jardín y Vista Alegre al Parque Cruz Conde, Las Palmeras, Miralbaida, Parque Azahara y los campos de la Alameda, hasta el río. Calles, edificios, alturas y negocios salen de los datos reales.
