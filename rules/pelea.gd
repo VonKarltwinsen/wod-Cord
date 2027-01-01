@@ -4,6 +4,7 @@ class_name Pelea
 ## No hay azar: si ves que un golpe te da, te da; si lo paras a tiempo, lo has parado.
 signal suceso(que: String, datos: Dictionary)      # prepara, falla, esquivado, parada, bloqueado, guardia_rota, golpe, derriba, desarma, sangra, cae, muere, huye, se_rinde, fin
 const ACTIVOS := ["libre", "prepara", "pega", "recupera", "bloquea", "esquiva", "aturdido", "derribado", "ocupado"]
+const CARA := {"rapido": ["boca", "ojo_i", "nariz", "ojo_d"], "fuerte": ["pomulo_i", "ojo_d", "ceja_i", "boca"]}      # dónde suele dar cada golpe
 var gente: Array[Combatiente] = []
 var t := 0.0
 var acabada := false
@@ -44,10 +45,11 @@ func golpea(a: Combatiente) -> void:
 			if m.arma == "punos" and a.arma != "punos" and int(m.ficha.atributos.fuerza) + m.hab("pelea") >= int(tempo().desarme): suceso.emit("desarma", q); a.arma = "punos"      # le coge la muñeca y se la quita
 			return
 		m.gasta(float(b.aliento) * float(g.fuerza) * (float(ar.peso)))
-		if m.aliento > 0.0: q.merge(Salud.recibir(m.ficha, ar.danyo, danyo * (float(b.manos_contra_filo) if ar.danyo == "letal" and m.arma == "punos" else float(b.deja_pasar[ar.danyo])), minuto)); m.corta(ar, q.puntos); m.empuje = hacia * float(g.empuja) * 0.5; suceso.emit("bloqueado", q); _mira_si_cae(m, q); return
+		if m.aliento > 0.0: q.merge(Salud.recibir(m.ficha, ar.danyo, danyo * (float(b.manos_contra_filo) if ar.danyo == "letal" and m.arma == "punos" else float(b.deja_pasar[ar.danyo])), minuto)); m.empuje = hacia * float(g.empuja) * 0.5; suceso.emit("bloqueado", q); _mira_si_cae(m, q); return
 		m.aturdir(0.7); suceso.emit("guardia_rota", q)
 	var d: Dictionary = tempo().derribo; var tumba: bool = ar.danyo == "contundente" and a.golpe == "fuerte" and m.estado != "derribado" and danyo > (float(d.base) + float(d.por_resistencia) * int(m.ficha.atributos.resistencia)) * (0.55 + 0.45 * m.aliento / m.aliento_max())
-	q.merge(Salud.recibir(m.ficha, ar.danyo, danyo, minuto)); m.corta(ar, q.puntos); m.empuje = hacia * float(g.empuja) * (1.25 if tumba else 1.0); m.duele(-hacia, a.golpe, a.serie)
+	q.merge(Salud.recibir(m.ficha, ar.danyo, danyo, minuto)); m.empuje = hacia * float(g.empuja) * (1.25 if tumba else 1.0); m.duele(-hacia, a.golpe, a.serie)
+	if m.zona == "cara" and ar.danyo == "contundente" and q.puntos >= 4: Salud.marca(m.ficha, CARA[a.golpe][(a.serie + m.serie_dolor) % 4], q.puntos / 16.0, minuto)      # los flojos no dejan señal
 	if tumba: m.derriba(float(d.dura)); q.derriba = true
 	else: m.encaja(float(g.aturde), a.golpe == "fuerte")
 	suceso.emit("golpe", q); _mira_si_cae(m, q)
@@ -58,9 +60,9 @@ func estampa(c: Combatiente) -> void:
 	if c.estado == "derribado" or c.estado == "aturdido" and c.golpe == "pared": return
 	var q := {"de": null, "a": c, "golpe": "fuerte", "arma": "punos"}; q.merge(Salud.recibir(c.ficha, "contundente", 4.0, minuto)); c.pon("aturdido", 0.75); c.golpe = "pared"; suceso.emit("estampado", q); _mira_si_cae(c, q)
 
-func desangra(c: Combatiente) -> void:
+func desangra(c: Combatiente, puntos: float) -> void:
 	## Un corte abierto no espera a que acabe la pelea.
-	var q := {"de": null, "a": c, "golpe": "", "arma": "navaja"}; q.merge(Salud.recibir(c.ficha, "letal", 1.0, minuto)); suceso.emit("sangra", q); _mira_si_cae(c, q)
+	Salud.pierde(c.ficha, puntos); var q := {"de": null, "a": c, "golpe": "", "arma": "navaja", "muere": not c.ficha.get("vivo", true)}; suceso.emit("sangra", q); _mira_si_cae(c, q)
 
 func _mira_si_cae(m: Combatiente, q: Dictionary) -> void:
 	if q.muere: m.pon("caido"); suceso.emit("muere", q)

@@ -15,6 +15,10 @@ var talla := 1.0
 var grosor := 0.0                 # de -0.02 a 0.05: lo que abulta de más el cuerpo
 var piernas := ""                 # qué hacen las piernas por su cuenta; vacío, lo mismo que el resto
 var t_piernas := 0.0
+var _peso := 0.0                  # cuánto mandan: entran y salen poco a poco
+var _vira := 0.0                  # lo torcidas que van respecto al cuerpo
+var _fase := 0.0                  # en qué punto del paso va, en vueltas: no salta al cambiar de andar a correr
+var _ando := 0.0                  # lo andado hasta la última vez
 var aparta := false              # en guardia y en primera persona, tu hombro no tapa al otro
 var punyo := false               # peleando, las manos van cerradas
 var apunta := -1.0               # en primera persona, a qué altura se ve la mano encima de la cosa; si no, la del objeto
@@ -76,24 +80,45 @@ static func _guarda(donde: Dictionary, k: String, r: RefCounted) -> void:
 func sigue(v: Actor, d: float) -> void:
 	## Hace lo que hace esa persona en el mundo: se gira poco a poco y da los pasos al ritmo de lo que avanza.
 	var hacia := Vector2(Actor.DIR[v.mira])
-	punyo = v.lucha != null; aparta = punyo and sin_cabeza and v.lucha.estado in ["libre", "bloquea"]
+	_peso = move_toward(_peso, 1.0 if piernas else 0.0, d * 7.0); var va := v._trecho - _ando; _ando = v._trecho; if va < 0.0 or va > 40.0: va = 0.0
+	senyala(v.senyales); punyo = v.lucha != null; aparta = punyo and sin_cabeza and v.lucha.estado in ["libre", "bloquea"]
 	if v.lucha: _pelea(v, d); return
 	if v.que.has("con"): hacia = v.frente if v.frente else hacia
-	if v.accion: _gira_a(v, hacia, d); acciona(v.accion, d, v); return
+	if v.accion: _gira_a(v, hacia, d); _anda(v, va); acciona(v.accion, d, v); return
 	if _accion: acciona(null)
+	piernas = ""
 	if v.caido: haz("caida", false); rotation.y = atan2(hacia.x, hacia.y); t = minf(v.t_caida * 30.0, float(_anim.caida[1]) - 1.0); _mezcla = maxf(0.0, _mezcla - d * 8.0) if v.t_caida < 1.0 else 0.0; _pon(); return
 	if v.moviendo and v != v.mapa.jugador: hacia = Vector2(v.destino - v.casilla) if v.destino != v.casilla else hacia
 	elif v.quieto and v.mapa.jugador: hacia = v.mapa.jugador.pies() - v.pies()      # a quien le habla, lo mira
-	rotation.y = lerp_angle(rotation.y, atan2(hacia.x, hacia.y), minf(1.0, d * 9.0))
+	var miraba := rotation.y; rotation.y = lerp_angle(rotation.y, atan2(hacia.x, hacia.y), minf(1.0, d * 9.0))
 	var e := v.esfuerzo
 	if e and (e.en_aire or e.aterriza > 0.0):
 		if v._vel.length() > 60.0: haz("correr"); t = 4.0                       # en carrera, la zancada se queda abierta en el aire
 		else: haz("salto"); t = lerpf(15.0, 27.0, e.por_donde_va()) if e.en_aire else lerpf(41.0, 27.0, e.aterriza / 0.22)
 		_mezcla = maxf(0.0, _mezcla - d * 14.0); _pon(); return
 	if v.moviendo and Tiempo.corre:
-		var r := v._vel.length(); haz("correr" if r > (100.0 if gesto == "correr" else 108.0) else "trote" if r > (74.0 if gesto == "trote" else 80.0) else "andar"); _mezcla = maxf(0.0, _mezcla - d * 8.0)
-		t = v._trecho / talla / float(_anim[gesto][2]) * float(_anim[gesto][1]); _pon()
-	else: haz("hablar" if v.quieto and fmod(Time.get_ticks_msec() / 1000.0, 7.0) < 3.7 else "quieto"); avanza(d if Tiempo.corre or v.quieto else 0.0)
+		haz(_paso(v)); _mezcla = maxf(0.0, _mezcla - d * 6.0); _anda(v, va); t = _fase * float(_anim[gesto][1])
+		if sin_cabeza: _tuerce(v, miraba, d); piernas = gesto; t_piernas = t      # de lado o hacia atrás, las piernas van a donde vas
+		_pon()
+	else:
+		var giro := absf(angle_difference(miraba, rotation.y)); _quieta = lerpf(_quieta, giro / maxf(d, 0.001), minf(1.0, d * 12.0))
+		if _quieta > 1.1 and not sin_cabeza: piernas = "andar"; _vira = 0.0; _fase += giro * 0.22; t_piernas = _fase * float(_anim.andar[1])      # para darse la vuelta se mueven los pies
+		haz("hablar" if v.quieto and fmod(Time.get_ticks_msec() / 1000.0, 7.0) < 3.7 else "quieto"); avanza(d if Tiempo.corre or v.quieto else 0.0)
+
+var _quieta := 0.0
+func _paso(v: Actor) -> String:
+	var r := v._vel.length(); return "correr" if r > (100.0 if gesto == "correr" else 108.0) else "trote" if r > (74.0 if gesto == "trote" else 80.0) else v.andares if _anim.has(v.andares) else "andar"
+
+func _anda(v: Actor, va: float) -> void:
+	## El pie que apoya no resbala: el paso avanza justo lo que avanza el cuerpo.
+	var g := piernas if piernas else _paso(v); if float(_anim[g][2]) > 1.0: _fase = fposmod(_fase + va / talla / float(_anim[g][2]), 64.0)
+
+func _tuerce(v: Actor, mira: float, d: float) -> float:
+	## Hacia dónde van las piernas si no se anda de frente. Devuelve 1, o -1 si se va de espaldas.
+	var q := angle_difference(mira, atan2(v._vel.x, v._vel.y)) if v._vel.length() > 8.0 else 0.0; var s := 1.0
+	if absf(q) > 1.9 or (_atras and absf(q) > 1.4): q = angle_difference(PI, q); s = -1.0
+	_atras = s < 0.0; _vira = lerpf(_vira, clampf(q, -1.5, 1.5), minf(1.0, d * 10.0)); return s
+var _atras := false
 
 func _gira_a(v: Actor, hacia: Vector2, d: float) -> void:
 	var a := v.accion; if a.hacia: hacia = Vector2(Actor.DIR[a.hacia])
@@ -111,7 +136,7 @@ func acciona(a: Gestos.Accion, d := 0.0, v: Actor = null) -> void:
 		_accion = a
 	if a and a.encima and a.k() >= 0.99: _brazos(a); return
 	if _encima: _encima = null; lleva({}, a.cosa if a and a.cosa else {})
-	if a == null: piernas = ""; gesto = "quieto"; t = _reposo[1]; bucle = true; _mezcla = 0.0; _pon(); return
+	if a == null: piernas = ""; _peso = 0.0; gesto = "quieto"; t = _reposo[1]; bucle = true; _mezcla = 0.0; _pon(); return
 	gesto = a.f.pose; bucle = false; _antes = _reposo[0]; _mezcla = 1.0 - a.k(); var ultima := float(_anim[gesto][1]) - 1.0
 	if gesto in ["alcanza", "manos"]:
 		var h := ((apunta if apunta >= 0.0 else a.alto) + a.meneo()) / talla; var i := 0
@@ -122,7 +147,7 @@ func acciona(a: Gestos.Accion, d := 0.0, v: Actor = null) -> void:
 	else: t = 0.0
 	piernas = ""
 	if v and v.moviendo and Tiempo.corre:
-		var r := v._vel.length(); piernas = "correr" if r > 108.0 else "trote" if r > 80.0 else "andar"; t_piernas = v._trecho / talla / float(_anim[piernas][2]) * float(_anim[piernas][1])
+		piernas = _paso(v); _vira = 0.0; t_piernas = _fase * float(_anim[piernas][1])
 	_pon()
 
 var _encima: Gestos.Accion
@@ -131,20 +156,21 @@ func _brazos(a: Gestos.Accion) -> void:
 	var u := a.encima; if u != _encima: _encima = u; lleva({}, u.cosa)
 	gesto = u.f.pose; bucle = gesto == "hablar"; _antes = float(_anim[a.f.pose][0]); _mezcla = 1.0 - u.k(); var ultima := float(_anim[gesto][1]) - 1.0
 	t = fmod(u.t * 30.0, ultima) if bucle else clampf(ultima * (1.0 if not u.f.has("vaiven") else 0.62 + 0.38 * u.meneo()), 0.0, ultima - 0.001) if gesto == "boca" else 0.0
-	piernas = a.f.pose; t_piernas = 0.0; _pon()
+	piernas = a.f.pose; t_piernas = 0.0; _peso = 1.0; _vira = 0.0; _pon()
 
+const MIOS := {"rapido": [["directo", 6.0], ["directo", 6.0], ["derecho", 9.0]], "fuerte": [["croche", 10.0], ["derecho", 9.0]]}      # los puños propios en primera persona
 const GOLPES := {"punos": {"rapido": [["jab", 6.0], ["cuerpo", 6.0]], "fuerte": [["cruzado", 13.0], ["gancho", 14.0]]},      # gesto y fotograma en el que llega: se van turnando
 	"navaja": {"rapido": [["punyal", 6.0]], "fuerte": [["tajo", 9.0], ["punyal", 6.0]]}, "palo": {"rapido": [["tajo", 9.0]], "fuerte": [["porrazo", 10.0]]}}
 func _pelea(v: Actor, d: float) -> void:
 	## En una pelea: los brazos hacen lo que diga el combate y las piernas, lo que se ande.
 	var c := v.lucha; rotation.y = lerp_angle(rotation.y, atan2(c.rumbo.x, c.rumbo.y), minf(1.0, d * 14.0)); _mezcla = maxf(0.0, _mezcla - d * 11.0)
-	var anda := v._vel.length(); var ad := v._vel.dot(c.rumbo); var inclina := Vector2.ZERO; piernas = ""
+	var anda := v._vel.length(); var inclina := Vector2.ZERO; piernas = ""
 	match c.estado:
 		"caido": haz("caida", false); t = minf(c.t_estado * 30.0, float(_anim.caida[1]) - 1.0)
 		"rendido": haz("rendido"); t = 0.0
 		"fuera": haz("correr"); t += d * 30.0
 		"prepara", "pega", "recupera":
-			var l: Array = GOLPES[c.arma if GOLPES.has(c.arma) else "palo"][c.golpe]; var g: Array = l[c.serie % l.size()]; haz(g[0], false); var n := float(_anim[g[0]][1]) - 1.0; var k := clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0)
+			var l: Array = MIOS[c.golpe] if sin_cabeza and c.arma == "punos" else GOLPES[c.arma if GOLPES.has(c.arma) else "palo"][c.golpe]; var g: Array = l[c.serie % l.size()]; haz(g[0], false); var n := float(_anim[g[0]][1]) - 1.0; var k := clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0)
 			if c.estado == "prepara": t = g[1] * (k * 0.45 if k < 0.6 else 0.27 + (k - 0.6) / 0.4 * 0.73)      # carga despacio y suelta de golpe
 			else: t = float(g[1]) if c.estado == "pega" else lerpf(g[1], n, k)
 		"bloquea": haz("bloqueo"); t = 0.0
@@ -158,7 +184,7 @@ func _pelea(v: Actor, d: float) -> void:
 		_:
 			haz("guardia"); t += d * 20.0
 			if c.estado == "esquiva": inclina = c.hacia * 0.35 * sin(PI * clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0))
-	if anda > 12.0 and c.estado in ["libre", "bloquea", "esquiva", "prepara"]: piernas = "andar" if anda < 90.0 else "trote"; t_piernas += d * anda / 16.0 / talla / float(_anim[piernas][2]) * 16.0 * float(_anim[piernas][1]) * (1.0 if ad > -6.0 else -1.0)
+	if anda > 12.0 and c.estado in ["libre", "bloquea", "esquiva", "prepara"]: piernas = (v.andares if v.andares in ["anda_cojo", "anda_rastra", "anda_herido"] else "andar") if anda < 90.0 else "trote"; _fase = fposmod(_fase + d * anda / talla / float(_anim[piernas][2]) * _tuerce(v, rotation.y, d), 64.0); t_piernas = _fase * float(_anim[piernas][1])
 	if c.t_dolor < 0.3 and c.estado not in ["derribado", "caido"]: inclina -= c.dolor * (0.30 if c.fuerte_dolor else 0.16) * sin(PI * sqrt(c.t_dolor / 0.3))      # aunque no pare lo que hacía, el cuerpo lo acusa
 	rotation.x = 0.0; rotation.z = 0.0
 	if inclina: rotate(Vector3(inclina.y, 0, -inclina.x).normalized(), inclina.length())
@@ -171,12 +197,22 @@ func _init(id: String, piezas: PackedStringArray, colores: Array) -> void:
 		m = ShaderMaterial.new(); m.shader = load("res://systems/vista3d/persona3d.gdshader"); var l := PackedVector3Array([Vector3.ONE])
 		for q in colores: var h := Color(q); l.append(Vector3(h.r, h.g, h.b))
 		while l.size() < 12: l.append(Vector3(0.4, 0.3, 0.3))
-		m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); m.set_shader_parameter("cadera", c.cadera); m.set_shader_parameter("munyeca", c.manos[1].origin); m.set_shader_parameter("antebrazo", c.manos[1].basis.y); _guarda(_mats, k, m)
+		var z: Array = c.piezas.cara_0; var alto := Vector2(9, 0)
+		for x in range(int(z[0]), int(z[1])): var y: float = c.datos[Mesh.ARRAY_VERTEX][x].y; alto = Vector2(minf(alto.x, y), maxf(alto.y, y))
+		m.set_shader_parameter("rostro", alto); m.set_shader_parameter("dibujo", c.dibujo); m.set_shader_parameter("huesos", c.huesos); m.set_shader_parameter("tinte", l); m.set_shader_parameter("cadera", c.cadera); m.set_shader_parameter("munyeca", c.manos[1].origin); m.set_shader_parameter("antebrazo", c.manos[1].basis.y); _guarda(_mats, k, m)
 	material_override = m; _pon()
+
+var _senyales := []
+func senyala(l: Array) -> void:
+	## Golpes en la cara, palidez y ropa manchada: lo que da Salud.aspecto. Vacío, nada.
+	if l == _senyales: return
+	_senyales = l; var q := l if l else [Vector4.ZERO, Vector4.ZERO, Vector2.ZERO]
+	for k in 3: set_instance_shader_parameter(["golpes", "cara", "sangrado"][k], q[k])
 
 func haz(g: String, en_bucle := true) -> void:
 	if g == gesto and bucle: return
-	_antes = _fila(0); _mezcla = 1.0; gesto = g; t = 0.0; bucle = en_bucle
+	if _mezcla < 0.6: _antes = _fila(0)      # si aún venía de otro gesto, sigue viniendo de él: así no pega un salto
+	_mezcla = 1.0; gesto = g; t = 0.0; bucle = en_bucle
 
 func _fila(mas: int) -> float:
 	var a: Array = _anim[gesto]; var i := int(t) + mas; return float(a[0]) + float(i % int(a[1]) if bucle else mini(i, int(a[1]) - 1))
@@ -195,7 +231,7 @@ func _pose(h: int) -> Transform3D:
 
 func mano(k: int) -> Transform3D:
 	var m := _pose(5 if k == 0 else 8)
-	if piernas: var c: Vector3 = _yo.cadera; var g := _gesto(piernas, t_piernas); m.origin += _hueso(g.x, 0).interpolate_with(_hueso(g.y, 0), g.z) * c - _pose(0) * c
+	if _peso > 0.0: var c: Vector3 = _yo.cadera; m.origin += (_hueso(_zanca.x, 0).interpolate_with(_hueso(_zanca.y, 0), _zanca.z) * c - _pose(0) * c) * _peso
 	return m * (_yo.manos[k] as Transform3D)
 
 func lleva(izq: Dictionary, der: Dictionary) -> void:
@@ -211,8 +247,9 @@ func _cuelga() -> void: for k in 2: if _cosas[k]: _cosas[k].transform = mano(k)
 func _gesto(g: String, q: float) -> Vector3:
 	var a: Array = _anim[g]; var n := int(a[1]); return Vector3(float(a[0]) + posmod(int(floorf(q)), n), float(a[0]) + posmod(int(floorf(q)) + 1, n), q - floorf(q))
 
+var _zanca := Vector3.ZERO
 func _pon() -> void:
-	if piernas: var g := _gesto(piernas, t_piernas); set_instance_shader_parameter("piernas", Vector4(g.x, g.y, g.z, 1.0))
-	else: set_instance_shader_parameter("piernas", Vector4.ZERO)
+	if piernas: _zanca = _gesto(piernas, t_piernas)
+	set_instance_shader_parameter("piernas", Vector4(_zanca.x, _zanca.y, _zanca.z, _peso)); set_instance_shader_parameter("vira", _vira if _peso > 0.0 else 0.0)
 	_cuelga()
 	set_instance_shader_parameter("cuadro", Vector4(_fila(0), _fila(1), t - floorf(t), _mezcla)); set_instance_shader_parameter("antes", Vector3(_antes, (1.0 if sin_cabeza else 0.0) + (2.0 if punyo else 0.0) + (4.0 if aparta else 0.0), grosor))

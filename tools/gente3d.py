@@ -80,9 +80,13 @@ LUZ=[dict(DEPIE,d=V(3.9,22.2,7.6))]*2                 # el móvil por delante, a
 SENTADO=[dict(DEPIE,baja=8.6,inc=-.10,cz=-1.,ag=.05,i=V(-3.4,11.4,5.0),d=V(3.4,11.4,5.0),pi=V(-2.2,0,7.6),pd=V(2.2,0,7.0))]*2
 TUMBADO=[dict(DEPIE,baja=7.2,inc=-1.50,cz=-2.,ag=-.9,i=V(-3.6,10.2,-2.),d=V(3.6,10.2,-2.),pi=V(-1.5,7.6,11.6),pd=V(1.5,7.6,11.6))]*2
 POSES=dict(bloqueo=[BLOQUEO]*2,rendido=[RENDIDO]*2,alcanza=ALCANZA,manos=MANOS,boca=BOCA,movil=MOVIL,luz=LUZ,sentado=SENTADO,tumbado=TUMBADO,acusa_cara=ACUSA_CARA,acusa_tripa=ACUSA_TRIPA)
-PASA=dict(punyal=(PUNYAL,15),tajo=(TAJO,19),porrazo=(PORRAZO,20))
+# los puños propios, en primera persona: rectos y a la altura de los ojos. Los captados se ven bien en los demás, pero se salen de la vista
+DIRECTO=[(0,GUARDIA),(.26,dict(GUARDIA,baja=1.3,inc=.08,gc=.38,gh=.60,cz=-.3,i=V(-2.6,24.6,4.2))),(.42,dict(JAB,i=V(-.3,26.6,14.4),d=V(3.0,24.6,4.0))),(.52,dict(JAB,i=V(-.3,26.6,14.0),d=V(3.0,24.6,4.0))),(1,GUARDIA)]
+CROSS=[(0,GUARDIA),(.34,dict(CARGA,d=V(5.0,24.2,.2))),(.50,dict(CRUZADO,i=V(-3.0,24.2,3.6),d=V(.2,26.8,14.8))),(.62,dict(CRUZADO,i=V(-3.0,24.2,3.6),d=V(-.8,26.2,14.0))),(1,GUARDIA)]
+CROCHE=[(0,GUARDIA),(.34,dict(CARGA,gh=.9,d=V(7.4,24.0,1.4))),(.50,dict(CRUZADO,gh=-.5,i=V(-3.0,24.2,3.6),d=V(1.6,26.2,12.6))),(.64,dict(CRUZADO,gh=-.95,i=V(-3.4,24.2,3.0),d=V(-5.4,25.4,9.6))),(1,GUARDIA)]
+PASA=dict(directo=(DIRECTO,15),derecho=(CROSS,18),croche=(CROCHE,19),punyal=(PUNYAL,15),tajo=(TAJO,19),porrazo=(PORRAZO,20))
 ANIM={**{k:len(v) for k,v in POSES.items()},**{k:n for k,(_,n) in PASA.items()}}                   # poses propias. Casi todos los gestos vienen de capturas de movimiento (tools/mocap_trozos.py)
-CAPTADOS=('andar','trote','correr','guardia','jab','cruzado','gancho','cuerpo','caida','levanta','salto','quieto','hablar','discutir','telefono','esperar')
+CAPTADOS=('anda_viejo','anda_triste','anda_cojo','anda_rastra','anda_herido','anda_bebido','anda_chulo','anda_fuerte','anda_vivo','anda_timido','anda_coqueto','andar','trote','correr','guardia','jab','cruzado','gancho','cuerpo','caida','levanta','salto','quieto','hablar','discutir','telefono','esperar')
 PADRE=dict(pecho='cad',cab='pecho',brazo0='pecho',ante0='brazo0',mano0='ante0',brazo1='pecho',ante1='brazo1',mano1='ante1',muslo0='cad',pierna0='muslo0',pie0='pierna0',muslo1='cad',pierna1='muslo1',pie1='pierna1')
 ORDEN=['cad','pecho','cab']+[h+str(q) for q in(0,1) for h in('brazo','ante','mano','muslo','pierna','pie')]
 GRUESO=dict(cad=2.3,pecho=2.2,cab=2.2,ante0=.9,ante1=.9,mano0=.8,mano1=.8,pierna0=1.1,pierna1=1.1,pie0=1.5,pie1=1.5)
@@ -101,6 +105,8 @@ def captado(c,R0,a):
             if h.startswith('mano'): R=G['ante'+h[-1]]                    # la muñeca captada tiembla: se deja recta
             p=PADRE[h]; M[h]=(R,M[p][1]+M[p][0]@loc[h])
         F.append(M)
+    if a in('andar','trote','correr') or a[:5]=='anda_':                  # todos empiezan en el mismo momento del paso: así se cambia de uno a otro sin que los pies salten
+        z=[M['pie1'][1][2]-M['pie0'][1][2] for M in F]; k=next(i for i in range(len(z)) if z[i-1]<0<=z[i]); F=F[k:]+F[:k]
     pies=np.array([min(M['pie0'][1][1],M['pie1'][1][1]) for M in F]); ref=pies[-1] if a=='levanta' else pies[0] if a in('caida','salto') else np.percentile(pies,8); sube=1.5-ref
     for M in F:
         if a=='salto': sube=1.5-min(M['pie0'][1][1],M['pie1'][1][1])       # los pies, al ras: la altura la pone el juego

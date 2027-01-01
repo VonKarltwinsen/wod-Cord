@@ -24,7 +24,6 @@ var _espera := 0.0                   # hasta que vuelve a recuperar aliento
 var _firme := 0.0                    # recién aturdido, no se le vuelve a aturdir
 var _pegado := false
 var serie := 0                       # cuántos golpes lleva lanzados: los gestos se van turnando
-var sangra := 0.0                    # puntos por segundo que pierde por los cortes
 var _pierde := 0.0
 var dolor := Vector2.ZERO            # de dónde le vino el último golpe; con t_dolor, para que el cuerpo lo acuse
 var t_dolor := 9.0
@@ -86,8 +85,7 @@ func _atiende() -> bool:
 func gasta(n: float) -> void: aliento = clampf(aliento - n, 0.0, aliento_max()); _espera = float(Pelea.tempo().aliento.espera)
 func pon(e: String, cuanto := 0.0) -> void: estado = e; t_estado = 0.0; dura = cuanto
 func aturdir(s: float) -> void: if en_pie() and estado != "derribado": pon("aturdido", s); _firme = s + float(Pelea.tempo().sin_aturdir)
-func corta(ar: Dictionary, puntos: int) -> void: sangra = minf(sangra + puntos * float(ar.get("sangra", 0.0)), 4.0)
-func duele(de: Vector2, g: String, n: int) -> void: dolor = de; t_dolor = 0.0; serie_dolor += 1; fuerte_dolor = g == "fuerte"; zona = "tripa" if n % 2 == 0 else "cara"; if g == "fuerte": zona = "cara"
+func duele(de: Vector2, g: String, n: int) -> void: dolor = de; t_dolor = 0.0; serie_dolor += 1; fuerte_dolor = g == "fuerte"; zona = "cara" if g == "fuerte" or n % 2 == 1 else "tripa"
 func derriba(s: float) -> void: if en_pie(): pon("derribado", s); _firme = s + float(Pelea.tempo().derribo.firme)
 func encaja(s: float, fuerte: bool) -> void:
 	## Un golpe interrumpe lo que se estaba haciendo, salvo que uno acabe de recibir otro o vaya ya lanzado con todo el peso.
@@ -97,9 +95,10 @@ func encaja(s: float, fuerte: bool) -> void:
 func avanza(d: float) -> void:
 	t_estado += d; t_dolor += d; _firme = maxf(0.0, _firme - d); _espera = maxf(0.0, _espera - d); empuje = empuje.move_toward(Vector2.ZERO, d * 14.0)
 	if not en_pie(): return
-	if sangra > 0.0:
-		_pierde += sangra * d
-		if _pierde >= 1.0: _pierde -= 1.0; pelea.desangra(self); if not en_pie(): return
+	var corre := float(Salud.de(ficha).sangra)
+	if corre > 0.0:
+		_pierde += corre * float(Pelea.tempo().sangrado) * d
+		if _pierde >= 0.1: pelea.desangra(self, _pierde); _pierde = 0.0; if not en_pie(): return
 	if _t_pide > 0.0: _t_pide -= d; if _t_pide <= 0.0: _pide = ""
 	if _espera <= 0.0 and estado in ["libre", "bloquea", "aturdido", "derribado"]: aliento = minf(aliento_max(), aliento + d * float(Pelea.tempo().aliento.recupera) * (0.4 if estado == "bloquea" else 1.0))
 	if dura > 0.0 and t_estado >= dura:

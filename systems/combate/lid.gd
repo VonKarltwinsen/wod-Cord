@@ -122,6 +122,7 @@ func di(t: String) -> void: aviso = t; t_aviso = 0.8
 
 func _suceso(que: String, q: Dictionary) -> void:
 	var mio: bool = q.get("a") == yo; var de_mi: bool = q.get("de") == yo; var p: Array = Pelea.tempo().pausa_impacto; var p_remate: Array = Pelea.tempo().remate
+	if q.get("a") and cuerpos.has(q.a) and is_instance_valid(cuerpos[q.a]): cuerpos[q.a].senyales = Salud.aspecto(q.a.ficha, reglas.minuto); cuerpos[q.a].andares = Salud.andares(q.a.ficha)
 	match que:
 		"prepara": Sonido.suena("aire", -24 if q.golpe == "rapido" else -18, 1.15 if q.golpe == "rapido" else 0.8)
 		"esquivado": if mio: di("Esquivado")
@@ -132,7 +133,7 @@ func _suceso(que: String, q: Dictionary) -> void:
 			if mio: sacude += _mueve(Vector2(0.012, 0.02)); _vibra(0.3, 0.1, 0.08)
 		"guardia_rota": Sonido.suena("bloqueo", -4, 0.7); di("Guardia rota")
 		"desarma": Sonido.suena("cadena", -10, 1.4); di("Le quitas el arma" if mio else "Te quita el arma" if de_mi else ""); _tira_arma(q.de)
-		"sangra": salpica.emit(q.a.pos, Vector2.ZERO, "sangre", 0.15); _mancha(q.a.pos, 0.07)
+		"sangra": salpica.emit(q.a.pos, Vector2.ZERO, "sangre", 0.10); _mancha(q.a.pos, 0.05 + 0.08 * randf())
 		"golpe", "estampado":
 			var fuerte: bool = que == "estampado" or q.golpe == "fuerte"; var corta: bool = que == "golpe" and Catalogo.ficha("arma", q.arma).danyo == "letal"; Sonido.suena("punyalada" if corta else "golpe_gordo" if fuerte else "golpe_seco", -3 if fuerte else -7, randf_range(0.92, 1.08)); _freno = p[1] if fuerte or corta else p[0]; var hacia: Vector2 = -q.a.dolor if que == "golpe" else q.a.rumbo; salpica.emit(q.a.pos, hacia, "sangre" if corta or Salud.nivel(q.a.ficha) >= 3 else "polvo", 1.0 if fuerte or corta else 0.5)
 			if corta or Salud.nivel(q.a.ficha) >= 4: _mancha(q.a.pos, 0.10 if not fuerte else 0.2)

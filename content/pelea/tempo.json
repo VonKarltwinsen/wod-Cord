@@ -12,5 +12,6 @@
  "parada": {"aturde": 0.85},
  "derribo": {"dura": 2.0, "base": 7.0, "por_resistencia": 2.3, "firme": 0.9},
  "desarme": 6,
+ "sangrado": 1.6,
  "sin_aturdir": 0.55
 }

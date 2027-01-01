@@ -240,7 +240,7 @@ func _process(d: float) -> void:
 		var at := Vector2(sin(giro), cos(giro)) * _aparte
 		while at.length() > 0.05 and not juego.vista.datos.pisable(Vector2i((p + at * 1.5).floor())): at *= 0.7
 		camara.position += Vector3(at.x, 0, at.y)
-	_mio_visible(_aparte < 0.02)
+	_mio_visible(_aparte < 0.02 and _suelo < 0.05)
 	var k := fmod(_t, 7.0)
 	var luz := 0.7 if (k > 6.1 and k < 6.25) or (k > 6.4 and k < 6.75) else 1.0
 	if luz != _parpadeo:
@@ -278,15 +278,18 @@ func _en_pelea(p: Vector2, d: float) -> void:
 	if not juego.lid.salpica.is_connected(_salpica): juego.lid.salpica.connect(_salpica)
 	var tumba := yo != null and yo.estado == "derribado" and yo.t_estado < yo.dura * 0.55
 	_suelo = move_toward(_suelo, 1.0 if yo and (yo.estado == "caido" or tumba) else 0.0, d * (2.6 if tumba else 1.5))
-	if _suelo > 0.0: var k := _suelo * _suelo * (3.0 - 2.0 * _suelo); camara.position.y = lerpf(camara.position.y, 0.28, k); camara.rotation.z += 1.1 * k; camara.rotation.x = lerpf(camara.rotation.x, 0.12, k); _mio_visible(false)
+	if _suelo > 0.0:
+		var k := _suelo * _suelo * (3.0 - 2.0 * _suelo); var del_todo := yo != null and yo.estado == "caido"; var atras := rumbo() * -0.5 * k
+		camara.position = Vector3(camara.position.x + atras.x, lerpf(camara.position.y, 0.3, k), camara.position.z + atras.y)
+		camara.rotation.z += (1.1 if del_todo else 0.45) * k; camara.rotation.x = lerpf(camara.rotation.x, 0.12 if del_todo else 0.5, k)
 	if juego.lid.yo == null: _suelo = 0.0
 
 func _salpica(en: Vector2, hacia: Vector2, clase: String, cuanto: float) -> void:
 	## Gotas de sangre o polvo de la ropa que saltan con un golpe y caen. Duran menos de un segundo.
 	if _mundo == null or not activa: return
-	var c := CPUParticles3D.new(); var b := BoxMesh.new(); var s := 0.022 if clase == "sangre" else 0.03; b.size = Vector3(s, s, s); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var c := CPUParticles3D.new(); var b := BoxMesh.new(); var s := 0.016 if clase == "sangre" else 0.010; b.size = Vector3(s, s, s); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var l := _luz_en(_sitios[0], en); m.albedo_color = (Color("#8a1420") if clase == "sangre" else Color("#b8ab98")) * Color(l.r, l.g, l.b); b.material = m; c.mesh = b
-	c.one_shot = true; c.explosiveness = 0.95; c.amount = maxi(3, int(26 * cuanto)); c.lifetime = 0.75; c.direction = Vector3(hacia.x, 0.7, hacia.y); c.spread = 38.0; c.initial_velocity_min = 0.8; c.initial_velocity_max = 3.4 if clase == "sangre" else 1.8
+	c.one_shot = true; c.explosiveness = 0.95; c.amount = maxi(3, int((34 if clase == "sangre" else 22) * cuanto)); c.lifetime = 0.75; c.direction = Vector3(hacia.x, 0.7, hacia.y); c.spread = 38.0; c.initial_velocity_min = 0.8; c.initial_velocity_max = 3.4 if clase == "sangre" else 1.8
 	c.gravity = Vector3(0, -9.0 if clase == "sangre" else -2.5, 0); c.scale_amount_min = 0.5; c.scale_amount_max = 1.5; c.position = Vector3(en.x, 1.45 if hacia else 1.0, en.y); _mundo.add_child(c); c.emitting = true; c.finished.connect(c.queue_free)
 
 var _gotas: MeshInstance3D

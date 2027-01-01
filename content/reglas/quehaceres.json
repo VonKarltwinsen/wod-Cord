@@ -1,6 +1,7 @@
 {"id": "quehaceres",
 "si_no_llueve": ["tomar el sol", "echar la tarde", "echar el rato", "tapear", "tomar el aperitivo", "tomar algo", "estar con los colegas", "hacer botellón"],
 "paso": {"normal": [0.44, 0.56], "mayor": [0.54, 0.64], "joven": [0.42, 0.54], "trabajo": [0.40, 0.52]},
+"andares": {"bebidos": 14, "normal": [["anda_vivo", 0.18], ["anda_timido", 0.10], ["anda_triste", 0.10], ["anda_chulo", 0.06]], "mayor": [["anda_viejo", 0.62], ["anda_triste", 0.12], ["anda_cojo", 0.07]], "joven": [["anda_chulo", 0.22], ["anda_timido", 0.14], ["anda_vivo", 0.16]], "trabajo": [["anda_vivo", 0.34], ["anda_triste", 0.10]], "joven_f": [["anda_coqueto", 0.22]], "normal_f": [["anda_coqueto", 0.12]]},
 "al_estar": {
  "normal": {"mirar": 2, "movil": 3, "charlar": 3, "sentarse": 3, "pasear": 1, "fumar": 1},
  "tomar el sol": {"sentarse": 9, "mirar": 1, "charlar": 2}, "echar la tarde": {"sentarse": 8, "charlar": 3, "mirar": 1}, "echar el rato": {"sentarse": 7, "charlar": 3, "movil": 1, "mirar": 1},

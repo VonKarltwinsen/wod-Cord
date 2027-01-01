@@ -275,7 +275,7 @@ func poner_tendidos() -> void:
 		if vecinos.has(id): vecinos[id].queue_free(); vecinos.erase(id)
 		if tendidos.has(id): tendidos[id].caido = Cuerpos.estado(id); continue
 		if _lejos(c): continue
-		var a := Actor.new(self, Objetos.aspecto(id)); a.ficha_id = id; a.nombre = Hebras.nombre(id); a.caido = Cuerpos.estado(id); a.t_caida = 0.0 if Tiempo.minuto <= int(hay[id].desde) else 99.0; orden.add_child(a); tendidos[id] = a; a.colocar(c, hay[id].mira)
+		var a := Actor.new(self, Objetos.aspecto(id)); a.ficha_id = id; a.nombre = Hebras.nombre(id); a.caido = Cuerpos.estado(id); a.senyales = Salud.aspecto(Cuerpos.ficha(id), Tiempo.minuto); a.t_caida = 0.0 if Tiempo.minuto <= int(hay[id].desde) else 99.0; orden.add_child(a); tendidos[id] = a; a.colocar(c, hay[id].mira)
 
 var _otros := {}                  # id -> [bloque en su barrio, el mismo en este plano, hasta qué hora vale]
 func _de_al_lado(hay: Dictionary) -> void:
@@ -370,9 +370,9 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 				donde = c[clampi(int(h * 60 / 0.27), 0, c.size() - 1)]
 				if _lejos(donde): continue
 		var f := Poblacion.ficha(id); var a := Actor.new(self, Objetos.aspecto(id))
-		a.ficha_id = id; a.nombre = Hebras.nombre(id); a.habla = f.dialogo
+		a.ficha_id = id; a.nombre = Hebras.nombre(id); a.habla = f.dialogo; if Partida.mundo.personas.has(id): a.senyales = Salud.aspecto(Cuerpos.ficha(id), Tiempo.minuto)
 		orden.add_child(a); vecinos[id] = a; if datos.ficha.has("al_pasar") and (de_paso or not de_golpe): Luces.prende.call_deferred(datos.ficha.al_pasar); a.hace.call_deferred("pulsar", {}, 1.3)      # quien pasa da la luz
-		a.colocar(donde, b.get("mira", "abajo")); a.andar_en = Quehacer.paso_de(id)
+		a.colocar(donde, b.get("mira", "abajo")); a.andar_en = Quehacer.paso_de(id); a.andares = Quehacer.andares(id, Cuerpos.ficha(id) if Partida.mundo.personas.has(id) else f)
 		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso and not b.get("queda", false); a.via.assign(va[1] if va else []); a.bloque = b; a.salida = sale
 		if fuera and not a.se_va and a.via.is_empty() and donde == sitio and (de_golpe or b.get("ajeno", false)): Quehacer.parado(a, true)      # ya estaba allí: se le encuentra a lo suyo
 	for id in vecinos.keys():

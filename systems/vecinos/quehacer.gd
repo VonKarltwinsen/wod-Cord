@@ -11,6 +11,17 @@ static func paso_de(id: String) -> float:
 	var r: Dictionary = reglas().paso; var x := absi(hash(id + "paso")) % 1000 / 1000.0; var q: Array = r.get(Voces.tipo(id), r.normal) if Catalogo.hay("persona", id) else r.normal
 	return lerpf(q[0], q[1], x)
 
+static func andares(id: String, f: Dictionary) -> String:
+	## Cómo anda cada cual: por cómo está de salud, por su edad, por su carácter y, de madrugada, por lo que ha bebido.
+	var n := Salud.nivel(f); if n > 0: var h := Salud.andares(f); if h: return h
+	if Catalogo.hay("persona", id):
+		var r: Dictionary = reglas().andares; var t := Voces.tipo(id); var x := absi(hash(id + "andares")) % 1000 / 1000.0; var h := Tiempo.hora()
+		if (h > 23.5 or h < 6.0) and t != "mayor" and absi(hash([id, Tiempo.minuto / 1440])) % 100 < int(r.bebidos): return "anda_bebido"
+		if f.aspecto.get("grosor", 0.0) > 0.035: return "anda_fuerte"
+		for q: Array in r.get(t, r.normal) + r.get(t + "_" + str(f.get("sexo", "")), []):
+			x -= float(q[1]); if x < 0.0: return q[0]
+	return ""
+
 # --- asientos ---
 static func asientos(o: Dictionary) -> Array:
 	## Los sitios de un banco o de una mesa de bar: [objeto en el que se sienta, casillas desde las que se llega].

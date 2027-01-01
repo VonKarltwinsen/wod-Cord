@@ -1,6 +1,6 @@
 {"id": "humano", "nombre": "Humano", "mirada": {"estilo": 2, "fuerza": 0.22}, "musica": {"portada": "humano_noche", "dentro": "humano_casa", "calle": "humano_calle", "noche": "humano_noche"}, "danyo": {
  "contundente": {"aguanta": {"resistencia": 1.2}},
  "letal": {},
- "agravado": {"como": "letal"}}, "cura": {"modo": "tiempo"}, "fin": "muerte", "necesidades": {
+ "agravado": {"como": "letal"}}, "sangre": {"puntos": 10, "desmayo": 5, "muerte": 8, "repone": 1440}, "cura": {"modo": "tiempo"}, "fin": "muerte", "necesidades": {
  "comer": {"horas": [6, 16], "frases": ["Has comido hace poco.", "Te ruge el estómago.", "Hambre de la mala."]},
  "dormir": {"horas": [15, 26], "frases": ["La cabeza, despejada.", "Te pesan los párpados.", "No puedes con tu alma."]}}}
