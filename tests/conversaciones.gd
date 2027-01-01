@@ -57,7 +57,10 @@ func _charlas() -> void:
 	Charla.memoria = Callable()
 	# lo ocurrido manda sobre lo demás
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-12", "11:00"); Charla.memoria = func(_x: String) -> Dictionary: return {"h": "paliza", "f": "propio"}
-	ok(str(Charla.elegir("saludo", ids[0])) in str(Catalogo.ficha("charla", "saludo/paliza_propia").t), "quien recibió una paliza no te saluda como si nada"); Charla.memoria = Callable()
+	for _k in 12:                                          # ni la primera vez ni cuando ya lo ha dicho todo
+		var l := Charla.elegir("saludo", ids[0])
+		ok(Catalogo.ficha("charla", "saludo/paliza_propia").t.any(func(v: Variant) -> bool: return str(v if v is Array else [v]) == str(l)), "quien recibió una paliza te saluda como si nada: %s" % [l])
+	Charla.memoria = Callable()
 	# hablar todos los días con la misma persona: no se repite el saludo en mucho tiempo, su oficio no cambia y nada crece sin fin
 	_nueva(77); var quien: String = ids[40]; var ultimo := {}; var seguidas := 0; var oficios := {}
 	for d in 30:
@@ -93,6 +96,8 @@ func _hebras() -> void:
 	for h in Catalogo.todas("hebra"):
 		var f: Dictionary = Catalogo.ficha("hebra", h)
 		for p in Catalogo.todas("persona").values(): ok(str(p.nombre) != f.nombre or str(p.get("dialogo", "")).begins_with("personas/") == false and Partida.mundo.hebras[h].p == p.id or p.nombre != f.nombre, "%s: ya hay alguien que se llama %s" % [h, f.nombre])
+		ok(f.has("oficio") and f.oficio.p.size() > 0 and f.oficio.t.size() > 0, h + ": sin oficio")
+		for x in f.get("oficio", {"p": [], "t": []}).p + f.oficio.t: _texto(x, h); _callado(x, h)
 		for e in f.pasos:
 			var q: Dictionary = f.pasos[e]; _verbos(q.get("si", []), Narrativa.CONDICIONES, h)
 			ok(not q.has("dialogo") or (Catalogo.hay("dialogo", q.dialogo) and (q.has("op") != q.has("aborda"))), "%s/%s: paso mal hecho" % [h, e])

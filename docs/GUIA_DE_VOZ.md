@@ -27,6 +27,9 @@ Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nad
 
 ## Historias de barrio (`content/hebras/`)
 De una sola persona, en tres o cuatro encuentros separados por días. Avanza aunque no hagas nada y no hacer nada también es un final. No hay final bueno ni aviso de misión. Lo que decides se nota después en algo pequeño.
+- Cada una lleva el `oficio` de su protagonista y sus finales, apuntados en `FINALES` (`tests/pruebas.gd`).
+- El último encuentro pasa a un estado sin diálogo, para que nadie repita su historia.
+- Cada final deja un comentario en `content/charlas/barrio.json` (`barrio/<historia>_<final>`).
 
 ## Mensajes del móvil (`content/mensajes/`)
 Cortos, con un remitente creíble. Llegan una vez.

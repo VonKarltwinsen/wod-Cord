@@ -334,4 +334,6 @@ func _estados(h: String) -> Dictionary:
 	for e in Catalogo.ficha("hebra", h).pasos: r[e] = true; for c in [Catalogo.ficha("hebra", h).pasos[e].get("caduca", [])]: if c: r[c[1]] = true
 	for e in FINALES.get(h, []): r[e] = true
 	return r
-const FINALES := {"lazaro": ["sale", "perdido"], "jessi": ["policia", "devuelta", "guardada"], "fulgencio": ["acaba"], "conchi": ["amiga"]}
+const FINALES := {"lazaro": ["sale", "perdido"], "jessi": ["policia", "devuelta", "guardada"], "fulgencio": ["acaba"], "conchi": ["amiga"],
+	"obdulia": ["diez", "once", "tejados"], "jairo": ["bailaor", "tirados"], "amador": ["foto", "iguales"], "fina": ["paga", "perdonada", "reza"], "evaristo": ["libre"], "quino": ["entregado", "paseado"],
+	"berta": ["blanco", "diez_ya"], "cayetano": ["abuelo", "solo"], "sandra": ["alumna", "callado", "duo_ya"]}

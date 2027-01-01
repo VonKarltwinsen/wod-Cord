@@ -62,18 +62,22 @@ static func anotar(id: String) -> void:
 		for k in g: if vieja == "" or int(g[k][1]) < int(g[vieja][1]): vieja = k
 		g.erase(vieja)
 
+static func _peso(p: Dictionary) -> int: return p.get("si", []).size() * 2 + int(p.get("peso", 0))
+
 static func elegir(clase: String, id: String) -> Array:
 	## La mejor pieza de una clase para esta persona y este momento, como lista de frases. Vacía si no hay ninguna.
 	var antes := Narrativa.otro; Narrativa.otro = id
-	var dicho: Array = _libro().dicho; var nuevas := []; var viejas := []; var tope := 0
+	var dicho: Array = _libro().dicho; var nuevas := []; var viejas := []; var tope := 0; var grave := 0
 	for p in piezas(clase):
 		if not Narrativa.cumple(p.get("si", [])): continue
-		var peso: int = p.get("si", []).size() * 2 + int(p.get("peso", 0))
+		var peso := _peso(p)
 		for k in ([absi(hash([p.id, id])) % p.t.size()] if p.get("fijo", false) else range(p.t.size())):      # «fijo»: dato de su vida, siempre el mismo
 			var c := hash([p.id, k]); var sitio := dicho.rfind(c)
 			if sitio < 0: nuevas.append([peso, c, p.t[k], p]); tope = maxi(tope, peso)
-			else: viejas.append([sitio, c, p.t[k], p])
+			else: viejas.append([sitio, c, p.t[k], p]); grave = maxi(grave, peso)
 	Narrativa.otro = antes
+	if clase == "saludo" and grave >= tope + 6:            # a quien le hiciste algo serio no se le pasa por haberlo dicho ya
+		nuevas = []; viejas = viejas.filter(func(x: Array) -> bool: return _peso(x[3]) >= grave - 2)
 	_pieza = {}; _replicas = []
 	if nuevas.is_empty() and viejas.is_empty(): return []
 	var e: Array
@@ -103,6 +107,8 @@ static func montar(id: String) -> Dictionary:
 	for c in TEMAS:
 		if c == "calar" and int(Partida.personaje.atributos.percepcion) < 3: continue
 		var l := elegir(c, id)
+		if c == "oficio" and Hebras.de(id).has("oficio"):      # quien tiene una historia tiene su propio oficio
+			_pieza = Hebras.de(id).oficio; _replicas = []; l = [_pieza.t[veces(id) % _pieza.t.size()]]
 		if l.is_empty(): continue
 		var p: Array = _pieza.get("p", []); suyas[c] = []
 		nodos[c] = {"t": l}; var o := {"t": p[absi(hash([id, Tiempo.minuto])) % p.size()] if p else "", "ir": c, "clave": c}

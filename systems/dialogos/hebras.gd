@@ -1,7 +1,7 @@
 class_name Hebras
 ## Pequeñas historias de barrio (content/hebras). Cada una es de UNA persona de la ciudad y de nadie más. Al empezar la partida
 ## se reparten entre la gente que encaja, prefiriendo a los de tu manzana. Siguen su curso aunque no hagas nada.
-##   hebra: {id, nombre, sexo, tipo: [..], conducta, pasos: {estado: {dialogo?, op? | aborda?, dias?, si?, caduca: [días, estado]}}}
+##   hebra: {id, nombre, sexo, tipo: [..], conducta, oficio: {p: [preguntas], t: [respuestas]}, pasos: {estado: {dialogo?, op? | aborda?, dias?, si?, caduca: [días, estado]}}}
 ## mundo.hebras[id] = {p: persona, e: estado, m: minuto en que entró en él}
 
 static func _todas() -> Dictionary:
