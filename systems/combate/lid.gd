@@ -17,13 +17,16 @@ var t_aviso := 0.0
 var sacude := Vector2.ZERO       # lo que se mueve la cámara con un golpe, en radianes
 var rojo := 0.0                  # el borde de la pantalla al recibir
 var _freno := 0.0
+var _remate := 0.0               # el golpe que acaba la pelea se ve despacio
+var tiron := 0.0                 # lo que se cierra el campo de visión al dar de lleno, en grados
+signal salpica(sitio: Vector2, hacia: Vector2, clase: String, cuanto: float)      # sangre o polvo por el aire; lo pinta cada vista
 var _mantiene := -1.0            # segundos con el botón de pegar apretado
 var _raton := 9.0                # segundos desde que se movió el ratón
 var _fin := 0.0
 var _bando := ""
 var _vista: MapaVista
 
-func _init(v: MapaVista) -> void: _vista = v; name = "Lid"; reglas.suceso.connect(_suceso)
+func _init(v: MapaVista) -> void: _vista = v; name = "Lid"; reglas.suceso.connect(_suceso); salpica.connect(v.salpica)
 
 func entra(a: Actor, ficha: Dictionary, arma: String, bando: String, manda := false) -> Combatiente:
 	var c := reglas.entra(Combatiente.new(ficha, arma, bando)); cuerpos[c] = a; a.lucha = c; c.pos = _sitio(a); c.rumbo = Vector2(Actor.DIR[a.mira])
@@ -40,10 +43,11 @@ static func _sitio(a: Actor) -> Vector2: return (a._pos + Vector2(8, -5)) / 16.0
 func rival() -> Combatiente: return reglas.rival(yo) if yo else null
 
 func _process(d: float) -> void:
-	t_aviso = maxf(0.0, t_aviso - d); sacude = sacude.lerp(Vector2.ZERO, minf(1.0, d * 9.0)); rojo = maxf(0.0, rojo - d * 1.6); _raton += d
+	t_aviso = maxf(0.0, t_aviso - d); sacude = sacude.lerp(Vector2.ZERO, minf(1.0, d * 9.0)); rojo = maxf(0.0, rojo - d * 1.6); tiron = lerpf(tiron, 0.0, minf(1.0, d * 7.0)); _raton += d
 	if parada: return
 	if _freno > 0.0: _freno -= d; return
 	d = minf(d, 0.1) * (float(Pelea.tempo().camara_lenta) if lento else 1.0)
+	if _remate > 0.0: _remate -= d; d *= float(Pelea.tempo().remate[0])
 	if yo and not lento: _mando(d)
 	for c in cerebros: c.piensa(d)
 	var n := ceili(d / 0.02); for _i in n: reglas.paso(d / n)
@@ -117,21 +121,37 @@ func _tarda(s: float) -> void:
 func di(t: String) -> void: aviso = t; t_aviso = 0.8
 
 func _suceso(que: String, q: Dictionary) -> void:
-	var mio: bool = q.get("a") == yo; var de_mi: bool = q.get("de") == yo; var p: Array = Pelea.tempo().pausa_impacto
+	var mio: bool = q.get("a") == yo; var de_mi: bool = q.get("de") == yo; var p: Array = Pelea.tempo().pausa_impacto; var p_remate: Array = Pelea.tempo().remate
 	match que:
 		"prepara": Sonido.suena("aire", -24 if q.golpe == "rapido" else -18, 1.15 if q.golpe == "rapido" else 0.8)
 		"esquivado": if mio: di("Esquivado")
-		"parada": Sonido.suena("bloqueo", -6, 1.3); _freno = p[1]; di("Parado" if mio else "Te lo para" if de_mi else "")
-		"bloqueado": Sonido.suena("bloqueo", -9); _freno = p[0]; if mio: sacude += Vector2(0.012, 0.02)
+		"parada": Sonido.suena("bloqueo", -6, 1.3); _freno = p[1]; _vibra(0.5, 0.2, 0.1); di("Parado" if mio else "Te lo para" if de_mi else "")
+		"bloqueado":
+			Sonido.suena("bloqueo", -9); _freno = p[0]
+			salpica.emit(q.a.pos, q.a.rumbo, "polvo", 0.3)
+			if mio: sacude += _mueve(Vector2(0.012, 0.02)); _vibra(0.3, 0.1, 0.08)
 		"guardia_rota": Sonido.suena("bloqueo", -4, 0.7); di("Guardia rota")
+		"desarma": Sonido.suena("cadena", -10, 1.4); di("Le quitas el arma" if mio else "Te quita el arma" if de_mi else ""); _tira_arma(q.de)
+		"sangra": salpica.emit(q.a.pos, Vector2.ZERO, "sangre", 0.15); _mancha(q.a.pos, 0.07)
 		"golpe", "estampado":
-			var fuerte: bool = que == "estampado" or q.golpe == "fuerte"; var corta: bool = que == "golpe" and Catalogo.ficha("arma", q.arma).danyo == "letal"; Sonido.suena("corte" if corta else "golpe", -5 if fuerte else -10, 0.85 if fuerte else 1.15); _freno = p[1] if fuerte else p[0]
+			var fuerte: bool = que == "estampado" or q.golpe == "fuerte"; var corta: bool = que == "golpe" and Catalogo.ficha("arma", q.arma).danyo == "letal"; Sonido.suena("punyalada" if corta else "golpe_gordo" if fuerte else "golpe_seco", -3 if fuerte else -7, randf_range(0.92, 1.08)); _freno = p[1] if fuerte or corta else p[0]; var hacia: Vector2 = -q.a.dolor if que == "golpe" else q.a.rumbo; salpica.emit(q.a.pos, hacia, "sangre" if corta or Salud.nivel(q.a.ficha) >= 3 else "polvo", 1.0 if fuerte or corta else 0.5)
 			if corta or Salud.nivel(q.a.ficha) >= 4: _mancha(q.a.pos, 0.10 if not fuerte else 0.2)
-			if mio: rojo = minf(1.0, rojo + (0.9 if fuerte else 0.5)); sacude += Vector2(randf_range(-0.05, 0.05), 0.07 if fuerte else 0.035)
-			elif de_mi: sacude += Vector2(0, -0.012)
+			if mio: rojo = minf(1.0, rojo + (0.9 if fuerte or corta else 0.5)); sacude += _mueve(Vector2(randf_range(0.04, 0.07) * (1 if randf() < 0.5 else -1), 0.10) if fuerte else Vector2(randf_range(-0.04, 0.04), 0.045)); _vibra(0.7, 1.0 if fuerte else 0.5, 0.28 if fuerte else 0.15)
+			elif de_mi: sacude += _mueve(Vector2(0.01, -0.03) if fuerte else Vector2(0, -0.014)); tiron = (7.0 if fuerte else 3.5) * (1.0 if Ajustes.valores.sacudida else 0.4); _vibra(0.4, 0.6 if fuerte else 0.2, 0.14 if fuerte else 0.08)
 			if que == "estampado" and not mio: di("Contra la pared")
-		"cae", "muere": Sonido.suena("golpe", -6, 0.55)
+			if q.get("derriba", false): get_tree().create_timer(0.5, false).timeout.connect(Sonido.suena.bind("cae_cuerpo", -6, randf_range(0.9, 1.05)))
+		"cae", "muere": _remate = float(p_remate[1]) * float(p_remate[0]); Sonido.suena("cae_cuerpo", -3, 0.85); _vibra(0.8, 1.0, 0.4)
 		"fin": _bando = q.bando
+
+func _mueve(v: Vector2) -> Vector2: return v if Ajustes.valores.sacudida else v * 0.3      # a quien le maree, casi nada
+
+func _vibra(fino: float, gordo: float, s: float) -> void:
+	if Ajustes.valores.vibra: for m in Input.get_connected_joypads(): Input.start_joy_vibration(m, fino, gordo, s)
+
+func _tira_arma(c: Combatiente) -> void:
+	## La navaja que le quitan a uno deja de estar en su mano.
+	if cuerpos.has(c) and is_instance_valid(cuerpos[c]): cuerpos[c].aspecto = Duelos.vestido(c.ficha, "punos")
+	if c == yo: guardada = ""
 
 func _mancha(p: Vector2, r: float) -> void:
 	for _i in randi_range(2, 4): sangre.append([p + Vector2(randf_range(-0.45, 0.45), randf_range(-0.4, 0.4)), r * randf_range(0.35, 1.0)])

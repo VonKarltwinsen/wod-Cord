@@ -3,7 +3,7 @@ extends Node
 const RUTA := "user://ajustes.cfg"
 const COLOR := ["Real", "Suave", "Marcado"]
 const MIRADA := {"estilo": 2, "fuerza": 0.22}       # la de una persona; cada criatura trae la suya en su ficha
-var valores := {"volumen": 7, "musica": 5, "pantalla_completa": true, "color": 1, "tramado": true, "texto": 1, "reloj": 1, "vista": 1, "noche": 1, "raton": 4, "giro": 5, "campo": 80, "pixelado": 0, "zoom": 0, "fps": false, "de": 2}
+var valores := {"volumen": 7, "musica": 5, "pantalla_completa": true, "color": 1, "tramado": true, "texto": 1, "reloj": 1, "vista": 1, "noche": 1, "raton": 4, "giro": 5, "campo": 80, "pixelado": 0, "zoom": 0, "fps": false, "sacudida": true, "vibra": true, "de": 2}
 var con_mando := false
 
 func _ready() -> void:

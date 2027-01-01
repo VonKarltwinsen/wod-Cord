@@ -23,6 +23,14 @@ var _t_pide := 0.0
 var _espera := 0.0                   # hasta que vuelve a recuperar aliento
 var _firme := 0.0                    # recién aturdido, no se le vuelve a aturdir
 var _pegado := false
+var serie := 0                       # cuántos golpes lleva lanzados: los gestos se van turnando
+var sangra := 0.0                    # puntos por segundo que pierde por los cortes
+var _pierde := 0.0
+var dolor := Vector2.ZERO            # de dónde le vino el último golpe; con t_dolor, para que el cuerpo lo acuse
+var t_dolor := 9.0
+var zona := "cara"
+var serie_dolor := 0
+var fuerte_dolor := false
 
 func _init(f: Dictionary, con := "punos", de := "") -> void:
 	ficha = f; id = f.id; arma = con; bando = de if de else f.id; aliento = aliento_max()
@@ -37,7 +45,7 @@ func danyo() -> float:
 func lentitud() -> float:
 	## Cuánto tarda en todo: menos con Destreza y oficio, más si está herido, sin aliento o con algo pesado.
 	return clampf(1.12 - 0.05 * int(ficha.atributos.destreza) - 0.03 * hab(datos_arma().habilidad) + 0.05 * Salud.torpeza(ficha), 0.72, 1.5) * (1.25 if aliento < 8 else 1.0)
-func ventana() -> float: return float(Pelea.tempo().bloqueo.ventana) + 0.025 * hab("pelea") + 0.015 * (int(ficha.atributos.astucia) - 2)
+func ventana(filo := false) -> float: return (float(Pelea.tempo().bloqueo.ventana) + 0.025 * hab("pelea") + 0.015 * (int(ficha.atributos.astucia) - 2)) * (float(Pelea.tempo().bloqueo.ventana_contra_filo) if filo and arma == "punos" else 1.0)      # parar un filo con las manos exige más tino
 func libra() -> bool: var l: Array = Pelea.tempo().esquiva.libra; return estado == "esquiva" and t_estado >= float(l[0]) and t_estado <= float(l[1]) + 0.02 * hab("atletismo")
 func rapidez() -> float:
 	## Parte de su paso normal que puede usar ahora.
@@ -72,22 +80,28 @@ func _atiende() -> bool:
 	if q == "esquiva":
 		if hacia == Vector2.ZERO: hacia = -rumbo
 		pon("esquiva", float(Pelea.tempo().esquiva.dura))
-	else: golpe = q; _pegado = false; pon("prepara", float(Pelea.tempo().golpes[q].prepara) * lentitud() * float(datos_arma().peso)); pelea.suceso.emit("prepara", {"de": self, "golpe": q, "arma": arma})
+	else: golpe = q; serie += 1; _pegado = false; pon("prepara", float(Pelea.tempo().golpes[q].prepara) * lentitud() * float(datos_arma().peso)); pelea.suceso.emit("prepara", {"de": self, "golpe": q, "arma": arma})
 	return true
 
 func gasta(n: float) -> void: aliento = clampf(aliento - n, 0.0, aliento_max()); _espera = float(Pelea.tempo().aliento.espera)
 func pon(e: String, cuanto := 0.0) -> void: estado = e; t_estado = 0.0; dura = cuanto
-func aturdir(s: float) -> void: if en_pie(): pon("aturdido", s); _firme = s + float(Pelea.tempo().sin_aturdir)
+func aturdir(s: float) -> void: if en_pie() and estado != "derribado": pon("aturdido", s); _firme = s + float(Pelea.tempo().sin_aturdir)
+func corta(ar: Dictionary, puntos: int) -> void: sangra = minf(sangra + puntos * float(ar.get("sangra", 0.0)), 4.0)
+func duele(de: Vector2, g: String, n: int) -> void: dolor = de; t_dolor = 0.0; serie_dolor += 1; fuerte_dolor = g == "fuerte"; zona = "tripa" if n % 2 == 0 else "cara"; if g == "fuerte": zona = "cara"
+func derriba(s: float) -> void: if en_pie(): pon("derribado", s); _firme = s + float(Pelea.tempo().derribo.firme)
 func encaja(s: float, fuerte: bool) -> void:
 	## Un golpe interrumpe lo que se estaba haciendo, salvo que uno acabe de recibir otro o vaya ya lanzado con todo el peso.
-	if _firme > 0.0 or (not fuerte and estado == "prepara" and golpe == "fuerte"): return
+	if _firme > 0.0 or estado == "derribado" or (not fuerte and estado == "prepara" and golpe == "fuerte"): return
 	aturdir(s)
 
 func avanza(d: float) -> void:
-	t_estado += d; _firme = maxf(0.0, _firme - d); _espera = maxf(0.0, _espera - d); empuje = empuje.move_toward(Vector2.ZERO, d * 14.0)
+	t_estado += d; t_dolor += d; _firme = maxf(0.0, _firme - d); _espera = maxf(0.0, _espera - d); empuje = empuje.move_toward(Vector2.ZERO, d * 14.0)
 	if not en_pie(): return
+	if sangra > 0.0:
+		_pierde += sangra * d
+		if _pierde >= 1.0: _pierde -= 1.0; pelea.desangra(self); if not en_pie(): return
 	if _t_pide > 0.0: _t_pide -= d; if _t_pide <= 0.0: _pide = ""
-	if _espera <= 0.0 and estado in ["libre", "bloquea", "aturdido"]: aliento = minf(aliento_max(), aliento + d * float(Pelea.tempo().aliento.recupera) * (0.4 if estado == "bloquea" else 1.0))
+	if _espera <= 0.0 and estado in ["libre", "bloquea", "aturdido", "derribado"]: aliento = minf(aliento_max(), aliento + d * float(Pelea.tempo().aliento.recupera) * (0.4 if estado == "bloquea" else 1.0))
 	if dura > 0.0 and t_estado >= dura:
 		var g: Dictionary = Pelea.tempo().golpes.get(golpe, {})
 		match estado:

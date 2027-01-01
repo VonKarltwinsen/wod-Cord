@@ -37,7 +37,7 @@ JAB=dict(GUARDIA,baja=1.4,inc=.16,gc=.10,gh=-.05,cz=1.6,i=V(-.5,26.2,13.6),d=V(2
 CARGA=dict(GUARDIA,baja=1.9,inc=.06,gc=.46,gh=.82,cz=-.9,i=V(-1.6,25.6,6.0),d=V(4.4,22.6,1.0))
 CRUZADO=dict(GUARDIA,baja=1.7,inc=.24,gc=-.42,gh=-.85,cz=2.6,i=V(-2.4,24.6,3.4),d=V(.2,26.0,14.2),pi=V(-1.5,0,5.0),pt=.9)
 def figura(c,k):
-    J={}; arr=V(0,math.cos(k['inc']),math.sin(k['inc'])); al=c.alto; cad=V(k['cx'],16.6+al-k['baja'],k['cz']-.2); J.update(cad=cad,gc=k['gc'],gh=k['gh'],arr=arr,cin=cad+arr*2.6,pecho=cad+arr*(7.5+al*.3),cuello=cad+arr*(10.4+al*.3),gcab=0,agacha=k['ag'])
+    J={}; arr=V(0,math.cos(k['inc']),math.sin(k['inc'])); al=c.alto; cad=V(k['cx'],16.6+al-k['baja'],k['cz']-.2); J.update(cad=cad,gc=k['gc'],gh=k['gh'],arr=arr,cin=cad+arr*2.6,pecho=cad+arr*(7.5+al*.3),cuello=cad+arr*(10.4+al*.3),gcab=k.get('gcab',0),agacha=k['ag'])
     J['cab']=J['cuello']+arr*3.0+V(0,-.1,.5)
     for q in('hom','codo','mano','ing','rod','tob','pun'): J[q]=[None,None]
     for s,sg in((0,-1),(1,1)):
@@ -57,6 +57,17 @@ def pelea(c,anim,i,n):
     return figura(c,GUARDIA)
 BLOQUEO=dict(GUARDIA,baja=1.5,inc=.20,gc=.24,gh=.10,ag=.20,i=V(-1.15,26.6,6.9),d=V(1.35,25.9,6.5))
 RENDIDO=dict(GUARDIA,baja=.7,inc=-.03,gc=0.,gh=0.,ag=0.,i=V(-5.0,28.6,2.6),d=V(5.0,28.6,2.6),pi=V(-1.6,0,.6),pd=V(1.8,0,-.6),pt=0.)
+# En una pelea: por dónde pasa cada golpe con arma (momento, postura) y cómo se acusa uno. El golpe llega en el fotograma que dice GOLPES en persona3d.gd
+_arma=lambda **k: dict(GUARDIA,pi=V(-1.5,0,5.4),pt=.9,**k)
+PUNYAL=[(0,GUARDIA),(.30,dict(GUARDIA,baja=2.0,inc=.10,gc=.42,gh=.80,cz=-.8,i=V(-1.9,24.8,6.6),d=V(4.0,17.2,-1.6))),(.46,_arma(baja=2.3,inc=.30,gc=-.30,gh=-.70,cz=3.0,i=V(-3.2,22.5,2.2),d=V(.3,20.2,14.6))),(.60,_arma(baja=2.3,inc=.30,gc=-.30,gh=-.70,cz=3.0,i=V(-3.2,22.5,2.2),d=V(.3,20.8,14.0))),(1,GUARDIA)]
+TAJO=[(0,GUARDIA),(.34,dict(GUARDIA,baja=1.5,inc=-.02,gc=.50,gh=.95,cz=-1.0,i=V(-2.0,24.5,6.4),d=V(7.2,29.6,-.6))),(.46,_arma(baja=2.0,inc=.22,gc=-.10,gh=-.15,cz=2.2,i=V(-3.4,22.5,2.6),d=V(1.2,25.4,13.6))),(.62,_arma(baja=2.5,inc=.34,gc=-.45,gh=-.95,cz=2.6,i=V(-3.8,21.5,.6),d=V(-6.0,17.6,7.8))),(1,GUARDIA)]
+PORRAZO=[(0,GUARDIA),(.36,dict(GUARDIA,baja=.9,inc=-.10,gc=.36,gh=.62,cz=-.8,i=V(-2.0,25.6,6.8),d=V(4.2,34.6,-2.2))),(.48,_arma(baja=2.0,inc=.30,gc=-.18,gh=-.36,cz=2.6,i=V(-3.2,22.6,2.4),d=V(.9,26.6,13.2))),(.60,_arma(baja=2.9,inc=.46,gc=-.26,gh=-.50,cz=2.8,i=V(-3.4,21.4,1.4),d=V(.2,16.4,12.2))),(1,GUARDIA)]
+def por(c,K,t):
+    for (a,A),(b,B) in zip(K,K[1:]):
+        if t<=b: q=(t-a)/(b-a); return figura(c,mezcla(A,B,q**1.7 if B is K[2][1] else suave(q)))
+    return figura(c,GUARDIA)
+ACUSA_CARA=[dict(GUARDIA,baja=1.2,inc=-.24,gc=.20,gh=.80,ag=-.42,gcab=.75,cx=.5,cz=-1.4,i=V(-4.6,22.4,4.6),d=V(4.4,20.6,1.4),pd=V(2.6,0,-4.4)),dict(GUARDIA,baja=1.2,inc=-.20,gc=-.10,gh=-.62,ag=-.34,gcab=-.80,cx=-.5,cz=-1.4,i=V(-5.0,20.6,2.0),d=V(3.0,22.6,5.4),pd=V(2.6,0,-4.4))]
+ACUSA_TRIPA=[dict(GUARDIA,baja=3.2,inc=.66,gc=.10,gh=.12,ag=.46,cz=-2.4,i=V(-1.0,17.4,4.6),d=V(1.2,16.8,4.8),pd=V(2.5,0,-4.0)),dict(GUARDIA,baja=3.8,inc=.80,gc=.0,gh=-.14,ag=.56,cz=-2.6,i=V(-1.2,16.0,5.2),d=V(1.0,15.6,5.2),pd=V(2.5,0,-4.0))]
 # Gestos de todos los días (systems/gestos.gd): cada fila, la mano a una altura; el juego mezcla dos filas para llegar justo a la cosa.
 DEPIE=dict(GUARDIA,baja=.5,inc=.02,gc=0.,gh=0.,ag=.12,i=V(-4.6,14.6,1.2),d=V(4.6,14.6,1.2),pi=V(-1.7,0,.5),pd=V(1.8,0,-.7),pt=0.)
 def _al(baja,inc,y,z,gh=-.22,**k): return dict(DEPIE,baja=baja,inc=inc,gh=gh,ag=.12+.2*max(0,(20-y)/20),i=V(-4.0,max(5,14.4-baja-inc*3),1.2+inc*8),d=V(1.4,y,z),**k)
@@ -68,8 +79,9 @@ MOVIL=[dict(DEPIE,ag=.34,d=V(1.3,22.0,6.6)),dict(DEPIE,ag=.34,d=V(1.3,22.0,6.6),
 LUZ=[dict(DEPIE,d=V(3.9,22.2,7.6))]*2                 # el móvil por delante, alumbrando
 SENTADO=[dict(DEPIE,baja=8.6,inc=-.10,cz=-1.,ag=.05,i=V(-3.4,11.4,5.0),d=V(3.4,11.4,5.0),pi=V(-2.2,0,7.6),pd=V(2.2,0,7.0))]*2
 TUMBADO=[dict(DEPIE,baja=7.2,inc=-1.50,cz=-2.,ag=-.9,i=V(-3.6,10.2,-2.),d=V(3.6,10.2,-2.),pi=V(-1.5,7.6,11.6),pd=V(1.5,7.6,11.6))]*2
-POSES=dict(bloqueo=[BLOQUEO]*2,rendido=[RENDIDO]*2,alcanza=ALCANZA,manos=MANOS,boca=BOCA,movil=MOVIL,luz=LUZ,sentado=SENTADO,tumbado=TUMBADO)
-ANIM={k:len(v) for k,v in POSES.items()}                   # poses propias. Casi todos los gestos vienen de capturas de movimiento (tools/mocap_trozos.py)
+POSES=dict(bloqueo=[BLOQUEO]*2,rendido=[RENDIDO]*2,alcanza=ALCANZA,manos=MANOS,boca=BOCA,movil=MOVIL,luz=LUZ,sentado=SENTADO,tumbado=TUMBADO,acusa_cara=ACUSA_CARA,acusa_tripa=ACUSA_TRIPA)
+PASA=dict(punyal=(PUNYAL,15),tajo=(TAJO,19),porrazo=(PORRAZO,20))
+ANIM={**{k:len(v) for k,v in POSES.items()},**{k:n for k,(_,n) in PASA.items()}}                   # poses propias. Casi todos los gestos vienen de capturas de movimiento (tools/mocap_trozos.py)
 CAPTADOS=('andar','trote','correr','guardia','jab','cruzado','gancho','cuerpo','caida','levanta','salto','quieto','hablar','discutir','telefono','esperar')
 PADRE=dict(pecho='cad',cab='pecho',brazo0='pecho',ante0='brazo0',mano0='ante0',brazo1='pecho',ante1='brazo1',mano1='ante1',muslo0='cad',pierna0='muslo0',pie0='pierna0',muslo1='cad',pierna1='muslo1',pie1='pierna1')
 ORDEN=['cad','pecho','cab']+[h+str(q) for q in(0,1) for h in('brazo','ante','mano','muslo','pierna','pie')]
@@ -98,6 +110,7 @@ def captado(c,R0,a):
 def pose(c,a,i):
     n=ANIM[a]
     if a in POSES: return figura(c,POSES[a][i])
+    if a in PASA: return por(c,PASA[a][0],i/(n-1))
     if a in('guardia','jab','cruzado'): return pelea(c,a,i,n)
     v=AG.ANIM[a]; AG.ANIM[a]=n; J=AG.pose(c,a,i); AG.ANIM[a]=v; return J
 # ---------------------------------------------------------------- malla

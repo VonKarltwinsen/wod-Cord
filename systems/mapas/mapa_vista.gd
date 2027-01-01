@@ -251,6 +251,12 @@ func _a_medio_camino(l: Array[Vector2i], b: Dictionary) -> Array:
 		return [c, l.slice(k + 1)]
 	return []
 
+func salpica(en: Vector2, hacia: Vector2, clase: String, cuanto: float) -> void:
+	## Lo mismo que se ve en primera persona, desde arriba.
+	if Retratista.i and Retratista.i.duerme: return
+	var c := CPUParticles2D.new(); c.one_shot = true; c.explosiveness = 0.95; c.amount = maxi(3, int(18 * cuanto)); c.lifetime = 0.45; c.direction = Vector2(hacia.x, hacia.y - 0.6); c.spread = 40.0; c.initial_velocity_min = 14.0; c.initial_velocity_max = 62.0
+	c.gravity = Vector2(0, 190); c.scale_amount_min = 1.0; c.scale_amount_max = 2.0; c.color = Color("#8a1420") if clase == "sangre" else Color("#b8ab98"); c.position = en * 16.0 + Vector2(0, -24); c.z_index = 5; add_child(c); c.emitting = true; c.finished.connect(c.queue_free)
+
 var _sangre: Node2D
 signal manchado(lista: Array)
 func manchar(l: Array) -> void:

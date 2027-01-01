@@ -2,8 +2,8 @@ class_name Pelea
 ## Una pelea en directo, sin saber nada de la pantalla: quién está, en qué momento de su golpe, y qué pasa cuando llega. Sirve igual desde arriba,
 ## en primera persona, para los vecinos y para simular mil combates. Los tiempos están en content/pelea/tempo.json.
 ## No hay azar: si ves que un golpe te da, te da; si lo paras a tiempo, lo has parado.
-signal suceso(que: String, datos: Dictionary)      # prepara, falla, esquivado, parada, bloqueado, guardia_rota, golpe, cae, muere, huye, se_rinde, fin
-const ACTIVOS := ["libre", "prepara", "pega", "recupera", "bloquea", "esquiva", "aturdido", "ocupado"]
+signal suceso(que: String, datos: Dictionary)      # prepara, falla, esquivado, parada, bloqueado, guardia_rota, golpe, derriba, desarma, sangra, cae, muere, huye, se_rinde, fin
+const ACTIVOS := ["libre", "prepara", "pega", "recupera", "bloquea", "esquiva", "aturdido", "derribado", "ocupado"]
 var gente: Array[Combatiente] = []
 var t := 0.0
 var acabada := false
@@ -39,17 +39,28 @@ func golpea(a: Combatiente) -> void:
 	if m.libra(): suceso.emit("esquivado", q); return
 	var danyo := a.danyo(); var b: Dictionary = tempo().bloqueo
 	if m.estado == "bloquea" and m.rumbo.dot(-hacia) > 0.35:
-		if m.t_estado <= m.ventana(): a.aturdir(float(tempo().parada.aturde)); m.aliento = minf(m.aliento + 8, m.aliento_max()); suceso.emit("parada", q); return
+		if m.t_estado <= m.ventana(ar.danyo == "letal"):
+			a.aturdir(float(tempo().parada.aturde)); m.aliento = minf(m.aliento + 8, m.aliento_max()); suceso.emit("parada", q)
+			if m.arma == "punos" and a.arma != "punos" and int(m.ficha.atributos.fuerza) + m.hab("pelea") >= int(tempo().desarme): suceso.emit("desarma", q); a.arma = "punos"      # le coge la muñeca y se la quita
+			return
 		m.gasta(float(b.aliento) * float(g.fuerza) * (float(ar.peso)))
-		if m.aliento > 0.0: q.merge(Salud.recibir(m.ficha, ar.danyo, danyo * float(b.deja_pasar[ar.danyo]), minuto)); m.empuje = hacia * float(g.empuja) * 0.5; suceso.emit("bloqueado", q); _mira_si_cae(m, q); return
+		if m.aliento > 0.0: q.merge(Salud.recibir(m.ficha, ar.danyo, danyo * (float(b.manos_contra_filo) if ar.danyo == "letal" and m.arma == "punos" else float(b.deja_pasar[ar.danyo])), minuto)); m.corta(ar, q.puntos); m.empuje = hacia * float(g.empuja) * 0.5; suceso.emit("bloqueado", q); _mira_si_cae(m, q); return
 		m.aturdir(0.7); suceso.emit("guardia_rota", q)
-	q.merge(Salud.recibir(m.ficha, ar.danyo, danyo, minuto)); m.empuje = hacia * float(g.empuja); m.encaja(float(g.aturde), a.golpe == "fuerte"); suceso.emit("golpe", q); _mira_si_cae(m, q)
+	var d: Dictionary = tempo().derribo; var tumba: bool = ar.danyo == "contundente" and a.golpe == "fuerte" and m.estado != "derribado" and danyo > (float(d.base) + float(d.por_resistencia) * int(m.ficha.atributos.resistencia)) * (0.55 + 0.45 * m.aliento / m.aliento_max())
+	q.merge(Salud.recibir(m.ficha, ar.danyo, danyo, minuto)); m.corta(ar, q.puntos); m.empuje = hacia * float(g.empuja) * (1.25 if tumba else 1.0); m.duele(-hacia, a.golpe, a.serie)
+	if tumba: m.derriba(float(d.dura)); q.derriba = true
+	else: m.encaja(float(g.aturde), a.golpe == "fuerte")
+	suceso.emit("golpe", q); _mira_si_cae(m, q)
 
 func estampa(c: Combatiente) -> void:
 	## Lo han empujado contra una pared o un mueble: duele y deja un momento vendido. Saber dónde se pelea también cuenta.
 	c.empuje = Vector2.ZERO
-	if c.estado == "aturdido" and c.golpe == "pared": return
+	if c.estado == "derribado" or c.estado == "aturdido" and c.golpe == "pared": return
 	var q := {"de": null, "a": c, "golpe": "fuerte", "arma": "punos"}; q.merge(Salud.recibir(c.ficha, "contundente", 4.0, minuto)); c.pon("aturdido", 0.75); c.golpe = "pared"; suceso.emit("estampado", q); _mira_si_cae(c, q)
+
+func desangra(c: Combatiente) -> void:
+	## Un corte abierto no espera a que acabe la pelea.
+	var q := {"de": null, "a": c, "golpe": "", "arma": "navaja"}; q.merge(Salud.recibir(c.ficha, "letal", 1.0, minuto)); suceso.emit("sangra", q); _mira_si_cae(c, q)
 
 func _mira_si_cae(m: Combatiente, q: Dictionary) -> void:
 	if q.muere: m.pon("caido"); suceso.emit("muere", q)

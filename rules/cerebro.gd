@@ -40,7 +40,8 @@ func piensa(d: float) -> void:
 	elif _decide < -2.5: _descansa()
 
 func _descansa() -> void:
-	_decide = azar.randf_range(0.55, 1.7) * (1.5 - 0.16 * genio)
+	_decide = azar.randf_range(0.55, 1.7) * (1.5 - 0.16 * genio); var r := yo.pelea.rival(yo)
+	if r and r.arma == "punos" and yo.datos_arma().danyo == "letal": _decide *= 0.6      # con la navaja en la mano y el otro sin nada, no hay por qué esperar
 	if azar.randf() < 0.35: _ronda = -_ronda
 
 func _mira(r: Combatiente) -> void:
@@ -60,7 +61,8 @@ func cede(ante: Combatiente) -> bool:
 func _miedo(r: Combatiente, dir: Vector2) -> bool:
 	## Casi nadie pelea hasta caer: cuando va perdiendo de largo, se rinde o echa a correr.
 	var n := Salud.nivel(yo.ficha); var suyo := Salud.nivel(r.ficha)
-	if n < 2 + temple or n <= suyo: return false
+	var filo: bool = r.datos_arma().danyo == "letal" and yo.arma == "punos"
+	if n < (1 + temple / 2 if filo else 2 + temple) or n <= suyo: return false
 	yo.quiere = -dir
 	if r.pos.distance_to(yo.pos) > 5.0: yo.deja("fuera")
 	elif n >= 5 or _decide < -1.0: yo.deja("rendido")

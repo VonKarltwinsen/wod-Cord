@@ -133,7 +133,8 @@ func _brazos(a: Gestos.Accion) -> void:
 	t = fmod(u.t * 30.0, ultima) if bucle else clampf(ultima * (1.0 if not u.f.has("vaiven") else 0.62 + 0.38 * u.meneo()), 0.0, ultima - 0.001) if gesto == "boca" else 0.0
 	piernas = a.f.pose; t_piernas = 0.0; _pon()
 
-const GOLPES := {"rapido": ["jab", 6.0], "fuerte": ["cruzado", 13.0], "fuerte_arma": ["gancho", 14.0]}      # gesto y fotograma en el que llega
+const GOLPES := {"punos": {"rapido": [["jab", 6.0], ["cuerpo", 6.0]], "fuerte": [["cruzado", 13.0], ["gancho", 14.0]]},      # gesto y fotograma en el que llega: se van turnando
+	"navaja": {"rapido": [["punyal", 6.0]], "fuerte": [["tajo", 9.0], ["punyal", 6.0]]}, "palo": {"rapido": [["tajo", 9.0]], "fuerte": [["porrazo", 10.0]]}}
 func _pelea(v: Actor, d: float) -> void:
 	## En una pelea: los brazos hacen lo que diga el combate y las piernas, lo que se ande.
 	var c := v.lucha; rotation.y = lerp_angle(rotation.y, atan2(c.rumbo.x, c.rumbo.y), minf(1.0, d * 14.0)); _mezcla = maxf(0.0, _mezcla - d * 11.0)
@@ -143,15 +144,22 @@ func _pelea(v: Actor, d: float) -> void:
 		"rendido": haz("rendido"); t = 0.0
 		"fuera": haz("correr"); t += d * 30.0
 		"prepara", "pega", "recupera":
-			var g: Array = GOLPES["fuerte_arma" if c.golpe == "fuerte" and c.arma != "punos" else c.golpe]; haz(g[0], false); var n := float(_anim[g[0]][1]) - 1.0; var k := clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0)
+			var l: Array = GOLPES[c.arma if GOLPES.has(c.arma) else "palo"][c.golpe]; var g: Array = l[c.serie % l.size()]; haz(g[0], false); var n := float(_anim[g[0]][1]) - 1.0; var k := clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0)
 			if c.estado == "prepara": t = g[1] * (k * 0.45 if k < 0.6 else 0.27 + (k - 0.6) / 0.4 * 0.73)      # carga despacio y suelta de golpe
 			else: t = float(g[1]) if c.estado == "pega" else lerpf(g[1], n, k)
 		"bloquea": haz("bloqueo"); t = 0.0
-		"aturdido": haz("caida", false); var k := c.t_estado / maxf(c.dura, 0.01); t = 7.0 * sin(PI * clampf(k * 0.9 + 0.1, 0.0, 1.0))
+		"aturdido":
+			if c.t_estado < c.dura * 0.62: haz("acusa_" + c.zona, false); t = float(c.serie_dolor % 2)      # se queda un momento encajado y luego se recompone
+			else: haz("guardia"); t += d * 20.0
+		"derribado":
+			var s := c.t_estado / maxf(c.dura, 0.01)
+			if s < 0.46: haz("caida", false); t = minf(5.0 + c.t_estado * 78.0, float(_anim.caida[1]) - 1.0)
+			else: haz("levanta", false); t = lerpf(6.0, float(_anim.levanta[1]) - 1.0, (s - 0.46) / 0.54)
 		_:
 			haz("guardia"); t += d * 20.0
 			if c.estado == "esquiva": inclina = c.hacia * 0.35 * sin(PI * clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0))
 	if anda > 12.0 and c.estado in ["libre", "bloquea", "esquiva", "prepara"]: piernas = "andar" if anda < 90.0 else "trote"; t_piernas += d * anda / 16.0 / talla / float(_anim[piernas][2]) * 16.0 * float(_anim[piernas][1]) * (1.0 if ad > -6.0 else -1.0)
+	if c.t_dolor < 0.3 and c.estado not in ["derribado", "caido"]: inclina -= c.dolor * (0.30 if c.fuerte_dolor else 0.16) * sin(PI * sqrt(c.t_dolor / 0.3))      # aunque no pare lo que hacía, el cuerpo lo acusa
 	rotation.x = 0.0; rotation.z = 0.0
 	if inclina: rotate(Vector3(inclina.y, 0, -inclina.x).normalized(), inclina.length())
 	_pon()

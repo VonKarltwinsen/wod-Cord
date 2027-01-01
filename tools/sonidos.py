@@ -49,4 +49,11 @@ if __name__=='__main__':
     for k in range(3): g=banda(ruido(.13),160,900)*np.sin(np.pi*t(.13)/.13)*(1+.6*np.sin(2*np.pi*34*t(.13))); i=int(S*(.04+k*.28)); x[i:i+len(g)]+=g
     graba('trago',x,.45); x=np.zeros(int(S*.9))
     for k in range(4): g=banda(ruido(.08),900,4800)*dec(.08,40); i=int(S*(.03+k*.21)); x[i:i+len(g)]+=g*R.uniform(.6,1)
-    graba('mordisco',x,.4); graba('muelle',banda(ruido(.5),60,500)*dec(.5,9)+np.sin(2*np.pi*(150+40*np.sin(2*np.pi*7*t(.5)))*t(.5))*dec(.5,9)*.2,.6)      # siempre al final: así los de arriba salen iguales
+    graba('mordisco',x,.4); graba('muelle',banda(ruido(.5),60,500)*dec(.5,9)+np.sin(2*np.pi*(150+40*np.sin(2*np.pi*7*t(.5)))*t(.5))*dec(.5,9)*.2,.6)
+    # golpes de una pelea: chasquido de la piel, el bulto del cuerpo y algo de ropa. Siempre al final: así los de arriba salen iguales
+    graba('golpe_seco',banda(ruido(.22),900,5200)*dec(.22,75)*.55+banda(ruido(.22),90,620)*dec(.22,30)+np.sin(2*np.pi*(95+70*dec(.22,40))*t(.22))*dec(.22,26)*.8,.95)
+    x=banda(ruido(.5),700,4200)*dec(.5,60)*.5+banda(ruido(.5),50,480)*dec(.5,15)+np.sin(2*np.pi*(48+80*dec(.5,26))*t(.5))*dec(.5,10)*1.4; graba('golpe_gordo',np.tanh(x/np.abs(x).max()*2.2),.98)
+    x=banda(ruido(.4),1800,7500)*np.minimum(1,t(.4)*60)*dec(.4,38)*.7+banda(ruido(.4),110,700)*dec(.4,22)*.9; i=int(S*.05); g=banda(ruido(.3),250,1500)*dec(.3,18)*(1+.7*np.sin(2*np.pi*46*t(.3)))*.5; x[i:i+len(g)]+=g; graba('punyalada',x,.92)
+    x=np.zeros(int(S*.9))
+    for k,v in((0,1),(.11,.7),(.19,.45)): g=(banda(ruido(.4),40,380)*dec(.4,13)+np.sin(2*np.pi*52*t(.4))*dec(.4,12))*v; i=int(S*k); x[i:i+len(g)]+=g
+    graba('cae_cuerpo',x+banda(ruido(.9),500,2600)*dec(.9,9)*.12,.95)

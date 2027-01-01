@@ -530,8 +530,10 @@ func _opciones_ojos() -> void:
 		{"t": "Velocidad del mando", "valor": func() -> String: return str(v.giro), "cambia": func(d: int) -> void: pon.call("giro", 1, 10, d)},
 		{"t": "Píxeles", "valor": func() -> String: return ["Finos", "Medios", "Retro"][v.pixelado], "cambia": func(d: int) -> void: Ajustes.poner("pixelado", posmod(v.pixelado + d, 3))},
 		{"t": "Luces de la noche", "valor": func() -> String: return "Completas" if v.noche else "Sencillas", "cambia": func(_d: int) -> void: Ajustes.poner("noche", 1 - int(v.noche)); ojos.rehacer_luces()},
+		{"t": "Sacudida de los golpes", "valor": func() -> String: return "Normal" if v.sacudida else "Suave", "cambia": func(_d: int) -> void: Ajustes.poner("sacudida", not v.sacudida)},
+		{"t": "Vibración del mando", "valor": func() -> String: return "Sí" if v.vibra else "No", "cambia": func(_d: int) -> void: Ajustes.poner("vibra", not v.vibra)},
 		{"t": "Volver"}]
-	var m := Menu.abrir(capa_ui, ops, Vector2(50, 46), {"ancho_fijo": 220, "titulo": "Primera persona"})
+	var m := Menu.abrir(capa_ui, ops, Vector2(50, 30), {"ancho_fijo": 220, "titulo": "Primera persona"})
 	while true:
 		var k: int = await m.elegido
 		if k == -1 or k == ops.size() - 1: break
