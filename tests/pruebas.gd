@@ -76,7 +76,7 @@ func _contenido() -> void:
 			if not b.get("de_paso", false): ok(m.pisable(Vector2i(int(b.casilla[0]), int(b.casilla[1]))), "%s: su sitio %s está ocupado" % [id, b.casilla]); continue
 			var e: Array = m.ficha.entradas[b.entra]; var s: Array = m.ficha.entradas[b.sale]
 			var c := m.camino(Vector2i(int(e[0]), int(e[1])), Vector2i(int(s[0]), int(s[1])))
-			ok(c.size() > 1 and c.size() * 0.27 < 48, "%s: no llega de %s a %s a tiempo" % [id, b.entra, b.sale])
+			ok(c.size() > 1 and c.size() * 0.27 < fposmod(b.hasta - b.desde, 24.0) * 60, "%s: no llega de %s a %s a tiempo (%d pasos)" % [id, b.entra, b.sale, c.size()])
 	for id in Catalogo.todas("suceso"):
 		var s: Dictionary = Catalogo.ficha("suceso", id)
 		_verbos(s.get("si", []), C, id); ok(Catalogo.hay("dialogo", s.dialogo), id)
@@ -99,7 +99,9 @@ func _mapas() -> void:
 		while cola:
 			var c: Vector2i = cola.pop_back()
 			for d in Actor.DIR.values():
-				if m.pisable(c + d) and not vistas.has(c + d): vistas[c + d] = true; cola.append(c + d)
+				var q: Vector2i = c + d
+				if m.objeto_en(q).get("cruza", false): q += d                # una verja de la que tienes llave
+				if m.pisable(q) and not vistas.has(q): vistas[q] = true; cola.append(q)
 		for k in m.ficha.entradas: ok(vistas.has(Vector2i(int(m.ficha.entradas[k][0]), int(m.ficha.entradas[k][1]))), "%s: no se llega a la entrada «%s»" % [id, k])
 		var alcance := {}                                # lo que se puede tocar desde donde se puede pisar
 		for c in vistas:
@@ -185,7 +187,7 @@ func _guardado() -> void:
 	# versiones
 	_escribe(Guardado.ruta("3"), _con_version(Guardado.VERSION + 1)); ok(not Guardado.cargar("3").ok, "no abre partidas de una versión futura")
 	_escribe(Guardado.ruta("3"), _con_version(0)); Guardado.conversores[0] = func(d: Dictionary) -> Dictionary: d.personaje.nombre = "Convertida"; return d
-	ok(Guardado.cargar("3").ok and Partida.personaje.nombre == "Convertida", "convierte partidas antiguas"); Guardado.conversores.clear()
+	ok(Guardado.cargar("3").ok and Partida.personaje.nombre == "Convertida", "convierte partidas antiguas"); Guardado.conversores.erase(0)
 	# revisión al cargar
 	Partida.mundo.agenda = [[1.0, "no_existe"]]; Partida.personaje.lugar = "borrado"; Partida.mundo.personas = {"nadie": {}}
 	ok(Partida.revisar().size() == 3 and Partida.personaje.lugar == "piso", "repara referencias a contenido que ya no existe")
@@ -193,6 +195,7 @@ func _guardado() -> void:
 	for f in DirAccess.get_files_at("res://tests/partidas"):
 		if not f.ends_with(".wod"): continue
 		_escribe(Guardado.ruta("vieja"), FileAccess.get_file_as_string("res://tests/partidas/" + f)); ok(Guardado.cargar("vieja").ok, "abre la partida antigua " + f)
+		var donde: Variant = Partida.personaje.casilla; ok(donde == null or MapaDatos.de(Partida.personaje.lugar).pisable(Vector2i(int(donde[0]), int(donde[1]))), "y el personaje aparece en un sitio pisable: " + f)
 
 func _con_version(v: int) -> String:
 	var d := JSON.stringify(Partida.exportar())

@@ -25,7 +25,7 @@ func leer(f: Dictionary) -> void:
 		var s: Array = o.get("solido", [])
 		var ocupa := Rect2i(int(o.x), int(o.y) - (int(s[1]) - 1 if s else 0), int(s[0]) if s else 1, int(s[1]) if s else 1)
 		if s: _pon(_solido, ocupa, o)
-		if o.has("habla") or o.has("pasa"):
+		if o.has("habla") or o.has("pasa") or o.has("cruza"):
 			var t: Array = o.get("toca", [])
 			_pon(_toca, Rect2i(int(t[0]), int(t[1]), int(t[2]), int(t[3])) if t else ocupa, o)
 	rejilla.region = Rect2i(0, 0, ancho, alto)

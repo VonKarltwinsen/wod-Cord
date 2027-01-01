@@ -14,6 +14,8 @@ const GRUESO := {"coche_mini": 1.7, "coche_picasso": 1.8, "coche_util": 1.7, "co
 const CAJA := {"cama": [3.0, 10], "banera": [2.0, 10], "mesa_baja": [0.9, 10]}
 const PLANO := ["puerta_rampa", "pintada"]
 const LISO := Rect2(-16, -16, 0, 0)        # sin dibujo: color liso con un poco de grano
+const HOJAS := Rect2(-16, -32, 0, 0)       # follaje; con -48, además, naranjas
+const FRUTA := Rect2(-16, -48, 0, 0)
 const ORLA := 44                           # cuánto siguen las calles más allá del borde del mapa
 const EN_TEJADO := ["chimenea", "antena_tele", "parabolica", "claraboya"]
 static var _grosor := {}                   # dibujo -> malla extruida (se comparte)
@@ -24,9 +26,10 @@ var fuera := false
 var _v := PackedVector3Array(); var _n := PackedVector3Array(); var _u := PackedVector2Array(); var _c := PackedColorArray(); var _w := PackedVector2Array()
 var _tam := Vector2(512, 512)
 var _modelos := Modelos3D.new(self)
+var _vecindario: Array = []               # letras para lo de fuera: [acera, calzada, edificios...]
 
 func _init(datos: MapaDatos) -> void:
-	_tam = Vector2(load("res://art/casillas.png").get_size()); d = datos; fuera = d.ficha.get("exterior", false)
+	_tam = Vector2(load("res://art/casillas.png").get_size()); d = datos; fuera = d.ficha.get("exterior", false); _vecindario = d.ficha.get("vecindario", [])
 	idx = Catalogo.leer_json("res://art/casillas.json"); MapaVista.existe_pieza("cama"); piezas = MapaVista._piezas
 
 static func alto(h: float) -> float:
@@ -40,7 +43,7 @@ func _vacia() -> void:
 func _cuadro(a: Vector3, b: Vector3, c: Vector3, e: Vector3, r: Rect2, n: Vector3, color := Color.WHITE) -> void:
 	## Esquinas: arriba izquierda, arriba derecha, abajo derecha, abajo izquierda. r, en píxeles del dibujo.
 	var p := (r.position + Vector2(0.02, 0.02)) / _tam; var q := (r.end - Vector2(0.02, 0.02)) / _tam
-	if r.position.x < 0: p = Vector2(-1, -1); q = p
+	if r.position.x < 0: p = Vector2(-1, r.position.y / 16.0); q = p
 	_v.append_array([a, b, c, a, c, e])
 	_u.append_array([p, Vector2(q.x, p.y), q, p, q, Vector2(p.x, q.y)])
 	for _i in 6: _n.append(n); _c.append(color)
@@ -90,7 +93,13 @@ func _bloque(c: Vector2i) -> Dictionary:
 
 func _letra(c: Vector2i) -> String:
 	## En la calle el mundo no se acaba en el borde: lo que hay allí sigue, recto, hasta donde alcanza la vista.
-	return d.letra(Vector2i(clampi(c.x, 0, d.ancho - 1), clampi(c.y, 0, d.alto - 1)) if fuera else c)
+	if not fuera: return d.letra(c)
+	var q := Vector2i(clampi(c.x, 0, d.ancho - 1), clampi(c.y, 0, d.alto - 1)); var l := d.letra(q); var r := (c - q).abs(); var lejos := maxi(r.x, r.y)
+	if lejos < 10 or d.ficha.leyenda[l].get("calzada", false) or _vecindario.is_empty(): return l
+	# más allá, otras manzanas: calle que cruza y bloques de altura y estilo distintos
+	var a := c.x if r.y >= r.x else c.y; var lado := posmod(a, 38)
+	if lejos < 20 or lado < 9: return l if not d.ficha.leyenda[l].has("bloque") and lejos < 20 else _vecindario[0] if (lejos < 13 or lejos > 16) and lejos < 20 or lado < 2 or lado > 6 else _vecindario[1]
+	return _vecindario[2 + absi(hash([floori(a / 38.0), r.y >= r.x, c.x < 0, c.y < 0])) % (_vecindario.size() - 2)]
 
 func _es_bloque(c: Vector2i) -> bool:
 	return not _bloque(c).is_empty()
@@ -338,12 +347,12 @@ func tapa(p: Vector3, r: float, grueso: float, c: Color) -> void:
 		_cuadro(p + u, p + v, p + v - y, p + u - y, LISO, Vector3.ZERO, c * (0.84 + 0.14 * sin((a + b) / 2)))
 		if i % 2 == 0: var w := Vector3(cos(b + TAU / 12), 0, sin(b + TAU / 12)) * r; _cuadro(p, p + u, p + v, p + w, LISO, Vector3.UP, c * 1.06)
 
-func bola(p: Vector3, r: float, c: Color) -> void:
-	for j in 4:
-		var t0 := PI * j / 4; var t1 := PI * (j + 1) / 4
-		for i in 8:
-			var a := i * TAU / 8; var b := a + TAU / 8; var f := func(t: float, q: float) -> Vector3: return p + Vector3(sin(t) * cos(q), cos(t), sin(t) * sin(q)) * r
-			_cuadro(f.call(t0, a), f.call(t0, b), f.call(t1, b), f.call(t1, a), LISO, Vector3.ZERO, c * (1.06 - 0.1 * j))
+func bola(p: Vector3, r: float, c: Color, piel := LISO, filas := 4, lados := 8) -> void:
+	for j in filas:
+		var t0 := PI * j / filas; var t1 := PI * (j + 1) / filas
+		for i in lados:
+			var a := i * TAU / lados; var b := a + TAU / lados; var f := func(t: float, q: float) -> Vector3: return p + Vector3(sin(t) * cos(q), cos(t), sin(t) * sin(q)) * r
+			_cuadro(f.call(t0, a), f.call(t0, b), f.call(t1, b), f.call(t1, a), piel, Vector3.ZERO, c * (1.1 - 0.5 * (j + 0.5) / filas) * (0.96 + 0.06 * sin(a + 0.8)))
 
 func cruz(px: Rect2, p: Vector3, n: int) -> void:
 	## Hojas y ramas: varios planos cruzados por el centro; se ven bien desde cualquier lado.
@@ -364,7 +373,7 @@ func vidrio(x: float, z0: float, z1: float, y0: float, y1: float) -> void:
 	for s: float in [-0.035, 0.085]: _cuadro(Vector3(x + s, y1, z0), Vector3(x + s, y1, z1), Vector3(x + s, y0, z1), Vector3(x + s, y0, z0), LISO, Vector3.ZERO, Color("#6f93ad"))
 
 static var _perfiles := {}                 # dibujo -> radio en cada fila
-func torno(px: Rect2, p: Vector3) -> void:
+func torno(px: Rect2, p: Vector3, hojas := Color.TRANSPARENT) -> void:
 	## Da cuerpo a lo redondo haciendo girar su silueta: copas, tiestos, bombonas.
 	if not _perfiles.has(px):
 		var im: Image = MapaVista.hoja().get_region(Rect2i(px)); var f := []
@@ -383,7 +392,7 @@ func torno(px: Rect2, p: Vector3) -> void:
 		var m: float = (l[j + 1][1] + l[j + 1][2]) / 2.0; var semi: float = maxf((l[j + 1][2] - l[j + 1][1]) / 2.0 - 1.5, 0.5)
 		for i in lados:
 			var a := i * TAU / lados; var b := a + TAU / lados; var u := Vector3(cos(a), 0, sin(a)); var v := Vector3(cos(b), 0, sin(b)); var ua := m + cos(a) * semi; var ub := m + cos(b) * semi; var g := 0.9 + 0.12 * sin((a + b) / 2) + (0.06 if r1 > r0 else -0.12 if r1 < r0 - 0.02 else 0.0)
-			_cuadro(p + u * r0 + Vector3(0, y0, 0), p + v * r0 + Vector3(0, y0, 0), p + v * r1 + Vector3(0, y1, 0), p + u * r1 + Vector3(0, y1, 0), Rect2(px.position + Vector2(ua, l[j][0] + 0.5), Vector2(ub - ua, l[j + 1][0] - l[j][0])), Vector3.ZERO, Color(g, g, g))
+			_cuadro(p + u * r0 + Vector3(0, y0, 0), p + v * r0 + Vector3(0, y0, 0), p + v * r1 + Vector3(0, y1, 0), p + u * r1 + Vector3(0, y1, 0), HOJAS if hojas.a > 0 and r0 + r1 > 0.3 else Rect2(px.position + Vector2(ua, l[j][0] + 0.5), Vector2(ub - ua, l[j + 1][0] - l[j][0])), Vector3.ZERO, hojas * g if hojas.a > 0 and r0 + r1 > 0.3 else Color(g, g, g))
 
 func _caja(px: Rect2, x0: float, z1: float, w: float, fondo: float, frente: int) -> void:
 	var h := frente / 16.0; var arriba := Rect2(px.position, Vector2(px.size.x, px.size.y - frente)); var cara := Rect2(px.position + Vector2(0, px.size.y - frente), Vector2(px.size.x, frente))
@@ -400,6 +409,7 @@ func _silueta(t: String, px: Rect2, p: Vector3, fondo: float, espejo := false) -
 	var Y := func(y: float) -> float: return h - y / 16.0
 	for z: float in [p.z, z0]:
 		_cuadro(Vector3(X.call(0), h, z), Vector3(X.call(px.size.x), h, z), Vector3(X.call(px.size.x), 0, z), Vector3(X.call(0), 0, z), px, Vector3(0, 0, 1 if z == p.z else -1))
+	if t.begins_with("coche_"): _chapa(t, px, X, Y, p.z, z0); return
 	for s in _grosor[t]:                                 # [horizontal, fijo, desde, hasta, píxel de color]
 		if s[0]:
 			var y: float = Y.call(s[1]); var r := Rect2(px.position + Vector2(s[2], s[4]), Vector2(s[3] - s[2], 1))
@@ -407,6 +417,41 @@ func _silueta(t: String, px: Rect2, p: Vector3, fondo: float, espejo := false) -
 		else:
 			var x: float = X.call(s[1]); var r := Rect2(px.position + Vector2(s[4], s[2]), Vector2(1, s[3] - s[2]))
 			_cuadro(Vector3(x, Y.call(s[2]), z0), Vector3(x, Y.call(s[2]), p.z), Vector3(x, Y.call(s[3]), p.z), Vector3(x, Y.call(s[3]), z0), r, Vector3.ZERO, Color(0.8, 0.8, 0.8))
+
+static var _chapas := {}                   # coche -> [puntos del techo, colores]
+func _chapa(t: String, px: Rect2, X: Callable, Y: Callable, z1: float, z0: float) -> void:
+	## Capó, lunas, techo y maletero como planos inclinados, en vez de escalones de un píxel.
+	if not _chapas.has(t):
+		var im: Image = MapaVista.hoja().get_region(Rect2i(px)); var w := im.get_width(); var pts := PackedVector2Array()
+		for x in w:
+			for y in im.get_height():
+				if im.get_pixel(x, y).a > 0.5: pts.append(Vector2(x + 0.5, y + 0.3)); break
+		var a := pts[0]; var b := pts[-1]; var bajo := im.get_height() - 5.0
+		pts = _simplifica(pts, 1.0); pts.insert(0, Vector2(a.x - 0.5, bajo)); pts.append(Vector2(b.x + 0.5, bajo)); var col := []
+		for i in pts.size() - 1: var m := (pts[i] + pts[i + 1]) / 2; col.append(im.get_pixel(clampi(int(m.x), 2, w - 3), clampi(int(m.y) + 3, 0, im.get_height() - 1)))
+		var chapa: Color = im.get_pixel(w / 2, int(im.get_height() * 0.62)); _chapas[t] = [pts, col, chapa]
+	var c: Array = _chapas[t]; var pts: PackedVector2Array = c[0]; var g := z1 - z0
+	for i in pts.size() - 1:
+		var a := pts[i]; var b := pts[i + 1]; var pend := absf(b.y - a.y) / maxf(absf(b.x - a.x), 0.01); var luna := pend > 0.35 and pend < 3.0 and a.distance_to(b) > 5.0 and minf(a.y, b.y) < px.size.y * 0.35
+		var tono: Color = c[2] * (1.12 if pend < 0.35 else 0.85); tono.a = 1.0
+		_cuadro(Vector3(X.call(a.x), Y.call(a.y), z0), Vector3(X.call(b.x), Y.call(b.y), z0), Vector3(X.call(b.x), Y.call(b.y), z1), Vector3(X.call(a.x), Y.call(a.y), z1), LISO, Vector3.ZERO, tono)
+		if luna:
+			var n := Vector3(Y.call(a.y) - Y.call(b.y), X.call(b.x) - X.call(a.x), 0).normalized() * 0.012; if n.y < 0: n = -n
+			var a2 := a.lerp(b, 0.08); var b2 := a.lerp(b, 0.92); _cuadro(Vector3(X.call(a2.x), Y.call(a2.y), z0 + g * 0.09) + n, Vector3(X.call(b2.x), Y.call(b2.y), z0 + g * 0.09) + n, Vector3(X.call(b2.x), Y.call(b2.y), z1 - g * 0.09) + n, Vector3(X.call(a2.x), Y.call(a2.y), z1 - g * 0.09) + n, LISO, Vector3.ZERO, Color("#2b3d4e"))
+		if pend >= 3.0:                                  # frontal y trasera: parachoques y faros o pilotos
+			var x: float = X.call((a.x + b.x) / 2) + 0.01 * signf(X.call((a.x + b.x) / 2) - X.call(px.size.x / 2)); var arr: float = maxf(Y.call(a.y), Y.call(b.y)); var aba: float = minf(Y.call(a.y), Y.call(b.y))
+			if arr - aba < 0.3: continue
+			_cuadro(Vector3(x, aba + 0.2, z0), Vector3(x, aba + 0.2, z1), Vector3(x, aba, z1), Vector3(x, aba, z0), LISO, Vector3.ZERO, Color("#3a3d44"))
+			var faro := Color("#e9dfb4") if i == 0 else Color("#a8242c")
+			for q in [[0.05, 0.27], [0.73, 0.95]]: _cuadro(Vector3(x, arr - 0.08, z0 + g * q[0]), Vector3(x, arr - 0.08, z0 + g * q[1]), Vector3(x, arr - 0.28, z0 + g * q[1]), Vector3(x, arr - 0.28, z0 + g * q[0]), LISO, Vector3.ZERO, faro)
+			var s := signf(x - X.call(px.size.x / 2)) * 0.01; _cuadro(Vector3(x + s, aba + 0.34, z0 + g * 0.36), Vector3(x + s, aba + 0.34, z0 + g * 0.64), Vector3(x + s, aba + 0.22, z0 + g * 0.64), Vector3(x + s, aba + 0.22, z0 + g * 0.36), LISO, Vector3.ZERO, Color("#d9d9d2"))
+
+static func _simplifica(l: PackedVector2Array, tol: float) -> PackedVector2Array:
+	if l.size() < 3: return l
+	var k := 0; var m := 0.0; var u := (l[-1] - l[0]).normalized()
+	for i in range(1, l.size() - 1): var q := absf((l[i] - l[0]).cross(u)); if q > m: m = q; k = i
+	if m <= tol: return PackedVector2Array([l[0], l[-1]])
+	var a := _simplifica(l.slice(0, k + 1), tol); a.remove_at(a.size() - 1); a.append_array(_simplifica(l.slice(k), tol)); return a
 
 static func _contorno(px: Rect2) -> Array:
 	var im: Image = MapaVista.hoja().get_region(Rect2i(px)); var w := im.get_width(); var h := im.get_height(); var r := []

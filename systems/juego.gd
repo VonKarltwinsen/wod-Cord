@@ -135,6 +135,7 @@ func ir_a(mapa: String, entrada: String) -> void:
 	jugador = Jugador.new(a); add_child(jugador)
 	p.lugar = mapa; _anotar_sitio(); _estilo()
 	if d.ficha.has("mirador"): mirador = MapaVista.new(MapaDatos.de(d.ficha.mirador.mapa)); pantalla.abajo.add_child(mirador); camara_mirador.make_current()
+	pantalla.hondo = 0.5 if d.ficha.get("mirador", {}).get("altura", 0) > 8 else 0.75
 	pantalla.lugar(_altura(), true)
 	_camara(); hud.visible = true; hud._sala = ""
 	ojos.poner(Ajustes.valores.vista == 1)
@@ -155,7 +156,9 @@ func _camara() -> void:
 	var tapa := dialogo.visible and jugador.actor.position.y - p.y > 8
 	_hueco = move_toward(_hueco, minf(jugador.actor.position.y - p.y + 4, 62) if tapa else 0.0, get_process_delta_time() * 220)
 	camara.position = (p + Vector2(0, _hueco)).round()
-	if mirador: camara_mirador.position = camara.position + Vector2(vista.datos.ficha.mirador.x, vista.datos.ficha.mirador.y) * 16; mirador.cerca(camara_mirador.position)
+	if mirador:                                          # el borde del edificio casa arriba y abajo; lo demás se mueve más despacio, como lo lejano
+		var f: Dictionary = vista.datos.ficha.mirador; var q := Vector2(w / 2.0, float(f.borde) * 16); var k := pantalla.escala / pantalla.escala_abajo()
+		camara_mirador.position = (q + Vector2(f.x, f.y) * 16 + (camara.position - q) * k).round(); mirador.cerca(camara_mirador.position)
 
 func _altura() -> String:
 	if vista.datos.ficha.has("mirador") and vista.datos.al_aire(jugador.actor.casilla): return "alto"
@@ -208,8 +211,18 @@ func pasar(o: Dictionary) -> void:
 	## Puertas y escaleras: se usan andando contra ellas o con «actuar».
 	if ocupado: return
 	ocupado = true
+	if o.get("cruza", false): await _cruzar(o); ocupado = false; return
 	await efecto({"viaja": o.pasa, "sonido": o.get("sonido", "puerta")})
 	ocupado = false
+
+func _cruzar(o: Dictionary) -> void:
+	## Una puerta dentro del mismo mapa: se abre con llave, se pasa y queda cerrada detrás.
+	var a := jugador.actor; var paso := 1 if a.casilla.y < int(o.y) else -1; var c := Vector2i(a.casilla.x, int(o.y) + paso)
+	if not vista.datos.pisable(c): c.x = int(o.x) + int(o.solido[0]) / 2
+	Sonido.suena("puerta", -12); await fundido(1.0, 0.18); a.colocar(c, "abajo" if paso > 0 else "arriba")
+	for i in 3:                                          # la cámara llega con el personaje, sin barrido
+		await get_tree().process_frame
+	await fundido(0.0, 0.18)
 
 func conversar(id: String) -> void:
 	ocupado = true

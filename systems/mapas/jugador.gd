@@ -16,7 +16,7 @@ func _process(d: float) -> void:
 	var v := ojos.empuje() if ojos.activa else Input.get_vector("izquierda", "derecha", "arriba", "abajo", 0.25)
 	var f := Partida.personaje
 	var corre := Input.is_action_pressed("correr") and Ficha.modulo(f).puede_correr(f, Tiempo.minuto)
-	var choca := actor.andar(v, Actor.VEL_CORRER if corre else Actor.VEL_ANDAR, d)
+	var choca := actor.andar(v, (Actor.VEL_CORRER if corre else Actor.VEL_ANDAR) * (0.82 if ojos.activa else 1.0), d)      # a pie de calle se va más despacio: marea menos
 	if ojos.activa: actor.mira = ojos.cardinal()      # se anda hacia un lado y se mira a otro
 	# andar contra una puerta o unas escaleras es usarlas
 	_empuja = _empuja + d if choca and v.length() > 0.5 and (not ojos.activa or v.dot(ojos.rumbo()) > 0.3) else 0.0
@@ -36,5 +36,5 @@ func _mirar_delante() -> void:
 		var c := Vector2i(((pies + dir * 15 + lado * k) / 16.0).floor())
 		var o := actor.mapa.datos.objeto_en(c)
 		if o.is_empty() or (o.has("si") and not Narrativa.cumple(o.si)): continue
-		objetivo = {"nombre": o.get("nombre", ""), "habla": o.get("habla", ""), "pasa": o.get("pasa", []), "objeto": o, "pos": Vector2(c * 16) + Vector2(8, -6)}
+		objetivo = {"nombre": o.get("nombre", ""), "habla": o.get("habla", ""), "pasa": o.get("pasa", [true] if o.get("cruza", false) else []), "objeto": o, "pos": Vector2(c * 16) + Vector2(8, -6)}
 		return

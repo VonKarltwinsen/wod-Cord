@@ -54,6 +54,7 @@ func levantar(e: Dictionary) -> void:
 func ajustar(hora: float, dia: int, noche: bool) -> void:
 	## Los vecinos encienden y apagan. Una ventana no cambia más de una vez cada media hora.
 	var parte := Poblacion.ventanas_encendidas(hora); var tramo := int(hora * 2)
+	luces.modulate.a = 1.0 if noche else 0.3                              # de día la luz de dentro casi no se nota
 	for w in _ventanas:
 		var on := false; var color := "calida"
 		if w[4] == null:

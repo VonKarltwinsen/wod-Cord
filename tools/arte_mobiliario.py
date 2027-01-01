@@ -277,15 +277,15 @@ def cruz_farmacia():
 def grafiti_a(): l=L(40,20); pts=[(2,16,7,3),(7,3,12,16),(4,11,10,11),(16,3,16,16),(16,16,23,15),(27,4,27,16),(27,4,34,4),(27,10,33,10),(27,16,35,16)]; [l.ln(a,b,c,d,'#6f3f88') or l.ln(a+1,b,c+1,d,'#9a5ab0') for a,b,c,d in pts]; return l
 # --- verjas y pérgola ---
 @obj
-def verja():             # 96 px de ancho: dos tramos con puerta abierta en el centro
+def verja():             # 96 px de ancho: dos tramos con puerta de dos hojas en el centro
     l=L(96,54)
     for x in(0,90): l.caja(x,0,6,54,'b1','b3','b0')
     l.r(0,0,96,8,'b1'); l.hl(0,0,96,'b3'); l.hl(0,7,96,'b0')
-    for x0,x1 in((6,34),(62,90)):
+    for x0,x1 in((6,29),(30,47),(49,66),(67,90)):        # cerrada: solo pasan los vecinos, con llave
         for x in range(x0,x1,4): l.vl(x,8,45,'#4a2f26'); l.vl(x+1,8,45,'#2e1c18')
         for y in(8,28,50): l.hl(x0,y,x1-x0,'#5f3d30'); l.hl(x0,y+1,x1-x0,'#2e1c18')
-    for x in(33,61): l.r(x,8,2,46,'#5f3d30')
-    for x0 in(35,58): l.r(x0,26,3,28,'#3a241d'); l.vl(x0,26,28,'#5f3d30')
+    for x in(29,47,66): l.r(x,8,2,46,'#5f3d30'); l.vl(x+1,8,46,'#2e1c18')
+    l.r(45,28,6,6,'#9a8a5a'); l.p(48,31,'n0')
     return l
 @obj
 def pergola(): l=L(96,7); l.r(0,0,96,5,'b2'); l.hl(0,0,96,'b4'); l.hl(0,4,96,'b0'); l.hl(0,5,96,(10,7,16,110)); l.hl(0,6,96,(10,7,16,60)); return l

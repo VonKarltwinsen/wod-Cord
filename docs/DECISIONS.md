@@ -8,7 +8,9 @@
 - **Norte arriba en toda la ciudad** (carlos, 1-1-2027). La manzana actual aún tiene el sur arriba: está pendiente girarla. La avenida queda a la izquierda y el centro comercial a la derecha. Escala: unos 0,8 m por casilla.
 - **Estilo «Neón enfermo» suave** (carlos, 1-1-2027), tirando a colores reales. Cada criatura declara su `mirada`.
 - **Genérico hasta que carlos dé datos**: tiendas, paseantes, fachadas y textos son provisionales. Mandará planos y fotos.
-- **El 2.º 1 da al patio por el balcón** (supuesto). Las dos verjas están siempre abiertas (provisional).
+- **El balcón del 2.º 1 da a la calle** (supuesto; la fachada está al norte). Las cancelas del patio están siempre cerradas al público; los vecinos pasan con llave (carlos).
+- **Negocios con su nombre real** donde se conoce (carlos, 1-1-2027): letra propia, sin logotipos ni teléfonos, empleados inventados. Un negocio turbio de la trama lleva nombre inventado. Los vecinos, siempre inventados.
+- **Jugable entero en cualquiera de las dos vistas** (carlos): nada importante depende de una sola.
 - **Libertad con consecuencias** (carlos, 1-1-2027), para la 0.3.0: se podrá golpear a cualquiera. Nada de «un tanto por ciento de que pase algo»: un suceso crea un recuerdo; carácter y naturaleza lo convierten en objetivo; hace falta saber (dónde vives) y ocasión; el azar solo decide cuándo y cómo. El conocimiento se adquiere (siguiéndote, preguntando, de oídas), se sopesa y se transmite con fuente y confianza, también a quien manda sobre un ghoul. Que te sigan debe verse y poder evitarse. Vale igual entre vecinos.
 - **Límites de esa memoria**: tope de recuerdos por persona, los leves se funden en la relación, un solo objetivo activo, y se piensa por sucesos y agenda, nunca de continuo.
 - **La Mascarada se respeta** (carlos, 1-1-2027): empiezas siendo humano y sin saber nada. Ningún texto nombra lo sobrenatural antes de que tu personaje lo sepa. Convertirte en vampiro puede salir del propio juego: un vampiro de la ciudad se fija en ti.

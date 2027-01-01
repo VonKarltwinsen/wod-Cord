@@ -92,7 +92,7 @@ px=lambda k: BX+99-3*k                          # casilla más al oeste del mód
 PX={1:px(3),3:px(10),5:px(16),7:px(20),9:BX+15}
 ent=dict(inicio=[PX[3]+1,34,'arriba'],portal=[PX[3]+1,34,'arriba'],patio=[PX[3]+1,52,'abajo'],rampa=[BX+13,34,'arriba'])
 pas={f'p{n}':[PX[n]+1,34] for n in(1,5,7,9)}; pas.update({f'patio_{n}':[PX[n]+1,52] for n in(5,7,9)})
-pas.update(bar=[141,45],lagartijo=[142,116],lagartijo_n=[142,2],bocanegra=[37,116],bocanegra_n=[36,2],zoco=[2,106],callejon_a=[BX+102-3*4+1,106],callejon_b=[BX+102-3*18+1,106],callejon_c=[BX+102-3*28+1,106],patio_s=[99,77],lagartijo_e=[165,116])
+pas.update(bar=[141,45],lagartijo=[142,116],lagartijo_n=[142,2],bocanegra=[37,116],bocanegra_n=[36,2],zoco=[1,104],callejon_a=[BX+102-3*4+1,106],callejon_b=[BX+102-3*18+1,106],callejon_c=[BX+102-3*28+1,106],patio_s=[99,77],lagartijo_e=[165,116])
 for k,v in pas.items(): ent[k]=v+['abajo']
 def puerta(n,**k): o('porche',PX[n],35,capa='suelo'); o(f'numero_{n}',PX[n],35,dx=32,dy=-4,capa='suelo',toca=[PX[n],35,3,1],**k)
 puerta(3,pasa=['portal','calle'],nombre='Portal 3, tu casa')
@@ -103,18 +103,18 @@ o('rampa',BX+12,35,capa='suelo',pasa=['cocheras','rampa'],nombre='Rampa de las c
 def local(t,k,n,nombre,habla='calle/cerrado',c=None,base=None):
     x=(base if base is not None else px(k+n-1)); o('marq_'+t,x,35,dy=-9,capa='suelo',nombre=nombre,habla=habla,toca=[x,35,3*n,1])
     if c: luz(x+1.5*n,33.9,c,'luz_grande' if n>2 else 'luz_media',.75,si=NOCHE)
-local('cafe',0,3,'Cafetería La Tahona','calle/cafe','#ffc07a'); local('agencia',4,6,'Agencia de publicidad','calle/agencia','#a8dce4'); local('clinica',18,2,'Consulta dental','calle/dentista'); local('fisio',22,2,'Fisioterapia','calle/fisio','#9fe0d4')
-local('tinta',0,2,'Tatuajes','calle/tinta','#b070e0',VX-6); local('zapatos',0,4,'Zapatería infantil','calle/zapatos','#ffe0a0',BX)
+local('cafe',0,3,'Pastelería Rochel','calle/cafe','#ffc07a'); local('agencia',4,6,'Carsify y Win Innovación','calle/agencia','#a8dce4'); local('clinica',18,2,'Consulta maxilofacial','calle/dentista'); local('fisio',22,2,'Areté Fisioterapia','calle/fisio','#9fe0d4')
+local('tinta',0,2,'Mesana, psicología','calle/tinta','#b070e0',VX-6); local('zapatos',0,4,'Kiddoz, calzado infantil','calle/zapatos','#ffe0a0',BX)
 def toca(x,y,w,h,nombre,habla): o('aplique',x,y,dx=900,capa='techo',si=[{"noche":True},{"noche":False}],nombre=nombre,habla=habla,toca=[x,y,w,h])
-SUR=[(BX,3,'Tienda de ropa','calle/cerrado'),(BX+12,2,'Farmacia','calle/farmacia'),(VX+6+15,2,'Bar El Andén','calle/anden')]
+SUR=[(BX,3,'Clan Lui Outlet','calle/cerrado'),(BX+12,2,'Farmacia','calle/farmacia'),(VX+6+15,2,'Bar','calle/anden')]
 for x,n,a,b in SUR: o('aplique',x+1,94,dx=8,dy=-34,capa='pared',nombre=a,habla=b,toca=[x,94,3*n,1])
-o('aplique',140,45,capa='techo',dx=6,nombre='Bar Lucero',habla='calle/bar',toca=[140,41,1,9]); luz(142,44.5,'#ff9a5e','luz_grande',.95,si=NOCHE); luz(142,38,'#ffc07a','luz_media',.7,si=NOCHE)
+o('aplique',140,45,capa='techo',dx=6,nombre='Bar El Cortijo',habla='calle/bar',toca=[140,41,1,9]); luz(142,44.5,'#ff9a5e','luz_grande',.95,si=NOCHE); luz(142,38,'#ffc07a','luz_media',.7,si=NOCHE)
 luz(BX+4.5,96,'#ffe2b0','luz_grande',.7,si=NOCHE); o('cruz_farmacia',BX+12,94,dx=40,dy=-36,capa='pared',fotos=3,ritmo=2,brilla=True); luz(BX+15,96,'#5fe08a','luz_grande',.85,si=NOCHE); luz(VX+24,96,'#ff9a7a','luz_media',.8,si=NOCHE)
 o('aplique',168,30,capa='techo',dx=-4,nombre='Mercería',habla='calle/merceria',toca=[168,24,1,12]); luz(166.5,30,'#bff0e8','luz_grande',.6,si=NOCHE); luz(166.5,47,'#a8c4ff','luz_media',.5,si=NOCHE); luz(166.5,63,'#ffb0a0','luz_media',.7,si=NOCHE)
 o('rotulo_centro',6,92,dy=-40,capa='pared',brilla=True,si=NOCHE); o('rotulo_centro',6,92,dy=-40,capa='pared',nombre='Centro comercial',habla='calle/centro',toca=[4,93,12,1]); luz(10.5,95,'#ffe0a0','luz_grande',.8,si=NOCHE)
 # --- verjas y pasos ---
 for y in(35,94):
-    o('verja',VX,y,solido=[2,1],nombre='Verja del patio',habla='calle/verja'); r(VX+4,y,2,1,'V')
+    o('verja',VX,y,solido=[6,1],nombre='Abrir la verja con tu llave',cruza=True)
 for y in list(range(38,51,3))+list(range(80,93,3)): o('pergola',VX,y,capa='techo')
 for y in(41,47,84,90): o('jardinera',VX,y,dx=-2,dy=-2,solido=[2,1])
 for y in(43,87): luz(VX+3,y,'#ffc98a','luz_media',.85,si=NOCHE)
@@ -229,7 +229,7 @@ for y in range(94,118,3): o('valla_lado',0,y+2,solido=[1,3],nombre='Vallas',habl
 zon=[dict(r=[VX,78,6,17],nombre='Verja del callejón'),dict(r=[VX,35,6,17],nombre='Verja de la calle'),dict(r=[BX+12,52,78,26],nombre='Patio de la comunidad'),dict(r=[BX,95,102,12],nombre='El callejón'),
  dict(r=[0,94,21,25],nombre='Plaza del Zoco'),dict(r=[164,0,20,22],nombre='Jardín de la esquina'),dict(r=[141,0,43,H],nombre='Avenida Lagartijo'),dict(r=[21,0,18,H],nombre='Calle Bocanegra'),dict(r=[BX,14,102,21],nombre='Rafael Pérez de Guzmán')]
 RUTAS=[[[150,-5],[150,124]],[[154,124],[154,-5]],[[29.5,-5],[29.5,124]],[[29.5,-5],[29.5,25.8],[150,25.8],[150,124]],[[154,124],[154,21.8],[29.5,21.8],[29.5,124]]]
-m=dict(id='manzana',nombre='Tu manzana',planos=['fisico'],barreras=dict(espiritus=7,muertos=7),exterior=True,noche='#626782',dia='#f2f0ea',alba='#8d7f88',
+m=dict(id='manzana',vecindario=['a','q','t','n','o','t','n'],nombre='Tu manzana',planos=['fisico'],barreras=dict(espiritus=7,muertos=7),exterior=True,noche='#626782',dia='#f2f0ea',alba='#8d7f88',
  celdas=[''.join(f) for f in G],leyenda=ley,zonas=zon,entradas=ent,entrada_vecinos=[PX[3]+1,34],edificios=ed,
  trafico=dict(rutas=RUTAS,cada=6,coches=['coche_util_gris','coche_util_rojo','coche_berlina_negro','coche_util_azul','coche_furgon_blanco','coche_berlina_verde','coche_mini_blanco']),objetos=ob,luces=lu)
 if __name__=='__main__':

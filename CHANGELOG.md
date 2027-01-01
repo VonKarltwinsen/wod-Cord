@@ -1,4 +1,13 @@
 # Cambios
+## 0.3.0 (1 de enero de 2027)
+- Norte arriba. La manzana, rehecha con las fotos de carlos: Rafael Pérez de Guzmán, avenida Lagartijo, Bocanegra, callejón y plaza del Zoco, con portales 1 a 9 y los negocios con su nombre real (los que se leen en las fotos).
+- El Xsara Picasso celeste del protagonista, aparcado junto al portal 5.
+- Primera persona a toda resolución, sin vaivén, con giro suave y paso más tranquilo. Opciones propias: campo de visión, ratón, mando y píxeles finos, medios o retro.
+- Balcones con vuelo, barandillas, árboles, farolas, bancos y coches con volumen. Las calles siguen más allá del mapa y la ciudad llega al horizonte.
+- Desde tu balcón y la azotea se ve el barrio de verdad, vivo, en las dos vistas. El balcón da a la calle.
+- Zoom en la vista desde arriba (rueda, + y -, L1 y R1); en los sitios altos la vista se abre sola.
+- Las cancelas del patio están cerradas: los vecinos las abren con llave; la gente de la calle no pasa.
+- Partidas: versión 2. Las antiguas se abren; si guardaste en la calle, en el portal o en la azotea, apareces en la entrada.
 ## 0.2.5 (1 de enero de 2027)
 - Vista en primera persona (tecla V o Select) en todos los mapas: la misma partida, la misma gente y la misma luz.
 - Música provisional original al estilo Game Boy para la etapa humana: casa, calle y noche. Volumen aparte en Opciones.

@@ -2,7 +2,8 @@ class_name Modelos3D
 extends RefCounted
 ## Cuerpos pensados para verse de cerca y desde cualquier lado. La ficha del mapa sigue diciendo solo qué objeto es y dónde está:
 ## aquí se decide cómo se levanta. Sirve también para mirarlo desde un balcón, así que nada es un cartón.
-const TORNO := ["naranjo", "cipres", "abeto", "arbol", "bombona", "sombrilla", "bolardo", "bolardo_gris", "extintor", "deposito", "botellas"]      # se hacen girar sobre su eje
+const COPA := {"cipres": Color("#2f5238"), "abeto": Color("#2a4f40")}
+const TORNO := ["arbol", "bombona", "sombrilla", "bolardo", "bolardo_gris", "extintor", "deposito", "botellas"]      # se hacen girar sobre su eje
 const PLANTA := {"maceta": 12, "aspidistra": 22}      # fila del dibujo donde empieza el tiesto; lo de arriba son hojas
 const HIERRO := Color("#454c5e"); const HIERRO2 := Color("#77809a"); const MADERA := Color("#7a4c33"); const MADERA2 := Color("#94603f"); const CHAPA := Color("#cfd2cf"); const TELA := Color("#23242c")
 var k: Constructor3D
@@ -26,6 +27,7 @@ func reja_lado(x: float, z0: float, z1: float, h: float, paso: float, c: Color, 
 func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 	## Devuelve false si ese objeto no tiene modelo propio.
 	var x: float = o.x; var z: float = o.y; var xm := x0 + w / 2; var zm: float = z + 0.55 + o.get("dy", 0) / 16.0
+	if COPA.has(o.t): k.torno(px, Vector3(xm, 0, zm), COPA[o.t]); return true
 	if o.t in TORNO: k.torno(px, Vector3(xm, 0, zm)); return true
 	if PLANTA.has(o.t):
 		var f: int = PLANTA[o.t]; var tiesto := (px.size.y - f) / 16.0
@@ -86,6 +88,10 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			for c: float in [0.33, 0.67]:
 				for a: float in [-0.25, 0.25]: p(x0 + w * c + a - 0.012, 0.6, zm - 0.012, x0 + w * c + a + 0.012, h, zm + 0.012, HIERRO2)
 				p(x0 + w * c - 0.3, 0.54, zm - 0.14, x0 + w * c + 0.3, 0.6, zm + 0.14, TELA)
+		"naranjo":
+			var az := absi(hash([x, z])); var q := Vector3(xm, 2.85, zm); var c := Color("#3d6b3a").lerp(Color("#4b7740"), az % 7 / 7.0)
+			p(xm - 0.1, 0, zm - 0.1, xm + 0.1, 2.1, zm + 0.1, Color("#6b4a36")); k.bola(q, 0.98 + az % 4 * 0.03, c, Constructor3D.FRUTA, 7, 12)
+			for i in 4: var a := i * TAU / 4 + az % 6; k.bola(q + Vector3(cos(a) * 0.55, -0.12 + 0.3 * (i % 2), sin(a) * 0.55), 0.58, c * (0.95 + 0.05 * i), Constructor3D.FRUTA, 5, 8)
 		"palmera":
 			for i in 10: var g := 0.17 - i * 0.005; p(xm - g, i * 0.42, zm - g, xm + g, (i + 1) * 0.42, zm + g, Color("#6b4a32") if i % 2 else Color("#5a3c28"))
 			for i in 11:

@@ -1,4 +1,4 @@
-{"id": "piso", "nombre": "Tu piso, 2.º 1", "planos": ["fisico"], "barreras": {"espiritus": 6, "muertos": 7}, "mirador": {"mapa": "manzana", "x": 87, "y": 25, "altura": 5, "hueco": [0, -0.3, 5, 21, 2.69, 11.3]}, "noche": "#585668", "dia": "#adabb0",
+{"id": "piso", "nombre": "Tu piso, 2.º 1", "planos": ["fisico"], "barreras": {"espiritus": 6, "muertos": 7}, "mirador": {"mapa": "manzana", "x": 87, "y": 25, "altura": 5, "borde": 10, "hueco": [0, -0.3, 5, 21, 2.69, 11.3]}, "noche": "#585668", "dia": "#adabb0",
 "celdas": [
 "                                ",
 "                                ",
@@ -119,7 +119,7 @@
  {"t": "luz_media", "x": 18.0, "y": 13.2, "color": "#e07aa8", "energia": 0.7, "si": [{"no": "apagado_arbol"}, {"epoca": "navidad"}]},
  {"t": "luz_ventana", "x": 16.0, "y": 15.6, "color": "#dfe2ea", "energia": 1.0, "anim": "sol", "sombra": false},
  {"t": "luz_ventana", "x": 16.0, "y": 15.6, "color": "#ff4f78", "energia": 0.45, "anim": "neon", "sombra": false, "si": [{"noche": true}]},
- {"t": "luz_grande", "x": 18.2, "y": 7.2, "color": "#ff4f78", "energia": 1.1, "anim": "neon", "si": [{"noche": true}]},
+ {"t": "luz_grande", "x": 18.2, "y": 7.2, "color": "#ffb765", "energia": 0.7, "si": [{"noche": true}]},
  {"t": "luz_grande", "x": 4.4, "y": 13.4, "color": "#d9e6c8", "energia": 1.1, "si": [{"no": "apagada_cocina"}]},
  {"t": "luz_grande", "x": 9.0, "y": 22.4, "color": "#ffb45e", "energia": 1.05, "si": [{"no": "apagada_recibidor"}]},
  {"t": "luz_grande", "x": 20.6, "y": 22.3, "color": "#a9d4d8", "energia": 1.15, "anim": "neon"}

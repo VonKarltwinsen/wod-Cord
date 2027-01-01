@@ -21,14 +21,22 @@ Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se 
 ### Exteriores
 - Los mapas de la manzana y del edificio **se generan**: `tools/manzana.py`, `tools/portal.py` y `tools/paseantes.py` (gente). No se editan sus JSON a mano.
 - `exterior: true` activa sol, lluvia y luz de ventanas. `zonas` da nombre a los sitios para las rutinas. `edificios` son fachadas por semilla (`edificios.gd`). `trafico.gd` mueve coches sin guardar nada.
-- `pasa: [mapa, entrada]` en un objeto lo convierte en puerta, verja o escalera.
+- `pasa: [mapa, entrada]` en un objeto lo convierte en puerta o escalera. `cruza: true` es una puerta con llave dentro del mismo mapa (cancelas): quien la tiene pasa al otro lado; para los demás es un muro.
+- `mirador: {mapa, x, y, altura, borde, hueco}`: desde ese mapa se ve otro debajo. x, y: desplazamiento en casillas; altura: en casillas de fachada; borde: fila donde acaba el edificio; hueco: caja del mapa de abajo que no se dibuja en 3D.
+- `vecindario` en un mapa exterior: letras [acera, calzada, edificios...] con las que se inventa lo que hay más allá del borde en 3D.
+
+### Pantalla (`systems/pantalla.gd`)
+La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienzo pequeño que se amplía un número entero (ahí está el zoom; límites por sitio en `ANCHOS`); la primera persona, a toda resolución; los menús siguen midiendo 320x180 y se amplían aparte. Para pasar un punto del mundo a los menús: `a_interfaz`.
+
 - Rutinas: `de_paso` (cruza de un sitio a otro en el tiempo del bloque), `entra` y `sale`. Una prueba exige que dé tiempo a llegar.
 - Movimiento: `Actor.andar/cabe/pies`. El juego se procesa después que los actores, para que la cámara no tiemble.
 - Coste medido de la lógica en la calle: 0,3 ms por fotograma con 27 personas a la vista (sin contar el dibujo), en la máquina de pruebas: `tests/medir.tscn`.
 
 ### Primera persona (`systems/vista3d/`)
 - `MapaVista` sigue funcionando oculta: choques, gente, tráfico y horario son los mismos. `PrimeraPersona` solo dibuja y convierte el mando en direcciones del mapa.
-- `Constructor3D` crea tres mallas por mapa (paredes y suelos, ventanas, objetos) más los carteles. Un objeto nuevo sale como cartel que mira a la cámara; para darle cuerpo, añádelo a `GRUESO`, `CAJA` o `PLANO`.
+- `Constructor3D` crea las mallas de cada mapa (paredes y suelos, ventanas, objetos) más los carteles. Los modelos hechos a mano (barandillas, árboles, farolas, bancos) están en `modelos3d.gd`; lo que no esté ahí sale con el grosor de `GRUESO`, `CAJA` o `PLANO`, o como cartel.
+- Las mallas fijas se calculan en otro hilo al empezar (`_adelantar`) para que el primer cambio de vista no dé tirón.
+- `art/objetos3d.png` son los mismos dibujos sin borde negro; lo hace `tools/arte_objetos.py`.
 - La luz es una imagen de media casilla por punto, calculada con las mismas lámparas del mapa. Solo se rehace si cambia alguna.
 - Los sombreadores trabajan en el color del dibujo, sin convertirlo: el motor no lo recodifica en este modo.
 

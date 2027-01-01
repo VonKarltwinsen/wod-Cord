@@ -21,5 +21,6 @@ void vertex() {
 void fragment() {
 	vec4 c = casilla(dibujo, UV, cas);
 	if (c.a < 0.5 || enciende < 0.5) discard;
+	ALPHA = mix(0.3, 1.0, noche);          // de día la luz de dentro casi no se nota
 	ALBEDO = mix(c.rgb, niebla, smoothstep(lejos * 0.35, lejos * 1.2, length(VERTEX)));
 }

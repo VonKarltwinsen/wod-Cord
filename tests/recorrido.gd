@@ -6,7 +6,7 @@ func ok(c: bool, q: String) -> void:
 	if not c: mal += 1
 
 func _ready() -> void:
-	Ajustes.valores.vista = 0; RenderingServer.render_loop_enabled = false
+	Ajustes.valores.vista = 0; Ajustes.valores.zoom = 0; get_window().size = Vector2i(1280, 720); RenderingServer.render_loop_enabled = false
 	super()
 
 func elige(t: String) -> void:
@@ -53,7 +53,7 @@ func _ojos() -> void:
 	await pon(27, 14, "arriba"); j.ojos.giro = 0.0; await espera(0.2); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "señala lo que tienes delante")
 	j.ir_a("rellano", "puerta"); await espera(0.2); await pon(12, 3, "arriba"); j.ojos.giro = 0.0; await anda("arriba", 0.5); await libre(); await espera(0.6)
 	ok(j.vista.datos.id == "planta1" and j.ojos.activa, "baja las escaleras en primera persona: " + j.vista.datos.id)
-	j.ir_a("manzana", "portal"); await espera(0.5); ok(absf(absf(j.ojos.giro) - PI) < 0.01 and j.ojos._carteles.mesh.get_surface_count() > 0, "sale a la calle mirando al frente")
+	j.ir_a("manzana", "portal"); await espera(0.5); ok(absf(j.ojos.giro) < 0.01 and j.ojos._sitios[0].cuerpos.mesh.get_surface_count() > 0, "sale a la calle mirando al frente")
 	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.pantalla._ver.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
 	j.ir_a("piso", "inicio"); await espera(0.3)
 
@@ -61,13 +61,16 @@ func _portal() -> void:
 	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "planta1", "baja por las escaleras: " + j.vista.datos.id)
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "llega al portal")
-	await pon(10, 7, "abajo"); await anda("abajo", 0.8); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana" and j.vista.datos.sala(j.jugador.actor.casilla) == "Rafael Pérez de Guzmán", "sale a la calle")
+	await pon(14, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana" and j.vista.datos.sala(j.jugador.actor.casilla) == "Rafael Pérez de Guzmán", "sale a la calle")
 	# la imagen no tiembla: el personaje ocupa siempre el mismo píxel de la pantalla
-	await pon(50, 88, "derecha"); Input.action_press("derecha"); Input.action_press("correr"); await espera(0.3); var dif := {}
+	await pon(96, 32, "derecha"); Input.action_press("derecha"); Input.action_press("correr"); await espera(0.3); var dif := {}
 	for _n in 60: await get_tree().process_frame; dif[(j.jugador.actor.position - j.vista.get_viewport().get_camera_2d().get_screen_center_position()).round()] = true
 	Input.action_release("derecha"); Input.action_release("correr"); ok(dif.size() == 1, "la cámara sigue sin temblar: %s" % [dif.keys()])
-	await pon(78, 82, "arriba"); await anda("arriba", 7.0); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Patio de la comunidad", "cruza la verja de la calle: %s" % j.jugador.actor.casilla)
-	await pon(78, 45, "arriba"); await anda("arriba", 7.5); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "El callejón", "y la del callejón: %s" % j.jugador.actor.casilla)
+	# las cancelas están cerradas: se abren con tu llave, y la gente no pasa
+	ok(j.vista.datos.camino(Vector2i(65, 33), Vector2i(65, 60)).is_empty(), "nadie cruza el patio desde la calle sin llave")
+	await pon(65, 34, "abajo"); await anda("abajo", 0.4); await libre(); await anda("abajo", 5.0); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Patio de la comunidad", "abre la verja de la calle: %s" % j.jugador.actor.casilla)
+	await pon(65, 92, "abajo"); await anda("abajo", 0.6); await libre(); await espera(0.3); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "El callejón", "y la del callejón: %s" % j.jugador.actor.casilla)
+	await pon(65, 95, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.3); ok(j.vista.datos.sala(j.jugador.actor.casilla) == "Verja del callejón", "y vuelve a entrar por ella: %s" % j.jugador.actor.casilla)
 	# la gente cruza la calle sin atascarse
 	var antes: Array = [Partida.mundo.minuto, Partida.mundo.agenda.duplicate(true)]; Partida.mundo.agenda.clear()
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", "07:30"); j.ir_a("manzana", "portal"); await espera(1.0); var n := j.vista.vecinos.size(); var andan := 0
@@ -77,10 +80,11 @@ func _portal() -> void:
 	for id in j.vista.vecinos: if sitios.has(id) and j.vista.vecinos[id].position != sitios[id]: andan += 1
 	ok(n > 2 and andan > 1, "hay gente de camino al trabajo: %d, andando %d" % [n, andan])
 	Partida.mundo.minuto = antes[0]; Partida.mundo.agenda = antes[1]
-	await pon(44, 62, "abajo"); await anda("abajo", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "entra al portal por el patio")
+	await pon(109, 53, "arriba"); await anda("arriba", 0.6); await libre(); await espera(0.6); ok(j.vista.datos.id == "portal", "entra al portal por el patio")
 	await pon(9, 3, "arriba"); await pulsa("actuar"); await elige("Cocheras"); await espera(2.2); await libre(); ok(j.vista.datos.id == "cocheras", "baja a las cocheras en ascensor")
 	await pon(38, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "manzana", "sale por la rampa")
 	j.ir_a("cocheras", "ascensor"); await espera(0.3); await pon(7, 3, "arriba"); await pulsa("actuar"); await elige("Azotea"); await espera(2.2); await libre(); ok(j.vista.datos.id == "azotea", "sube a la azotea")
+	ok(j.mirador != null and j.pantalla.sitio == "alto" and j.mirador.vecinos.size() >= 0, "y desde arriba se ve el barrio"); var z0 := j.pantalla._meta; await pulsa("alejar"); await espera(0.3); ok(j.pantalla._meta < z0, "alejar la vista: %s → %s, ventana %s, ocupado %s" % [z0, j.pantalla._meta, j.pantalla.ventana, j.ocupado]); await pulsa("acercar"); await pulsa("acercar"); await espera(0.3); ok(j.pantalla._meta > z0 - 1, "acercarla"); await pulsa("alejar"); await espera(0.3)
 	await pon(17, 12, "arriba"); await pulsa("actuar"); await elige("Segunda"); await espera(2.2); await libre(); ok(j.vista.datos.id == "rellano", "y vuelve a la segunda planta")
 
 func _guion(_q: PackedStringArray) -> void:

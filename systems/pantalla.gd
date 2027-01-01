@@ -11,6 +11,7 @@ var escala := 4.0                         # píxeles de pantalla por píxel de m
 var escala_ui := 4.0
 var ventana := Vector2(1280, 720)
 var sitio := "calle"
+var hondo := 0.75                         # cuánto encoge lo que se ve al fondo
 var _fondo := ColorRect.new()
 var _ver := {}
 var _capas: Array = []                    # capas de interfaz que se amplían
@@ -25,6 +26,7 @@ func _init() -> void:
 		s.render_target_update_mode = SubViewport.UPDATE_DISABLED; s.disable_3d = p[0] != "ojos"; s.transparent_bg = p[0] == "mundo"; add_child(s)
 		var t := TextureRect.new(); t.texture = s.get_texture(); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.visible = false
 		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if p[0] == "ojos" else CanvasItem.TEXTURE_FILTER_NEAREST; add_child(t); _ver[p[0]] = t
+	_ver.abajo.modulate = Color(0.84, 0.86, 0.94)
 	ojos.own_world_3d = true; ojos.msaa_3d = Viewport.MSAA_4X; ojos.positional_shadow_atlas_size = 0
 
 func _ready() -> void:
@@ -80,9 +82,14 @@ func ajustar() -> void:
 func _colocar() -> void:
 	# durante el cambio se dibuja lo que hará falta en el punto más abierto; siempre un tamaño par, para centrar sin medios píxeles
 	var n := floorf(minf(escala, _meta)); var t := Vector2i((ventana / maxf(n, 1)).ceil()); t += Vector2i(t.x % 2, t.y % 2)
-	for p in [[mundo, _ver.mundo], [abajo, _ver.abajo]]:
-		if p[0].size != t: p[0].size = t
-		p[1].size = Vector2(t) * escala; p[1].position = ((ventana - p[1].size) / 2).floor()
+	if mundo.size != t: mundo.size = t
+	_ver.mundo.size = Vector2(t) * escala; _ver.mundo.position = ((ventana - _ver.mundo.size) / 2).floor()
+	# lo de abajo está más lejos: se ve algo más pequeño, también con un número entero de píxeles
+	var eb := escala_abajo(); var tb := Vector2i((ventana / maxf(floorf(eb), 1)).ceil()); tb += Vector2i(tb.x % 2, tb.y % 2)
+	if abajo.size != tb: abajo.size = tb
+	_ver.abajo.size = Vector2(tb) * eb; _ver.abajo.position = ((ventana - _ver.abajo.size) / 2).floor()
+
+func escala_abajo() -> float: return escala * maxf(1, roundf(_meta * hondo)) / _meta
 
 func vista() -> Vector2:
 	## Cuánto mundo se ve ahora, en píxeles de mundo.
