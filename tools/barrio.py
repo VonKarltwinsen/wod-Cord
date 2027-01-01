@@ -27,6 +27,9 @@ if FASE not in('A','B'):                                                    # di
     json.dump(neg,open(AQ+'/datos/negocios.json','w'),ensure_ascii=False,indent=0); t=CI.tabla()
     for f in t['zonas']:
         if f['mapa']: f.update(json.load(open(f"{TMP}/ext_{f['zona']}.json")))
+    hay={(f['mapa'],q[0]) for f in t['zonas'] for q in f.get('salidas',[])}
+    for f in t['zonas']:
+        if f['mapa']: f['salidas']=[q for q in f['salidas'] if (q[0],f['mapa']) in hay]      # las que no tienen vuelta (una esquina) no se ofrecen
     json.dump(t,open(AQ+'/../content/reglas/ciudad.json','w'),ensure_ascii=False,separators=(',',':')); print(len(neg),'rótulos'); sys.exit()
 PON=Z=='poniente'
 import manzana as MZ
@@ -502,6 +505,7 @@ for q in ob:
         if not any((a+i+u,c+j+v) in v3 for i in range(w) for j in range(h) for u,v in((1,0),(-1,0),(0,1),(0,-1))): q.pop('toca',0); del q['habla']
 tot=sum(propio(x,y) and anda(x,y) for y in range(OY,EY) for x in range(OX,EX))
 m['lugares']=lug=[l for l in lug if any((l[2]+a,l[3]+c) in VA for a in range(-4,5) for c in range(-4,5))]
+if not PON: lug.append([CI.NOMBRE[Z],'sitio',*m['entradas']['inicio'][:2]])      # el barrio mismo, para poder ir a él
 json.dump(NEG,open(f'{TMP}/neg_{Z}.json','w'),ensure_ascii=False); json.dump(dict(salidas=SAL,lugares=[l for l in lug if l[1]!='bus']),open(f'{TMP}/ext_{Z}.json','w'),ensure_ascii=False)
 json.dump(dict(portales=[puerta(T,m,1) for T,m in portales if propio(*puerta(T,m,1))],negocios=[l[1:] for l in lug if l[1] in('comida','salud','moda','super','tienda') and l[0] in CL]*2+[[NEG[c]['c']]+puerta(T,m,1) for n,T,m,k,c in puestos if propio(*puerta(T,m,1))]),open(AQ+f'/datos/sitios_{Z}.json','w'))   # para tools/paseantes.py
 p=AQ+('/../maps/poniente/manzana.json' if PON else f'/../maps/zonas/{Z}.json'); os.makedirs(os.path.dirname(p),exist_ok=True)

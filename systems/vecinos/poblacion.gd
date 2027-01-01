@@ -3,7 +3,8 @@ extends Node
 ## Solo lo que se sale de la rutina (muerte, mudanza, encierro) se guarda en mundo.personas.
 var _barrios := {}       # mapas de los que ya está apuntada su gente
 var _por_lugar := {}     # lugar -> para cada hora del día, los ids que pueden estar en él: así no se pregunta a toda la ciudad
-var _horario := {}       # id -> por cada bloque de su rutina: desde, hasta y qué días (un bit por día; -1, hay que mirar la ficha)
+var _horario := {}       # id -> por cada bloque de su rutina, CAMPOS números: desde, hasta, qué días (un bit por día; -1, hay que mirar la ficha) y el rectángulo por el que se mueve
+const CAMPOS := 7
 var _listos := {}        # lo que se ha ido preparando en segundo plano: mapa -> [por lugar, horarios]
 var _cerrojo := Mutex.new()
 
@@ -20,7 +21,10 @@ func _indice(ids: Array) -> Array:
 		for b in ficha(id).rutina:
 			var dias := 127
 			if b.has("dias"): dias = 0; for d in b.dias: dias |= 1 << int(d)
-			hs.append_array([b.desde, b.hasta, -1 if b.has("si") else dias])
+			var c: Array = b.get("casilla", [0, 0]); var x0: float = c[0]; var y0: float = c[1]; var x1 := x0; var y1 := y0; var v: Array = b.get("via", [])
+			for k in range(0, v.size(), 2): x0 = minf(x0, v[k]); x1 = maxf(x1, v[k]); y0 = minf(y0, v[k + 1]); y1 = maxf(y1, v[k + 1])
+			if b.has("entra") or b.has("sale"): if b.get("de_paso", false) and v.is_empty(): x0 = -1e9; y0 = -1e9; x1 = 1e9; y1 = 1e9      # de una puerta a otra: por cualquier parte
+			hs.append_array([b.desde, b.hasta, -1 if b.has("si") else dias, x0, y0, x1, y1])
 			var horas: Dictionary = donde_van.get_or_add(b.lugar, {}); var h0 := int(b.desde); var dura := fposmod(float(b.hasta) - float(b.desde), 24.0)
 			for k in mini(24, ceili(b.desde - h0 + (dura if dura > 0.0 else 24.0))):
 				var l: Array = horas.get_or_add((h0 + k) % 24, [])
@@ -62,15 +66,15 @@ func rutina(id: String, m: int) -> int:
 	if not _horario.has(id): _horario[id] = _indice([id])[1][id]
 	var h := float(m % 1440) / 60.0; var hs: PackedFloat64Array = _horario[id]
 	var dia := 1 << int(m / 1440 + 4) % 7                 # 0 = domingo
-	for k in range(0, hs.size(), 3):
+	for k in range(0, hs.size(), CAMPOS):
 		var a := hs[k]; var b := hs[k + 1]
 		if not ((h >= a and h < b) if a < b else (h >= a or h < b)): continue
 		var dias := int(hs[k + 2])
 		if dias >= 0:
-			if dias & dia: return k / 3
+			if dias & dia: return k / CAMPOS
 			continue
-		var q: Dictionary = ficha(id).rutina[k / 3]
-		if (not q.has("dias") or float(int(m / 1440 + 4) % 7) in q.dias) and Narrativa.cumple(q.si): return k / 3
+		var q: Dictionary = ficha(id).rutina[k / CAMPOS]
+		if (not q.has("dias") or float(int(m / 1440 + 4) % 7) in q.dias) and Narrativa.cumple(q.si): return k / CAMPOS
 	return -1
 
 func donde(id: String, m: int) -> Dictionary:
@@ -86,10 +90,14 @@ func cual(id: String, m: int) -> int:
 	var ex: Variant = cambio(id, "excepcion")
 	return -1 if ex and m < int(ex.hasta) else rutina(id, m)
 
-func presentes(lugar: String, m: int) -> Dictionary:
+func presentes(lugar: String, m: int, zona := Rect2()) -> Dictionary:
+	## Con «zona», solo quienes pueden andar por ella: a los demás ni se les mira la ficha.
 	var r := {}
 	del_barrio(lugar)
 	for id in _por_lugar.get(lugar, {}).get(m % 1440 / 60, []):
+		if zona.size.x > 0 and not Partida.mundo.personas.has(id):
+			var k := rutina(id, m); var hs: PackedFloat64Array = _horario[id]; var i := k * CAMPOS
+			if k < 0 or hs[i + 5] < zona.position.x or hs[i + 3] > zona.end.x or hs[i + 6] < zona.position.y or hs[i + 4] > zona.end.y: continue
 		var b := donde(id, m)
 		if b.get("lugar", "") == lugar: r[id] = b
 	for id in Partida.mundo.personas:                  # quien está aquí por excepción

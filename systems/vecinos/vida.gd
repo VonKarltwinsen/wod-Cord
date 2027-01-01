@@ -8,12 +8,23 @@ var _dados := 0
 
 func nueva(semilla: int, minuto: int) -> void:
 	c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
-	_barrios.clear(); c.preparar(Catalogo.todas("persona").keys(), Catalogo.ficha("reglas", "trato").edades, minuto); c.empezar(minuto)
+	_barrios.clear(); _llegando.clear(); c.preparar(Catalogo.todas("persona").keys(), Catalogo.ficha("reglas", "trato").edades, minuto); c.empezar(minuto)
 
 var _barrios := []                # aquellos cuya gente ya se trata. Los demás se dan de alta al acercarte por primera vez
-func llega(mapa: String) -> void:
+var _llegando := {}               # barrio -> por quién va
+func llega(mapa: String, us := 0) -> void:
+	## Con límite, portal a portal y un poco cada vez: se llama mientras te acercas y, al cruzar, se termina lo que falte.
 	if c == null or Partida.suelta or mapa in _barrios or not Catalogo.gente_de.has(mapa): return
-	_barrios.append(mapa); c.preparar(Poblacion.del_barrio(mapa), Catalogo.ficha("reglas", "trato").edades, maxi(Tiempo.minuto, c.minuto), false)
+	var l := Poblacion.del_barrio(mapa); var fin := Time.get_ticks_usec() + us; var edades: Dictionary = Catalogo.ficha("reglas", "trato").edades
+	if not _llegando.has(mapa):
+		_llegando[mapa] = 0; c.alta(l)
+		if us: return
+	while _llegando[mapa] < l.size():
+		var k: int = _llegando[mapa]; var j := mini(k + (8 if us else l.size()), l.size())
+		while j < l.size() and Convivencia._su_puerta(Poblacion.ficha(l[j])) == Convivencia._su_puerta(Poblacion.ficha(l[j - 1])): j += 1
+		c.preparar(l.slice(k, j), edades, maxi(Tiempo.minuto, c.minuto), false); _llegando[mapa] = j
+		if us and Time.get_ticks_usec() >= fin: return
+	_llegando.erase(mapa); _barrios.append(mapa)
 
 func _process(_d: float) -> void:
 	if not Partida.en_juego or c == null: return
@@ -27,7 +38,7 @@ func ponerse_al_dia(us := 0) -> bool:
 	return c == null or c.avanza(Tiempo.minuto, us)
 
 func n(id: String, crear := false) -> int:
-	if crear and not c.t.indice.has(id): c.t.alta([id]); c.puerta.append(-1); c.activo.append(0); for k in Convivencia.R: c.rasgo.append(3)
+	if crear and not c.t.indice.has(id): c.alta([id])
 	return c.t.indice.get(id, -1)
 
 func sucede(quien: String, hecho: String, a: String, testigos := []) -> void:
@@ -77,7 +88,7 @@ func cargar(texto: String, semilla: int, minuto: int, sueltas: Dictionary) -> Pa
 		# quien ya no existe y nunca tuvo ficha (el jugador) se queda; los vecinos retirados se dan de baja
 		var j: String = Partida.personaje.get("id", "")
 		r.append_array(c.t.revisar(maxi(minuto, int(d.reloj[0])), true, func(id: String) -> bool: return id == j or Catalogo.hay("persona", id)))
-	var gente: Array = Catalogo.todas("persona").keys(); _barrios.clear()
+	var gente: Array = Catalogo.todas("persona").keys(); _barrios.clear(); _llegando.clear()
 	for b in d.get("barrios", []): if Catalogo.gente_de.has(b): _barrios.append(b); gente.append_array(Poblacion.del_barrio(b))
 	c.preparar(gente, Catalogo.ficha("reglas", "trato").edades, minuto)
 	if d.is_empty(): c.empezar(minuto); _dados = 0

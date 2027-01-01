@@ -455,6 +455,10 @@ func _ciudad() -> void:
 	# la gente de un barrio se trata desde que se llega a él, y se guarda
 	ok(Vida.n("sur_0001") < 0, "a la gente de otro barrio no se la trata antes de ir"); var n := Vida.c.t.total(); var h := Vida.c.t.huella(); Vida.llega("sur"); Vida.llega("sur"); Vida.llega("no_existe")
 	ok(Vida.c.t.total() == n + Catalogo.gente("sur").size() and Vida.c.t.huella() != h, "al llegar, se da de alta a todos una vez"); var copia := Trato.empaquetar(Vida.foto()); h = Vida.c.t.huella(); Vida.cargar(copia, 5, Tiempo.minuto, {}); ok(Vida.c.t.huella() == h and Vida._barrios == ["sur"], "y se guarda")
+	_nueva(); var vez := 0
+	while not "sur" in Vida._barrios and vez < 9999: Vida.llega("sur", 200); vez += 1; if vez == 40: ok(Trato.desempaquetar(Trato.empaquetar(Vida.foto())).barrios.is_empty(), "a medias no cuenta como llegado")
+	h = Vida.c.t.huella(); copia = Trato.empaquetar(Vida.foto()); var cir := Vida.c.circ.duplicate(true); var mi := Vida.c.miembros.duplicate(true); Vida.cargar(copia, Partida.mundo.semilla, Tiempo.minuto, {})
+	ok(vez > 40 and Vida.c.circ == cir and Vida.c.miembros == mi and Vida.c.t.huella() == h, "dar de alta a un barrio a ratitos y cargar luego la partida da los mismos círculos")
 	var l: Array = Catalogo.gente("sur"); ok(is_same(Poblacion.ficha(l[0]), Poblacion.ficha(l[0])), "la misma persona, la misma ficha")
 	for k in 3: for id in l: Poblacion.ficha(id)
 	ok(Catalogo._leidas.size() <= Catalogo.A_MANO and Catalogo._viejas.size() <= Catalogo.A_MANO, "se guardan más fichas de la cuenta")

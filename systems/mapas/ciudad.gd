@@ -64,30 +64,35 @@ static func cerca(mapa: String, p: Vector2, lejos: float) -> Array:
 		if o and o != z and o.mapa and not r.any(func(x: Array) -> bool: return x[0] == o.mapa): r.append([o.mapa, o.de_mundo(z.a_mundo(p))])
 	return r
 
+static var _red: AStar2D           # los pasos entre barrios y lo que se anda de unos a otros, en metros
+static var _pasos := []            # número -> [mapa del que se sale, mapa en el que se entra, casilla de la raya]
+static func _tejer() -> void:
+	_red = AStar2D.new(); var por := {}                       # mapa -> pasos que lo tocan
+	for z: Zona in zonas():
+		var hacia := {}
+		for s: Array in z.salidas: hacia.get_or_add(s[0], []).append(s)
+		for m: String in hacia:
+			var l: Array = hacia[m]; var cada := maxi(1, ceili(l.size() / 10.0))      # con unos cuantos por frontera sobra
+			for k in range(0, l.size(), cada):
+				var n := _pasos.size(); _pasos.append([z.mapa, m, Vector2i(int(l[k][1]), int(l[k][2]))]); _red.add_point(n, z.a_mundo(Vector2(l[k][1], l[k][2])))
+				for a: String in [z.mapa, m]: por.get_or_add(a, []).append(n)
+	for m in por: for a: int in por[m]: for b: int in por[m]: if a < b: _red.connect_points(a, b)
+
 static func salida_a(de: String, p: Vector2, a: String, q: Vector2) -> Array:
 	## Por dónde conviene salir para ir andando a un punto de otro barrio, pasando por los que haga falta: [casilla de la raya, casillas que quedarán].
 	var z := de_mapa(de); var fin := de_mapa(a)
 	if z == null or fin == null or z == fin: return []
-	const RODEO := 1.25          # las calles nunca van derechas
-	var meta := fin.a_mundo(q); var abiertas := []; var hechas := {}      # [lo andado, mapa en el que se entra, dónde, por qué salida de la primera zona]
-	for s: Array in z.salidas: var w := z.a_mundo(Vector2(s[1], s[2])); abiertas.append([w.distance_to(z.a_mundo(p)) * RODEO, s[0], w, Vector2i(int(s[1]), int(s[2]))])
-	var mejor := 1e9; var r := []
-	while abiertas:
-		var k := 0
-		for i in abiertas.size(): if abiertas[i][0] < abiertas[k][0]: k = i
-		var n: Array = abiertas.pop_at(k); var clave := [n[1], n[2]]
-		if n[0] >= mejor: break
-		if hechas.has(clave): continue
-		hechas[clave] = true
-		if n[1] == a:
-			var t: float = n[0] + n[2].distance_to(meta) * RODEO
-			if t < mejor: mejor = t; r = [n[3], (t - z.a_mundo(Vector2(n[3])).distance_to(z.a_mundo(p)) * RODEO) / 0.8]
-			continue
-		var o := de_mapa(n[1])
-		for s: Array in o.salidas:
-			var w := o.a_mundo(Vector2(s[1], s[2])); var t: float = n[0] + w.distance_to(n[2]) * RODEO
-			if t < mejor and not hechas.has([s[0], w]): abiertas.append([t, s[0], w, n[3]])
-	return r
+	if _red == null: _tejer()
+	var n := _pasos.size(); _red.add_point(n, z.a_mundo(p)); _red.add_point(n + 1, fin.a_mundo(q))
+	for k in n:
+		if _pasos[k][0] == de: _red.connect_points(n, k)
+		if a in [_pasos[k][0], _pasos[k][1]]: _red.connect_points(k, n + 1)
+	var l := _red.get_id_path(n, n + 1); var r := []
+	if l.size() > 2:
+		var t := 0.0
+		for k in range(1, l.size() - 1): t += _red.get_point_position(l[k]).distance_to(_red.get_point_position(l[k + 1]))
+		r = [_pasos[l[1]][2], t * 1.25 / 0.8]                  # las calles nunca van derechas
+	_red.remove_point(n); _red.remove_point(n + 1); return r
 
 static func paso_a(de: String, a: String) -> String:
 	## Para ir de un mapa a otro, a cuál hay que pasar primero. Vacío si no hay manera.

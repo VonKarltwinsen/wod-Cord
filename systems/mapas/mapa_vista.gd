@@ -277,7 +277,7 @@ func _de_al_lado(hay: Dictionary) -> void:
 	if z == null or foco.x == 99999: return
 	for x in Ciudad.cerca(datos.id, Vector2(foco), LEJOS - 8.0):
 		if not Poblacion.a_punto(x[0]): continue           # aún se está leyendo
-		var o := Ciudad.de_mapa(x[0]); var fo := Vector2i((x[1] as Vector2).floor()); var suyos := Poblacion.presentes(o.mapa, Tiempo.minuto)
+		var o := Ciudad.de_mapa(x[0]); var fo := Vector2i((x[1] as Vector2).floor()); var suyos := Poblacion.presentes(o.mapa, Tiempo.minuto, Rect2(fo, Vector2.ONE).grow(LEJOS + 4))
 		for id in suyos:
 			var b: Dictionary = suyos[id]; var t := _traducido(id, b, z, o, fo)
 			if t: hay[id] = t
@@ -332,7 +332,7 @@ func seguir_gente(l: Dictionary, giro: float) -> void:
 
 func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 	if desierta: return
-	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto); _de_al_lado(hay)
+	poner_tendidos(); var hay := Poblacion.presentes(datos.id, Tiempo.minuto, Rect2(foco, Vector2.ONE).grow(LEJOS + 4) if datos.grande else Rect2()); _de_al_lado(hay)
 	for id in hay:
 		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)
 		var sale := _puerta(id, b.get("sale", ""))
@@ -370,7 +370,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 	for id in vecinos.keys():
 		if not hay.has(id):
 			var v: Actor = vecinos[id]
-			if quitar_ya or v.salida.x < 0: v.queue_free(); vecinos.erase(id)
+			if quitar_ya or v.salida.x < 0 or _lejos(v.casilla): v.queue_free(); vecinos.erase(id)
 			else: v.puesto = v.salida; v.se_va = true
 
 func _puerta(id: String, cual := "") -> Vector2i:

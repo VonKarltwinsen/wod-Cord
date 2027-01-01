@@ -4,6 +4,7 @@ extends RefCounted
 const AVISA := 46.0               # casillas de la raya a las que se empieza a preparar
 var _leyendo := {}                # mapa -> tarea que lo lee
 var _cada := 0.0
+var _vienen := []                 # los barrios que se ven venir
 var _antes := ""                  # el barrio de donde se viene: se guarda por si se vuelve sobre los pasos
 
 func atender(d: float) -> Array:
@@ -13,6 +14,7 @@ func atender(d: float) -> Array:
 	if z == null: return []
 	var p := j.jugador.actor.pies() / 16.0
 	if _cada <= 0.0: _cada = 0.5; _preparar(v.datos.id, p)
+	for m: String in _vienen: if MapaDatos.listo(m) and not _leyendo.has(m): Vida.llega(m, 2500); if j.ojos.activa: Barrio3D.subir(m)
 	var q := Ciudad.cambio(v.datos.id, p)
 	if q.is_empty(): return q
 	if not MapaDatos.listo(q[0]) or _leyendo.has(q[0]): return []       # casi nunca: se está leyendo. Un poco más adelante
@@ -29,6 +31,7 @@ static func suelo(m: MapaDatos, c: Vector2i) -> Vector2i:
 func _preparar(aqui: String, p: Vector2) -> void:
 	for m: String in _leyendo.keys(): if WorkerThreadPool.is_task_completed(_leyendo[m]): WorkerThreadPool.wait_for_task_completion(_leyendo[m]); _leyendo.erase(m)
 	var l := Ciudad.cerca(aqui, p, AVISA); var falta := l.filter(func(x: Array) -> bool: return not MapaDatos.listo(x[0]) and not _leyendo.has(x[0]))
+	_vienen = l.map(func(x: Array) -> String: return x[0])
 	if falta: soltar(aqui, l.map(func(x: Array) -> String: return x[0]))
 	for x in falta: _leyendo[x[0]] = WorkerThreadPool.add_task(_leer.bind(x[0]), false, "barrio de al lado")
 	if Juego.i.ojos.activa: for x in l: if MapaDatos.listo(x[0]) and not _leyendo.has(x[0]): Barrio3D.adelantar(x[0], x[1])

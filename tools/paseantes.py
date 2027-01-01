@@ -225,7 +225,7 @@ if __name__=='__main__':
             if t>(b['hasta']-b['desde'])%24:        # el camino es más largo de lo previsto: llega más tarde
                 assert n['lugar'][0]=='~' and (n['hasta']-b['desde'])%24>t+.1,(p['id'],t,b,n); b['hasta']=n['desde']=r24(b['desde']+t)
     for p in P:
-        h=p.pop('casa'); rut=[]
+        h=p.pop('casa'); rut=[]; p.update({} if CASERO else {'_c':h})
         for dias,l in p.pop('planes'):
             bl=[]; d=h; t=None
             for n,(a,c,va,hace,hasta,ronda) in enumerate(l):
@@ -242,6 +242,7 @@ if __name__=='__main__':
         if falta: rut.append(dict(desde=0,hasta=24,lugar=LIB,casilla=[0,0],hace='en casa',dias=falta))
         p['rutina']=rut
     n_=len(P); P=[p for p in P if 'lejos' not in p]; print('sobran',n_-len(P))
+    if not CASERO: P.sort(key=lambda p:p.pop('_c'))      # juntos los de cada portal: el juego los va dando de alta portal a portal
     fila=lambda p: json.dumps(p,ensure_ascii=False,separators=(',',':'))
     os.makedirs(AQ+'/../content/personas/zonas',exist_ok=True)
     for f,l in (('manzana',VIEJOS),('barrio',P)) if CASERO else (('zonas/'+MAPA,P),):      # una ficha por línea: el juego las guarda así y las lee al mirarlas

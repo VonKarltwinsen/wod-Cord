@@ -34,34 +34,36 @@ func _init(reglas: Dictionary, la_semilla: int) -> void:
 func _h(i: int, k: int) -> int: return absi(hash(Vector3i(i, k, semilla & 0x7fffffff)))
 
 # --- preparar: de las fichas salen los círculos (casa, trabajo, plaza). No se guarda: se vuelve a calcular igual ---
+func alta(ids: Array) -> void:
+	## Les hace sitio en todas las listas. Hasta que se les prepara, no hacen nada.
+	t.alta(ids); var de := puerta.size(); var n := t.total(); puerta.resize(n); rasgo.resize(n * R); activo.resize(n); circ.resize(n)
+	for i in range(de, n): puerta[i] = -1; activo[i] = 0; for k in R: rasgo[i * R + k] = 3
+
 func preparar(personas: Array, edades: Dictionary, m: int, todo := true) -> void:
 	## Da de alta a quien falte. A los nuevos les inventa edad, familia y conocidos; a los demás no les toca nada.
-	## Con «todo» se empieza de cero; sin él, se suman los de un barrio más.
+	## Con «todo» se empieza de cero; sin él, se suman unos cuantos más: han de venir juntos todos los de un mismo portal.
 	## Cada ficha se lee una sola vez: son muchas y no se tienen todas a mano.
-	var antes := t.total(); var dia := m / 1440
-	t.alta(personas); var n := t.total()
+	var dia := m / 1440
 	if todo: puerta.clear(); rasgo.clear(); activo.clear(); miembros.clear(); tipo_lugar.clear(); _circ.clear(); circ.clear()
-	var de := puerta.size(); puerta.resize(n); rasgo.resize(n * R); activo.resize(n); circ.resize(n)
-	for i in range(de, n): puerta[i] = -1; activo[i] = 0; for k in R: rasgo[i * R + k] = 3
-	var por_puerta := {}; var claves := []; claves.resize(n); var a_mano := {}
+	alta(personas); var n := t.total()
+	var por_puerta := {}; var claves := {}; var a_mano := {}; var nuevos := {}
 	for id: String in personas:
 		var f := Poblacion.ficha(id); var i: int = t.indice[id]; activo[i] = 1; claves[i] = _claves(f, i)
 		if f.has("familia") or f.has("responde_a") or f.has("relaciones"): a_mano[i] = f
 		for k in R: rasgo[i * R + k] = clampi(int(f.get("caracter", {}).get(RASGOS[k], absi(hash(id + RASGOS[k])) % 5 + 1)), 1, 5)
 		puerta[i] = t.lugar(_su_puerta(f)); por_puerta.get_or_add(puerta[i], []).append(i)
-		if i < antes and t.nace[i] != Trato.SIN_EDAD: continue
+		if t.nace[i] != Trato.SIN_EDAD: continue
+		nuevos[i] = true
 		var e: Array = edades.get(f.get("dialogo", ""), edades.get("*", [26, 62])); var anos := int(f.get("edad", int(e[0]) + _h(i, 1) % (int(e[1]) - int(e[0]) + 1)))
 		t.nace[i] = dia - int(anos * 365.2425) - _h(i, 2) % 365
 	var casa: PackedInt32Array; casa.resize(n); casa.fill(-1)
-	for p in por_puerta: _hogares(por_puerta[p], casa, dia, antes)
+	for p in por_puerta: _hogares(por_puerta[p], casa, dia, nuevos)
 	for id: String in personas:
 		var i: int = t.indice[id]; var l: PackedInt32Array = []
 		for c: String in claves[i]: l.append(CAMINO if c == "" else _circulo("h%d" % casa[i], Trato.CASA, i) if c == "h" else _circulo(c.substr(1), c.unicode_at(0) - 48, i))
 		circ[i] = l
-	for i in range(antes, n):
-		if activo[i]: _conocidos(i, por_puerta[puerta[i]], a_mano.get(i, {}), dia)
-	for i in range(antes, n):
-		if activo[i] and a_mano.has(i): _escritas(i, a_mano[i], dia)
+	for i: int in nuevos: _conocidos(i, por_puerta[puerta[i]], a_mano.get(i, {}), dia)
+	for i: int in nuevos: if a_mano.has(i): _escritas(i, a_mano[i], dia)
 
 var circ: Array[PackedInt32Array] = []          # de cada uno, el círculo de cada bloque de su rutina
 func _claves(f: Dictionary, i: int) -> PackedStringArray:
@@ -79,7 +81,7 @@ func _claves(f: Dictionary, i: int) -> PackedStringArray:
 		r.append(clave)
 	return r
 
-func _su_puerta(f: Dictionary) -> String:
+static func _su_puerta(f: Dictionary) -> String:
 	if f.has("puerta"): return str(f.puerta)
 	for b in f.rutina: if b.get("hace", "") in ["volver a casa", "volver a comer", "subir a comer", "ir a comer a casa", "volver con las bolsas"]: return str(b.casilla) + ("" if b.lugar == "manzana" else str(b.lugar))
 	return str(f.get("casa", f.id))
@@ -90,7 +92,7 @@ func _circulo(clave: String, tipo: int, i: int) -> int:
 	if l.is_empty() or l[-1] != i: l.append(i); miembros[c] = l
 	return c
 
-func _hogares(gente: Array, casa: PackedInt32Array, dia: int, antes: int) -> void:
+func _hogares(gente: Array, casa: PackedInt32Array, dia: int, nuevos: Dictionary) -> void:
 	## Reparte a los de un portal en pisos. Siempre sale lo mismo para la misma gente. Solo crea familia entre los nuevos.
 	var adultos := []; var chicos := []
 	for i in gente: (chicos if t.edad(i, DIA0) < 25 and t.nace[i] != Trato.SIN_EDAD else adultos).append(i)
@@ -100,13 +102,13 @@ func _hogares(gente: Array, casa: PackedInt32Array, dia: int, antes: int) -> voi
 		var a: int = adultos[k]; k += 1; casa[a] = a; var piso := [a]
 		if k < adultos.size() and _h(a, 3) % 100 < 62 and absi(t.nace[a] - t.nace[adultos[k]]) < 12 * 365:
 			var b: int = adultos[k]; k += 1; casa[b] = a; piso.append(b)
-			if a >= antes and b >= antes: t.emparejar(a, b, dia)
+			if nuevos.has(a) and nuevos.has(b): t.emparejar(a, b, dia)
 		pisos.append(piso)
 	for c in chicos:
 		casa[c] = c
 		if pisos.is_empty(): pisos.append([c]); continue
 		var p: Array = pisos[_h(c, 4) % pisos.size()]; casa[c] = casa[p[0]]
-		if c >= antes: for a in p.slice(0, 2): if a >= antes: t.poner_progenitor(c, a)
+		if nuevos.has(c): for a in p.slice(0, 2): if nuevos.has(a): t.poner_progenitor(c, a)
 
 func _conocidos(i: int, portal: Array, f: Dictionary, dia: int) -> void:
 	for id in f.get("familia", {}).get("progenitores", []): if t.indice.has(id): t.poner_progenitor(i, t.indice[id])
@@ -132,7 +134,7 @@ func _se_conocen(i: int, j: int, de_que: int, dia: int) -> void:
 func _escritas(i: int, f: Dictionary, dia: int) -> void:
 	## Relaciones puestas a mano en la ficha.
 	for id in f.get("relaciones", {}):
-		if not t.indice.has(id): t.alta([id]); puerta.append(-1); activo.append(0); for k in R: rasgo.append(3)
+		if not t.indice.has(id): alta([id])
 		for k in f.relaciones[id]: if k in Trato.CAMPOS: t.cambiar(i, t.indice[id], Trato.CAMPOS.find(k), int(f.relaciones[id][k]), dia)
 
 func quimica(i: int, j: int) -> int:

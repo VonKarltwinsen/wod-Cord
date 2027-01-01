@@ -69,6 +69,18 @@ static func _alrededor(t: Obra, p: Vector2) -> void:
 	if p == Vector2.INF: return
 	for q in t.plan: if _dist(q, p) < 34.0 and not t.hechos.has(q) and not t.tareas.has(q) and not t.listos.has(q): t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), false, "trozo de barrio")
 
+static func subir(id: String) -> void:
+	## Una vez por fotograma mientras te acercas: pasa a la gráfica, poco a poco, lo que ya está calculado. Así al cruzar solo hay que enseñarlo.
+	var t: Obra = _obras.get(id)
+	if t == null or t.listos.is_empty(): return
+	t.cerrojo.lock(); var l := t.listos.keys().slice(0, 4); t.cerrojo.unlock()
+	for k in l:
+		var x: Variant = t.recoger(k)
+		if x == null: continue
+		if k is Vector2i: t.hechos[k] = x.map(Constructor3D.subir); t.esperar(k); return
+		if k == "fondo": t.fondo = Constructor3D.subir(x)
+		else: t.lejanos[t.plan[int(k.substr(1))]] = Constructor3D.subir(x)
+
 static func soltar(menos: Array) -> void:
 	for id: String in _obras.keys(): if not id in menos: _obras[id].terminar(); _obras.erase(id)
 
