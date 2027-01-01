@@ -28,6 +28,13 @@ func foto(n: String, _k := 4) -> void:
 	im.save_png("%s/%s.png" % [destino, n])
 	RenderingServer.render_loop_enabled = false      # exige --fixed-fps 60; quitar si algún día hay partículas de GPU
 
+func _ciudad() -> void:
+	## Espera a que los otros hilos acaben el barrio: a cámara rápida no les da tiempo.
+	for _n in 1500:
+		var faltan := j.ojos._sitios.any(func(t: Dictionary) -> bool: return t.barrio != null and (t.barrio._nodos_lejos.size() < Barrio3D._plan.size() or Barrio3D._tareas.size() > 0))
+		if not faltan: return
+		OS.delay_msec(10); await get_tree().process_frame
+
 func lee() -> void:
 	while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar")
 
@@ -60,7 +67,7 @@ func _guion(que: PackedStringArray) -> void:
 	for q in que:
 		if q.begins_with("3d:"):
 			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[5], z[6].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; var t := Time.get_ticks_msec(); j.ir_a(z[1], "")
-			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); j.hud._t_sala = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
+			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); await _ciudad(); j.hud._t_sala = 0; j.hud._t_nota = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:x:y:ancho:alto:fecha:hora   un trozo grande del mapa en una imagen, en casillas
