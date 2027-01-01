@@ -43,4 +43,10 @@ if __name__=='__main__':
     s=3.2; x=np.sin(2*np.pi*(110*np.exp(-t(s)*.5))*t(s))*dec(s,1.1)+banda(ruido(s),40,300)*dec(s,1.6)*.8
     for k in(0,.9,2.0): g=np.sin(2*np.pi*48*t(.3))*dec(.3,14); i=int(S*k); x[i:i+len(g)]+=g*1.6
     graba('muerte',x,.9); print('Sonidos generados')
-    graba('aire',banda(ruido(.22),500,2600)*np.sin(np.pi*t(.22)/.22)**3,.6); graba('bloqueo',banda(ruido(.18),120,1400)*dec(.18,30)+np.sin(2*np.pi*190*t(.18))*dec(.18,34)*.6,.85); graba('corte',banda(ruido(.26),1400,6500)*dec(.26,26)*.8+banda(ruido(.26),60,420)*dec(.26,20),.85)      # al final: así los de arriba salen siempre iguales
+    graba('aire',banda(ruido(.22),500,2600)*np.sin(np.pi*t(.22)/.22)**3,.6); graba('bloqueo',banda(ruido(.18),120,1400)*dec(.18,30)+np.sin(2*np.pi*190*t(.18))*dec(.18,34)*.6,.85); graba('corte',banda(ruido(.26),1400,6500)*dec(.26,26)*.8+banda(ruido(.26),60,420)*dec(.26,20),.85)
+    q=banda(ruido(.42),180,1500)*np.sin(np.pi*t(.42)/.42)**.7*.5; g=banda(ruido(.09),70,800)*dec(.09,50); q[-len(g):]+=g*1.3; graba('cajon',q,.6); graba('tela',banda(ruido(.34),700,4200)*np.sin(np.pi*t(.34)/.34)**2,.4)
+    graba('soplo',banda(ruido(.5),350,2400)*np.sin(np.pi*t(.5)/.5)**2,.45); x=np.zeros(int(S*.9))
+    for k in range(3): g=banda(ruido(.13),160,900)*np.sin(np.pi*t(.13)/.13)*(1+.6*np.sin(2*np.pi*34*t(.13))); i=int(S*(.04+k*.28)); x[i:i+len(g)]+=g
+    graba('trago',x,.45); x=np.zeros(int(S*.9))
+    for k in range(4): g=banda(ruido(.08),900,4800)*dec(.08,40); i=int(S*(.03+k*.21)); x[i:i+len(g)]+=g*R.uniform(.6,1)
+    graba('mordisco',x,.4); graba('muelle',banda(ruido(.5),60,500)*dec(.5,9)+np.sin(2*np.pi*(150+40*np.sin(2*np.pi*7*t(.5)))*t(.5))*dec(.5,9)*.2,.6)      # siempre al final: así los de arriba salen iguales

@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "gestos", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -131,6 +131,46 @@ func _luces() -> void:
 	var a := Luces.claridad(p, c); Luces.pulsa("piso:bano"); var b := Luces.claridad(p, c); ok(a < 0.15 and b > 0.5, "el baño, a oscuras %.2f y con luz %.2f" % [a, b])
 	var q := MapaDatos.de("manzana"); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "14:00"); var de_dia := Luces.claridad(q, Vector2i(100, 33)); Partida.mundo.minuto = Tiempo.de_fecha("2027-01-09", "01:00"); var de_noche := Luces.claridad(q, Vector2i(100, 33)); ok(de_dia > 0.6 and de_noche < de_dia, "en la calle, de día %.2f y de noche %.2f" % [de_dia, de_noche])
 	var t0 := Time.get_ticks_usec(); for i in 200: Luces.claridad(q, Vector2i(60 + i % 50, 33)); ok(Time.get_ticks_usec() - t0 < 200 * 1500, "medir la claridad cuesta %d µs" % ((Time.get_ticks_usec() - t0) / 200))
+
+func _gestos() -> void:
+	## Toda acción tiene su gesto: nada cambia en el mundo sin que alguien mueva las manos.
+	var poses := {}
+	for q in ["el", "ella"]: poses[q] = Catalogo.leer_json("res://art/gente3d/%s.json" % q).anim
+	for id: String in Catalogo.todas("gesto"):
+		var f := Catalogo.ficha("gesto", id); for q in poses: ok(poses[q].has(f.pose), "%s: la pose %s existe para %s" % [id, f.pose, q])
+		ok(f.ida > 0.05 and f.ida <= 1.0 and f.vuelta > 0.05 and f.vuelta <= 1.0 and f.para <= 1.5, id + ": es corto"); ok(not f.has("cosa") or Catalogo.hay("objeto", str(f.cosa)), id + ": lo que lleva en la mano existe")
+		var a := Gestos.Accion.new(id); var n := 0; var antes := 0.0
+		while not a.acaba and n < 400: a.avanza(1.0 / 60.0); n += 1; ok(a.k() >= 0.0 and a.k() <= 1.0 and absf(a.k() - antes) < 0.2, id + ": sin saltos") if n % 3 == 0 else null; antes = a.k(); if n == 200: a.suelta()
+		ok(a.acaba and a.llega, id + ": llega y acaba"); var b := Gestos.Accion.new(id); b.avanza(0.01); b.suelta(); b.suelta(); b.avanza(5.0); ok(b.acaba and not b.llega, id + ": cortado a tiempo, no llega")
+	for id: String in Catalogo.todas("uso"): var u := Catalogo.ficha("uso", id); ok(u.get("gesto", "") == "" or Catalogo.hay("gesto", str(u.gesto)), id + ": su gesto existe"); ok(float(u.get("alto", 1.0)) < 2.1 and float(u.get("registra", 1.0)) < 2.1, id + ": al alcance de la mano")
+	var vistos := 0
+	for m: String in Catalogo.todas("mapa"):
+		for o: Dictionary in Catalogo.ficha("mapa", m).get("objetos", []):
+			var de := "%s, %s: " % [m, o.t]
+			if o.has("luz"): ok(Gestos.para(o, [{"luz": o.luz}]) == "pulsar", de + "se pulsa"); vistos += 1
+			if o.has("pasa") or o.has("cruza"): ok(Gestos.uso(o).has("gesto"), de + "se sabe cómo se pasa"); vistos += 1
+			if Objetos.mueble(o): ok(Gestos.uso(o).has("registra"), de + "se sabe a qué altura se abre"); vistos += 1
+			if not Catalogo.hay("dialogo", str(o.get("habla", "-"))): continue
+			for nodo: Dictionary in Catalogo.ficha("dialogo", o.habla).nodos.values():
+				for q: Dictionary in nodo.get("op", []) + [{"hacer": nodo.get("hacer", [])}, {"hacer": nodo.get("antes", [])}]:
+					var g := Gestos.para(o, q.get("hacer", []), q.get("gesto", "")); vistos += int(g != "")
+					if Gestos.fisico(q.get("hacer", [])): ok(g != "" and Catalogo.hay("gesto", g) and Gestos.uso(o).has("gesto"), de + "«%s» tiene gesto" % q.get("t", o.habla))
+					elif g: ok(Catalogo.hay("gesto", g), de + "el gesto %s existe" % g)
+	ok(vistos > 60, "se han mirado %d acciones" % vistos)
+	for id: String in Catalogo.todas("objeto"): var c := Equipo.nuevo(id); ok(Catalogo.hay("gesto", Inventario.gesto(str(Equipo.clase(c).get("uso", {}).get("verbo", "Coger")), c)), id + ": usarlo tiene gesto")
+	# un cuerpo de verdad: hace, corta, se sienta, y nada lo deja a medias
+	_nueva(); var v := MapaVista.new(MapaDatos.de("piso"), Vector2i(9, 19)); add_child(v); var a := Actor.new(v, Partida.personaje.aspecto); v.orden.add_child(a); v.jugador = a; a.colocar(Vector2i(9, 19)); var p := Persona3D.de(a.aspecto); add_child(p); p.sigue(a, 0.016); var era := p._pose(8).origin
+	ok(a.hace("un_disparate") == null and a.accion == null, "un gesto que no existe no hace nada"); ok(a.hace("sentar", {"t": "sofa", "x": 9, "y": 17, "solido": [3, 1]}) != null, "se sienta")
+	for _i in 90: a._gesticula(1.0 / 60.0); p.sigue(a, 1.0 / 60.0)
+	ok(a.accion != null and a.sitio().distance_to(a._pos) > 8.0, "sigue sentado, en el asiento"); ok(p._pose(0).origin.y < -0.3, "y con la cadera baja"); a.accion.suelta()
+	for _i in 90: a._gesticula(1.0 / 60.0); p.sigue(a, 1.0 / 60.0)
+	ok(a.accion == null and a.sitio() == a._pos and p._accion == null and p.gesto == "quieto" and p._pose(8).origin.distance_to(era) < 0.1, "se levanta y queda como estaba")
+	a.hace("pulsar", {"t": "interruptor", "x": 9, "y": 18}); a.moviendo = true; a.esfuerzo = Esfuerzo.new(Partida.personaje); var ac := a.accion; a._gesticula(0.02); ok(ac.volviendo() and not ac.llega, "si echas a andar, se queda sin pulsar"); a.moviendo = false
+	a.hace("coger", {"x": 9, "y": 18}, 0.1); a.caido = "inconsciente"; a._gesticula(0.02); ok(a.accion == null and a.hace("pulsar") == null, "quien está en el suelo no toca nada"); a.caido = ""
+	for g: String in Catalogo.todas("gesto"):            # de un gesto a otro, a lo loco
+		a.hace(g, {}, randf_range(-3.0, 9.0) if g != "pulsar" else 50.0); for _i in randi_range(1, 30): a._gesticula(0.016); p.sigue(a, 0.016)
+		ok(p._pose(8).origin.is_finite() and p._pose(8).origin.length() < 3.0, g + ": la mano sigue en su brazo")
+	p.queue_free(); v.queue_free()
 
 func _trafico() -> void:
 	## Semáforos: nunca están los dos sentidos en verde, todos llegan a estarlo, y los coches no se quedan parados para siempre.

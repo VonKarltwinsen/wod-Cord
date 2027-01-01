@@ -303,7 +303,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 				if _lejos(donde): continue
 		var f := Poblacion.ficha(id); var a := Actor.new(self, Objetos.aspecto(id))
 		a.ficha_id = id; a.nombre = Hebras.nombre(id); a.habla = f.dialogo
-		orden.add_child(a); vecinos[id] = a; if datos.ficha.has("al_pasar") and (de_paso or not de_golpe): Luces.prende.call_deferred(datos.ficha.al_pasar)      # quien pasa da la luz
+		orden.add_child(a); vecinos[id] = a; if datos.ficha.has("al_pasar") and (de_paso or not de_golpe): Luces.prende.call_deferred(datos.ficha.al_pasar); a.hace.call_deferred("pulsar", {}, 1.3)      # quien pasa da la luz
 		a.colocar(donde, b.get("mira", "abajo"))
 		a.puesto = sitio; a.ronda = int(b.get("ronda", 0)); a.se_va = de_paso and not b.get("queda", false); a.via.assign(va[1] if va else []); a.bloque = b; a.salida = sale
 	for id in vecinos.keys():

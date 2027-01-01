@@ -5,7 +5,8 @@ const CARPETAS := {
 	"criatura": "res://content/criaturas", "reglas": "res://content/reglas", "arquetipo": "res://content/arquetipos", "mapa": "res://maps", "calendario": "res://content/calendario",
 	"pelea": "res://content/pelea", "arma": "res://content/armas", "duelista": "res://content/duelistas",
 	"charla": "res://content/charlas", "hebra": "res://content/hebras", "mensaje": "res://content/mensajes",
-	"objeto": "res://content/objetos", "mueble": "res://content/muebles", "circuito": "res://content/circuitos"}
+	"objeto": "res://content/objetos", "mueble": "res://content/muebles", "circuito": "res://content/circuitos",
+	"gesto": "res://content/gestos", "uso": "res://content/usos"}
 var fichas := {}          # tipo -> id -> ficha
 var errores: PackedStringArray = []
 

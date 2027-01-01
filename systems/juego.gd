@@ -239,11 +239,22 @@ func _ver_en_lo_oscuro(d: float) -> void:
 	_cada -= d
 	if _cada <= 0.0: _cada = 0.5; _hay_luz = Luces.claridad(vista.datos, jugador.actor.casilla)
 	if linterna and not Equipo.busca(Partida.personaje.cosas, "movil") and lid == null: linterna = false
-	var meta := 1.0 - smoothstep(0.10, 0.32, _hay_luz + (0.15 if linterna else 0.0)); Luces.ojos = move_toward(Luces.ojos, meta, d * (0.10 if meta > Luces.ojos else 0.9)); vista.alumbra(linterna)
+	var meta := 1.0 - smoothstep(0.10, 0.32, _hay_luz + (0.15 if linterna else 0.0)); Luces.ojos = move_toward(Luces.ojos, meta, d * (0.10 if meta > Luces.ojos else 0.9)); vista.alumbra(linterna); var ya := jugador.actor.accion
+	if linterna and lid == null and ya == null: jugador.actor.hace("linterna")
+	elif not linterna and ya and ya.id == "linterna": ya.suelta()
 	RenderingServer.global_shader_parameter_set("ojos", Luces.ojos); RenderingServer.global_shader_parameter_set("linterna", 1.0 if linterna else 0.0)
 	if _pulsado >= 0.0:
 		_pulsado += d
 		if _pulsado > 0.35: _pulsado = -1.0; encender_linterna()
+
+func gesto(id: String, o := {}, altura := -1.0) -> Gestos.Accion:
+	## Hace el gesto y espera a que la mano llegue. Si te pones a andar o te caes antes, se queda sin hacer: devuelve null.
+	if id == "" or jugador == null: return null
+	var a := jugador.actor; var ac := a.hace(id, o, altura); if ac == null: return null
+	while is_instance_valid(a) and a.accion == ac and not ac.llega and not ac.volviendo(): await get_tree().process_frame
+	return ac if ac.llega else null
+
+func deja_gesto(ac: Gestos.Accion) -> void: if ac: ac.suelta()
 
 func encender_linterna() -> void:
 	if not Equipo.busca(Partida.personaje.cosas, "movil"): Avisos.nota.emit("No llevas el móvil"); return
@@ -285,10 +296,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			v.mirar(("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"))
 			ojos.con = v; await conversar(o.habla, v.ficha_id); ojos.con = null
 			if is_instance_valid(v): v.quieto = false
-		elif o.get("objeto", {}).has("luz"): Luces.pulsa(o.objeto.luz); Sonido.suena("clic", -10)
+		elif jugador.actor.accion and jugador.actor.accion.id != "linterna" and not jugador.actor.accion.llega: pass      # ya está con la mano en camino
+		elif o.get("objeto", {}).has("luz"): if await gesto("pulsar", o.objeto): Luces.pulsa(o.objeto.luz); Sonido.suena("clic", -10)
 		elif o.pasa: await pasar(o.objeto)
-		elif o.has("suelo"): recoger(o.suelo)
-		elif o.habla: await conversar(o.habla)
+		elif o.has("suelo"): await recoger(o.suelo)
+		elif o.habla: await conversar(o.habla, "", o.get("objeto", {}))
 		else: await inventario()
 	elif (e.is_action_pressed("acercar") or e.is_action_pressed("alejar")) and not ojos.activa:
 		get_viewport().set_input_as_handled()
@@ -313,8 +325,10 @@ func inventario() -> void:
 	ocupado = true; var t := _trasiego(); var o: Dictionary = jugador.objetivo.get("objeto", {})
 	if jugador.objetivo.has("registra"): t.con_persona(jugador.objetivo.registra)
 	elif o and Objetos.mueble(o): t.con_mueble(o)
+	var ac := await gesto("registrar", o, float(Gestos.uso(o).get("registra", 0.9)) if o else 0.15) if jugador.objetivo.has("registra") or t.mueble else null
+	if t.mueble: Sonido.suena("cajon", -14)
 	var v := Inventario.new(t); capa_ui.add_child(v); await v.cerrado
-	v.queue_free(); vestir()
+	v.queue_free(); vestir(); deja_gesto(ac)
 	if t.otro_id and vista.tendidos.has(t.otro_id): var a := Objetos.aspecto(t.otro_id); if str(a) != str(vista.tendidos[t.otro_id].aspecto): vista.tendidos[t.otro_id].aspecto = a
 	await get_tree().process_frame; ocupado = false
 
@@ -325,14 +339,15 @@ func vestir() -> void:
 func recoger(c: Vector2i) -> void:
 	## Coger del suelo, sin abrir nada, lo último que cayó ahí.
 	var s := Objetos.suelo(vista.datos.id, c); if s.lista.is_empty(): return
+	if await gesto("coger", {"x": c.x, "y": c.y}, 0.08) == null or vista == null or Objetos.suelo(vista.datos.id, c).lista.is_empty(): return
 	Avisos.nota.emit(_trasiego().coge({"c": s.lista[-1], "s": s, "de": "suelo", "casilla": c})); Sonido.suena("aceptar", -18)
 
 func sacar_movil() -> void:
 	ocupado = true; Sonido.suena("aceptar", -18)
 	var leer := Mensajes.siguiente()
 	if leer: await conversar(leer); return                 # primero, lo que te han escrito
-	var m := Movil.new(gps); capa_ui.add_child(m); await m.cerrado
-	m.queue_free(); await get_tree().process_frame; ocupado = false
+	var ac := jugador.actor.hace("movil"); var m := Movil.new(gps); capa_ui.add_child(m); await m.cerrado
+	m.queue_free(); deja_gesto(ac); await get_tree().process_frame; ocupado = false
 
 func cambiar_vista() -> void:
 	Ajustes.poner("vista", 1 - int(Ajustes.valores.vista)); ojos.poner(Ajustes.valores.vista == 1); _trama()
@@ -341,6 +356,7 @@ func pasar(o: Dictionary) -> void:
 	## Puertas y escaleras: se usan andando contra ellas o con «actuar».
 	if ocupado: return
 	ocupado = true
+	if Gestos.uso(o).get("gesto", ""): await gesto(Gestos.uso(o).gesto, o)
 	if o.get("cruza", false): await _cruzar(o); ocupado = false; return
 	await efecto({"viaja": o.pasa, "sonido": o.get("sonido", "puerta")})
 	ocupado = false
@@ -354,10 +370,12 @@ func _cruzar(o: Dictionary) -> void:
 		await get_tree().process_frame
 	await fundido(0.0, 0.18)
 
-func conversar(id: String, con := "") -> void:
-	ocupado = true
-	dialogo.hablar(id, con)
-	await _terminar_dialogo()
+func conversar(id: String, con := "", o := {}) -> void:
+	## o: el objeto del que se trata, para que las manos vayan a él.
+	ocupado = true; var abre: Gestos.Accion = null
+	if o and Gestos.uso(o).get("mira", false): abre = await gesto(str(Gestos.uso(o).gesto), o); Sonido.suena("cajon", -16)      # hay que abrirlo para ver lo que tiene
+	dialogo.objeto = o; dialogo.hablar(id, con)
+	await _terminar_dialogo(); dialogo.objeto = {}; deja_gesto(abre)
 
 func _terminar_dialogo() -> void:
 	while dialogo.abierto: await get_tree().process_frame

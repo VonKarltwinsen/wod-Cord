@@ -11,6 +11,7 @@ var _total := 0
 var _esperando := false
 var _blip := 0
 var abierto := false
+var objeto := {}                 # lo que tienes delante, si no hablas con nadie
 
 func _ready() -> void:
 	visible = false; position = Vector2(6, 112); size = Vector2(308, 62)
@@ -54,7 +55,7 @@ func hablar(id: String, con := "") -> void:
 			var tam := m.medida(); m.free()
 			var menu := Menu.abrir(get_parent(), lista, Vector2(314 - tam.x, 110 - tam.y), {"cancelable": false})
 			var o: Dictionary = ops[await menu.esperar()]
-			if not await _efectos(o.get("hacer", [])): break
+			if not await _efectos(o.get("hacer", []), o.get("gesto", "")): break
 			n = o.get("ir", "")
 			if o.has("clave"): gastadas[o.clave] = true
 			if o.has("va"):                                  # sigue en otra ficha
@@ -81,8 +82,16 @@ func _prueba(p: Dictionary) -> String:
 	var r := Reglas.tirada(dados, dif)
 	return p.si_vence if r.exitos >= int(p.get("exitos", 1)) else p.si_no
 
-func _efectos(lista: Array) -> bool:
-	## false = la conversación se corta aquí (muerte o viaje)
+func _efectos(lista: Array, propio := "") -> bool:
+	## false = la conversación se corta aquí (muerte o viaje). Lo que hacen las manos se ve: primero llegan y luego pasa.
+	var g := Gestos.para(objeto, lista, propio) if objeto else ""
+	if g == "": return await _aplica(lista)
+	visible = false; var ac := await Juego.i.gesto(g, objeto); var suena: String = {"comer": "mordisco", "beber": "trago", "soplar": "soplo", "sentar": "muelle", "tumbar": "muelle"}.get(g, "")
+	if suena: Sonido.suena(suena, -14)
+	if ac and ac.f.get("para", 0) > 0.25: await get_tree().create_timer(float(ac.f.para)).timeout
+	var r := await _aplica(lista); Juego.i.deja_gesto(ac); return r
+
+func _aplica(lista: Array) -> bool:
 	for e in lista:
 		if e.has("dormir") or e.has("pasar") or e.has("viaja") or e.has("ascensor") or e.has("muere") or e.has("guardar"):
 			visible = false

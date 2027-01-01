@@ -57,7 +57,19 @@ def pelea(c,anim,i,n):
     return figura(c,GUARDIA)
 BLOQUEO=dict(GUARDIA,baja=1.5,inc=.20,gc=.24,gh=.10,ag=.20,i=V(-1.15,26.6,6.9),d=V(1.35,25.9,6.5))
 RENDIDO=dict(GUARDIA,baja=.7,inc=-.03,gc=0.,gh=0.,ag=0.,i=V(-5.0,28.6,2.6),d=V(5.0,28.6,2.6),pi=V(-1.6,0,.6),pd=V(1.8,0,-.6),pt=0.)
-ANIM=dict(bloqueo=2,rendido=2)                   # poses propias. Casi todos los gestos vienen de capturas de movimiento (tools/mocap_trozos.py)
+# Gestos de todos los días (systems/gestos.gd): cada fila, la mano a una altura; el juego mezcla dos filas para llegar justo a la cosa.
+DEPIE=dict(GUARDIA,baja=.5,inc=.02,gc=0.,gh=0.,ag=.12,i=V(-4.6,14.6,1.2),d=V(4.6,14.6,1.2),pi=V(-1.7,0,.5),pd=V(1.8,0,-.7),pt=0.)
+def _al(baja,inc,y,z,gh=-.22,**k): return dict(DEPIE,baja=baja,inc=inc,gh=gh,ag=.12+.2*max(0,(20-y)/20),i=V(-4.0,max(5,14.4-baja-inc*3),1.2+inc*8),d=V(1.4,y,z),**k)
+ALCANZA=[_al(9.2,.72,2.5,11.,pi=V(-1.9,0,3.2),pd=V(2.0,0,-3.2),pt=.9),_al(7.4,.55,8,12.,pi=V(-1.9,0,3.0),pd=V(2.0,0,-3.0),pt=.7),_al(2.4,.46,14,12.5,pi=V(-1.8,0,2.2),pd=V(1.9,0,-2.2),pt=.25),_al(.8,.18,20,12.),_al(.5,.07,26,12.),_al(.3,.0,32,9.5)]
+def _dos(q,x=2.6): return dict(q,gh=0.,i=q['d']*V(0,1,1)+V(-x,0,-.6),d=q['d']*V(0,1,1)+V(x,0,-.6))
+MANOS=[_dos(ALCANZA[q]) for q in(0,1,2,3,4,5)]
+BOCA=[dict(DEPIE,d=V(1.6,20.5,6.4),gh=-.08),dict(DEPIE,inc=-.02,d=V(.7,26.6,3.9),gh=-.05)]
+MOVIL=[dict(DEPIE,ag=.34,d=V(1.3,22.0,6.6)),dict(DEPIE,ag=.34,d=V(1.3,22.0,6.6),i=V(-.9,21.2,6.0))]
+LUZ=[dict(DEPIE,d=V(3.9,22.2,7.6))]*2                 # el móvil por delante, alumbrando
+SENTADO=[dict(DEPIE,baja=8.6,inc=-.10,cz=-1.,ag=.05,i=V(-3.4,11.4,5.0),d=V(3.4,11.4,5.0),pi=V(-2.2,0,7.6),pd=V(2.2,0,7.0))]*2
+TUMBADO=[dict(DEPIE,baja=7.2,inc=-1.50,cz=-2.,ag=-.9,i=V(-3.6,10.2,-2.),d=V(3.6,10.2,-2.),pi=V(-1.5,7.6,11.6),pd=V(1.5,7.6,11.6))]*2
+POSES=dict(bloqueo=[BLOQUEO]*2,rendido=[RENDIDO]*2,alcanza=ALCANZA,manos=MANOS,boca=BOCA,movil=MOVIL,luz=LUZ,sentado=SENTADO,tumbado=TUMBADO)
+ANIM={k:len(v) for k,v in POSES.items()}                   # poses propias. Casi todos los gestos vienen de capturas de movimiento (tools/mocap_trozos.py)
 CAPTADOS=('andar','trote','correr','guardia','jab','cruzado','gancho','cuerpo','caida','levanta','salto','quieto','hablar','discutir','telefono','esperar')
 PADRE=dict(pecho='cad',cab='pecho',brazo0='pecho',ante0='brazo0',mano0='ante0',brazo1='pecho',ante1='brazo1',mano1='ante1',muslo0='cad',pierna0='muslo0',pie0='pierna0',muslo1='cad',pierna1='muslo1',pie1='pierna1')
 ORDEN=['cad','pecho','cab']+[h+str(q) for q in(0,1) for h in('brazo','ante','mano','muslo','pierna','pie')]
@@ -85,7 +97,7 @@ def captado(c,R0,a):
     return F,float(q['paso'])*pierna
 def pose(c,a,i):
     n=ANIM[a]
-    if a in('bloqueo','rendido'): return figura(c,BLOQUEO if a=='bloqueo' else RENDIDO)
+    if a in POSES: return figura(c,POSES[a][i])
     if a in('guardia','jab','cruzado'): return pelea(c,a,i,n)
     v=AG.ANIM[a]; AG.ANIM[a]=n; J=AG.pose(c,a,i); AG.ANIM[a]=v; return J
 # ---------------------------------------------------------------- malla
@@ -386,9 +398,10 @@ def monta(nombre,tipo):
             for h in HUESOS:
                 (Ra,oa),(Rb,ob)=R0[h],F[h]; R=Rb@Ra.T; o=(ob-R@oa)/16; fila+=[[*R[0],o[0]],[*R[1],o[1]],[*R[2],o[2]]]
             filas.append(fila)
+    E=np.array([-1,1,1],np.float32); v=v*E; N=N*E; filas=[[np.array(x)*E[k%3]*np.array([-1,1,1,1]) for k,x in enumerate(fila)] for fila in filas]      # hasta aquí, la mano 1 quedaba a la izquierda de quien la lleva: se pasa todo al otro lado del espejo
     B=np.array(filas,np.float32); d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','art','gente3d'); os.makedirs(d,exist_ok=True)
     Image.fromarray(A,'RGBA').save('%s/%s.png'%(d,nombre))
     r=lambda q: [round(float(z),4) for z in np.array(q).ravel()]
-    json.dump(dict(v=r(v/16),n=r(N),uv=r(uv),h=[int(z) for a,b,_ in M.h for z in(a,b)],w=r([w for *_,w in M.h]),t=[int(z) for z in t.ravel()],piezas=pz,anim=col,cadera=r(R0['cad'][1]/16),manos=[r(np.concatenate([R0['mano%d'%m][0].T.ravel(),R0['mano%d'%m][1]/16])) for m in(0,1)],huesos=len(HUESOS),filas=len(B)),open('%s/%s.json'%(d,nombre),'w'),separators=(',',':'))
+    json.dump(dict(v=r(v/16),n=r(N),uv=r(uv),h=[int(z) for a,b,_ in M.h for z in(a,b)],w=r([w for *_,w in M.h]),t=[int(z) for z in t.ravel()],piezas=pz,anim=col,cadera=r(R0['cad'][1]*E/16),manos=[r(np.concatenate([(E[:,None]*R0['mano%d'%m][0]*E).T.ravel(),R0['mano%d'%m][1]*E/16])) for m in(0,1)],huesos=len(HUESOS),filas=len(B)),open('%s/%s.json'%(d,nombre),'w'),separators=(',',':'))
     B.tofile('%s/%s.bin'%(d,nombre)); print(nombre,len(v),'vértices',len(t),'triángulos, textura',W,H)
 if __name__=='__main__': monta('el','m'); monta('ella','f')

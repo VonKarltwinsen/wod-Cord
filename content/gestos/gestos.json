@@ -1,0 +1,21 @@
+[
+{"id": "pulsar", "pose": "alcanza", "ida": 0.15, "para": 0.07, "vuelta": 0.2},
+{"id": "girar", "pose": "alcanza", "ida": 0.2, "para": 0.32, "vuelta": 0.22, "vaiven": [0.03, 2]},
+{"id": "abrir", "pose": "alcanza", "ida": 0.18, "para": 0.14, "vuelta": 0.24},
+{"id": "coger", "pose": "alcanza", "ida": 0.24, "para": 0.07, "vuelta": 0.28},
+{"id": "dejar", "pose": "alcanza", "ida": 0.24, "para": 0.05, "vuelta": 0.24},
+{"id": "acariciar", "pose": "alcanza", "ida": 0.35, "para": 0.9, "vuelta": 0.35, "vaiven": [0.05, 3]},
+{"id": "registrar", "pose": "manos", "ida": 0.24, "para": 0.1, "vuelta": 0.26, "mantiene": true, "vaiven": [0.05, 1.2]},
+{"id": "nevera", "pose": "alcanza", "ida": 0.24, "para": 0.1, "vuelta": 0.26, "mantiene": true},
+{"id": "cocinar", "pose": "manos", "ida": 0.3, "para": 1.0, "vuelta": 0.3, "vaiven": [0.05, 3]},
+{"id": "escribir", "pose": "manos", "ida": 0.3, "para": 0.8, "vuelta": 0.3, "vaiven": [0.02, 5]},
+{"id": "encender", "pose": "alcanza", "ida": 0.28, "para": 0.3, "vuelta": 0.28, "cosa": "mechero"},
+{"id": "soplar", "pose": "manos", "ida": 0.35, "para": 0.3, "vuelta": 0.35},
+{"id": "ponerse", "pose": "manos", "ida": 0.2, "para": 0.3, "vuelta": 0.25, "vaiven": [0.12, 2]},
+{"id": "comer", "pose": "boca", "ida": 0.25, "para": 1.3, "vuelta": 0.28, "vaiven": [1, 3]},
+{"id": "beber", "pose": "boca", "ida": 0.28, "para": 1.0, "vuelta": 0.3},
+{"id": "movil", "pose": "movil", "ida": 0.25, "para": 0, "vuelta": 0.22, "mantiene": true, "cosa": "movil"},
+{"id": "linterna", "pose": "luz", "ida": 0.25, "para": 0, "vuelta": 0.22, "mantiene": true, "andando": true, "cosa": "movil"},
+{"id": "sentar", "pose": "sentado", "ida": 0.7, "para": 0.35, "vuelta": 0.6, "mantiene": true, "ojos": 1.32},
+{"id": "tumbar", "pose": "tumbado", "ida": 0.95, "para": 0.4, "vuelta": 0.9, "mantiene": true, "ojos": 0.95}
+]

@@ -120,6 +120,18 @@ func _guion(que: PackedStringArray) -> void:
 		f["inicio"] = [{"ir": tema}]; f["id"] = "charla/muestra"; Catalogo.fichas.dialogo["charla/muestra"] = f; j.conversar("charla/muestra", una); await espera(0.6)
 		while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
 		await foto("replica"); await _callar(); Catalogo.fichas.dialogo.erase("charla/muestra")
+	if "gestos" in que:                                    # cada gesto con su objeto, en las dos vistas
+		var giros := {"arriba": 0.0, "derecha": -PI / 2, "abajo": PI, "izquierda": PI / 2}
+		for q in [["interruptor", 18, 13, "arriba", "pulsar"], ["nevera", 1, 14, "arriba", "nevera"], ["cocina_gas", 5, 14, "arriba", "cocinar"], ["sofa", 10, 18, "arriba", "sentar"], ["cama", 27, 16, "derecha", "tumbar"], ["estufa", 13, 18, "arriba", "girar"], ["", 15, 15, "abajo", "coger"], ["", 15, 15, "abajo", "comer"], ["", 15, 15, "abajo", "movil"], ["", 15, 15, "abajo", "linterna"]]:
+			var o: Dictionary = {"x": 15, "y": 16} if q[4] == "coger" else {}
+			for z: Dictionary in j.vista.datos.ficha.objetos: if z.t == q[0]: o = z if o.is_empty() or Vector2(z.x - q[1], z.y - q[2]).length() < Vector2(o.x - q[1], o.y - q[2]).length() else o
+			for vi in 2:
+				Ajustes.valores.vista = vi; j.ojos.poner(vi == 1); await pon(q[1], q[2], q[3]); j.ojos.giro = giros[q[3]]; j.ojos.alza = -0.9 if q[4] == "coger" else -0.25; await espera(0.3)
+				var ac: Gestos.Accion = j.jugador.actor.hace(q[4], o, 0.08 if q[4] == "coger" else -1.0); if ac == null: print("no puede: ", q); continue
+				j.linterna = q[4] == "linterna"; while not ac.llega: await get_tree().process_frame
+				if ac.f.has("ojos"): await espera(0.3)
+				ac.f = ac.f.merged({"para": 60.0}, true); await foto("gesto_%s_%d" % [q[4], vi]); ac.suelta(); j.linterna = false; await espera(1.0)
+		Ajustes.valores.vista = 0; j.ojos.poner(false)
 	if "luces" in que:                                     # a oscuras, con el interruptor dado y con la linterna, en las dos vistas
 		await hora("2027-01-08", "23:30")
 		for h in ["apagada_tele", "apagada_estufa", "apagadas_velas", "apagada_lampara"]: Partida.poner_hecho(h)

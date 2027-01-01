@@ -56,7 +56,18 @@ func fila() -> Dictionary: return filas[lado][i[lado]] if _vale(lado, i[lado]) e
 func manda(boton: String) -> void:
 	var o: Array = t.ordenes(fila()).get(boton, []) if fila() else []
 	if o.is_empty(): return
-	aviso = o[1].call(); _cae = 0.0; Sonido.suena("aceptar", -16); _lee()
+	var c: Dictionary = fila().get("c", {}).duplicate(); aviso = o[1].call(); _cae = 0.0; _lee(); _yo.viste(_aspecto())
+	var g := gesto(o[0], c); _yo.hace(g, 1.35, c if g in ["comer", "beber"] else {}); Sonido.suena({"ponerse": "tela", "comer": "mordisco", "beber": "trago", "registrar": "cajon"}.get(g, "aceptar"), -16)
+
+static func gesto(verbo: String, c: Dictionary) -> String:
+	## Lo que hace tu cuerpo con cada orden de la lista.
+	match verbo:
+		"Ponerte", "Quitar", "Vendarte": return "ponerse"
+		"Beber": return "beber"
+		"Comer", "Tomar", "Fumar": return "comer"
+		"Abrir", "Cerrar": return "abrir"
+		"Dejar", "Al suelo": return "dejar"
+	return "comer" if Equipo.clase(c).get("clase", "") == "comida" and Equipo.clase(c).has("uso") and Equipo.clase(c).uso.verbo == verbo else "coger"
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouse:

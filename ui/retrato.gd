@@ -7,6 +7,7 @@ var _eje := Node3D.new()
 var _p: Persona3D
 var _puesto := ""
 var mira := 0.35                  # hacia dónde mira si no da vueltas
+var _ac: Gestos.Accion
 var gira := 0.0                   # vueltas por segundo
 
 static func pon(padre: Node, aspecto: Dictionary, sitio: Rect2, alto := 2.15, gesto := "quieto") -> Retrato:
@@ -26,8 +27,15 @@ func viste(aspecto: Dictionary, gesto := "quieto") -> void:
 	if k == _puesto: return
 	_puesto = k
 	if _p: _p.free()
+	_ac = null
 	_p = Persona3D.de(aspecto); _p.haz(gesto); _p._mezcla = 0.0; _eje.add_child(_p)
 
 func _process(d: float) -> void:
 	if not is_visible_in_tree(): return
-	_eje.rotation.y = fposmod(_eje.rotation.y + gira * TAU * d, TAU) if gira else mira; _p.avanza(d)
+	_eje.rotation.y = fposmod(_eje.rotation.y + gira * TAU * d, TAU) if gira else mira
+	if _ac: _ac.avanza(d); _p.acciona(null if _ac.acaba else _ac, d); _ac = null if _ac.acaba else _ac
+	else: _p.avanza(d)
+
+func hace(id: String, alto := 1.2, cosa := {}) -> void:
+	## Un gesto en el retrato: coger, ponerse algo, beber…
+	_ac = Gestos.accion(id, {}, alto); if _ac and cosa: _ac.cosa = cosa

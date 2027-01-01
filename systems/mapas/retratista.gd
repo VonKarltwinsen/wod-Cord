@@ -23,6 +23,8 @@ func retrata(v: Actor, d: float) -> Rect2:
 	var s: Array = _sitios[v]
 	if not is_same((s[1] as Persona3D).viste, v.aspecto):      # se ha cambiado de ropa
 		var n := Persona3D.de(v.aspecto); n.rotation = s[1].rotation; s[1].get_parent().add_child(n); s[1].queue_free(); s[1] = n
+	var tumbado := v.accion.k() if v.accion and v.accion.f.pose == "tumbado" else 0.0      # quien se acuesta se ve desde más arriba, a lo largo de la cama
+	if tumbado > 0.0 or s[1].position.z != 0.0: s[1].get_parent().rotation.x = INCLINA + 1.05 * tumbado; s[1].position.z = -0.75 * tumbado
 	(s[1] as Persona3D).sigue(v, d); return Rect2(s[0] % COLS * ANCHO, s[0] / COLS * ALTO, ANCHO, ALTO)
 
 func _suelta(v: Actor) -> void:

@@ -223,9 +223,9 @@ func _process(d: float) -> void:
 		# la cara de quien habla, a la izquierda y por encima del texto: se gira hacia ella sin prisa
 		var h := con.pies() - a.pies(); var k := 1.0 - exp(-d * 6.0); giro = lerp_angle(giro, atan2(-h.x, -h.y) - 0.50, k); alza = lerpf(alza, atan2(1.78 * float(con.aspecto.get("talla", 1.0)) - OJOS, maxf(h.length() / 16.0, 0.8)) - 0.10, k)
 	giro = wrapf(giro, -PI, PI)
-	var p: Vector2 = (a._pos + Vector2(8, -5)) / 16.0
+	var p: Vector2 = (a.sitio() + Vector2(8, -5)) / 16.0; var baja := _acomoda(a, d)
 	var asoma := 0.17 * sin(-minf(alza, 0.0))      # al bajar la cabeza, los ojos se adelantan al pecho
-	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35 + _altura(a, d), p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0)
+	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35 + _altura(a, d) - baja.y, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0); camara.position += Vector3(baja.x, 0, baja.z)
 	if juego.lid: _en_pelea(p, d)
 	if _sitios.size() > 1:
 		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
@@ -255,6 +255,15 @@ func _process(d: float) -> void:
 	_cuerpo(a, p)
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
 	if _lluvia.visible: _lluvia.queue_redraw()
+
+func _acomoda(a: Actor, d: float) -> Vector3:
+	## Lo que baja la vista al agacharse, sentarse o tumbarse. Despacio y sin balanceos.
+	var ac := a.accion; if ac == null: return Vector3.ZERO
+	var k := ac.k()
+	if ac.f.has("ojos"):
+		var h := Vector2(Actor.DIR[ac.hacia]) if ac.hacia else rumbo(); var q := 1.0 - exp(-d * 4.0); if ac.hacia and not ac.volviendo(): giro = lerp_angle(giro, atan2(-h.x, -h.y), q); alza = lerpf(alza, 0.35 if ac.f.pose == "tumbado" else -0.05, q)
+		var atras := h * (-0.85 if ac.f.pose == "tumbado" else -0.05) * k; return Vector3(atras.x, (OJOS - float(ac.f.ojos)) * k, atras.y)
+	return Vector3(0, 0.42 * k * smoothstep(0.95, 0.2, ac.alto), 0) if ac.f.pose in ["alcanza", "manos"] else Vector3.ZERO
 
 var _suelo := 0.0
 func _en_pelea(p: Vector2, d: float) -> void:
@@ -288,7 +297,7 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 		var s: Persona3D = _gente.get(v)
 		if s and not is_same(s.viste, v.aspecto): s.queue_free(); s = null
 		if s == null: s = Persona3D.de(v.aspecto); _mundo.add_child(s); _gente[v] = s; s.rotation.y = atan2(Actor.DIR[v.mira].x, Actor.DIR[v.mira].y)
-		var en := (v._pos + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
+		var en := (v.sitio() + Vector2(8, -5)) / 16.0; s.position = sitio.o + Vector3(en.x, 0, en.y); var l := _luz_en(sitio, en); s.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 		if not s.has_meta("libre"): s.sigue(v, _d)
 
 var _punyos := 0.0
@@ -303,6 +312,13 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 	_sube = lerpf(_sube, 0.06 if a.lucha and a.lucha.estado == "bloquea" else 0.23, minf(1.0, _d * 12.0))
 	if a.lucha:                                          # en guardia, los punyos tienen que entrar en la vista
 		_punyos = move_toward(_punyos, clampf(1.0 + (alza + 0.35) * 3.0, 0.0, 1.0), _d * 4.0); _mio.position += Vector3(r.x * 0.14, _sube, r.y * 0.14) * _punyos; _mio.rotation.y = giro + PI
+	var ac := a.accion; _mio.apunta = -1.0
+	if ac:
+		if ac.f.has("ojos"): _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 8.0))
+		elif ac.f.pose in ["alcanza", "manos"]:          # la mano se ve encima de la cosa, no donde caería vista de lado
+			var q := ac.punto / 16.0 - p if ac.punto.x < 1e6 else r; var lejos := clampf(q.length() - 0.35, 0.65, 1.6); var ojo := camara.position.y
+			_mio.rotation.y = giro + PI + clampf(angle_difference(giro, atan2(-q.x, -q.y)), -0.5, 0.5); _mio.apunta = clampf(lerpf(ojo + (ac.alto - ojo) * 0.68 / lejos, ojo + tan(clampf(alza, -1.0, 0.5) - 0.1) * 0.68, 0.6), 0.9, 1.95)      # y cerca de donde miras
+		else: _mio.rotation.y = giro + PI; _mio.position += Vector3(r.x * 0.16, 0.16 if ac.f.pose == "luz" else 0.10, r.y * 0.16) * ac.k() * clampf(1.0 + (alza + 0.45) * 3.0, 0.0, 1.0)
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
 
 var _tirados := {}                # «mapa:casilla» -> lo que hay en el suelo

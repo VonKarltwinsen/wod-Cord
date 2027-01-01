@@ -73,6 +73,21 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 		"puerta_balcon":
 			for a in [[x0 + 0.02, -1], [x0 + w - 0.07, 1]]: p(a[0] + 0.3 * -a[1] * 0, 0, z - 1.9, a[0] + 0.05, 2.6, z - 0.9, Color("#e6e2d6")); k.vidrio(a[0] - 0.01 * a[1], z - 1.8, z - 1.0, 0.25, 2.45)
 			p(x0 + 0.5, 2.6, z - 1.95, x0 + w - 0.5, 2.75, z - 1.8, Color("#e6e2d6")); p(x0 + 0.5, 2.75, z - 1.95, x0 + w - 0.5, 3.0, z - 1.85, Color("#6a6184"))
+		"sofa":                                            # mira a la tele: el respaldo, hacia ti
+			var tela := Color("#454c5e"); var tela2 := Color("#565e73"); var manta := Color("#7a1f2e")
+			p(x0 + 0.06, 0.06, z + 0.02, x0 + w - 0.06, 0.34, z + 1.0, tela.darkened(0.25)); p(x0 + 0.06, 0.3, z + 0.76, x0 + w - 0.06, 1.08, z + 1.0, tela)
+			for a: float in [x0, x0 + w - 0.34]: p(a, 0.06, z, a + 0.34, 0.74, z + 0.98, tela2)
+			for i in 2: var a := x0 + 0.36 + i * (w - 0.72) / 2; p(a, 0.34, z + 0.03, a + (w - 0.72) / 2 - 0.03, 0.52, z + 0.76, tela2); p(a, 0.52, z + 0.6, a + (w - 0.72) / 2 - 0.03, 1.0, z + 0.78, tela2)
+			p(x0 + 0.5, 0.55, z + 0.58, x0 + 1.45, 1.11, z + 0.6, manta); p(x0 + 0.5, 1.08, z + 0.58, x0 + 1.45, 1.11, z + 1.02, manta); p(x0 + 0.5, 0.35, z + 1.0, x0 + 1.45, 1.11, z + 1.02, manta); p(x0 + 0.5, 0.52, z + 0.1, x0 + 1.45, 0.545, z + 0.6, manta)
+			for fr: float in [0.5, 0.8]: p(x0 + 0.5, fr, z + 1.0, x0 + 1.45, fr + 0.05, z + 1.026, Color("#b0702c"))
+			p(x0 + w - 0.9, 0.6, z + 0.995, x0 + w - 0.62, 0.64, z + 1.006, Color("#b8b2a4")); p(x0 + w - 0.9, 0.5, z + 0.995, x0 + w - 0.62, 0.54, z + 1.006, Color("#b8b2a4"))
+		"cama":                                            # la cabecera, al norte
+			var n := z - 2.0; var roja := Color("#7a1f2e"); var sab := Color("#cfc0a0")
+			for a: float in [x0 + 0.04, x0 + w - 0.12]: p(a, 0, n + 0.02, a + 0.08, 1.5, n + 0.1, HIERRO2); p(a, 0, z + 0.86, a + 0.08, 0.72, z + 0.94, HIERRO2)
+			reja(x0 + 0.1, x0 + w - 0.1, n + 0.06, 1.4, 0.24, HIERRO, HIERRO2, 0.5); reja(x0 + 0.1, x0 + w - 0.1, z + 0.9, 0.7, 0.3, HIERRO, HIERRO2, 0.2)
+			p(x0 + 0.06, 0.2, n + 0.1, x0 + w - 0.06, 0.32, z + 0.88, HIERRO); p(x0 + 0.05, 0.32, n + 0.1, x0 + w - 0.05, 0.54, z + 0.86, sab)
+			p(x0 + 0.02, 0.26, n + 1.0, x0 + w - 0.02, 0.59, z + 0.89, roja); p(x0 + 0.02, 0.585, n + 0.86, x0 + w - 0.02, 0.61, n + 1.16, sab.lightened(0.15)); p(x0 + 0.3, 0.54, n + 0.2, x0 + w - 0.3, 0.7, n + 0.72, sab.lightened(0.25))
+			for i in 4: p(x0 + 0.03, 0.59, n + 1.5 + i * 0.4, x0 + w - 0.03, 0.597, n + 1.55 + i * 0.4, roja.darkened(0.25))
 		"mesa_baja":                                       # los restos de anoche, cada uno con su bulto
 			p(x0, 0.5, zm - 0.42, x0 + w, 0.58, zm + 0.42, MADERA2); p(x0 + 0.1, 0.18, zm - 0.34, x0 + w - 0.1, 0.22, zm + 0.34, MADERA)
 			for a: float in [x0 + 0.03, x0 + w - 0.11]: for b: float in [zm - 0.39, zm + 0.31]: p(a, 0, b, a + 0.08, 0.5, b + 0.08, MADERA.darkened(0.2))

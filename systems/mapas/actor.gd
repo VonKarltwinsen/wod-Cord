@@ -26,6 +26,8 @@ var caido := ""                   # «inconsciente» o «muerto»: tendido en el
 var t_caida := 99.0              # segundos desde que cayó
 var quieto := false              # conversando
 var esfuerzo: Esfuerzo           # solo quien puede correr y saltar a su antojo: de momento, el jugador
+var accion: Gestos.Accion        # el gesto que está haciendo ahora mismo
+var _cruza := false
 var _dur := ANDAR
 var _pos := Vector2.ZERO         # posición exacta, con decimales
 var _vel := Vector2.ZERO
@@ -52,6 +54,27 @@ func colocar(c: Vector2i, hacia := "") -> void:
 	if hacia != "": mira = hacia
 	position = Vector2(c * MapaDatos.C) + Vector2(0, MapaDatos.C); _pos = position; _vel = Vector2.ZERO
 	_foto()
+
+func hace(id: String, o := {}, altura := -1.0) -> Gestos.Accion:
+	## Empieza un gesto. Devuelve la acción para saber cuándo llega la mano, o null si ahora no puede.
+	if lucha or caido or (esfuerzo and esfuerzo.en_aire): return null
+	accion = Gestos.accion(id, o, altura)
+	if accion and accion.punto.x < 1e6:
+		var r := accion.punto - _pos - Vector2(8, -5)
+		if accion.f.has("ojos"): accion.desvio = r + Vector2(0, 2)
+		elif not moviendo: mira = ("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba")
+	return accion
+
+func _gesticula(d: float) -> void:
+	if accion == null: return
+	if lucha or caido: accion = null; return
+	if moviendo and esfuerzo and not accion.f.get("andando", false): accion.suelta()      # si echas a andar, lo dejas
+	accion.avanza(d)
+	if accion.acaba: accion = null
+
+func sitio() -> Vector2:
+	## Dónde se ve el cuerpo: donde está o, si se sienta, en el asiento.
+	return _pos + accion.desvio * accion.k() if accion else _pos
 
 func mirar(d: String) -> void:
 	mira = d; _foto()
@@ -136,9 +159,10 @@ func mover(d: Vector2i) -> bool:
 	return true
 
 func _process(d: float) -> void:
-	if self == mapa.jugador: return                    # lo mueve Jugador
+	if self == mapa.jugador: _gesticula(d); return      # lo mueve Jugador
 	if lucha: return
 	if caido: t_caida += d; _foto(); return
+	if Tiempo.corre: _gesticula(d)
 	if not Tiempo.corre: return                        # conversaciones, menús y móvil: el mundo se para del todo
 	if moviendo:
 		_t += d
@@ -163,7 +187,9 @@ func _rutina(d: float) -> void:
 			if se_va: mapa.quitar(self)
 		elif mover(_ruta[1] - casilla): _ruta.pop_front()
 		else: _espera = 0.5; _ruta.clear(); _rodear()
-	elif se_va: mapa.quitar(self)
+	elif se_va:
+		if accion == null and not _cruza: _cruza = true; if hace("abrir") == null: mapa.quitar(self)      # abre la puerta y pasa
+		elif accion == null or accion.llega: mapa.quitar(self)
 	elif ronda > 0:
 		_espera = randf_range(0.5, 2.2)
 		mover(DIR.values().pick_random())
@@ -173,5 +199,9 @@ func _rodear() -> void:
 	if randf() < 0.5: mover(DIR.values().pick_random())
 
 func _foto() -> void:
-	if esfuerzo: _s.position.y = -roundf(esfuerzo.alto * 16.0)
-	if _s.texture and is_inside_tree(): _s.region_rect = Retratista.i.retrata(self, get_process_delta_time())
+	if esfuerzo: _s.position = Vector2(0, -roundf(esfuerzo.alto * 16.0))
+	if accion and accion.desvio: _s.position = ((accion.desvio + Vector2(0, 11 if accion.f.pose == "tumbado" else 0)) * accion.k()).round()
+	if _s.texture and is_inside_tree():
+		var r := Retratista.i.retrata(self, get_process_delta_time())
+		if accion and accion.f.pose == "sentado" and accion.hacia == "arriba": r.size.y -= roundf(19.0 * smoothstep(0.5, 1.0, accion.k()))      # de espaldas, el respaldo tapa de los hombros para abajo
+		_s.region_rect = r
