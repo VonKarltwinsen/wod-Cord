@@ -19,6 +19,8 @@ var zonas: Array = []           # [Rect2i, nombre]: sitios con nombre en mapas d
 var _solido := {}              # casillas ocupadas por muebles
 var _toca := {}                # casilla -> objeto con el que se habla
 var rejilla := AStarGrid2D.new()
+var _a_veces: Array[Vector2i] = []      # casillas con algo que no está siempre: el árbol de Navidad
+var _mirado := -1                       # a qué hora se miró si estaba
 
 static func de(id_mapa: String) -> MapaDatos:
 	## Se lee una sola vez: la ficha no cambia mientras se juega. Lo pueden pedir varios hilos.
@@ -77,7 +79,10 @@ func leer(f: Dictionary) -> void:
 			while x < n and fila[x] == fila[x0]: x += 1
 			if peso > 1.0: rejilla.fill_weight_scale_region(Rect2i(origen.x + x0, origen.y + y, x - x0, 1), peso)
 		if n < ancho: rejilla.fill_solid_region(Rect2i(origen.x + n, origen.y + y, ancho - n, 1))
-	for c in _solido: if region.has_point(c) and not pisable(c): rejilla.set_point_solid(c)
+	for c: Vector2i in _solido:                            # lo que solo está a veces se mira al pedir un camino: aquí puede estar leyendo otro hilo
+		if not region.has_point(c): continue
+		if _solido[c].has("si"): _a_veces.append(c)
+		else: rejilla.set_point_solid(c)
 
 static func trozo_de(x: float, y: float) -> Vector2i: return Vector2i(floori(x / T), floori(y / T))
 
@@ -180,4 +185,5 @@ func casilla(c: Vector2i) -> String:
 	return "remate/%d" % mascara
 
 func camino(a: Vector2i, b: Vector2i, aunque_sea_cerca := false) -> Array[Vector2i]:
+	if _a_veces and _mirado != Tiempo.minuto / 60: _mirado = Tiempo.minuto / 60; for c in _a_veces: rejilla.set_point_solid(c, not pisable(c))
 	return rejilla.get_id_path(a, b, aunque_sea_cerca)
