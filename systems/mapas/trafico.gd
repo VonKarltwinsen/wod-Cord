@@ -53,5 +53,5 @@ func _entra(c: Dictionary, t: String) -> void:
 	var h := Sprite2D.new(); h.centered = false; h.texture = MapaVista.pieza("faros"); h.flip_h = not dcha; h.position = Vector2(w - 2 if dcha else -38, -22)
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; h.material = m; s.add_child(h)
 	mapa.orden.add_child(s)
-	_coches.append({"n": s, "x": float(c.de * 16), "hasta": float(c.a * 16), "fila": int(c.y), "v": 74.0, "largo": w, "faro": h, "pito": false})
+	_coches.append({"n": s, "t": t, "x": float(c.de * 16), "hasta": float(c.a * 16), "fila": int(c.y), "v": 74.0, "largo": w, "faro": h, "pito": false})
 	Sonido.suena("motor", -26 - minf(absf(mapa.jugador.position.x - s.position.x) / 60.0, 20) if mapa.jugador else -40.0, _az.randf_range(0.85, 1.1))

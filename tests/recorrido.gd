@@ -6,7 +6,7 @@ func ok(c: bool, q: String) -> void:
 	if not c: mal += 1
 
 func _ready() -> void:
-	RenderingServer.render_loop_enabled = false
+	Ajustes.valores.vista = 0; RenderingServer.render_loop_enabled = false
 	super()
 
 func elige(t: String) -> void:
@@ -43,6 +43,20 @@ func _pasillos() -> void:
 	await anda("izquierda", 1.2); ok(a.casilla.x < 8, "entra en la cocina rozando el marco: %s" % a.casilla)
 	p0 = a.position; await espera(0.3); ok(a.position == p0, "se para al soltar")
 
+func _ojos() -> void:
+	## Primera persona: cambiar con el botón, girar, andar hacia donde se mira, ir de lado, usar cosas y cruzar puertas.
+	await pon(13, 15, "derecha"); await pulsa("vista"); await espera(0.2); var a := j.jugador.actor
+	ok(j.ojos.activa and not j.mundo.visible and j.ojos.camara.current, "se pone en primera persona")
+	var p0 := a.position; await anda("arriba", 0.4); ok(a.position.x > p0.x + 10 and absf(a.position.y - p0.y) < 2, "adelante es hacia donde miras: %s" % (a.position - p0))
+	p0 = a.position; await anda("lado_der", 0.3); ok(a.position.y > p0.y + 6 and a.mira == "derecha", "paso de lado sin girar: %s" % (a.position - p0))
+	var g := j.ojos.giro; await anda("giro_izq", 0.3); ok(j.ojos.giro > g + 0.4, "gira a la izquierda")
+	await pon(27, 14, "arriba"); j.ojos.giro = 0.0; await espera(0.2); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "señala lo que tienes delante")
+	j.ir_a("rellano", "puerta"); await espera(0.2); await pon(12, 3, "arriba"); j.ojos.giro = 0.0; await anda("arriba", 0.5); await libre(); await espera(0.6)
+	ok(j.vista.datos.id == "planta1" and j.ojos.activa, "baja las escaleras en primera persona: " + j.vista.datos.id)
+	j.ir_a("manzana", "portal"); await espera(0.5); ok(absf(absf(j.ojos.giro) - PI) < 0.01 and j.ojos._carteles.mesh.get_surface_count() > 0, "sale a la calle mirando al frente")
+	await pulsa("vista"); await espera(0.2); ok(not j.ojos.activa and j.mundo.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "y vuelve a la vista de siempre")
+	j.ir_a("piso", "inicio"); await espera(0.3)
+
 func _portal() -> void:
 	# escaleras andando contra ellas, portal, calle, patio y vuelta en ascensor
 	await pon(12, 3, "arriba"); await anda("arriba", 0.4); await libre(); await espera(0.6); ok(j.vista.datos.id == "planta1", "baja por las escaleras: " + j.vista.datos.id)
@@ -76,6 +90,7 @@ func _guion(_q: PackedStringArray) -> void:
 	await anda("abajo", 1.0); ok(j.jugador.actor.casilla.y > c0.y and j.vista.datos.pisable(j.jugador.actor.casilla), "anda con pulsaciones")
 	await anda("abajo", 2.0); ok(j.jugador.actor.casilla.y == 18, "se detiene en la pared")
 	await _pasillos()
+	await _ojos()
 	# leer el mensaje del móvil
 	await pon(27, 14, "arriba"); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "ve el móvil"); await pulsa("actuar"); await elige("Escucharlo"); await libre(); ok(Partida.hecho("llamada_oida", false), "escucha el mensaje")
 	# hablar con Toñi

@@ -1,6 +1,7 @@
 class_name Juego
 extends Node
 ## Director: portada, creación de personaje, exploración, pausa y final de partida.
+const MUSICA_PORTADA := "humano_noche"
 static var i: Juego
 var mundo := Node2D.new()
 var capa_ui := CanvasLayer.new()
@@ -11,6 +12,7 @@ var dialogo := Dialogo.new()
 var vista: MapaVista
 var jugador: Jugador
 var camara := Camera2D.new()
+var ojos: PrimeraPersona            # la vista en primera persona
 var ocupado := false              # hay un menú, diálogo o fundido en marcha
 var _pendiente := ""              # suceso que espera a que acabe lo actual
 var _portada: Portada
@@ -18,7 +20,7 @@ var _hueco := 0.0
 
 func _ready() -> void:
 	i = self; process_priority = 10      # después de mover a la gente: si no, la cámara va un paso por detrás y la imagen tiembla
-	add_child(mundo); add_child(camara)
+	add_child(mundo); add_child(camara); ojos = PrimeraPersona.new(self); add_child(ojos)
 	var cf := CanvasLayer.new(); cf.layer = 5; add_child(cf)
 	filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = load("res://ui/filtro.gdshader"); filtro.material = m; cf.add_child(filtro)
@@ -49,7 +51,7 @@ func portada() -> void:
 	ocupado = true; Partida.en_juego = false; Tiempo.corre = false; hud.visible = false
 	_limpiar(); camara.position = Vector2(160, 90); camara.make_current()
 	filtro.material.set_shader_parameter("golpe", 0.0)
-	_portada = Portada.new(); mundo.add_child(_portada)
+	Sonido.musica(MUSICA_PORTADA); ojos.poner(false); _portada = Portada.new(); mundo.add_child(_portada)
 	Sonido.ambiente("lluvia", -60); Sonido.ambiente("zumbido", -16); Sonido.ambiente("casa", -60)
 	fundido(0.0, 1.2)
 	var k := 0
@@ -84,7 +86,7 @@ func _crear() -> bool:
 	Partida.personaje.casilla = null
 	dialogo.hablar("escena/despertar")
 	await _terminar_dialogo()
-	autoguardar()
+	autoguardar(); Avisos.nota.emit("%s: ver en primera persona" % Ajustes.tecla("vista"))
 	return true
 
 func cargar(ranura: String) -> void:
@@ -122,6 +124,7 @@ func ir_a(mapa: String, entrada: String) -> void:
 	p.lugar = mapa; _anotar_sitio(); _estilo()
 	camara.position_smoothing_enabled = false
 	_camara(); hud.visible = true; hud._sala = ""
+	ojos.poner(Ajustes.valores.vista == 1)
 	Avisos.mapa_cambiado.emit(mapa)
 
 func _anotar_sitio() -> void:
@@ -154,6 +157,8 @@ func _sonar() -> void:
 	Sonido.ambiente("lluvia", (-9.0 if fuera else -24.0) if Tiempo.llueve() else -60.0)
 	Sonido.ambiente("zumbido", -24.0 if Tiempo.es_de_noche() else -40.0)
 	Sonido.ambiente("casa", -26.0)
+	var m: Dictionary = Catalogo.ficha("criatura", Partida.personaje.criatura).get("musica", {})      # cada criatura, la suya
+	Sonido.musica(m.get("noche" if Tiempo.es_de_noche() else "calle", "") if vista.edificios else m.get("dentro", ""))
 
 func _unhandled_input(e: InputEvent) -> void:
 	if ocupado or vista == null or e.is_echo(): return
@@ -168,8 +173,13 @@ func _unhandled_input(e: InputEvent) -> void:
 			if is_instance_valid(v): v.quieto = false
 		elif o.pasa: await pasar(o.objeto)
 		else: await conversar(o.habla)
+	elif e.is_action_pressed("vista"):
+		get_viewport().set_input_as_handled(); cambiar_vista()
 	elif e.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled(); await pausa()
+
+func cambiar_vista() -> void:
+	Ajustes.poner("vista", 1 - int(Ajustes.valores.vista)); ojos.poner(Ajustes.valores.vista == 1)
 
 func pasar(o: Dictionary) -> void:
 	## Puertas y escaleras: se usan andando contra ellas o con «actuar».
@@ -233,7 +243,7 @@ func morir(persona: String, texto: String) -> void:
 	Partida.personaje.vivo = false; Partida.en_juego = false
 	ocupado = true
 	hud.visible = false; _pendiente = ""
-	Sonido.suena("muerte", -6); Sonido.ambiente("casa", -60)
+	Sonido.musica(""); Sonido.suena("muerte", -6); Sonido.ambiente("casa", -60)
 	var t := create_tween(); t.tween_method(func(v: float) -> void: filtro.material.set_shader_parameter("golpe", v), 0.0, 1.0, 1.4)
 	await t.finished
 	var f := Final.new(); f.texto = texto; capa_ui.add_child(f)
@@ -289,16 +299,21 @@ func opciones() -> void:
 	var v := Ajustes.valores
 	var rota := func(k: String, n: int, d: int) -> void: Ajustes.poner(k, posmod(v[k] + d, n))
 	var ops := [
+		{"t": "Vista", "valor": func() -> String: return ["Desde arriba", "Primera persona"][v.vista], "cambia": func(_d: int) -> void:
+			if vista: cambiar_vista()
+			else: Ajustes.poner("vista", 1 - int(v.vista))},
+		{"t": "Ratón", "valor": func() -> String: return ["Lento", "Normal", "Rápido"][v.raton], "cambia": func(d: int) -> void: rota.call("raton", 3, d)},
 		{"t": "Color", "valor": func() -> String: return Ajustes.COLOR[v.color], "cambia": func(d: int) -> void: rota.call("color", 3, d)},
 		{"t": "Tramado retro", "valor": func() -> String: return "Sí" if v.tramado else "No", "cambia": func(_d: int) -> void: Ajustes.poner("tramado", not v.tramado)},
 		{"t": "Volumen", "valor": func() -> String: return str(v.volumen), "cambia": func(d: int) -> void: Ajustes.poner("volumen", clampi(v.volumen + d, 0, 10))},
+		{"t": "Música", "valor": func() -> String: return str(v.musica) if v.musica else "No", "cambia": func(d: int) -> void: Ajustes.poner("musica", clampi(v.musica + d, 0, 10))},
 		{"t": "Texto", "valor": func() -> String: return ["Lento", "Normal", "Al instante"][v.texto], "cambia": func(d: int) -> void: rota.call("texto", 3, d)},
 		{"t": "Paso del tiempo", "valor": func() -> String: return ["Lento", "Normal", "Rápido"][v.reloj], "cambia": func(d: int) -> void: rota.call("reloj", 3, d)},
 		{"t": "Pantalla completa", "valor": func() -> String: return "Sí" if v.pantalla_completa else "No", "cambia": func(_d: int) -> void: Ajustes.poner("pantalla_completa", not v.pantalla_completa)},
 		{"t": "Volver"}]
-	var m := Menu.abrir(capa_ui, ops, Vector2(84, 62), {"ancho_fijo": 226})
+	var m := Menu.abrir(capa_ui, ops, Vector2(78, 5), {"ancho_fijo": 236})
 	while true:
 		var k: int = await m.elegido
-		if k == -1 or k == 6: break
+		if k == -1 or k == ops.size() - 1: break
 		ops[k].cambia.call(1)
 	m.activo = false; m.queue_free()

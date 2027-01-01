@@ -1,0 +1,26 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// Árboles, farolas y objetos sueltos: dibujos planos que siempre miran a quien los ve. UV2 = esquina respecto al pie.
+uniform sampler2D dibujo : filter_nearest, repeat_disable;
+uniform sampler2D luces : filter_linear, repeat_disable;
+uniform sampler2D luces_vivas : filter_linear, repeat_disable;
+uniform vec2 medida = vec2(1.0);
+uniform vec3 ambiente = vec3(0.5);
+uniform float parpadeo = 1.0;
+uniform vec3 niebla = vec3(0.1);
+uniform float lejos = 90.0;
+varying vec3 luz;
+void vertex() {
+	vec2 p = VERTEX.xz / medida;
+	luz = (NORMAL.x > 0.5) ? vec3(1.15) : ambiente + textureLod(luces, p, 0.0).rgb + textureLod(luces_vivas, p, 0.0).rgb * parpadeo;
+	luz = min(luz, vec3(1.2));
+	vec3 lado = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
+	vec3 hacia = normalize(vec3(INV_VIEW_MATRIX[2].x, 0.0, INV_VIEW_MATRIX[2].z));
+	VERTEX += lado * UV2.x + vec3(0.0, UV2.y, 0.0) + hacia * (NORMAL.y * 0.02);
+}
+void fragment() {
+	vec4 c = texture(dibujo, UV);
+	if (c.a < 0.5) discard;
+	vec3 r = mix(c.rgb * luz, niebla, smoothstep(lejos * 0.25, lejos, length(VERTEX)));
+	ALBEDO = clamp(r, 0.0, 1.0);
+}

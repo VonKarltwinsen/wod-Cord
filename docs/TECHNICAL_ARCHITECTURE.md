@@ -26,6 +26,12 @@ Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se 
 - Movimiento: `Actor.andar/cabe/pies`. El juego se procesa después que los actores, para que la cámara no tiemble.
 - Coste medido de la lógica en la calle: 0,3 ms por fotograma con 27 personas a la vista (sin contar el dibujo), en la máquina de pruebas: `tests/medir.tscn`.
 
+### Primera persona (`systems/vista3d/`)
+- `MapaVista` sigue funcionando oculta: choques, gente, tráfico y horario son los mismos. `PrimeraPersona` solo dibuja y convierte el mando en direcciones del mapa.
+- `Constructor3D` crea tres mallas por mapa (paredes y suelos, ventanas, objetos) más los carteles. Un objeto nuevo sale como cartel que mira a la cámara; para darle cuerpo, añádelo a `GRUESO`, `CAJA` o `PLANO`.
+- La luz es una imagen de media casilla por punto, calculada con las mismas lámparas del mapa. Solo se rehace si cambia alguna.
+- Los sombreadores trabajan en el color del dibujo, sin convertirlo: el motor no lo recodifica en este modo.
+
 ## Guardado
 Dos líneas: cabecera (versión, firma) y datos. Se escribe aparte, se relee y solo entonces sustituye al anterior; quedan tres copias. Al cargar se revisa y repara lo que falte.
 

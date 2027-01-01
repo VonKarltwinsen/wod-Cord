@@ -1,4 +1,8 @@
 # Cambios
+## 0.2.5 (1 de enero de 2027)
+- Vista en primera persona (tecla V o Select) en todos los mapas: la misma partida, la misma gente y la misma luz.
+- Música provisional original al estilo Game Boy para la etapa humana: casa, calle y noche. Volumen aparte en Opciones.
+- Opciones nuevas: vista, velocidad del ratón y música.
 ## 0.2.0 (1 de enero de 2027)
 - La manzana entera: calle Rafael Pérez de Guzmán, avenida, plaza, callejón, patio con piscina y dos verjas.
 - Las cinco plantas del portal 3, portal con suelo de mármol, cocheras y azotea, unidas por ascensor y escaleras.

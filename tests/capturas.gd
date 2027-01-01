@@ -56,6 +56,11 @@ func _guion(que: PackedStringArray) -> void:
 		await hora("2027-01-01", "07:10")
 		for n in 3: Ajustes.valores.color = n; Ajustes.aplicar(); await pon(13, 16, "abajo"); await foto("color_%d" % n)
 		Ajustes.valores.color = 1; Ajustes.aplicar()
+	# primera persona: 3d:mapa:x:y:grados:fecha:hora   (0 mira al norte del mapa; 90, a la izquierda)
+	for q in que:
+		if q.begins_with("3d:"):
+			var z := q.split(":"); Ajustes.valores.vista = 1; await hora(z[5], z[6].replace(".", ":")); Partida.personaje.casilla = [int(z[2]), int(z[3])]; var t := Time.get_ticks_msec(); j.ir_a(z[1], "")
+			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); j.hud._t_sala = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
 		if q.begins_with("plano:"):                       # plano:mapa:fecha:hora   el mapa entero en una imagen
@@ -66,6 +71,7 @@ func _guion(que: PackedStringArray) -> void:
 			if j.vista.lluvia: j.vista.lluvia.visible = false
 			await foto("plano_" + z[1] + "_" + z[3], 1); j.set_process(true); get_window().content_scale_size = Vector2i(320, 180); j.hud.visible = true
 		if q.count(":") < 4: continue
+		if q.begins_with("3d:"): continue
 		var p := q.split(":"); await hora(p[3], p[4].replace(".", ":")); var t := Time.get_ticks_msec(); j.ir_a(p[0], "inicio"); print(p[0], " se monta en ", Time.get_ticks_msec() - t, " ms")
 		await pon(int(p[1]), int(p[2]), "abajo"); await espera(5.0); print("   cada fotograma cuesta %.2f ms de cálculo, con %d personas" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000, j.vista.vecinos.size()]); await foto("%s_%s_%s_%s" % [p[0], p[1], p[2], p[4]])
 	if "pausa" in que:

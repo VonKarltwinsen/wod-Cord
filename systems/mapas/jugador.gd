@@ -12,18 +12,20 @@ func _init(a: Actor) -> void:
 func _process(d: float) -> void:
 	_mirar_delante()
 	if not activo: actor.andar(Vector2.ZERO, 0, d); return
-	var v := Input.get_vector("izquierda", "derecha", "arriba", "abajo", 0.25)
+	var ojos := Juego.i.ojos
+	var v := ojos.empuje() if ojos.activa else Input.get_vector("izquierda", "derecha", "arriba", "abajo", 0.25)
 	var f := Partida.personaje
 	var corre := Input.is_action_pressed("correr") and Ficha.modulo(f).puede_correr(f, Tiempo.minuto)
 	var choca := actor.andar(v, Actor.VEL_CORRER if corre else Actor.VEL_ANDAR, d)
+	if ojos.activa: actor.mira = ojos.cardinal()      # se anda hacia un lado y se mira a otro
 	# andar contra una puerta o unas escaleras es usarlas
-	_empuja = _empuja + d if choca and v.length() > 0.5 else 0.0
+	_empuja = _empuja + d if choca and v.length() > 0.5 and (not ojos.activa or v.dot(ojos.rumbo()) > 0.3) else 0.0
 	if _empuja > 0.1 and objetivo.get("pasa", []): _empuja = 0.0; Juego.i.pasar(objetivo.objeto)
 
 func _mirar_delante() -> void:
 	## Primero las personas cercanas hacia las que miro; si no hay, el objeto que tengo delante.
 	objetivo = {}
-	var pies := actor.pies(); var dir := Vector2(Actor.DIR[actor.mira]); var lado := Vector2(dir.y, dir.x).abs()
+	var pies := actor.pies(); var dir := Juego.i.ojos.rumbo() if Juego.i.ojos.activa else Vector2(Actor.DIR[actor.mira]); var lado := Vector2(-dir.y, dir.x)
 	var mejor := 30.0
 	for v: Actor in actor.mapa.vecinos.values():
 		var r := v.pies() - pies

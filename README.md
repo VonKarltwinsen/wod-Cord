@@ -1,4 +1,4 @@
-# Mundo de Tinieblas: Córdoba (pre-alfa 0.2.0)
+# Mundo de Tinieblas: Córdoba (pre-alfa 0.2.5)
 Juego de rol en pixel art ambientado en Córdoba, 1 de enero de 2027. Proyecto privado, sin ánimo de lucro.
 
 ## Jugar
@@ -12,6 +12,8 @@ Juego de rol en pixel art ambientado en Córdoba, 1 de enero de 2027. Proyecto p
 | Atrás | Esc | B |
 | Pausa | Esc o Tab | Start |
 | Correr | Mayús | X o R1 |
+| Cambiar entre vista desde arriba y primera persona | V | Select o pulsar la palanca derecha |
+| Mirar (primera persona) | Ratón, o flechas izquierda y derecha | Palanca derecha |
 | Pantalla completa | F11 | |
 
 Las partidas se guardan en `%APPDATA%\MundoDeTinieblasCordoba\partidas` (Windows) y `~/.local/share/MundoDeTinieblasCordoba/partidas` (Steam Deck). Son intercambiables.

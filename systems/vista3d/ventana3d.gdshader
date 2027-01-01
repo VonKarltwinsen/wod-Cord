@@ -1,0 +1,22 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// Ventanas encendidas. COLOR: r = azar de la ventana; g, b = horario del local (en días); a = 1 si tiene horario, 0.5 si es un portal.
+uniform sampler2D dibujo : filter_nearest, repeat_disable;
+uniform float parte = 0.3;
+uniform float hora = 0.0;
+uniform float noche = 0.0;
+uniform vec3 niebla = vec3(0.1);
+uniform float lejos = 90.0;
+varying float enciende;
+void vertex() {
+	float on = 0.0;
+	if (COLOR.a > 0.9) on = (COLOR.g < COLOR.b) ? step(COLOR.g, hora) * step(hora, COLOR.b) : max(step(COLOR.g, hora), step(hora, COLOR.b));
+	else if (COLOR.a > 0.4) on = noche;
+	else on = step(COLOR.r, parte) * max(noche, step(hora, 0.375));
+	enciende = on;
+}
+void fragment() {
+	vec4 c = texture(dibujo, UV);
+	if (c.a < 0.5 || enciende < 0.5) discard;
+	ALBEDO = mix(c.rgb, niebla, smoothstep(lejos * 0.35, lejos * 1.2, length(VERTEX)));
+}

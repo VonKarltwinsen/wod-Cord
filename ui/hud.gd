@@ -3,6 +3,7 @@ extends Control
 ## Reloj, nombre de la sala, aviso de interacción y notas breves.
 var objetivo := {}
 var camara: Camera2D
+var primera := false              # en primera persona, el aviso va al centro
 var _sala := ""
 var _t_sala := 0.0
 var _nota := ""
@@ -29,8 +30,10 @@ func _draw() -> void:
 	if _t_nota > 0:
 		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); draw_rect(Rect2(310 - Tema.ancho(_nota), 25, Tema.ancho(_nota) + 10, 13), Color(0.05, 0.035, 0.075, 0.85 * c.a))
 		Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
+	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.75 if objetivo else 0.3))
 	if objetivo and camara:
 		var p: Vector2 = (objetivo.pos - camara.get_screen_center_position() + Vector2(160, 90)).round()
+		if primera: p = Vector2(160, 136)
 		p.y += -1 if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5 else 0
 		var txt := "%s  %s" % [Ajustes.tecla("actuar"), objetivo.nombre]
 		var an := Tema.ancho(txt)

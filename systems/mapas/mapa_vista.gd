@@ -5,6 +5,7 @@ const C := MapaDatos.C
 static var _tiles: TileSet
 static var _idx: Dictionary
 static var _piezas: Dictionary
+static var _hoja: Image
 var datos: MapaDatos
 var capa: TileMapLayer
 var edificios: Edificios         # fachadas y ventanas, si es un mapa de exterior
@@ -30,6 +31,10 @@ static func pieza(n: String, f := 0, total := 1) -> AtlasTexture:
 	var w := float(r[2]) / total
 	a.region = Rect2(r[0] + w * f, r[1], w, r[3])
 	return a
+
+static func hoja() -> Image:
+	if _hoja == null: _hoja = load("res://art/objetos.png").get_image()
+	return _hoja
 
 static func existe_pieza(n: String) -> bool:
 	pieza("cama"); return _piezas.has(n)

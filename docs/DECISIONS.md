@@ -5,10 +5,13 @@
 - **Fuente propia** («Poniente»), dibujada para que se lean bien tildes, ñ y º a 320x180.
 - **Filtro de estilo** aparte de los dibujos: se puede cambiar todo el color del juego sin redibujar nada.
 - **El suceso de los golpes, Toñi y Samuel son provisionales**, hasta que carlos defina a los vecinos.
-- **En la calle, el sur está arriba**: así se ve de frente la fachada de carlos. La avenida queda a la izquierda y el centro comercial a la derecha. Escala: unos 0,8 m por casilla.
+- **Norte arriba en toda la ciudad** (carlos, 1-1-2027). La manzana actual aún tiene el sur arriba: está pendiente girarla. La avenida queda a la izquierda y el centro comercial a la derecha. Escala: unos 0,8 m por casilla.
 - **Estilo «Neón enfermo» suave** (carlos, 1-1-2027), tirando a colores reales. Cada criatura declara su `mirada`.
 - **Genérico hasta que carlos dé datos**: tiendas, paseantes, fachadas y textos son provisionales. Mandará planos y fotos.
 - **El 2.º 1 da al patio por el balcón** (supuesto). Las dos verjas están siempre abiertas (provisional).
 - **Libertad con consecuencias** (carlos, 1-1-2027), para la 0.3.0: se podrá golpear a cualquiera. Nada de «un tanto por ciento de que pase algo»: un suceso crea un recuerdo; carácter y naturaleza lo convierten en objetivo; hace falta saber (dónde vives) y ocasión; el azar solo decide cuándo y cómo. El conocimiento se adquiere (siguiéndote, preguntando, de oídas), se sopesa y se transmite con fuente y confianza, también a quien manda sobre un ghoul. Que te sigan debe verse y poder evitarse. Vale igual entre vecinos.
 - **Límites de esa memoria**: tope de recuerdos por persona, los leves se funden en la relación, un solo objetivo activo, y se piensa por sucesos y agenda, nunca de continuo.
 - **La Mascarada se respeta** (carlos, 1-1-2027): empiezas siendo humano y sin saber nada. Ningún texto nombra lo sobrenatural antes de que tu personaje lo sepa. Convertirte en vampiro puede salir del propio juego: un vampiro de la ciudad se fija en ti.
+- **Primera persona** (carlos, 1-1-2027): es otra forma de mirar el mismo mundo, no otro juego. El 3D se levanta solo desde las fichas de los mapas; un mapa nuevo no exige nada más.
+- **Música según la criatura** (carlos, 1-1-2027): humano, melancólica sin ser alegre ni muy oscura; vampiro, oscura y nocturna en el tono de Bloodlines. Carlos dará la definitiva: se cambia el archivo y ya está.
+- **Diálogos y Mascarada**: cada ficha que nombre lo sobrenatural declarará qué conocimiento exige, y una prueba buscará esas palabras en las que no lo hagan (con la 0.3.0).
