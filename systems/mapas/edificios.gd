@@ -6,6 +6,7 @@ extends Node2D
 ## «cara» dice hacia dónde mira: desde arriba solo se ven las del sur; las demás las usa la vista en primera persona.
 const COLUMNAS := ["ventana", "balcon", "balcon", "ventana", "ciega"]
 const TIPOS := {"v": "ventana", "b": "balcon", "z": "azul", "c": "ciega", "k": "corrida"}
+static var _con_luz := {}        # bajos que se encienden
 var muros := TileMapLayer.new()
 var orla := TileMapLayer.new()
 var luces := TileMapLayer.new()
@@ -16,6 +17,8 @@ func _init(t: TileSet, idx: Dictionary) -> void:
 	_idx = idx
 	for c in [orla, muros, luces]: c.tile_set = t; add_child(c)
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; luces.material = m
+	if _con_luz.is_empty():
+		for n: String in idx: if n.begins_with("luz/bajo/"): _con_luz["%s/%s" % [n.get_slice("/", 2), n.get_slice("/", 3)]] = true
 
 func _pon(capa: TileMapLayer, c: Vector2i, n: String) -> void:
 	if _idx.has(n): capa.set_cell(c, 0, Vector2i(_idx[n][0], _idx[n][1]))
@@ -34,22 +37,33 @@ static func modulo(e: Dictionary, k: int, f: int) -> Array:
 	var az := absi(hash([int(e.semilla), k, f]))
 	return [t, posmod(k + int(e.semilla), 3) if t == "ciega" else az % 3, az]
 
-func levantar(e: Dictionary) -> void:
-	if e.get("cara", "sur") != "sur": return
-	var x0 := int(e.x); var base := int(e.y); var n := int(e.modulos); var p := int(e.plantas)
-	for k in n:
-		var x := x0 + k * 3
-		for f in p:
-			var m := modulo(e, k, f); var az: int = m[2]
-			var c := Vector2i(x, base - 4 - f * 2)
-			var clave := "%s/%s/%d" % [e.estilo, m[0], m[1]]
-			_modulo(c, "fachada/" + clave, 2)
-			_ventanas.append([c, "luz/" + clave, 2, az, null])
-		for i in 3: _pon(muros, Vector2i(x + i, base - 3 - p * 2), "fachada/%s/cornisa" % e.estilo)
-		var b: Array = e.bajos[k] if e.has("bajos") else ["piedra", 0]
-		var cb := Vector2i(x, base - 2); var kb := "%s/%d" % [b[0], int(b[1])]
-		_modulo(cb, "bajo/" + kb, 3)
-		if _idx.keys().any(func(q: String) -> bool: return q.begins_with("luz/bajo/" + kb)): _ventanas.append([cb, "luz/bajo/" + kb, 3, absi(hash([x, base])), b[2] if b.size() > 2 else []])
+static func liso(q: Dictionary) -> Dictionary:
+	## Retales de pared que no llegan a un módulo: sin huecos.
+	return {"estilo": q.estilo, "plantas": q.plantas, "semilla": 0, "columnas": "c"}
+
+func levantar(d: MapaDatos, b: Vector2i) -> void:
+	## Fachada sur que arranca en la casilla b. El edificio no puede taparse la calle de detrás: si es poco profundo, se dibuja más bajo.
+	var q := d.bloque(b)
+	if q.is_empty() or q.has("muro") or not d.bloque(b + Vector2i.DOWN).is_empty() or d.letra(b + Vector2i.DOWN) == "#": return
+	var f: Variant = d.frente(b, 2)
+	if f and f[2] != 0: return
+	var prof := 1
+	while prof < 30 and not d.bloque(b + Vector2i.UP * prof).is_empty(): prof += 1
+	if f == null:
+		if not q.get("liso", false): return
+		var e := liso(q); var p := clampi((prof - 4) / 2, 0, int(e.plantas))
+		for i in p: for y in 2: _pon(muros, b + Vector2i(0, y - 4 - i * 2), "fachada/%s/ciega/0/0/%d" % [e.estilo, y])
+		_pon(muros, b + Vector2i(0, -3 - p * 2), "fachada/%s/cornisa" % e.estilo)
+		for y in 3: _pon(muros, b + Vector2i(0, y - 2), "bajo/%s/0/0/%d" % [q.bajos[-1], y])
+		return
+	var e: Dictionary = f[0]; var k: int = f[1]; var p := clampi((prof - 4) / 2, 0, int(e.plantas)); var x := b.x; var base := b.y
+	for i in p:
+		var m := modulo(e, k, i); var c := Vector2i(x, base - 4 - i * 2); var clave := "%s/%s/%d" % [e.estilo, m[0], m[1]]
+		_modulo(c, "fachada/" + clave, 2); _ventanas.append([c, "luz/" + clave, 2, m[2], null])
+	for i in 3: _pon(muros, Vector2i(x + i, base - 3 - p * 2), "fachada/%s/cornisa" % e.estilo)
+	var g: Array = e.bajos[k]; var cb := Vector2i(x, base - 2); var kb := "%s/%d" % [g[0], int(g[1])]
+	_modulo(cb, "bajo/" + kb, 3)
+	if _con_luz.has(kb): _ventanas.append([cb, "luz/bajo/" + kb, 3, absi(hash([x, base])), g[2] if g.size() > 2 else []])
 
 func ajustar(hora: float, dia: int, noche: bool) -> void:
 	## Los vecinos encienden y apagan. Una ventana no cambia más de una vez cada media hora.

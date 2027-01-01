@@ -16,9 +16,10 @@ const PLANO := ["puerta_rampa", "pintada"]
 const LISO := Rect2(-16, -16, 0, 0)        # sin dibujo: color liso con un poco de grano
 const HOJAS := Rect2(-16, -32, 0, 0)       # follaje; con -48, además, naranjas
 const FRUTA := Rect2(-16, -48, 0, 0)
-const ORLA := 44                           # cuánto siguen las calles más allá del borde del mapa
 const EN_TEJADO := ["chimenea", "antena_tele", "parabolica", "claraboya"]
 static var _grosor := {}                   # dibujo -> malla extruida (se comparte)
+static var _cerrojo := Mutex.new()         # lo compartido lo pueden calcular varios hilos
+static var _indices := []
 var d: MapaDatos
 var idx: Dictionary
 var piezas: Dictionary
@@ -26,11 +27,14 @@ var fuera := false
 var _v := PackedVector3Array(); var _n := PackedVector3Array(); var _u := PackedVector2Array(); var _c := PackedColorArray(); var _w := PackedVector2Array()
 var _tam := Vector2(512, 512)
 var _modelos := Modelos3D.new(self)
-var _vecindario: Array = []               # letras para lo de fuera: [acera, calzada, edificios...]
+var zona := Rect2i()                       # lo que se levanta: el mapa entero o un trozo
 
-func _init(datos: MapaDatos) -> void:
-	_tam = Vector2(load("res://art/casillas.png").get_size()); d = datos; fuera = d.ficha.get("exterior", false); _vecindario = d.ficha.get("vecindario", [])
-	idx = Catalogo.leer_json("res://art/casillas.json"); MapaVista.existe_pieza("cama"); piezas = MapaVista._piezas
+func _init(datos: MapaDatos, trozo := Rect2i()) -> void:
+	d = datos; fuera = d.ficha.get("exterior", false); zona = trozo if trozo.size.x > 0 else d.region
+	_cerrojo.lock()
+	if _indices.is_empty(): MapaVista.existe_pieza("cama"); _indices = [Catalogo.leer_json("res://art/casillas.json"), MapaVista._piezas, Vector2(load("res://art/casillas.png").get_size()), Vector2(load("res://art/objetos3d.png").get_size())]; MapaVista.hoja()
+	_cerrojo.unlock()
+	idx = _indices[0]; piezas = _indices[1]; _tam = _indices[2]
 
 static func alto(h: float) -> float:
 	## En la calle, las plantas de arriba son algo más altas que en el dibujo: desde el suelo se verían aplastadas.
@@ -58,7 +62,7 @@ static func subir(a: Array) -> ArrayMesh:
 
 func obra_fija() -> Array:
 	## Lo que no cambia nunca, en listas: se puede calcular en segundo plano.
-	return [fijo(), ventanas(), lejania() if fuera else []]
+	return [fijo(), ventanas()]
 
 func listas(con_uv2 := false) -> Array:
 	if _v.is_empty(): return []
@@ -87,27 +91,14 @@ func _suelo(c: Vector2i, n: String, y := 0.0, color := Color.WHITE) -> void:
 	if not idx.has(n): return
 	_cuadro(Vector3(c.x, y, c.y), Vector3(c.x + 1, y, c.y), Vector3(c.x + 1, y, c.y + 1), Vector3(c.x, y, c.y + 1), _casilla(n), Vector3.UP, color)
 
-func _bloque(c: Vector2i) -> Dictionary:
-	## Cómo es el edificio que ocupa la casilla; vacío si no hay edificio.
-	return d.ficha.leyenda.get(_letra(c), {}).get("bloque", {})
-
-func _letra(c: Vector2i) -> String:
-	## En la calle el mundo no se acaba en el borde: lo que hay allí sigue, recto, hasta donde alcanza la vista.
-	if not fuera: return d.letra(c)
-	var q := Vector2i(clampi(c.x, 0, d.ancho - 1), clampi(c.y, 0, d.alto - 1)); var l := d.letra(q); var r := (c - q).abs(); var lejos := maxi(r.x, r.y)
-	if lejos < 10 or d.ficha.leyenda[l].get("calzada", false) or _vecindario.is_empty(): return l
-	# más allá, otras manzanas: calle que cruza y bloques de altura y estilo distintos
-	var a := c.x if r.y >= r.x else c.y; var lado := posmod(a, 38)
-	if lejos < 20 or lado < 9: return l if not d.ficha.leyenda[l].has("bloque") and lejos < 20 else _vecindario[0] if (lejos < 13 or lejos > 16) and lejos < 20 or lado < 2 or lado > 6 else _vecindario[1]
-	return _vecindario[2 + absi(hash([floori(a / 38.0), r.y >= r.x, c.x < 0, c.y < 0])) % (_vecindario.size() - 2)]
-
-func _es_bloque(c: Vector2i) -> bool:
-	return not _bloque(c).is_empty()
+func _bloque(c: Vector2i) -> Dictionary: return d.bloque(c)
+func _letra(c: Vector2i) -> String: return d.letra(c)
+func _es_bloque(c: Vector2i) -> bool: return not d.bloque(c).is_empty()
 
 # --- suelos, paredes y fachadas ---
 func fijo() -> Array:
 	_vacia()
-	for y in d.alto: for x in d.ancho:
+	for y in range(zona.position.y, zona.end.y): for x in range(zona.position.x, zona.end.x):
 		var c := Vector2i(x, y); var l := d.letra(c)
 		if fuera and _es_bloque(c): _tejado(c); continue
 		if l == " " or l == "#": continue
@@ -118,7 +109,7 @@ func fijo() -> Array:
 			var px := _casilla("pared/yeso/alta/0"); px.position.y += 6; px.size.y = 8
 			_cuadro(Vector3(x, TECHO, y), Vector3(x + 1, TECHO, y), Vector3(x + 1, TECHO, y + 1), Vector3(x, TECHO, y + 1), px, Vector3.DOWN, Color(0.62, 0.6, 0.64))
 		if not fuera: _muros(c, aire)
-	if fuera: _seguir(); _fachadas(false)
+	if fuera: _fachadas(false)
 	return listas()
 
 static func altura(q: Dictionary) -> float:
@@ -130,28 +121,57 @@ func _tejado(c: Vector2i) -> void:
 	if n.begins_with("suelo/negro") or n.begins_with("suelo/centro"): n = "suelo/rasilla/%d" % (absi(hash(c)) % 3)
 	_suelo(c, n if idx.has(n) else "suelo/rasilla/0", altura(_bloque(c)) + 0.02)
 
-func _seguir() -> void:
-	## Las calles y los bloques de alrededor, más allá del mapa.
-	for y in range(-ORLA, d.alto + ORLA): for x in range(-ORLA, d.ancho + ORLA):
-		if x >= 0 and y >= 0 and x < d.ancho and y < d.alto: continue
-		var c := Vector2i(x, y); var l: Dictionary = d.ficha.leyenda.get(_letra(c), {})
-		if l.is_empty(): continue
-		if l.has("bloque"):
-			if posmod(x, 4) == 0 and posmod(y, 4) == 0: _liso(x, y, 4, altura(l.bloque) + 0.02, Color({"teja": "#8a5440", "caballete": "#8a5440", "caballete_v": "#8a5440"}.get(l.suelo, "#8b8379")))
-			continue
-		_suelo(c, "suelo/%s/%d" % [l.suelo, absi(hash(c)) % 3 if absi(hash([y, x])) % 5 == 0 else 0])
+const TONO_SUELO := {"acera": "#8f8a84", "rosa": "#a07f78", "losa": "#b9aa98", "rojizo": "#9a6a55", "patio": "#9c8672", "asfalto": "#33353d", "adoquin": "#6b4038", "cebra": "#8a8a8a", "cebra_v": "#8a8a8a", "cesped": "#3f6038", "pista": "#5f8a6c", "albero": "#a5854f", "agua": "#2f6f80", "teja": "#8a5440", "caballete": "#8a5440", "caballete_v": "#8a5440", "rasilla": "#8a5f4c", "cubierta": "#7d7a74", "placas": "#6f7480", "hormigon": "#8b8379"}
+const TONO_MURO := {"albero": "#c4aa83", "naranja": "#b5673f", "oscuro": "#7c4636", "ladrillo": "#96543f", "beis": "#b59d80", "crema": "#cfbf9f", "cal": "#e6e0d4", "coso": "#ddd2b8"}
+func lejos() -> Array:
+	## El mismo trozo para verlo desde lejos: volúmenes lisos con ventanas pintadas, suelo por tiras y copas de árbol.
+	_vacia()
+	for y in range(zona.position.y, zona.end.y):
+		var x := zona.position.x
+		while x < zona.end.x:                              # tiras de casillas iguales, a lo ancho
+			var l := d.letra(Vector2i(x, y)); var x0 := x
+			while x < zona.end.x and d.letra(Vector2i(x, y)) == l: x += 1
+			if l == "#" or l == " ": continue
+			var q := d.bloque(Vector2i(x0, y)); var h := altura(q) if q else 0.0
+			_cuadro(Vector3(x0, h, y), Vector3(x, h, y), Vector3(x, h, y + 1), Vector3(x0, h, y + 1), LISO, Vector3.UP, Color(TONO_SUELO.get(d.ficha.leyenda[l].suelo, "#8b8379")))
+	for k in 4:                                            # paredes, también por tiras
+		var eje := k % 2; var n0 := zona.position.x if eje else zona.position.y; var n1 := zona.end.x if eje else zona.end.y; var m0 := zona.position.y if eje else zona.position.x; var m1 := zona.end.y if eje else zona.end.x
+		for n in range(n0, n1):
+			var desde := m0; var que := {}
+			for m in range(m0, m1 + 1):
+				var b := Vector2i(n, m) if eje else Vector2i(m, n); var q := {}
+				if m < m1 and _pared_vista(b, k): q = d.bloque(b)
+				if is_same(q, que) or (q.is_empty() and que.is_empty()): continue
+				if not que.is_empty(): _lienzo(n, desde, m, k, que)
+				que = q; desde = m
+	for o in d.en_trozo(MapaDatos.trozo_de(zona.position.x, zona.position.y), "objetos"):
+		if o.t == "naranjo": prisma(Vector3(o.x - 0.5, 2.0, o.y - 0.4), Vector3(o.x + 1.5, 4.0, o.y + 1.5), Color("#3f6b3a"))
+		elif o.t == "cipres": prisma(Vector3(o.x + 0.1, 0, o.y + 0.2), Vector3(o.x + 0.9, 3.8, o.y + 0.9), Color("#2c4a34"))
+	return listas()
+
+func _pared_vista(b: Vector2i, k: int) -> bool:
+	if d.bloque(b).is_empty(): return false
+	var c: Vector2i = b + DIRS[k]; return d.bloque(c).is_empty() and d.letra(c) != "#"
+
+func _lienzo(n: int, a: int, b: int, k: int, q: Dictionary) -> void:
+	var h := altura(q) + (0.0 if q.has("muro") else 0.75); var tono := Color(TONO_MURO.get(q.get("estilo", ""), "#b9b2a4")) * SOMBRA[(k + 2) % 4 if k % 2 else (k + 2) % 4]; tono.a = 1.0
+	match k:
+		0: _cuadro(Vector3(b, h, n), Vector3(a, h, n), Vector3(a, 0, n), Vector3(b, 0, n), LISO, Vector3.FORWARD, tono)
+		1: _cuadro(Vector3(n + 1, h, b), Vector3(n + 1, h, a), Vector3(n + 1, 0, a), Vector3(n + 1, 0, b), LISO, Vector3.RIGHT, tono)
+		2: _cuadro(Vector3(a, h, n + 1), Vector3(b, h, n + 1), Vector3(b, 0, n + 1), Vector3(a, 0, n + 1), LISO, Vector3.BACK, tono)
+		_: _cuadro(Vector3(n, h, a), Vector3(n, h, b), Vector3(n, 0, b), Vector3(n, 0, a), LISO, Vector3.LEFT, tono)
 
 func _liso(x: float, z: float, lado: float, y: float, color: Color) -> void:
 	_cuadro(Vector3(x, y, z), Vector3(x + lado, y, z), Vector3(x + lado, y, z + lado), Vector3(x, y, z + lado), LISO, Vector3.UP, color)
 
 func lejania() -> Array:
-	## La ciudad hasta el horizonte: bloques sencillos con sus ventanas, entre calles, y la tierra debajo.
-	_vacia(); var az := RandomNumberGenerator.new(); az.seed = 1957
+	## La ciudad hasta el horizonte, alrededor del barrio: bloques sencillos con sus ventanas, entre calles, y la tierra debajo.
+	_vacia(); var az := RandomNumberGenerator.new(); az.seed = 1957; var r := d.region
 	var tonos := ["#b9a183", "#a8785a", "#c2b69c", "#8f6a55", "#b3aa9a", "#a58f74", "#c9bfa8"]
-	_liso(-900, -900, 2000, -0.25, Color("#6f6a62"))
-	for cy in range(-11, 15): for cx in range(-11, 17):
-		var x := cx * 24.0 + az.randf_range(0, 3); var z := cy * 24.0 + az.randf_range(0, 3); var w := az.randf_range(15, 20); var f := az.randf_range(12, 19); var h := roundf(az.randf_range(3, 8)) * 2.7 + 0.8; var c := Color(tonos[az.randi() % tonos.size()])
-		if x + w > -ORLA - 2 and x < d.ancho + ORLA + 2 and z + f > -ORLA - 2 and z < d.alto + ORLA + 2: continue
+	_cuadro(Vector3(-2000, -0.25, -2000), Vector3(2400, -0.25, -2000), Vector3(2400, -0.25, 2400), Vector3(-2000, -0.25, 2400), LISO, Vector3.UP, Color("#6f6a62"))
+	for cy in range(r.position.y / 24 - 9, r.end.y / 24 + 10): for cx in range(r.position.x / 24 - 9, r.end.x / 24 + 10):
+		var x := cx * 24.0 + az.randf_range(0, 3); var z := cy * 24.0 + az.randf_range(0, 3); var w := az.randf_range(15, 20); var f := az.randf_range(12, 19); var h := roundf(az.randf_range(2, 7)) * 2.7 + 0.8; var c := Color(tonos[az.randi() % tonos.size()])
+		if x + w > r.position.x - 4 and x < r.end.x + 4 and z + f > r.position.y - 4 and z < r.end.y + 4: continue
 		prisma(Vector3(x, -0.2, z), Vector3(x + w, h, z + f), c)
 		if az.randf() < 0.6: prisma(Vector3(x + w * 0.3, h, z + f * 0.3), Vector3(x + w * 0.55, h + 2.4, z + f * 0.6), c.darkened(0.12))
 	return listas()
@@ -160,7 +180,7 @@ func _muros(c: Vector2i, aire: bool) -> void:
 	var p: String = d.ficha.leyenda[d.letra(c)].get("pared", "yeso")
 	for k in 4:
 		var v: Vector2i = c + DIRS[k]
-		var dentro := v.x >= 0 and v.y >= 0 and v.x < d.ancho and v.y < d.alto
+		var dentro := d.region.has_point(v)
 		var h2 := 2.68 if aire else 3.0      # al aire libre manda la altura de la fachada
 		if aire and not dentro: _pared(c, k, 0, 1.1, "pared/%s/baja/0" % p); continue
 		if not dentro or d.letra(v) == "#" or (d.letra(v) == " " and not aire):
@@ -173,22 +193,19 @@ func ventanas() -> Array:
 	return listas()
 
 func _fachadas(luz: bool) -> void:
-	var frente := {}                                    # [casilla del edificio, lado] -> [edificio, módulo, columna], contado según se mira
-	for e in d.ficha.edificios:
-		var lado: int = LADOS[e.get("cara", "sur")]; var paso: Vector2i = [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN][lado]
-		for k in int(e.modulos) * 3: frente[[Vector2i(int(e.x), int(e.y)) + paso * k, lado]] = [e, k / 3, k % 3]
-	for y in range(-ORLA, d.alto + ORLA): for x in range(-ORLA, d.ancho + ORLA):
+	for y in range(zona.position.y, zona.end.y): for x in range(zona.position.x, zona.end.x):
 		var b := Vector2i(x, y); var q := _bloque(b)
 		if q.is_empty(): continue
 		for k in 4:
 			var c: Vector2i = b + DIRS[k]
-			if _es_bloque(c): continue
+			if _es_bloque(c) or d.letra(c) == "#": continue
 			var lado := (k + 2) % 4
 			if q.has("muro"):                           # el centro comercial
 				if not luz: for h in 5: _pared(c, lado, h * 1.3, h * 1.3 + 1.3, "suelo/%s%d/0" % [q.muro, 4 - h])
 				continue
-			var f: Variant = frente.get([b, k])
+			var f: Variant = d.frente(b, k)
 			if f: _columna(c, lado, f[0], f[1], f[2], f[0].bajos[f[1]], luz)
+			elif q.get("liso", false): _columna(c, lado, Edificios.liso(q), 0, 0, [q.bajos[-1], 0], luz)
 			else:                                       # costado sin declarar: se inventa con el estilo del edificio, siempre igual
 				var a: int = [-b.x, -b.y, b.x, b.y][k]; var mod := floori(a / 3.0)
 				_columna(c, lado, {"estilo": q.estilo, "plantas": q.plantas, "semilla": 7 + k, "columnas": "vbvcb"}, mod, posmod(a, 3), [q.bajos[absi(hash([mod, k])) % q.bajos.size()], 0], luz)
@@ -211,9 +228,9 @@ func _columna(c: Vector2i, lado: int, e: Dictionary, mod: int, col: int, bajo: A
 				var n := "luz/%s/%s/%d/%d" % [clave, tono, col, h]
 				if idx.has(n): _luz(c, lado, base + 1 - h, n, Color(float(az / 7 % 1000) / 1000.0, 0, 0, 0))
 		else: for h in 2: _pared(c, lado, alto(base + 1 - h), alto(base + 2 - h), "fachada/%s/%d/%d" % [clave, col, h])
-		if not luz and m[0] in ["balcon", "azul", "corrida"]: _vuelo(c, lado, "fachada/%s/%d/1" % [clave, col], alto(base), alto(base + 1), col, m[0] == "corrida" or e.estilo != "albero", e.estilo)
+		if not luz and m[0] in ["balcon", "azul", "corrida"] and e.estilo != "coso": _vuelo(c, lado, "fachada/%s/%d/1" % [clave, col], alto(base), alto(base + 1), col, m[0] == "corrida" or e.estilo != "albero", e.estilo)
 	if not luz:
-		var t := alto(3 + plantas * 2); _pared(c, lado, t, t + 0.75, "fachada/%s/cornisa" % e.estilo); _repisa(c, lado, t + 0.42, t + 0.75, 0.0, 0.16, 0, 0, Color("#d9ceb6") if e.estilo != "oscuro" else Color("#8f5644"))
+		var t := alto(3 + plantas * 2); _pared(c, lado, t, t + 0.75, "fachada/%s/cornisa" % e.estilo); _repisa(c, lado, t + 0.42, t + 0.75, 0.0, 0.16, 0, 0, Color({"oscuro": "#8f5644", "cal": "#a8583a", "coso": "#b8893f"}.get(e.estilo, "#d9ceb6")))
 
 func _caja_en(c: Vector2i, lado: int, h0: float, h1: float, u0: float, u1: float, f0: float, f1: float, color: Color) -> void:
 	## Un prisma pegado a la fachada: u, a lo ancho de la casilla según se mira; f, cuánto sale.
@@ -253,12 +270,16 @@ func _raiz(t: String) -> String:
 	for k in GRUESO: if t == k or t.begins_with(k + "_"): return k
 	return ""
 
-func objetos() -> Array:
-	## Devuelve [malla de objetos con cuerpo, malla de carteles]. Lo que tiene condición y no se cumple, no se pone.
-	_vacia(); _tam = Vector2(load("res://art/objetos3d.png").get_size())
+func objetos(lista: Array, con_si := 0) -> Array:
+	## Devuelve [lista de objetos con cuerpo, lista de carteles]. con_si: 0 todos, 1 solo los que dependen de algo, -1 solo los fijos.
+	## Lo que tiene condición y no se cumple, no se pone; los fijos se pueden calcular en otro hilo.
+	_vacia(); _tam = _indices[3]
 	var carteles := []; var base := {}
-	for o in d.ficha.objetos:
-		if o.has("si") and not Narrativa.cumple(o.si): continue
+	for o in lista:
+		if o.has("si") and (con_si < 0 or not Narrativa.cumple(o.si)): continue
+		if con_si > 0 and not o.has("si"):
+			if o.get("capa", "normal") == "normal": base[Vector2i(int(o.x), int(o.y))] = o
+			continue
 		if o.get("capa", "") == "encima": carteles.append(o); continue
 		base[Vector2i(int(o.x), int(o.y))] = o if not base.has(Vector2i(int(o.x), int(o.y))) or o.get("capa", "normal") == "normal" else base[Vector2i(int(o.x), int(o.y))]
 		var bl := _bloque(Vector2i(int(o.x), int(o.y))) if fuera else {}
@@ -282,10 +303,10 @@ func objetos() -> Array:
 		elif CAJA.has(o.t): _caja(px, x0, z1, w, CAJA[o.t][0], CAJA[o.t][1])
 		elif _raiz(o.t) != "": _silueta(o.t, px, Vector3(x0, 0, o.y + 1.0 - 0.06), GRUESO[_raiz(o.t)], o.get("espejo", false))
 		else: carteles.append(o)
-	var cuerpos := malla(); _vacia()
+	var cuerpos := listas(); _vacia()
 	for o in carteles: _cartel(o, base)
-	_tam = Vector2(load("res://art/casillas.png").get_size())
-	return [cuerpos, malla(true)]
+	_tam = _indices[2]
+	return [cuerpos, listas(true)]
 
 func _de_pie(x0: float, z: float, w: float, h: float, px: Rect2, y := 0.0, n := Vector3.BACK) -> void:
 	_cuadro(Vector3(x0, y + h, z), Vector3(x0 + w, y + h, z), Vector3(x0 + w, y, z), Vector3(x0, y, z), px, n)
@@ -300,9 +321,9 @@ func _coche_largo(o: Dictionary) -> void:
 
 func _en_pared(o: Dictionary, px: Rect2, w: float, h: float, x0: float) -> void:
 	## Cuadros, puertas y rótulos: pegados a la pared que tienen debajo, a la altura a la que están dibujados.
-	var zf := int(o.y) + 1; var cx := clampi(int(x0 + w / 2), 0, d.ancho - 1)
-	while zf < d.alto and (_es_bloque(Vector2i(cx, zf)) if fuera else not d.es_suelo(Vector2i(cx, zf))): zf += 1
-	if zf >= d.alto: return
+	var zf := int(o.y) + 1; var cx := clampi(floori(x0 + w / 2), d.region.position.x, d.region.end.x - 1)
+	while zf < d.region.end.y and (_es_bloque(Vector2i(cx, zf)) if fuera else not d.es_suelo(Vector2i(cx, zf))): zf += 1
+	if zf >= d.region.end.y: return
 	var y: float = zf - (o.y + 1) - o.get("dy", 0) / 16.0
 	if fuera: y = alto(maxf(y, 0))
 	var z := zf + 0.03 + (0.02 if o.has("habla") else 0.0) + 0.0005 * (absi(hash(o.t)) % 20)
@@ -403,7 +424,9 @@ func _caja(px: Rect2, x0: float, z1: float, w: float, fondo: float, frente: int)
 
 func _silueta(t: String, px: Rect2, p: Vector3, fondo: float, espejo := false) -> void:
 	## Da cuerpo a un dibujo de perfil: la cara, la espalda y un canto por cada borde del contorno.
+	_cerrojo.lock()
 	if not _grosor.has(t): _grosor[t] = _contorno(px)
+	_cerrojo.unlock()
 	var w := px.size.x / 16.0; var h := px.size.y / 16.0; var z0 := p.z - fondo
 	var X := func(x: float) -> float: return p.x + (w - x / 16.0 if espejo else x / 16.0)
 	var Y := func(y: float) -> float: return h - y / 16.0
@@ -421,6 +444,7 @@ func _silueta(t: String, px: Rect2, p: Vector3, fondo: float, espejo := false) -
 static var _chapas := {}                   # coche -> [puntos del techo, colores]
 func _chapa(t: String, px: Rect2, X: Callable, Y: Callable, z1: float, z0: float) -> void:
 	## Capó, lunas, techo y maletero como planos inclinados, en vez de escalones de un píxel.
+	_cerrojo.lock()
 	if not _chapas.has(t):
 		var im: Image = MapaVista.hoja().get_region(Rect2i(px)); var w := im.get_width(); var pts := PackedVector2Array()
 		for x in w:
@@ -430,6 +454,7 @@ func _chapa(t: String, px: Rect2, X: Callable, Y: Callable, z1: float, z0: float
 		pts = _simplifica(pts, 1.0); pts.insert(0, Vector2(a.x - 0.5, bajo)); pts.append(Vector2(b.x + 0.5, bajo)); var col := []
 		for i in pts.size() - 1: var m := (pts[i] + pts[i + 1]) / 2; col.append(im.get_pixel(clampi(int(m.x), 2, w - 3), clampi(int(m.y) + 3, 0, im.get_height() - 1)))
 		var chapa: Color = im.get_pixel(w / 2, int(im.get_height() * 0.62)); _chapas[t] = [pts, col, chapa]
+	_cerrojo.unlock()
 	var c: Array = _chapas[t]; var pts: PackedVector2Array = c[0]; var g := z1 - z0
 	for i in pts.size() - 1:
 		var a := pts[i]; var b := pts[i + 1]; var pend := absf(b.y - a.y) / maxf(absf(b.x - a.x), 0.01); var luna := pend > 0.35 and pend < 3.0 and a.distance_to(b) > 5.0 and minf(a.y, b.y) < px.size.y * 0.35
@@ -494,18 +519,18 @@ func _cartel(o: Dictionary, base: Dictionary) -> void:
 
 func coche(t: String) -> ArrayMesh:
 	## Un coche suelto, para el tráfico. El origen, en el centro, a ras de suelo; mira al este.
-	_vacia(); _tam = Vector2(load("res://art/objetos3d.png").get_size()); var r: Array = piezas[t]
+	_vacia(); _tam = _indices[3]; var r: Array = piezas[t]
 	_silueta(t, Rect2(r[0], r[1], r[2], r[3]), Vector3(-r[2] / 32.0, 0, 0.85), 1.7); return malla()
 
 # --- luz ---
-func lucernario(lista: Array) -> Array:
+func lucernario(lista: Array, r0: Rect2i) -> Array:
 	## Pinta en dos imágenes (fija y parpadeante) cuánta luz llega a cada media casilla. Las paredes tapan.
-	var w := d.ancho * 2; var h := d.alto * 2
+	var w := r0.size.x * 2; var h := r0.size.y * 2
 	var im := [PackedFloat32Array(), PackedFloat32Array()]
 	for k in 2: im[k].resize(w * h * 3)
 	for l in lista:                                      # [x, y, radio, color·energía, viva, tapan las paredes]
-		var r: float = l[2]; var cx: float = l[0]; var cy: float = l[1]; var col: Color = l[3]; var b: PackedFloat32Array = im[1 if l[4] else 0]
-		var foco := Vector2i(floori(cx), floori(cy))
+		var r: float = l[2]; var cx: float = l[0] - r0.position.x; var cy: float = l[1] - r0.position.y; var col: Color = l[3]; var b: PackedFloat32Array = im[1 if l[4] else 0]
+		var foco := Vector2i(floori(l[0]), floori(l[1]))
 		if l[5]: for _i in 4: if not d.es_suelo(foco): foco.y += 1
 		var visto := {}
 		for y in range(maxi(int((cy - r) * 2), 0), mini(int((cy + r) * 2) + 1, h)):
@@ -513,7 +538,7 @@ func lucernario(lista: Array) -> Array:
 				var q := Vector2((x + 0.5) / 2 - cx, (y + 0.5) / 2 - cy).length() / r
 				if q >= 1.0: continue
 				if l[5]:
-					var c := Vector2i(x / 2, y / 2)
+					var c := Vector2i(x / 2, y / 2) + r0.position
 					if not visto.has(c): visto[c] = _se_ven(foco, c)
 					if not visto[c]: continue
 				var f := (1.0 - q) * (1.0 - q * 0.6); var i := (y * w + x) * 3

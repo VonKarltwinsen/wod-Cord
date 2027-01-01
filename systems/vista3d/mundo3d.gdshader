@@ -10,6 +10,7 @@ uniform vec3 hueco_a = vec3(0.0);   // caja sin dibujar: el balcón desde el que
 uniform vec3 hueco_b = vec3(0.0);
 uniform vec3 origen = vec3(0.0);     // dónde está puesto este mapa
 uniform vec2 medida = vec2(1.0);
+uniform vec2 esquina = vec2(0.0);    // casilla donde empieza la imagen de luces
 uniform vec3 ambiente = vec3(0.5);
 uniform float parpadeo = 1.0;
 uniform vec3 niebla = vec3(0.1);
@@ -33,7 +34,7 @@ void fragment() {
 		}
 	} else c = rejilla ? casilla(dibujo, UV, cas) : dibujo_suelto(dibujo, UV);
 	if (c.a < 0.5) discard;
-	vec2 p = (sitio.xz - origen.xz + cara.xz * 0.45) / medida;
+	vec2 p = (sitio.xz - origen.xz - esquina + cara.xz * 0.45) / medida;
 	vec3 l = (texture(luces, p).rgb + texture(luces_vivas, p).rgb * parpadeo) * mix(1.0, 0.18, smoothstep(2.0, 9.0, sitio.y - origen.y));
 	l *= 1.0 - smoothstep(0.0, 0.06, length(p - clamp(p, 0.0, 1.0)));
 	l += vec3(0.16, 0.17, 0.2) * smoothstep(6.0, 0.5, length(VERTEX)) * (1.0 - smoothstep(0.3, 0.6, ambiente.g));   // los ojos se hacen a la oscuridad

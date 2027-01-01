@@ -111,5 +111,19 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 		"fuente_patio":
 			var c := Vector3(x0 + w / 2, 0, z - 0.35); k.tapa(c + Vector3(0, 0.5, 0), 1.9, 0.5, Color("#b8b0a0")); k.tapa(c + Vector3(0, 0.51, 0), 1.65, 0.02, Color("#2f7480")); k.tapa(c + Vector3(0, 1.3, 0), 0.22, 1.3, Color("#c6bfae")); k.tapa(c + Vector3(0, 1.4, 0), 0.6, 0.14, Color("#d2cbba"))
 		"hamaca": p(x0, 0.35, z + 0.15, x0 + w * 0.7, 0.42, z + 0.85, Color("#e8e6de")); k.viga(Vector3(x0 + w * 0.68, 0.38, z + 0.5), Vector3(x0 + w, 0.95, z + 0.5), 0.08, Color("#e8e6de"), 0.7); p(x0 + 0.1, 0, z + 0.2, x0 + 0.16, 0.35, z + 0.8, CHAPA); p(x0 + w * 0.6, 0, z + 0.2, x0 + w * 0.6 + 0.06, 0.35, z + 0.8, CHAPA)
+		"parada_bus":
+			p(x0, 2.55, z - 0.35, x0 + w, 2.72, z + 0.95, Color("#3b4a58")); p(x0 + 0.9, 2.72, z + 0.2, x0 + 2.3, 2.95, z + 0.4, Color("#2f8a5a"))
+			for a: float in [x0 + 0.08, x0 + w - 0.16]: p(a, 0, z - 0.3, a + 0.08, 2.55, z - 0.22, Color("#4a5866")); p(a, 0, z + 0.75, a + 0.08, 2.55, z + 0.83, Color("#4a5866"))
+			for h0: float in [0.45, 2.3]: p(x0 + 0.1, h0, z - 0.29, x0 + w - 0.1, h0 + 0.05, z - 0.24, Color("#9fb6c0"))
+			p(x0 + 0.3, 0.5, z - 0.1, x0 + w - 1.0, 0.58, z + 0.3, MADERA); p(x0 + 0.5, 0, z, x0 + 0.58, 0.5, z + 0.2, HIERRO); p(x0 + w - 1.3, 0, z, x0 + w - 1.22, 0.5, z + 0.2, HIERRO)
+			p(x0 + w - 0.14, 0.4, z - 0.2, x0 + w - 0.04, 2.3, z + 0.7, Color("#e9e3d5")); p(x0 + w - 0.155, 0.6, z - 0.1, x0 + w - 0.025, 2.1, z + 0.6, Color("#7a3a5a"))
+		"semaforo":
+			p(xm - 0.05, 0, zm - 0.05, xm + 0.05, 2.7, zm + 0.05, Color("#3a3f4a")); p(xm - 0.2, 2.6, zm - 0.14, xm + 0.2, 3.75, zm + 0.14, Color("#1d2026"))
+			for q in [[3.52, "#d8403a"], [3.18, "#6a4a1a"], [2.84, "#1f4a34"]]: k.disco(Vector3(xm, q[0], zm + 0.15), 0.13, Color(q[1])); k.disco(Vector3(xm, q[0], zm - 0.15), 0.13, Color(q[1]))
+		"platano":
+			var az := absi(hash([x, z])); var c := Color("#4a6b38").lerp(Color("#6b7a3c"), az % 9 / 9.0)
+			p(xm - 0.2, 0, zm - 0.2, xm + 0.2, 3.4, zm + 0.2, Color("#8a8270")); p(xm - 0.24, 0.9, zm - 0.16, xm + 0.24, 1.8, zm + 0.16, Color("#a59c86"))
+			k.bola(Vector3(xm, 5.1, zm), 1.5, c, Constructor3D.HOJAS, 7, 10)
+			for i in 5: var a := i * TAU / 5 + az % 6; k.viga(Vector3(xm, 2.9, zm), Vector3(xm + cos(a) * 1.0, 4.4, zm + sin(a) * 1.0), 0.12, Color("#8a8270")); k.bola(Vector3(xm + cos(a) * 1.05, 4.6 + 0.5 * (i % 2), zm + sin(a) * 1.05), 0.95, c * (0.92 + 0.05 * i), Constructor3D.HOJAS, 5, 8)
 		_: return false
 	return true

@@ -7,8 +7,11 @@ static var _idx: Dictionary
 static var _piezas: Dictionary
 static var _hoja: Image
 var datos: MapaDatos
-var capa: TileMapLayer
-var edificios: Edificios         # fachadas y ventanas, si es un mapa de exterior
+var fuera := false                # mapa de exterior: fachadas, tráfico, lluvia
+var foco := Vector2i.ZERO         # casilla a la que se mira: lo que queda lejos no existe
+var alcance := 46                 # hasta dónde hace falta tráfico, en casillas
+var _trozos := {}                # trozo -> {nodo, edificios, nodos, conds, luces, anim}
+var _cola: Array[Vector2i] = []   # trozos por poner
 var trafico: Trafico
 var lluvia: Lluvia
 var orden := Node2D.new()        # lo que se ordena por profundidad: personajes y muebles
@@ -17,10 +20,7 @@ var fondo: FondoCiudad
 var jugador: Actor
 var vecinos := {}                # id -> Actor
 var _pasaron := {}               # id -> bloque de rutina en el que ya salió de aquí
-var _conds: Array = []           # [nodo, condiciones]
-var _luces: Array = []
 var _halo: PointLight2D
-var _anim: Array = []
 var _t := 0.0
 
 static func pieza(n: String, f := 0, total := 1) -> AtlasTexture:
@@ -39,8 +39,8 @@ static func hoja() -> Image:
 static func existe_pieza(n: String) -> bool:
 	pieza("cama"); return _piezas.has(n)
 
-func _init(d: MapaDatos) -> void:
-	datos = d
+func _init(d: MapaDatos, donde := Vector2i.ZERO) -> void:
+	datos = d; foco = donde; fuera = d.ficha.get("exterior", false)
 
 func _ready() -> void:
 	if _tiles == null:
@@ -57,32 +57,53 @@ func _ready() -> void:
 		_tiles.add_source(s, 0)
 	if datos.ficha.has("fondo"):
 		fondo = FondoCiudad.new(); fondo.tipo = datos.ficha.get("vista", "barrio"); fondo.z_index = -10; fondo.position = Vector2(datos.ficha.fondo[0], datos.ficha.fondo[1]); add_child(fondo)
-	capa = TileMapLayer.new(); capa.tile_set = _tiles; capa.z_index = -5; add_child(capa)
-	if datos.ficha.get("exterior", false):
-		edificios = Edificios.new(_tiles, _idx); edificios.z_index = -5; add_child(edificios)
-		for e in datos.ficha.get("edificios", []): edificios.levantar(e)
-		lluvia = Lluvia.new(); add_child(lluvia)
-	pintar(Rect2i(0, 0, datos.ancho, datos.alto))
-	orden.y_sort_enabled = true; add_child(orden)
-	add_child(ambiente)
-	for o in datos.ficha.objetos: _objeto(o)
-	for l in datos.ficha.get("luces", []): _luz(l)
+	orden.y_sort_enabled = true; add_child(orden); add_child(ambiente)
+	if fuera: lluvia = Lluvia.new(); add_child(lluvia)
+	if datos.grande: cerca(Vector2(foco * C), true)
+	else: for q in datos.trozos(datos.region): _poner_trozo(q)
 	if datos.ficha.has("trafico"): trafico = Trafico.new(self); add_child(trafico)
-	if edificios == null: _sombras()
+	if not fuera: _sombras()
 	Avisos.minuto_cambiado.connect(_minuto)
 	Avisos.hecho_cambiado.connect(func(_k: String) -> void: refrescar())
 	refrescar()
 	_poner_vecinos(true)
 
-func pintar(r: Rect2i) -> void:
-	## Por trozos: cuando la ciudad crezca se pintará solo lo que rodea a la cámara.
+# --- trozos: la ciudad se pinta solo alrededor de la cámara ---
+func _poner_trozo(q: Vector2i) -> void:
+	var r := Rect2i(q * MapaDatos.T, Vector2i(MapaDatos.T, MapaDatos.T)).intersection(datos.region)
+	var t := {"nodo": Node2D.new(), "nodos": [], "conds": [], "luces": [], "anim": [], "edificios": null}; _trozos[q] = t
+	var capa := TileMapLayer.new(); capa.tile_set = _tiles; capa.z_index = -6; t.nodo.add_child(capa)
+	if fuera: t.edificios = Edificios.new(_tiles, _idx); t.edificios.z_index = -5; t.nodo.add_child(t.edificios)
 	for y in range(r.position.y, r.end.y): for x in range(r.position.x, r.end.x):
-		var n := datos.casilla(Vector2i(x, y))
-		if n != "": capa.set_cell(Vector2i(x, y), 0, Vector2i(_idx[n][0], _idx[n][1]))
-		var b := datos.orla(Vector2i(x, y))
-		if b != "" and edificios: edificios.orla.set_cell(Vector2i(x, y), 0, Vector2i(_idx[b][0], _idx[b][1]))
+		var c := Vector2i(x, y); var n := datos.casilla(c)
+		if n != "": capa.set_cell(c, 0, Vector2i(_idx[n][0], _idx[n][1]))
+		var b := datos.orla(c)
+		if b != "" and fuera: t.edificios.orla.set_cell(c, 0, Vector2i(_idx[b][0], _idx[b][1]))
+		if fuera: t.edificios.levantar(datos, c)
+	add_child(t.nodo); move_child(t.nodo, 0)
+	for o in datos.en_trozo(q, "objetos"): _objeto(o, t)
+	for l in datos.en_trozo(q, "luces"): _luz(l, t)
 
-func _objeto(o: Dictionary) -> void:
+func _quitar_trozo(q: Vector2i) -> void:
+	for n in _trozos[q].nodos: n.queue_free()
+	_trozos[q].nodo.queue_free(); _trozos.erase(q)
+
+func cerca(p: Vector2, todo := false) -> void:
+	## Lo que queda lejos de la cámara ni se dibuja ni se calcula. p: centro de la cámara, en píxeles.
+	if not fuera: return
+	var m := Vector2(get_viewport().size) / 2; lluvia.position = (p - m).floor(); var antes := MapaDatos.trozo_de(foco.x, foco.y); foco = Vector2i((p / C).floor())
+	for t in _trozos.values(): for l in t.luces: l[0].enabled = absf(l[0].position.x - p.x) < m.x + 110 and absf(l[0].position.y - p.y) < m.y + 110
+	if not datos.grande: return
+	var ver := Rect2i(Vector2i(((p - m) / C).floor()) - Vector2i(6, 3), Vector2i((m * 2 / C).ceil()) + Vector2i(12, 29))      # por abajo, más: fachadas y farolas asoman desde su base
+	var faltan := datos.trozos(ver if todo else ver.grow(10)).filter(func(q: Vector2i) -> bool: return not _trozos.has(q))
+	if faltan:
+		var urge := faltan.filter(func(q: Vector2i) -> bool: return ver.intersects(Rect2i(q * MapaDatos.T, Vector2i(MapaDatos.T, MapaDatos.T))))
+		for q in (faltan if todo else (urge if urge.size() > 0 else [faltan[0]])): _poner_trozo(q); _al_dia(_trozos[q])
+	var sobra := ver.grow(40)
+	for q in _trozos.keys(): if not sobra.intersects(Rect2i(q * MapaDatos.T, Vector2i(MapaDatos.T, MapaDatos.T))): _quitar_trozo(q); break
+	if not todo and MapaDatos.trozo_de(foco.x, foco.y) != antes: _poner_vecinos(true)
+
+func _objeto(o: Dictionary, t: Dictionary) -> void:
 	var n: int = int(o.get("fotos", 1))
 	var s := Sprite2D.new()
 	s.centered = false
@@ -90,29 +111,33 @@ func _objeto(o: Dictionary) -> void:
 	s.offset = Vector2(0, -s.texture.get_height())
 	var base := Vector2(o.x * C + o.get("dx", 0), (o.y + 1) * C + o.get("dy", 0))
 	match o.get("capa", "normal"):
-		"suelo": s.position = base; s.z_index = -4; add_child(s)
-		"pared": s.position = base; s.z_index = -3; add_child(s)
+		"suelo": s.position = base; s.z_index = -4; t.nodo.add_child(s)
+		"pared": s.position = base; s.z_index = -3; t.nodo.add_child(s)
 		"encima":                       # apoyado sobre otro mueble: comparte su profundidad
-			s.position = Vector2(base.x, (o.y + 1) * C + 0.5); s.offset.y += o.get("dy", 0); orden.add_child(s)
-		_: s.position = base; orden.add_child(s)
+			s.position = Vector2(base.x, (o.y + 1) * C + 0.5); s.offset.y += o.get("dy", 0); orden.add_child(s); t.nodos.append(s)
+		_: s.position = base; orden.add_child(s); t.nodos.append(s)
 	if o.get("espejo", false): s.flip_h = true
 	if o.get("capa", "") == "techo": s.z_index = 5
 	if o.get("brilla", false):
 		var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; s.material = m
 	if o.has("tinte"): s.modulate = Color(o.tinte)
-	if o.has("si"): _conds.append([s, o.si])
-	if n > 1: _anim.append([s, o.t, n, float(o.get("ritmo", 4))])
+	if o.has("si"): t.conds.append([s, o.si])
+	if n > 1: t.anim.append([s, o.t, n, float(o.get("ritmo", 4))])
 
-func _luz(l: Dictionary) -> void:
+func _luz(l: Dictionary, t: Dictionary) -> void:
 	var p := PointLight2D.new()
 	p.texture = load("res://art/interfaz/%s.png" % l.t)
 	p.position = Vector2(l.x * C, l.y * C)
 	p.color = Color(l.get("color", "#ffffff")); p.energy = l.get("energia", 1.0)
 	p.range_z_min = -6; p.range_z_max = 10
 	p.shadow_enabled = l.get("sombra", true); p.shadow_color = Color(0, 0, 0, 1)
-	add_child(p)
-	_luces.append([p, l.get("anim", "fija"), p.energy, _luces.size() * 1.7])
-	if l.has("si"): _conds.append([p, l.si])
+	t.nodo.add_child(p)
+	t.luces.append([p, l.get("anim", "fija"), p.energy, fposmod(l.x * 1.7 + l.y, 20.0)])
+	if l.has("si"): t.conds.append([p, l.si])
+
+func todas_las_luces() -> void:
+	## Para las fotos del mapa entero.
+	for t in _trozos.values(): for l in t.luces: l[0].enabled = true
 
 func _sombras() -> void:
 	## Los remates de muro cortan la luz: cada lámpara ilumina su habitación.
@@ -129,22 +154,20 @@ func _sombras() -> void:
 			else: x += 1
 
 func refrescar() -> void:
-	for c in _conds: c[0].visible = Narrativa.cumple(c[1])
 	var alt := Tiempo.altura_sol()
 	var noche := Color(datos.ficha.get("noche", "#47405f")); var dia := Color(datos.ficha.get("dia", "#a7a2ad")); var alba := Color(datos.ficha.get("alba", "#6f5a72"))
 	ambiente.color = noche.lerp(alba, smoothstep(-9, -1, alt)).lerp(dia, smoothstep(-1, 12, alt))
-	for l in _luces:
-		if l[1] == "sol": l[0].energy = l[2] * smoothstep(-5, 10, alt); l[0].color = Color("#ff9a6b").lerp(Color("#dfe2ea"), smoothstep(0, 14, alt))
+	for t in _trozos.values(): _al_dia(t)
 	if _halo: _halo.visible = ambiente.color.v < 0.55
-	if edificios: edificios.ajustar(Tiempo.hora(), Tiempo.minuto / 1440, Tiempo.es_de_noche())
 	if lluvia: lluvia.visible = Tiempo.llueve()
 	if fondo: fondo.ajustar(alt, Tiempo.hora(), Tiempo.llueve(), Tiempo.luna())
 
-func cerca(p: Vector2) -> void:
-	## Lo que queda lejos de la cámara no se calcula.
-	if edificios == null: return
-	var m := Vector2(get_viewport().size) / 2; lluvia.position = (p - m).floor()
-	for l in _luces: l[0].enabled = absf(l[0].position.x - p.x) < m.x + 110 and absf(l[0].position.y - p.y) < m.y + 110
+func _al_dia(t: Dictionary) -> void:
+	for c in t.conds: c[0].visible = Narrativa.cumple(c[1])
+	var alt := Tiempo.altura_sol()
+	for l in t.luces:
+		if l[1] == "sol": l[0].energy = l[2] * smoothstep(-5, 10, alt); l[0].color = Color("#ff9a6b").lerp(Color("#dfe2ea"), smoothstep(0, 14, alt))
+	if t.edificios: t.edificios.ajustar(Tiempo.hora(), Tiempo.minuto / 1440, Tiempo.es_de_noche())
 
 func alumbrar() -> void:
 	## Claridad mínima alrededor del jugador: en lo oscuro hay que intuir, no quedarse a ciegas.
@@ -153,22 +176,29 @@ func alumbrar() -> void:
 
 func _process(d: float) -> void:
 	_t += d
-	for l in _luces:
-		match l[1]:
-			"vela": l[0].energy = l[2] * (0.86 + 0.14 * sin(_t * 9.0 + l[3]) * sin(_t * 5.3 + l[3]))
-			"tele": l[0].energy = l[2] * (0.75 + 0.25 * sin(floorf(_t * 7.0) * 12.9))
-			"neon":
-				var k := fmod(_t + l[3], 7.0)
-				l[0].energy = l[2] * (0.25 if (k > 6.1 and k < 6.25) or (k > 6.4 and k < 6.75) else 1.0)
-	for a in _anim:
-		var f := int(_t * a[3]) % int(a[2])
-		if a[0].get_meta("f", 0) != f:
-			a[0].set_meta("f", f); a[0].texture = pieza(a[1], f, a[2])
+	for t in _trozos.values():
+		for l in t.luces:
+			if l[1] == "fija" or l[1] == "sol": continue
+			match l[1]:
+				"vela": l[0].energy = l[2] * (0.86 + 0.14 * sin(_t * 9.0 + l[3]) * sin(_t * 5.3 + l[3]))
+				"tele": l[0].energy = l[2] * (0.75 + 0.25 * sin(floorf(_t * 7.0) * 12.9))
+				"neon":
+					var k := fmod(_t + l[3], 7.0)
+					l[0].energy = l[2] * (0.25 if (k > 6.1 and k < 6.25) or (k > 6.4 and k < 6.75) else 1.0)
+		for a in t.anim:
+			var f := int(_t * a[3]) % int(a[2])
+			if a[0].get_meta("f", 0) != f:
+				a[0].set_meta("f", f); a[0].texture = pieza(a[1], f, a[2])
 
 # --- vecinos ---
 func _minuto(antes: int, ahora: int) -> void:
 	refrescar()
 	_poner_vecinos(ahora - antes > 5)
+
+const LEJOS := 72                 # casillas: más allá, nadie ocupa sitio ni gasta proceso; su rutina se calcula cuando te acercas
+func _lejos(a: Vector2i, b := Vector2i(99999, 0)) -> bool:
+	if not datos.grande: return false
+	return not (Rect2i(a, Vector2i.ONE) if b.x == 99999 else Rect2i(a, Vector2i.ONE).merge(Rect2i(b, Vector2i.ONE))).grow(LEJOS).has_point(foco)
 
 func _poner_vecinos(de_golpe: bool) -> void:
 	var hay := Poblacion.presentes(datos.id, Tiempo.minuto)
@@ -176,12 +206,14 @@ func _poner_vecinos(de_golpe: bool) -> void:
 		var b: Dictionary = hay[id]; var de_paso: bool = b.get("de_paso", false)
 		var sale := _puerta(id, b.get("sale", ""))
 		var sitio := sale if de_paso else Vector2i(b.casilla[0], b.casilla[1])
+		if vecinos.has(id) and _lejos(vecinos[id].casilla): vecinos[id].queue_free(); vecinos.erase(id)
 		if vecinos.has(id):                            # sigue aquí, pero quizá le toca estar en otro sitio
 			var v: Actor = vecinos[id]
 			if v.puesto != Vector2i(-1, -1): v.puesto = sitio; v.ronda = int(b.get("ronda", 0)); v.se_va = de_paso; v.bloque = b; v.salida = sale
 			continue
 		if is_same(_pasaron.get(id), b): continue      # ya ha cruzado y se ha ido
 		var entra := _puerta(id, b.get("entra", ""))
+		if _lejos(entra if de_paso else sitio, sale if de_paso else Vector2i(99999, 0)): continue
 		var donde := entra
 		if de_golpe or entra.x < 0:
 			donde = sitio
@@ -189,6 +221,7 @@ func _poner_vecinos(de_golpe: bool) -> void:
 				var c := datos.camino(entra, sale); var h := fposmod(Tiempo.hora() - b.desde, 24.0)
 				if c.is_empty() or h * 60 > c.size() * 0.27: _pasaron[id] = b; continue
 				donde = c[clampi(int(h * 60 / 0.27), 0, c.size() - 1)]
+				if _lejos(donde): continue
 		var f := Poblacion.ficha(id); var a := Actor.new(self, f.aspecto)
 		a.ficha_id = id; a.nombre = f.nombre; a.habla = f.dialogo
 		orden.add_child(a); vecinos[id] = a

@@ -49,5 +49,10 @@
 {"id": "calle/merceria", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Ropita de bebé, lanas y una cortina que se mueve aunque esté cerrado."]}}},
 {"id": "calle/centro", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["El centro de mayores. Dentro hay un dominó a medias desde el jueves."]}}},
 {"id": "calle/coche", "inicio": [{"si": [{"llueve": true}], "ir": "l"}, {"ir": "a"}], "nodos": {"a": {"t": ["Tu Xsara Picasso. Tiene más años que muchos amigos tuyos y arranca más que ellos.", "No llevas las llaves encima."]}, "l": {"t": ["Tu Xsara Picasso, bajo la lluvia. Es la única vez que se lava.", "No llevas las llaves encima."]}}},
-{"id": "calle/cubeta", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Una cubeta llena de azulejos rotos. Alguien ha tirado una cocina entera, con su calendario de 1994."]}}}
+{"id": "calle/cubeta", "inicio": [{"ir": "a"}], "nodos": {"a": {"t": ["Una cubeta llena de azulejos rotos. Alguien ha tirado una cocina entera, con su calendario de 1994."]}}},
+{"id": "calle/bar_ajeno", "inicio": [{"si": [{"hora": [9, 24]}], "ir": "a"}, {"ir": "c"}], "nodos": {"a": {"t": ["Dentro hay ruido de platos y una tele que nadie mira."]}, "c": {"t": ["Cerrado. Las sillas están puestas sobre las mesas."]}}},
+{"id": "calle/tienda_ajena", "inicio": [{"si": [{"hora": [9.5, 21]}], "ir": "a"}, {"ir": "c"}], "nodos": {"a": {"t": ["Hay luz dentro. Alguien levanta la vista, te mide y vuelve a lo suyo."]}, "c": {"t": ["Cerrado a estas horas. El cristal te devuelve tu cara."]}}},
+{"id": "calle/consulta", "inicio": [{"si": [{"hora": [9.5, 21]}], "ir": "a"}, {"ir": "c"}], "nodos": {"a": {"t": ["Una sala de espera con revistas de hace dos veranos."]}, "c": {"t": ["Cerrado. En el cristal, un número de urgencias al que no quieres tener que llamar."]}}},
+{"id": "calle/oficina_ajena", "inicio": [{"si": [{"hora": [9, 18]}], "ir": "a"}, {"ir": "c"}], "nodos": {"a": {"t": ["Un mostrador, dos mesas y nadie que tenga prisa."]}, "c": {"t": ["Cerrado. Solo queda encendida la luz de la alarma."]}}},
+{"id": "calle/parada", "inicio": [{"si": [{"hora": [6.5, 23.5]}], "ir": "a"}, {"ir": "c"}], "nodos": {"a": {"t": ["El panel dice que faltan ocho minutos. Lleva un rato diciendo ocho."]}, "c": {"t": ["A estas horas ya no pasa ninguno. El panel sigue encendido, sin nada que decir."]}}}
 ]

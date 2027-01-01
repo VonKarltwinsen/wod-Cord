@@ -1,46 +1,97 @@
 class_name MapaDatos
 ## Un mapa leído de su ficha: suelo, muros, choques y con qué se puede interactuar. No dibuja nada.
 const C := 16
+const T := 32                     # lado de un trozo: los mapas grandes se dibujan a trozos
 var id := ""
 var ficha := {}
 var ancho := 0
 var alto := 0
 var celdas: PackedStringArray = []
+var origen := Vector2i.ZERO      # esquina noroeste: puede ser negativa
+var region := Rect2i()
+var grande := false              # ¿se carga por trozos?
+var condiciones := {}            # las distintas condiciones («si») que aparecen en sus objetos
+var _frente := {}                # Vector3i(x, y, lado) -> [fachada, módulo, columna]
+var _por_trozo := {}             # trozo -> {objetos, luces}
+static var _leidos := {}
+static var _cerrojo := Mutex.new()
 var zonas: Array = []           # [Rect2i, nombre]: sitios con nombre en mapas de exterior
 var _solido := {}              # casillas ocupadas por muebles
 var _toca := {}                # casilla -> objeto con el que se habla
 var rejilla := AStarGrid2D.new()
 
 static func de(id_mapa: String) -> MapaDatos:
-	var m := MapaDatos.new()
-	m.leer(Catalogo.ficha("mapa", id_mapa))
+	## Se lee una sola vez: la ficha no cambia mientras se juega. Lo pueden pedir varios hilos.
+	_cerrojo.lock()
+	var f := Catalogo.ficha("mapa", id_mapa); var m: MapaDatos = _leidos.get(id_mapa)
+	if m == null or not is_same(m.ficha, f): m = MapaDatos.new(); m.leer(f); _leidos[id_mapa] = m
+	_cerrojo.unlock()
 	return m
 
 func leer(f: Dictionary) -> void:
 	ficha = f; id = f.id
 	for fila in f.celdas: celdas.append(fila); ancho = maxi(ancho, fila.length())
-	alto = celdas.size()
+	alto = celdas.size(); var og: Array = f.get("origen", [0, 0]); origen = Vector2i(int(og[0]), int(og[1])); region = Rect2i(origen, Vector2i(ancho, alto)); grande = ancho * alto > 60000
 	for z in f.get("zonas", []): zonas.append([Rect2i(int(z.r[0]), int(z.r[1]), int(z.r[2]), int(z.r[3])), z.nombre])
 	for o in f.objetos:
+		_trozo(o).objetos.append(o)
+		if o.has("si"): condiciones[str(o.si)] = o.si
 		var s: Array = o.get("solido", [])
 		var ocupa := Rect2i(int(o.x), int(o.y) - (int(s[1]) - 1 if s else 0), int(s[0]) if s else 1, int(s[1]) if s else 1)
 		if s: _pon(_solido, ocupa, o)
 		if o.has("habla") or o.has("pasa") or o.has("cruza"):
 			var t: Array = o.get("toca", [])
 			_pon(_toca, Rect2i(int(t[0]), int(t[1]), int(t[2]), int(t[3])) if t else ocupa, o)
-	rejilla.region = Rect2i(0, 0, ancho, alto)
+	for l in f.get("luces", []): _trozo(l).luces.append(l)
+	for e in f.get("edificios", []):                       # cada casilla de fachada, contada de izquierda a derecha según se mira
+		var lado: int = {"norte": 0, "este": 1, "sur": 2, "oeste": 3}[e.get("cara", "sur")]; var paso: Vector2i = [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN][lado]
+		for k in int(e.modulos) * 3: var c := Vector2i(int(e.x), int(e.y)) + paso * k; _frente[Vector3i(c.x, c.y, lado)] = [e, k / 3, k % 3]
+	rejilla.region = region
 	rejilla.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	rejilla.update()
-	for y in alto: for x in ancho:
-		if not pisable(Vector2i(x, y)): rejilla.set_point_solid(Vector2i(x, y))
+	var cerrada := {"#": true, " ": true}
+	for l in f.leyenda: if f.leyenda[l].get("solido", false): cerrada[l] = true
+	for y in alto:                                         # por tiras: casilla a casilla, un barrio entero tardaría
+		var fila := celdas[y]; var x := 0; var n := fila.length()
+		while x < n:
+			if not cerrada.has(fila[x]): x += 1; continue
+			var x0 := x
+			while x < n and cerrada.has(fila[x]): x += 1
+			rejilla.fill_solid_region(Rect2i(origen.x + x0, origen.y + y, x - x0, 1))
+		if n < ancho: rejilla.fill_solid_region(Rect2i(origen.x + n, origen.y + y, ancho - n, 1))
+	for c in _solido: if region.has_point(c) and not pisable(c): rejilla.set_point_solid(c)
+
+static func trozo_de(x: float, y: float) -> Vector2i: return Vector2i(floori(x / T), floori(y / T))
+
+func _trozo(o: Dictionary) -> Dictionary:
+	var q := trozo_de(o.x, o.y)
+	if not _por_trozo.has(q): _por_trozo[q] = {"objetos": [], "luces": []}
+	return _por_trozo[q]
+
+func en_trozo(q: Vector2i, que: String) -> Array: return _por_trozo[q][que] if _por_trozo.has(q) else []
+
+func trozos(r: Rect2i) -> Array[Vector2i]:
+	## Los trozos que tocan un rectángulo de casillas, dentro del mapa.
+	var l: Array[Vector2i] = []; var q := r.intersection(region)
+	if q.size.x <= 0 or q.size.y <= 0: return l
+	var a := trozo_de(q.position.x, q.position.y); var b := trozo_de(q.end.x - 1, q.end.y - 1)
+	for y in range(a.y, b.y + 1): for x in range(a.x, b.x + 1): l.append(Vector2i(x, y))
+	return l
+
+func frente(c: Vector2i, lado: int) -> Variant: return _frente.get(Vector3i(c.x, c.y, lado))
+
+func bloque(c: Vector2i) -> Dictionary:
+	## Cómo es el edificio que ocupa la casilla; vacío si no hay edificio.
+	var l: Dictionary = ficha.leyenda.get(letra(c), {}); return l.bloque if l.has("bloque") else {}
 
 func _pon(d: Dictionary, r: Rect2i, o: Dictionary) -> void:
 	for y in range(r.position.y, r.end.y): for x in range(r.position.x, r.end.x):
 		if not d.has(Vector2i(x, y)): d[Vector2i(x, y)] = o
 
 func letra(c: Vector2i) -> String:
-	if c.y < 0 or c.y >= alto or c.x < 0 or c.x >= celdas[c.y].length(): return "#"
-	return celdas[c.y][c.x]
+	var x := c.x - origen.x; var y := c.y - origen.y
+	if y < 0 or y >= alto or x < 0 or x >= celdas[y].length(): return "#"
+	return celdas[y][x]
 
 func es_suelo(c: Vector2i) -> bool:
 	var l := letra(c)
@@ -57,6 +108,9 @@ func objeto_en(c: Vector2i) -> Dictionary:
 func sala(c: Vector2i) -> String:
 	for z in zonas:
 		if z[0].has_point(c): return z[1]
+	if ficha.has("rotulos"):                              # en la calle, el nombre de la calle
+		var r: Dictionary = ficha.rotulos; var q := (c - origen) / int(r.lado)
+		if q.y >= 0 and q.y < r.filas.size() and q.x >= 0 and q.x < r.filas[q.y].size(): return r.nombres[int(r.filas[q.y][q.x])] if int(r.filas[q.y][q.x]) else ficha.nombre
 	return ficha.leyenda.get(letra(c), {}).get("sala", ficha.nombre)
 
 func al_aire(c: Vector2i) -> bool:

@@ -123,7 +123,6 @@ func _entrar(_cargada: bool) -> void:
 func ir_a(mapa: String, entrada: String) -> void:
 	_limpiar()
 	var d := MapaDatos.de(mapa)
-	vista = MapaVista.new(d); mundo.add_child(vista)
 	var p := Partida.personaje
 	var c: Vector2i
 	if entrada == "" and p.casilla is Array: c = Vector2i(int(p.casilla[0]), int(p.casilla[1]))
@@ -131,10 +130,11 @@ func ir_a(mapa: String, entrada: String) -> void:
 		var e: Array = d.ficha.entradas[entrada if entrada else "inicio"]
 		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
 	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
+	vista = MapaVista.new(d, c); mundo.add_child(vista)
 	var a := Actor.new(vista, p.aspecto); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)
 	p.lugar = mapa; _anotar_sitio(); _estilo()
-	if d.ficha.has("mirador"): mirador = MapaVista.new(MapaDatos.de(d.ficha.mirador.mapa)); pantalla.abajo.add_child(mirador); camara_mirador.make_current()
+	if d.ficha.has("mirador"): mirador = MapaVista.new(MapaDatos.de(d.ficha.mirador.mapa), Vector2i(int(d.ficha.mirador.x), int(d.ficha.mirador.y)) + c); pantalla.abajo.add_child(mirador); camara_mirador.make_current()
 	pantalla.hondo = 0.5 if d.ficha.get("mirador", {}).get("altura", 0) > 8 else 0.75
 	pantalla.lugar(_altura(), true)
 	_camara(); hud.visible = true; hud._sala = ""
@@ -147,11 +147,12 @@ func _anotar_sitio() -> void:
 
 func _camara() -> void:
 	var w := vista.datos.ancho * 16; var h := vista.datos.alto * 16
-	var p := jugador.actor.position + Vector2(8, -20 if vista.edificios else -14)
+	var p := jugador.actor.position + Vector2(8, -20 if vista.fuera else -14)
 	var m := pantalla.vista() / 2
 	if mirador == null or pantalla.sitio != "alto":      # con el barrio debajo no hay borde que tapar
-		p.x = w / 2.0 if w < m.x * 2 else clampf(p.x, m.x, w - m.x)
-		p.y = h / 2.0 if h < m.y * 2 else clampf(p.y, m.y, h - m.y)
+		var o := Vector2(vista.datos.origen * 16)
+		p.x = o.x + w / 2.0 if w < m.x * 2 else clampf(p.x, o.x + m.x, o.x + w - m.x)
+		p.y = o.y + h / 2.0 if h < m.y * 2 else clampf(p.y, o.y + m.y, o.y + h - m.y)
 	# si el diálogo taparía al personaje, la cámara baja un poco
 	var tapa := dialogo.visible and jugador.actor.position.y - p.y > 8
 	_hueco = move_toward(_hueco, minf(jugador.actor.position.y - p.y + 4, 62) if tapa else 0.0, get_process_delta_time() * 220)
@@ -162,7 +163,7 @@ func _camara() -> void:
 
 func _altura() -> String:
 	if vista.datos.ficha.has("mirador") and vista.datos.al_aire(jugador.actor.casilla): return "alto"
-	return "calle" if vista.edificios else "dentro"
+	return "calle" if vista.fuera else "dentro"
 
 func _process(_d: float) -> void:
 	if vista == null: return
@@ -181,7 +182,7 @@ func _sonar() -> void:
 	Sonido.ambiente("zumbido", -24.0 if Tiempo.es_de_noche() else -40.0)
 	Sonido.ambiente("casa", -26.0)
 	var m: Dictionary = Catalogo.ficha("criatura", Partida.personaje.criatura).get("musica", {})      # cada criatura, la suya
-	Sonido.musica(m.get("noche" if Tiempo.es_de_noche() else "calle", "") if vista.edificios else m.get("dentro", ""))
+	Sonido.musica(m.get("noche" if Tiempo.es_de_noche() else "calle", "") if vista.fuera else m.get("dentro", ""))
 
 func _unhandled_input(e: InputEvent) -> void:
 	ojos.raton(e)

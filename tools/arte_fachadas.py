@@ -1,6 +1,6 @@
 """Fachadas copiadas de las fotos de carlos (Rafael Pérez de Guzmán y av. Lagartijo), con rótulos inventados.
 Cada módulo mide 3 casillas de ancho: 2 de alto en las plantas de pisos y 3 en los bajos. «z» anota lo que se enciende de noche."""
-import random
+import json,os,random
 from lienzo import *
 from arte_mobiliario import texto,ancho
 from arte_calle import hueco,CRIS,piedra
@@ -23,11 +23,12 @@ def aparato(l,z,x,y): l.r(x,y,11,8,'n1'); l.r(x,y,10,7,'#d9d7cf'); l.el(x+4,y+3,
 def toldo(l,z,x,y,w,h,a,b):
     for k in range(w): l.vl(x+k,y,h+(1 if k%6 in(2,3) else 0),a if (k//4)%2 else b)
     l.hl(x,y,w,'n2'); l.hl(x,y+h-3,w,(20,10,10,70)); apaga(z,x,y,w,h+2)
-ESTILOS={'albero':('ventana','balcon','azul','ciega','corrida'),'naranja':('ventana','balcon','ciega'),'oscuro':('ventana','balcon','ciega')}
+ESTILOS={'cal':('ventana','balcon','ciega'),'coso':('ventana','balcon','ciega'),'albero':('ventana','balcon','azul','ciega','corrida'),'naranja':('ventana','balcon','ciega'),'oscuro':('ventana','balcon','ciega')}
 def muro(est,l,sem):
     if est=='albero': liso(l,ARENA,sem=sem)
     else: ladrillo(l,NAR if est=='naranja' else OSC,sem=sem)
 def modulo(est,tipo,v):
+    if est in('cal','coso'): return encalado(tipo,v) if est=='cal' else ruedo(tipo,v)
     l=L(48,32); z=L(48,32); c={'albero':ARENA,'naranja':NAR,'oscuro':OSC}[est]; muro(est,l,v*5+len(tipo))
     if est=='albero':
         if tipo=='ventana':                            # paños teja de suelo a techo a los lados de la ventana
@@ -73,7 +74,28 @@ def modulo(est,tipo,v):
             if v==2: l.vl(24,0,32,c[3]); l.vl(23,0,32,c[1])
         if tipo!='balcon': l.hl(0,31,48,c[2])
     return l,z
+def encalado(tipo,v):
+    '''Casas bajas del norte de Ciudad Jardín: cal, zócalo de color y rejas.'''
+    c=('#ece7dc','#f7f4ec','#d8d1c2','#a9a08e'); l=L(48,32); z=L(48,32); liso(l,c,sem=v*3+len(tipo))
+    if tipo=='ventana': hueco(l,15,5,18,20,[2,8,16][v],z if v<2 else None); reja(l,z,14,4,20,23,'#3b3f45',4); l.r(11,27,26,2,('#b9793f','#8f9aa6','#a5573b')[v]); l.hl(11,28,26,c[3])
+    if tipo=='balcon':
+        hueco(l,13,2,22,25,[0,8,14][v],z); l.r(8,27,32,3,'#cfc7b6'); l.hl(8,30,32,c[3])
+        for x in range(8,40,3): l.vl(x,14,13,'#2e3238'); apaga(z,x,14,1,13)
+        l.hl(8,14,32,'#2e3238'); [l.el(x,24,3,2,q) for x,q in((12,'g3'),(35,'g2'))]; l.p(12,23,'r4'); l.p(34,23,'#d6548c')
+    if tipo=='ciega' and v==1: hueco(l,18,10,12,9,0,z)
+    if tipo=='ciega' and v==2: l.el(24,14,5,5,'#c9793f'); l.el(24,14,3,3,'#e9dfc4')
+    return l,z
+def ruedo(tipo,v):
+    '''Plaza de toros: arcos ocres sobre muro claro.'''
+    c=('#ddd2b8','#e9e0ca','#c6b997','#8f8060'); l=L(48,32); z=L(48,32); liso(l,c,sem=v+len(tipo)); l.hl(0,0,48,c[3]); l.r(0,1,48,2,'#b8893f')
+    l.r(12,12,24,20,'#3a3238'); l.el(24,13,12,9,'#3a3238'); l.r(9,13,3,19,'#b8893f'); l.r(36,13,3,19,'#b8893f')
+    for a in range(-90,91,6):
+        import math; x=24+13.5*math.sin(math.radians(a)); y=13-10*math.cos(math.radians(a)); l.r(int(x)-1,int(y)-1,3,3,'#b8893f')
+    l.r(12,26,24,1,c[3]); [l.vl(x,26,6,'#8a7a5a') for x in range(13,36,4)]; l.vl(0,3,29,c[2]); l.vl(47,3,29,c[3]); z.r(12,8,24,17,'#ffffff') if v==1 else None
+    return l,z
 def cornisa(est):
+    if est in('cal','coso'):
+        l=L(16,16,'#ece7dc' if est=='cal' else '#ddd2b8'); l.r(0,0,16,5,'#a8583a' if est=='cal' else '#b8893f'); [l.vl(x,0,4,'#7d3d28' if est=='cal' else '#8f6a2c') for x in range(0,16,4)]; l.hl(0,5,16,'#8f8060'); l.hl(0,0,16,'#c9794f' if est=='cal' else '#d8ac62'); return l
     l=L(16,16); c={'albero':ARENA,'naranja':NAR,'oscuro':OSC}[est]; muro(est,l,3); a='#ded3bb' if est!='oscuro' else c[1]
     l.r(0,0,16,6,a); l.hl(0,0,16,'#efe7d3'); l.hl(0,5,16,c[2]); l.hl(0,6,16,c[3]); return l
 # --- bajos ---
@@ -195,9 +217,49 @@ def mayores(v):                                        # centro de mayores de en
     if v==1: l.ln(10,40,16,32,'#7a3a9c'); l.ln(16,32,20,42,'#7a3a9c'); l.ln(24,32,24,42,'#7a3a9c'); l.ln(24,37,30,37,'#7a3a9c'); l.ln(31,32,31,42,'#7a3a9c')
     if v==2: l.r(10,28,28,20,'#2c3a46'); l.r(12,30,24,18,CRIS); l.vl(24,30,18,'#9aa0a6'); b.z.r(13,31,10,16,'#ffffff'); texto(l,24-ancho('MAYOR')//2,7,'MAYOR','#4a4640')
     return b.fin()
+def casa(v):
+    zoc=('#b9793f','#7f8f9f','#a5573b')[v]; b=B(1,('#ece7dc','#f7f4ec','#d8d1c2'),v+2,zoc); l=b.l
+    if v==0: l.r(13,11,22,36,'#cfc7b6'); l.r(15,13,18,34,'#5b3424'); [l.vl(x,14,33,'#43261a') for x in(20,24,28)]; l.hl(15,30,18,'#43261a'); l.r(29,31,2,3,'#d9b45a'); l.caja(38,16,7,9,'#3f6fa6'); l.p(41,20,'w3')
+    if v==1: b.cristal(13,10,22,22,'#cfc7b6',3); reja(l,b.z,12,9,24,25,'#3b3f45',4); [l.el(x,33,3,2,q) for x,q in((15,'g3'),(24,'g2'),(33,'g3'))]; l.p(15,32,'r4'); l.p(25,32,'#d6548c'); l.p(33,32,'r4')
+    if v==2: b.cierre(6,13,36,('#8f9aa0','#a5b0b6','#6b757b')); l.r(4,10,40,3,'#cfc7b6')
+    return b.fin()
+def coso(v):
+    c=('#ddd2b8','#e9e0ca','#c6b997'); b=B(1,c,v+1,'#b8893f'); l=b.l; l.r(10,12,28,35,'#7a2a22'); l.el(24,13,14,9,'#7a2a22'); [l.vl(x,8,39,'#5a1c18') for x in(17,24,31)]; l.r(7,13,3,34,'#b8893f'); l.r(38,13,3,34,'#b8893f'); l.hl(10,28,28,'#5a1c18')
+    if v==0: l.r(10,12,28,35,'#8f8468'); l.el(24,13,14,9,'#8f8468'); l.r(12,14,24,33,'#a89c7c'); l.el(24,14,11,7,'#a89c7c')
+    return b.fin()
+NEG=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'datos','negocios.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'datos','negocios.json')) else {}
+def negocio(d,k):
+    '''Un local real: su nombre con letra propia (ni logotipo ni teléfono) y un escaparate de su ramo.'''
+    n=d['n']; R=R_(k*7+5); w=48*n; t=d['t']; cl=d['c']
+    fondo=R.choice([('#cbbfa8','#d8cdb8','#b3a68e'),('#b9b4aa','#c6c1b7','#9f9a90'),('#d9d4c8','#e6e2d8','#c1bbad'),('#8f6a55','#a07a64','#775542'),('#6b6e75','#7a7d84','#575a60')]); zoc=R.choice([None,'#6f7a84','#7a4a38','#4a4d52'])
+    b=B(n,fondo,k%3+1,zoc); l=b.l
+    rot={'comida':[('#7a2030','#f5e2b8'),('#2b1a16','#f0c878'),('#1f4a34','#f0e4cc'),('#c9a24a','#2b1a16')],'belleza':[('#2b2530','#f0b8d8'),('#e9e5de','#8a3a6a'),('#5b2a78','#f0e4f4')],'moda':[('#e9e3d5','#3a2a2a'),('#26343a','#e8dcc0'),('#b9443e','#fbeedd')],
+         'salud':[('#e9f0ee','#1f6e70'),('#1f6e8a','#eef6f6'),('#2f8a5a','#eef6ee')],'banco':[('#1d3f86','#e8ecf0'),('#b02a2a','#fbeedd'),('#2b2e36','#e0c060')],'super':[('#2f8a3a','#fff6c0'),('#d8502f','#fff6e0')],'taller':[('#2b2e36','#f0a030'),('#d8a020','#2b2e36')],'deporte':[('#1b1d26','#b8f060'),('#d9622b','#fbeedd')],'tienda':[('#3a5674','#eef0f0'),('#e9e3d5','#5d3a2a'),('#4d6b4a','#f0ead8'),('#26343a','#8fd6dc')]}[cl]
+    f,c=R.choice(rot); m=R.choice(['k4','#2b2a30','#6b5a4a','#8f979a'])
+    b.rotulo(2,1,w-4,13,t,f,c)
+    pu=R.choice([0,n-1])*48+14                       # dónde cae la puerta
+    if cl=='taller': b.cierre(6,16,w-34,('#7d8288','#969ba1','#585d63')); b.puerta(w-24,m,18,18)
+    else:
+        b.puerta(pu,m,20,17)
+        for x0,x1 in((5,pu-5),(pu+25,w-5)):
+            if x1-x0<12: continue
+            b.cristal(x0,17,x1-x0,26,m,k%7+1,cl in('comida','tienda','super','moda'))
+            if cl=='moda': [l.r(x,28,7,12,R.choice(['#8a3a4a','#3a5674','#c9a24a','#4d6b4a','#d9d4c8'])) or l.el(x+3,25,2,2,'#e0c0a0') for x in range(x0+4,x1-8,13)]
+            if cl=='comida': l.hl(x0+1,38,x1-x0-2,'#c48d4e'); [l.r(x,33,3,5,R.choice(['#3f6b45','#c9a24a','#8a3a2a','#d9d4c8'])) for x in range(x0+3,x1-4,5)]
+            if cl=='salud': cx=(x0+x1)//2; l.r(cx-1,24,4,12,c if f[1] in '123' else f); l.r(cx-5,28,12,4,c if f[1] in '123' else f)
+            if cl=='super': [l.r(x,30,6,8,R.choice(['#d8503f','#e0a030','#3f9a50','#3a7fc0'])) for x in range(x0+2,x1-6,8)]; l.hl(x0+1,38,x1-x0-2,'#d9d4c8')
+            if cl=='banco': l.r(x0+3,22,min(18,x1-x0-6),12,'#e9e8e2'); l.r(x0+5,25,min(12,x1-x0-10),2,f); l.hl(x0+5,30,min(10,x1-x0-10),'#8f979a')
+            if cl=='deporte': l.ln(x0+3,40,x1-4,24,c); l.ln(x0+3,41,x1-4,25,c)
+            if cl=='belleza': l.el((x0+x1)//2,30,6,7,'#e9d8d0'); l.el((x0+x1)//2,27,7,5,'#4a2a2a')
+            if cl=='tienda': [l.r(x,y,5,4,R.choice(['#d6548c','#e0a030','#5b7fa3','#8a63b0','#d8503f','#3f9a50'])) for x in range(x0+3,x1-6,8) for y in(27,36)]
+    if cl=='comida' and R.random()<.5: a,q=R.choice([('#a8501f','#e2cda4'),('#4d6b4a','#e2dcc4'),('#7a2030','#e9dfc4')]); toldo(l,b.z,2,13,w-4,7,a,q)
+    return b.fin()
 BAJOS=dict(cafe=cafe,agencia=agencia,rejas=rejas,clinica=clinica,fisio=fisio,tinta=tinta,zapatos=zapatos,bar=bar,mural=mural,ropa=ropa,farmacia=farmacia,muevete=naranja2,toldoverde=toldoverde,turquesa=turquesa,oficina=oficina,granate=granate,ojo=ojo)
 for n in(0,1,3,5,7,9): BAJOS[f'portal{n}']=(lambda n=n:portal(n))
 for v in range(3): BAJOS[f'cerrado{v}']=(lambda v=v:cerrado(v)); BAJOS[f'mayores{v}']=(lambda v=v:mayores(v))
+for v in range(3): BAJOS[f'casa{v}']=(lambda v=v:casa(v))
+for v in range(2): BAJOS[f'coso{v}']=(lambda v=v:coso(v))
+for k,(n,d) in enumerate(NEG.items()): BAJOS[n]=(lambda d=d,k=k:negocio(d,k))
 for v in range(2): BAJOS[f'rejabaja{v}']=(lambda v=v:rejabaja(v))
 def casillas(trocea,luz):
     """Devuelve [(nombre, dibujo)]. Los locales se cortan en módulos: bajo/<local>/<k>."""

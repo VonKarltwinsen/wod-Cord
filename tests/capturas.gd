@@ -63,14 +63,13 @@ func _guion(que: PackedStringArray) -> void:
 			print("%s en 3D se monta en %d ms" % [z[1], Time.get_ticks_msec() - t]); j.ojos.giro = deg_to_rad(float(z[4])); await espera(1.5); j.hud._t_sala = 0; j.ojos.giro = deg_to_rad(float(z[4])); await foto("3d_%s_%s_%s_%s_%s" % [z[1], z[2], z[3], z[4], z[6]], 3); Ajustes.valores.vista = 0
 	# lugares sueltos: mapa:x:y:fecha:hora   p. ej. manzana:44:82:2027-01-03:22.30
 	for q in que:
-		if q.begins_with("plano:"):                       # plano:mapa:fecha:hora   el mapa entero en una imagen
-			var z := q.split(":"); await hora(z[2], z[3].replace(".", ":")); j.ir_a(z[1], "inicio"); await espera(4.0)
-			j.set_process(false); var v := j.pantalla.mundo; v.size = Vector2i(j.vista.datos.ancho, j.vista.datos.alto) * 16; j.camara.position = Vector2(v.size) / 2
-			for l in j.vista._luces: l[0].enabled = true
+		if q.begins_with("plano:"):                       # plano:mapa:x:y:ancho:alto:fecha:hora   un trozo grande del mapa en una imagen, en casillas
+			var z := q.split(":"); await hora(z[6], z[7].replace(".", ":")); j.ir_a(z[1], "inicio"); await espera(1.0)
+			j.set_process(false); var v := j.pantalla.mundo; v.size = Vector2i(int(z[4]), int(z[5])) * 16; j.camara.position = Vector2(int(z[2]), int(z[3])) * 16; j.vista.cerca(j.camara.position, true)
 			if j.vista.lluvia: j.vista.lluvia.visible = false
 			RenderingServer.render_loop_enabled = true
 			for _i in 5: await RenderingServer.frame_post_draw
-			v.get_texture().get_image().save_png("%s/plano_%s_%s.png" % [destino, z[1], z[3]]); RenderingServer.render_loop_enabled = false; j.set_process(true); j.pantalla.ajustar()
+			v.get_texture().get_image().save_png("%s/plano_%s_%s_%s.png" % [destino, z[2], z[3], z[7]]); RenderingServer.render_loop_enabled = false; j.set_process(true); j.pantalla.ajustar(); continue
 		if q.count(":") < 4: continue
 		if q.begins_with("3d:"): continue
 		var p := q.split(":"); await hora(p[3], p[4].replace(".", ":")); var t := Time.get_ticks_msec(); j.ir_a(p[0], "inicio"); print(p[0], " se monta en ", Time.get_ticks_msec() - t, " ms")

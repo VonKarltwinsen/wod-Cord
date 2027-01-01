@@ -17,9 +17,9 @@ static func movimiento(h: float) -> float:
 
 func _hueco(k: Dictionary, delante := 0.0) -> Rect2:
 	## Lo que ocupa un coche en el suelo o, con «delante», lo que va a ocupar.
-	var s := Vector2(k.largo, ANCHO) if k.dir.x != 0 else Vector2(ANCHO, k.largo); var r := Rect2(k.p - s / 2, s)
+	var s := Vector2(k.largo, ANCHO) if k.hor else Vector2(ANCHO, k.largo); var r := Rect2(k.p - s / 2, s)
 	if delante == 0.0: return r
-	var m: Vector2 = k.p + k.dir * (k.largo + delante) / 2; var q := Vector2(delante, ANCHO - 6) if k.dir.x != 0 else Vector2(ANCHO - 6, delante)
+	var m: Vector2 = k.p + k.dir * (k.largo + delante) / 2; var q := Vector2(delante, ANCHO - 6) if k.hor else Vector2(ANCHO - 6, delante)
 	return Rect2(m - q / 2, q)
 
 func ocupa(c: Vector2i) -> bool:
@@ -32,7 +32,7 @@ func _process(d: float) -> void:
 	_falta -= d
 	if _falta <= 0:
 		_falta = f.cada * _az.randf_range(0.5, 1.6) / movimiento(Tiempo.hora())
-		_entra(f.rutas[_az.randi() % f.rutas.size()], f.coches[_az.randi() % f.coches.size()])
+		for _i in 8: if _entra(f.rutas[_az.randi() % f.rutas.size()], f.coches[_az.randi() % f.coches.size()]): break
 	for k in _coches.duplicate():
 		var ve := _hueco(k, 46.0); var v := 74.0; var gente := false
 		for a in [mapa.jugador] + mapa.vecinos.values():
@@ -47,23 +47,37 @@ func _process(d: float) -> void:
 			if k.tramo >= k.ruta.size() - 1: k.n.queue_free(); _coches.erase(k); continue
 			_orienta(k)
 		else: k.p += k.dir * paso
-		k.n.position = Vector2(k.p.x, k.p.y + (11 if k.dir.x != 0 else k.largo / 2)).round()
+		if _a_desmano(k.p) > mapa.alcance + 10: k.n.queue_free(); _coches.erase(k); continue
+		k.n.position = Vector2(k.p.x, k.p.y + (11 if k.hor else k.largo / 2)).round()
 		k.faro.visible = Tiempo.es_de_noche() or Tiempo.llueve()
 
 func _lejos(p: Vector2) -> float: return minf(p.distance_to(mapa.jugador.position) / 40.0, 30) if mapa.jugador else 30.0
 
-func _orienta(k: Dictionary) -> void:
-	var a: Array = k.ruta[k.tramo]; var b: Array = k.ruta[k.tramo + 1]; k.dir = Vector2(signf(b[0] - a[0]), signf(b[1] - a[1]))
-	var s: Sprite2D = k.n; s.texture = MapaVista.pieza(k.t + ("_n" if k.dir.y < 0 else ("_s" if k.dir.y > 0 else ""))); s.flip_h = k.dir.x < 0
-	var t := s.texture.get_size(); s.offset = Vector2(-t.x / 2, -t.y).floor(); var h: Sprite2D = k.faro
-	h.texture = MapaVista.pieza("faros" if k.dir.x != 0 else "faros_v"); h.flip_h = k.dir.x < 0; h.flip_v = k.dir.y < 0
-	h.position = Vector2(t.x / 2 - 2 if k.dir.x > 0 else -t.x / 2 - 38, -22) if k.dir.x != 0 else Vector2(-15, 0 if k.dir.y > 0 else -t.y - 34)
+func _a_desmano(p: Vector2) -> float: var r := (p / 16.0 - Vector2(mapa.foco)).abs(); return maxf(r.x, r.y)
 
-func _entra(ruta: Array, t: String) -> void:
-	var w := MapaVista.pieza(t).get_size().x; var k := {"t": t, "ruta": ruta, "tramo": 0, "p": Vector2(ruta[0][0], ruta[0][1]) * 16, "v": 74.0, "largo": w, "pito": false, "parado": 0.0}
-	for otro in _coches: if otro.p.distance_to(k.p) < 130: return
+func _orienta(k: Dictionary) -> void:
+	var a: Array = k.ruta[k.tramo]; var b: Array = k.ruta[k.tramo + 1]; k.dir = (Vector2(b[0], b[1]) * 16 - k.p).normalized(); k.hor = absf(k.dir.x) >= absf(k.dir.y)
+	if k.dir == Vector2.ZERO: k.dir = Vector2(b[0] - a[0], b[1] - a[1]).normalized()
+	var cara := Vector2(signf(k.dir.x), 0) if k.hor else Vector2(0, signf(k.dir.y))
+	var s: Sprite2D = k.n; s.texture = MapaVista.pieza(k.t + ("_n" if cara.y < 0 else ("_s" if cara.y > 0 else ""))); s.flip_h = cara.x < 0
+	var t := s.texture.get_size(); s.offset = Vector2(-t.x / 2, -t.y).floor(); var h: Sprite2D = k.faro
+	h.texture = MapaVista.pieza("faros" if k.hor else "faros_v"); h.flip_h = cara.x < 0; h.flip_v = cara.y < 0
+	h.position = Vector2(t.x / 2 - 2 if cara.x > 0 else -t.x / 2 - 38, -22) if k.hor else Vector2(-15, 0 if cara.y > 0 else -t.y - 34)
+
+func _entra(ruta: Array, t: String) -> bool:
+	## El coche aparece donde su recorrido entra en lo que se alcanza a ver, no en la otra punta del barrio.
+	var w := MapaVista.pieza(t).get_size().x; var tramo := -1; var p := Vector2(ruta[0][0], ruta[0][1]) * 16
+	if _a_desmano(p) <= mapa.alcance: tramo = 0
+	for i in ruta.size() - 1:
+		if tramo >= 0: break
+		var a := Vector2(ruta[i][0], ruta[i][1]) * 16; var b := Vector2(ruta[i + 1][0], ruta[i + 1][1]) * 16; var n := ceili(a.distance_to(b) / 64.0)
+		for q in range(1, n + 1): if _a_desmano(a.lerp(b, float(q) / n)) <= mapa.alcance: p = a.lerp(b, float(q) / n); tramo = i; break
+	if tramo < 0 or tramo >= ruta.size() - 1: return false
+	var k := {"t": t, "ruta": ruta, "tramo": tramo, "p": p, "v": 74.0, "largo": w, "pito": false, "parado": 0.0, "hor": true}
+	for otro in _coches: if otro.p.distance_to(k.p) < 130: return false
 	var s := Sprite2D.new(); s.centered = false; k.n = s
 	var h := Sprite2D.new(); h.centered = false; k.faro = h
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; h.material = m; s.add_child(h)
 	_orienta(k); s.position = k.p; mapa.orden.add_child(s); _coches.append(k)
 	Sonido.suena("motor", -26 - _lejos(k.p), _az.randf_range(0.85, 1.1))
+	return true
