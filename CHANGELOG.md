@@ -1,14 +1,4 @@
 # Cambios
-## Depuración (sin entregar: entra en la próxima versión)
-- Una partida con la cabecera estropeada se recupera de su copia en vez de romperse. La portada tarda menos en mirar las partidas.
-- Una partida con trozos imposibles se arregla al cargar y sigue; lo mismo el archivo de opciones.
-- Quitarse o cambiarse de ropa sin sitio para dejarla ya no la hace desaparecer. Tampoco se pierde lo que va en bolsas dentro de bolsas, ni lo que hay tirado a los dos lados de la raya al cambiar de barrio.
-- Quien cruza la calle cada día vuelve a cruzarla al día siguiente: antes, si no salías del barrio, uno de cada cuatro vecinos dejaba de pasar.
-- La gente no da media vuelta porque sí a mitad de camino.
-- Quien muere está muerto para todos: nadie sigue queriéndolo ni odiándolo como si viviera, ni se le encarga una historia.
-- Lo que recoge el barrendero desaparece también de la vista, y un mueble que has vaciado no se vuelve a llenar.
-- En Conocidos salen las caras de tus conocidos y se baja por la lista, con el último con quien hablaste el primero. En el diario se puede subir hasta la primera nota.
-- Las partidas muy largas no guardan para siempre heridas curadas ni ausencias que ya pasaron.
 ## 0.8.0 (1 de enero de 2027)
 - Todo Poniente, andando y sin pantallas de carga: veinte barrios, de Ciudad Jardín y Vista Alegre al Parque Cruz Conde, Las Palmeras, Miralbaida, Parque Azahara y los campos de la Alameda, hasta el río. Calles, edificios, alturas y negocios salen de los datos reales.
 - 18.600 personas con nombre, casa, trabajo o costumbres y su rutina de cada día. Viven en su barrio, tratan con sus vecinos y siguen andando a tu lado cuando cruzas de uno a otro.
@@ -25,6 +15,15 @@
 - Choques revisados en los 170.000 objetos de Poniente: se choca con lo que se ve y solo con eso. Los coches aparcados en horizontal dejaban meterse en la mitad; media ciudad de farolas tenía el poste dibujado al otro lado de donde se chocaba; y había fuentes, paradas, vallas, hamacas y un zapatero que no casaban.
 - Si una partida guardada te deja donde ahora hay algo, apareces al lado, no en el portal.
 - El juego ya no puede quedarse colgado al arrancar: dos tareas se esperaban la una a la otra.
+- Una partida con la cabecera estropeada se recupera de su copia en vez de romperse. La portada tarda menos en mirar las partidas.
+- Una partida con trozos imposibles se arregla al cargar y sigue; lo mismo el archivo de opciones.
+- Quitarse o cambiarse de ropa sin sitio para dejarla ya no la hace desaparecer. Tampoco se pierde lo que va en bolsas dentro de bolsas, ni lo que hay tirado a los dos lados de la raya al cambiar de barrio.
+- Quien cruza la calle cada día vuelve a cruzarla al día siguiente: antes, si no salías del barrio, uno de cada cuatro vecinos dejaba de pasar.
+- La gente no da media vuelta porque sí a mitad de camino.
+- Quien muere está muerto para todos: nadie sigue queriéndolo ni odiándolo como si viviera, ni se le encarga una historia.
+- Lo que recoge el barrendero desaparece también de la vista, y un mueble que has vaciado no se vuelve a llenar.
+- En Conocidos salen las caras de tus conocidos y se baja por la lista, con el último con quien hablaste el primero. En el diario se puede subir hasta la primera nota.
+- Las partidas muy largas no guardan para siempre heridas curadas ni ausencias que ya pasaron.
 - Pruebas nuevas: los choques de cada objeto de cada mapa, y andar, correr y saltar a lo loco contra todo. Además, todos los cruces entre barrios, en los dos sentidos y en las dos vistas; cada fachada, cada negocio y cada rutina de los veinte.
 ## 0.7.0 (1 de enero de 2027)
 - Cada habitación tiene su interruptor, y el piso, su cuadro de luces. Apagado es apagado: la oscuridad se nota en las dos vistas y los ojos tardan unos segundos en hacerse a ella. Como has dejado las luces, así siguen.
