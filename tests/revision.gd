@@ -1,6 +1,6 @@
 extends Node
 ## Revisión a fondo: cada parte demuestra un fallo que hubo y vigila que no vuelva. Uso: tests/revision.tscn -- [partes…]   Sin partes, todas.
-const PARTES := ["cabecera", "muertos", "paseos", "releida", "sin_sitio", "bolsas", "juntar", "barrendero", "caducado", "hilos", "ajustes", "vuelta", "rara"]
+const PARTES := ["cabecera", "muertos", "paseos", "releida", "sin_sitio", "bolsas", "juntar", "barrendero", "caducado", "hilos", "ajustes", "vuelta", "rara", "navidad"]
 var fallos := 0
 var hechas := 0
 
@@ -191,3 +191,11 @@ func _rara() -> void:
 		var p := Partida.personaje; ok(p.cosas is Dictionary and (p.casilla == null or p.casilla is Array and p.casilla.size() == 2 and p.casilla[0] is int and p.casilla[1] is int) and Actor.DIR.has(p.get("mira")) and p.get("necesidades") is Dictionary and p.get("diario") is Array and (not p.has("destino") or p.destino.size() >= 3), k + ": el personaje sigue roto")
 		ok(Partida.revisar().is_empty(), k + ": sigue roto tras arreglarlo: %s" % [Partida.revisar()]); var m := Tiempo.minuto; Tiempo.avanzar(1500); ok(Tiempo.minuto > m, k + ": el reloj no anda"); ok(range(1, Partida.mundo.agenda.size()).all(func(i: int) -> bool: return Partida.mundo.agenda[i - 1][0] <= Partida.mundo.agenda[i][0]), k + ": la agenda va desordenada")
 		Ficha.modulo(p).estados(p, Tiempo.minuto); Charla.veces("toni"); Mensajes.mirar(); Hebras.toca("toni"); Poblacion.donde("toni", Tiempo.minuto); Objetos.de("toni"); Luces.kwh(); Paso.arrastra("manzana"); ok(Guardado.guardar("r") and Guardado.cargar("r").get("ok", false), k + ": no se puede volver a guardar")
+
+func _navidad() -> void:
+	## El árbol que quitan después de Reyes deja pasar, y el que ponen en diciembre se rodea, aunque el mapa esté leído desde antes.
+	for caso: Array in [["portal", "2027-01-02", "2027-06-10"], ["portal", "2027-06-10", "2027-12-24"], ["manzana", "2027-01-02", "2027-06-10"], ["manzana", "2027-06-10", "2027-12-24"]]:
+		Partida.mundo.minuto = Tiempo.de_fecha(caso[1], "12:00"); var m := MapaDatos.new(); m.leer(Catalogo.ficha("mapa", caso[0])); Partida.mundo.minuto = Tiempo.de_fecha(caso[2], "12:00"); var mal := 0; var n := 0
+		for o: Dictionary in m.ficha.objetos: if o.has("si") and o.has("solido"): for c: Vector2i in m._solido: if is_same(m._solido[c], o):
+			for a: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]: if m.pisable(c + a): n += 1; var r := m.camino(c + a, c); mal += int((c in r) != m.pisable(c)); break
+		ok(n > 0 and mal == 0, "%s leído el %s, el %s: %d de %d casillas mal" % [caso[0], caso[1], caso[2], mal, n])

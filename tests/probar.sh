@@ -14,7 +14,7 @@ timeout 120 godot --headless --path . res://tests/choques.tscn > /tmp/choques.tx
 wait $K; k=$?; wait $I; i=$?; wait $H; h=$?; wait $G; g=$?; wait $D; d=$?; wait $E; e=$?
 wait $C; wait $A; a=$?; wait $B; b=$?
 # la revisión a fondo (tests/revision.gd), en cuatro tandas a la vez cuando lo demás ya ha acabado
-n=0; r=0; for t in "rara muertos sin_sitio" "hilos cabecera caducado" "releida paseos juntar" "bolsas barrendero ajustes vuelta"; do n=$((n+1)); timeout 120 godot --headless --path . res://tests/revision.tscn -- $t > /tmp/revision$n.txt 2>&1 & P="$P $!"; done
+n=0; r=0; for t in "rara muertos sin_sitio" "hilos cabecera caducado" "releida paseos juntar" "bolsas barrendero ajustes vuelta navidad"; do n=$((n+1)); timeout 120 godot --headless --path . res://tests/revision.tscn -- $t > /tmp/revision$n.txt 2>&1 & P="$P $!"; done
 timeout 120 godot --headless --path . --fixed-fps 60 res://tests/recorrido_rev.tscn > /tmp/revision5.txt 2>&1 & P="$P $!"
 for p in $P; do wait $p || r=1; done
 cat /tmp/pruebas.txt /tmp/conversaciones.txt /tmp/gente1.txt /tmp/gente2.txt /tmp/recorrido.txt /tmp/recorrido_cosas.txt /tmp/recorrido_barrios.txt /tmp/choques.txt /tmp/arranque.txt /tmp/revision?.txt | grep -vE '^$|^Godot|ObjectDB|object.cpp'
