@@ -86,13 +86,16 @@ func construir() -> void:
 	_sitio(juego.vista, Vector3.ZERO, juego.vista.fuera)
 	if juego.mirador:
 		var m: Dictionary = juego.vista.datos.ficha.mirador; _sitio(juego.mirador, -Vector3(m.x, Constructor3D.alto(float(m.altura)) + 0.02, m.y), true)
-		var h: Array = m.hueco                                # aquí está lo que se pisa: el barrio no lo atraviesa
-		for k in ["mundo3d", "ventana3d"]: _sitios[1].mats[k].set_shader_parameter("hueco_a", Vector3(h[0], h[1], h[2])); _sitios[1].mats[k].set_shader_parameter("hueco_b", Vector3(h[3], h[4], h[5]))
+		_hueco("hueco", m.hueco); _asomado = -1               # aquí está lo que se pisa: el barrio no lo atraviesa
 	alza = 0.0
 	giro = {"arriba": 0.0, "izquierda": PI / 2, "abajo": PI, "derecha": -PI / 2}[juego.jugador.actor.mira]
 	refrescar()
 	for s in _sitios: if s.barrio: s.barrio.atender(_yo(s), true)
 	_process(0.0)
+
+var _asomado := -1                 # 1 si se está al aire libre, 0 si bajo techo
+func _hueco(cual: String, h: Array) -> void:
+	for k in ["mundo3d", "ventana3d"]: _sitios[1].mats[k].set_shader_parameter(cual + "_a", Vector3(h[0], h[1], h[2])); _sitios[1].mats[k].set_shader_parameter(cual + "_b", Vector3(h[3], h[4], h[5]))
 
 func _sitio(v: MapaVista, o: Vector3, aire: bool) -> void:
 	var id := v.datos.id; var mats := {}
@@ -201,6 +204,9 @@ func _process(d: float) -> void:
 	giro = wrapf(giro, -PI, PI)
 	var p: Vector2 = (a._pos + Vector2(8, -5)) / 16.0
 	camara.position = Vector3(p.x, OJOS, p.y); camara.rotation = Vector3(alza, giro, 0)
+	if _sitios.size() > 1:
+		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
+		if al_aire != _asomado: _asomado = al_aire; _hueco("dentro", [0, 0, 0, 0, 0, 0] if al_aire else juego.vista.datos.ficha.mirador.get("dentro", [0, 0, 0, 0, 0, 0]))
 	var k := fmod(_t, 7.0)
 	var luz := 0.7 if (k > 6.1 and k < 6.25) or (k > 6.4 and k < 6.75) else 1.0
 	if luz != _parpadeo:

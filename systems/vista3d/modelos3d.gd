@@ -72,7 +72,17 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			for r in [[0.15, 0.6, 0, 0.75, "#23242c"], [0.9, 1.25, 1, 0.55, "#8a1c2a"], [1.35, 1.8, 0, 0.6, "#cfc6b4"], [0.3, 0.75, 3, 0.7, "#3b4560"], [1.1, 1.75, 4, 0.9, "#2c2e38"]]: p(x0 + r[0], 1.31 - r[3], z0 + r[2] * 0.2 - 0.02, x0 + r[1], 1.33, z0 + r[2] * 0.2 + 0.02, Color(r[4]))
 		"puerta_balcon":
 			for a in [[x0 + 0.02, -1], [x0 + w - 0.07, 1]]: p(a[0] + 0.3 * -a[1] * 0, 0, z - 1.9, a[0] + 0.05, 2.6, z - 0.9, Color("#e6e2d6")); k.vidrio(a[0] - 0.01 * a[1], z - 1.8, z - 1.0, 0.25, 2.45)
-			p(x0 + 0.5, 2.6, z - 1.95, x0 + w - 0.5, 2.75, z - 1.8, Color("#e6e2d6"))
+			p(x0 + 0.5, 2.6, z - 1.95, x0 + w - 0.5, 2.75, z - 1.8, Color("#e6e2d6")); p(x0 + 0.5, 2.75, z - 1.95, x0 + w - 0.5, 3.0, z - 1.85, Color("#6a6184"))
+		"mesa_baja":                                       # los restos de anoche, cada uno con su bulto
+			p(x0, 0.5, zm - 0.42, x0 + w, 0.58, zm + 0.42, MADERA2); p(x0 + 0.1, 0.18, zm - 0.34, x0 + w - 0.1, 0.22, zm + 0.34, MADERA)
+			for a: float in [x0 + 0.03, x0 + w - 0.11]: for b: float in [zm - 0.39, zm + 0.31]: p(a, 0, b, a + 0.08, 0.5, b + 0.08, MADERA.darkened(0.2))
+			var verde := Color("#2f5a45")
+			for q in [[0.42, -0.16, 0.34], [0.66, -0.25, 0.3]]: var c := Vector3(x0 + q[0], 0.58, zm + q[1]); k.tapa(c + Vector3(0, q[2] * 0.68, 0), 0.06, q[2] * 0.68, verde); k.tapa(c + Vector3(0, q[2], 0), 0.025, q[2] * 0.34, verde.lightened(0.12)); k.tapa(c + Vector3(0, 0.17, 0), 0.063, 0.09, Color("#d8a24a"))
+			k.tapa(Vector3(x0 + 1.02, 0.605, zm + 0.1), 0.19, 0.025, Color("#e6e0cf")); k.tapa(Vector3(x0 + 1.02, 0.615, zm + 0.1), 0.13, 0.012, Color("#cfc7b4"))
+			for i in 7: k.bola(Vector3(x0 + 1.02 + cos(i * 0.9) * (0.03 + i * 0.011), 0.64, zm + 0.1 + sin(i * 0.9) * (0.03 + i * 0.011)), 0.024, Color("#8fae5a"), Constructor3D.LISO, 3, 5)      # las uvas que sobraron
+			for q in [[1.36, -0.2], [1.52, 0.02]]: k.tapa(Vector3(x0 + q[0], 0.72, zm + q[1]), 0.05, 0.09, Color("#c9d6da")); k.tapa(Vector3(x0 + q[0], 0.64, zm + q[1]), 0.012, 0.06, Color("#c9d6da")); k.tapa(Vector3(x0 + q[0], 0.59, zm + q[1]), 0.04, 0.01, Color("#c9d6da"))
+			k.tapa(Vector3(x0 + 0.3, 0.62, zm + 0.2), 0.1, 0.04, Color("#4a4f58")); p(x0 + 0.24, 0.62, zm + 0.19, x0 + 0.36, 0.635, zm + 0.205, Color("#e9e3d5"))
+			p(x0 + 1.55, 0.58, zm + 0.16, x0 + 1.9, 0.62, zm + 0.26, TELA); p(x0 + 1.59, 0.62, zm + 0.19, x0 + 1.63, 0.626, zm + 0.23, Color("#d23c3e"))
 		"papelera": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, 0.55, zm + 0.03, HIERRO); k.caja_dibujo(Rect2(px.position, Vector2(px.size.x, 17)), Vector3(xm, 0.45, zm), 0.5)
 		"silla", "mesa_bar":
 			if o.t == "silla":
