@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "quehacer", "gestos", "pelea", "soltar"]:
+	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -244,6 +244,28 @@ func _trafico() -> void:
 		print("  %s: %d coches, %d ratos en rojo, %.0f s el más parado, %d encimados" % [sitio, n, aqui, peor, montados]); paran += aqui
 		ok(peor < 45.0, "nadie se queda parado más de %.0f s en %s" % [peor, sitio]); ok(montados < 80, "ni uno encima de otro: %d en %s" % [montados, sitio]); Tiempo.corre = false; v.free()
 	ok(vistos.size() == 5, "pasa por todas las combinaciones: %s" % [vistos.keys()]); ok(paran > 50, "alguno se para en rojo: %d" % paran)
+
+func _choques() -> void:
+	## Andar, correr y saltar a lo loco contra todo, con ordenadores rápidos y a tirones: nunca se acaba dentro de nada y siempre se puede salir.
+	_nueva(); var az := RandomNumberGenerator.new(); az.seed = 8; var casos := [["piso", 6], ["rellano", 3], ["portal", 5], ["cocheras", 6], ["azotea", 5]]
+	for z: Vector2i in [Vector2i(108, 30), Vector2i(150, 44), Vector2i(72, 68), Vector2i(20, 110), Vector2i(-60, 190)]: casos.append(["manzana", 8, z])
+	for caso in casos:
+		var d := MapaDatos.de(caso[0]); var r := Rect2i(caso[2] - Vector2i(12, 9), Vector2i(24, 18)) if caso.size() > 2 else d.region; var v := MapaVista.new(d, r.get_center()); add_child(v); v.set_process(false); v.vecinos.clear()
+		for _n in caso[1]:
+			var c := Vector2i.ZERO; for _k in 200: c = Vector2i(az.randi_range(r.position.x, r.end.x - 1), az.randi_range(r.position.y, r.end.y - 1)); if d.pisable(c): break
+			if not d.pisable(c): continue
+			var a := Actor.new(v, {}); v.add_child(a); a.colocar(c, "abajo"); a.esfuerzo = Esfuerzo.new({}); var dir := Vector2.RIGHT; var mal := ""
+			for k in 420:
+				if k % 14 == 0: dir = Vector2.from_angle(az.randf() * TAU) if az.randf() < 0.8 else [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN][az.randi() % 4]
+				if az.randf() < 0.04: a.esfuerzo.salta()
+				var t: float = [1 / 60.0, 1 / 144.0, 0.1][_n % 3]; a.esfuerzo.avanza(t, true); a.andar(dir, 128.0, t)
+				if not d.pisable(Vector2i((a.pies() / 16.0).floor())): mal = "se mete dentro de algo en %s" % a.casilla; break
+				if k % 60 == 0 and not range(8).any(func(x: int) -> bool: return a.cabe(a._pos + Vector2.from_angle(x * TAU / 8) * 2.0)): mal = "se queda encajado en %s" % a.casilla; break
+			ok(mal == "", "%s: %s" % [caso[0], mal]); a.free()
+		v.free()
+	# una partida guardada donde ahora hay un coche: apareces al lado, no en la otra punta
+	var m := MapaDatos.de("manzana"); var h := 0
+	for o: Dictionary in m.ficha.objetos: if o.t.begins_with("coche_") and h < 40: h += 1; var s := Paso.suelo(m, Vector2i(int(o.x) + 1, int(o.y) - 1)); ok(s.x != 99999 and m.pisable(s), "junto a %s no hay dónde ponerse" % o.t)
 
 func _pelea() -> void:
 	## Cientos de combates entre la máquina y ella misma: todos acaban, ninguno pasa por un estado imposible, y gana más quien debería.

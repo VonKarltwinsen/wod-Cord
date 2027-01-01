@@ -61,11 +61,12 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			p(x, 3.0, z + 0.15, x + 6, 3.4, z + 0.85, lad.lightened(0.1))
 			for t in [[x + 0.4, x + 1.8], [x + 1.85, x + 2.98], [x + 3.02, x + 4.15], [x + 4.2, x + 5.6]]: reja(t[0], t[1], z + 0.5, 2.95, 0.17, hie, hie.lightened(0.12), 0.08); p(t[0], 1.4, z + 0.46, t[1], 1.48, z + 0.54, hie.lightened(0.08))
 			p(x + 2.8, 1.15, z + 0.42, x + 3.2, 1.5, z + 0.58, Color("#9a8a5a"))
-		"pretil": p(x, 0, z + 0.3, x + 1, 0.95, z + 0.62, Color("#d8d2c2")); p(x, 0.95, z + 0.24, x + 1, 1.06, z + 0.68, Color("#a3603f"))
+		"pretil": var zp := z + float(o.get("dy", 0)) / 16.0; p(x, 0, zp + 0.3, x + 1, 0.95, zp + 0.62, Color("#d8d2c2")); p(x, 0.95, zp + 0.24, x + 1, 1.06, zp + 0.68, Color("#a3603f"))      # en el borde, no dentro de la azotea
 		"pergola": p(x0, 3.0, z + 0.4, x0 + w, 3.2, z + 0.6, Color("#cdb88e"))
 		"farola":
-			var f := x0 + 5.0 / 16; p(f - 0.07, 0, zm - 0.07, f + 0.07, h - 0.25, zm + 0.07, Color("#5b6678")); p(f - 0.14, 0, zm - 0.14, f + 0.14, 0.5, zm + 0.14, Color("#454c5e"))
-			p(f, h - 0.3, zm - 0.05, f + 0.95, h - 0.2, zm + 0.05, Color("#6d788c")); p(f + 0.85, h - 0.3, zm - 0.14, f + 1.5, h - 0.12, zm + 0.14, Color("#7d879a")); p(f + 0.92, h - 0.33, zm - 0.1, f + 1.44, h - 0.3, zm + 0.1, Color("#fff0c8"))
+			var e := bool(o.get("espejo", false)); var g := -1.0 if e else 1.0; var f := x0 + (w - 5.0 / 16 if e else 5.0 / 16)      # el brazo, siempre hacia la calzada
+			p(f - 0.07, 0, zm - 0.07, f + 0.07, h - 0.25, zm + 0.07, Color("#5b6678")); p(f - 0.14, 0, zm - 0.14, f + 0.14, 0.5, zm + 0.14, Color("#454c5e"))
+			for q in [[0.0, 0.95, -0.3, -0.2, 0.05, "#6d788c"], [0.85, 1.5, -0.3, -0.12, 0.14, "#7d879a"], [0.92, 1.44, -0.33, -0.3, 0.1, "#fff0c8"]]: p(minf(f + q[0] * g, f + q[1] * g), h + q[2], zm - q[4], maxf(f + q[0] * g, f + q[1] * g), h + q[3], zm + q[4], Color(q[5]))
 		"farola_globos":
 			p(xm - 0.05, 0, zm - 0.05, xm + 0.05, h - 0.5, zm + 0.05, Color("#333a4c")); p(xm - 0.16, 0, zm - 0.16, xm + 0.16, 0.35, zm + 0.16, Color("#333a4c")); p(xm - 0.55, h - 0.95, zm - 0.03, xm + 0.55, h - 0.88, zm + 0.03, Color("#333a4c")); p(xm - 0.03, h - 0.95, zm - 0.55, xm + 0.03, h - 0.88, zm + 0.55, Color("#333a4c"))
 			for g in [Vector3(-0.55, 0, 0), Vector3(0.55, 0, 0), Vector3(0, 0, -0.55), Vector3(0, 0, 0.55), Vector3(0, 0.35, 0)]: k.bola(Vector3(xm, h - 0.68, zm) + g, 0.22, Color("#dfe0da"))
@@ -151,13 +152,13 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			p(x0, 1.9, zm - 0.01, x0 + w, 1.92, zm + 0.01, CHAPA); k._de_pie(x0, zm, w, h, px, 1.95 - h)
 		"senal_parking", "senal_peatones", "senal_prohibido": p(xm - 0.03, 0, zm - 0.03, xm + 0.03, h - 0.3, zm + 0.03, CHAPA); k.placa(Rect2(px.position, Vector2(px.size.x, 15)), Vector3(xm, h, zm + 0.05), CHAPA.darkened(0.3))
 		"fuente_patio":
-			var c := Vector3(x0 + w / 2, 0, z - 0.35); k.tapa(c + Vector3(0, 0.5, 0), 1.9, 0.5, Color("#b8b0a0")); k.tapa(c + Vector3(0, 0.51, 0), 1.65, 0.02, Color("#2f7480")); k.tapa(c + Vector3(0, 1.3, 0), 0.22, 1.3, Color("#c6bfae")); k.tapa(c + Vector3(0, 1.4, 0), 0.6, 0.14, Color("#d2cbba"))
-		"hamaca": p(x0, 0.35, z + 0.15, x0 + w * 0.7, 0.42, z + 0.85, Color("#e8e6de")); k.viga(Vector3(x0 + w * 0.68, 0.38, z + 0.5), Vector3(x0 + w, 0.95, z + 0.5), 0.08, Color("#e8e6de"), 0.7); p(x0 + 0.1, 0, z + 0.2, x0 + 0.16, 0.35, z + 0.8, CHAPA); p(x0 + w * 0.6, 0, z + 0.2, x0 + w * 0.6 + 0.06, 0.35, z + 0.8, CHAPA)
+			var c := Vector3(x0 + w / 2, 0, z - 0.5); k.tapa(c + Vector3(0, 0.5, 0), 1.62, 0.5, Color("#b8b0a0")); k.tapa(c + Vector3(0, 0.51, 0), 1.4, 0.02, Color("#2f7480")); k.tapa(c + Vector3(0, 1.3, 0), 0.22, 1.3, Color("#c6bfae")); k.tapa(c + Vector3(0, 1.4, 0), 0.6, 0.14, Color("#d2cbba"))
+		"hamaca": w = 2.0; p(x0, 0.35, z + 0.15, x0 + w * 0.7, 0.42, z + 0.85, Color("#e8e6de")); k.viga(Vector3(x0 + w * 0.68, 0.38, z + 0.5), Vector3(x0 + w, 0.95, z + 0.5), 0.08, Color("#e8e6de"), 0.7); p(x0 + 0.1, 0, z + 0.2, x0 + 0.16, 0.35, z + 0.8, CHAPA); p(x0 + w * 0.6, 0, z + 0.2, x0 + w * 0.6 + 0.06, 0.35, z + 0.8, CHAPA)
 		"parada_bus":
-			p(x0, 2.55, z - 0.35, x0 + w, 2.72, z + 0.95, Color("#3b4a58")); p(x0 + 0.9, 2.72, z + 0.2, x0 + 2.3, 2.95, z + 0.4, Color("#2f8a5a"))
-			for a: float in [x0 + 0.08, x0 + w - 0.16]: p(a, 0, z - 0.3, a + 0.08, 2.55, z - 0.22, Color("#4a5866")); p(a, 0, z + 0.75, a + 0.08, 2.55, z + 0.83, Color("#4a5866"))
-			for h0: float in [0.45, 2.3]: p(x0 + 0.1, h0, z - 0.29, x0 + w - 0.1, h0 + 0.05, z - 0.24, Color("#9fb6c0"))
-			p(x0 + 0.3, 0.5, z - 0.1, x0 + w - 1.0, 0.58, z + 0.3, MADERA); p(x0 + 0.5, 0, z, x0 + 0.58, 0.5, z + 0.2, HIERRO); p(x0 + w - 1.3, 0, z, x0 + w - 1.22, 0.5, z + 0.2, HIERRO)
+			p(x0, 2.55, z - 0.1, x0 + w, 2.72, z + 0.95, Color("#3b4a58")); p(x0 + 0.9, 2.72, z + 0.2, x0 + 2.3, 2.95, z + 0.4, Color("#2f8a5a"))
+			for a: float in [x0 + 0.08, x0 + w - 0.16]: p(a, 0, z + 0.04, a + 0.08, 2.55, z + 0.12, Color("#4a5866")); p(a, 0, z + 0.75, a + 0.08, 2.55, z + 0.83, Color("#4a5866"))
+			for h0: float in [0.45, 2.3]: p(x0 + 0.1, h0, z + 0.05, x0 + w - 0.1, h0 + 0.05, z + 0.10, Color("#9fb6c0"))
+			p(x0 + 0.3, 0.5, z + 0.14, x0 + w - 1.0, 0.58, z + 0.52, MADERA); p(x0 + 0.5, 0, z + 0.2, x0 + 0.58, 0.5, z + 0.4, HIERRO); p(x0 + w - 1.3, 0, z + 0.2, x0 + w - 1.22, 0.5, z + 0.4, HIERRO)
 			p(x0 + w - 0.14, 0.4, z - 0.2, x0 + w - 0.04, 2.3, z + 0.7, Color("#e9e3d5")); p(x0 + w - 0.155, 0.6, z - 0.1, x0 + w - 0.025, 2.1, z + 0.6, Color("#7a3a5a"))
 		"semaforo":
 			p(xm - 0.05, 0, zm - 0.05, xm + 0.05, 2.7, zm + 0.05, Color("#3a3f4a")); p(xm - 0.2, 2.6, zm - 0.14, xm + 0.2, 3.75, zm + 0.14, Color("#1d2026"))

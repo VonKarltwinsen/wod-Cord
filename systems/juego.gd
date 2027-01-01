@@ -182,7 +182,8 @@ func ir_a(mapa: String, entrada: String) -> void:
 	else:
 		var e: Array = d.ficha.entradas[entrada if entrada else "inicio"]
 		c = Vector2i(int(e[0]), int(e[1])); p.mira = e[2]
-	if not d.pisable(c): c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
+	if not d.pisable(c): c = Paso.suelo(d, c)
+	if c.x == 99999: c = Vector2i(int(d.ficha.entradas.inicio[0]), int(d.ficha.entradas.inicio[1]))
 	vista = MapaVista.new(d, c); vista.desierta = Partida.suelta; mundo.add_child(vista)
 	var a := Actor.new(vista, Equipo.aspecto(p.aspecto, p.cosas)); vista.orden.add_child(a); vista.jugador = a; a.colocar(c, p.mira); vista.alumbrar()
 	jugador = Jugador.new(a); add_child(jugador)

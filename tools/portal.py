@@ -1,5 +1,6 @@
 """Escribe los mapas interiores del portal 3: plantas, portal, cocheras y azotea. python3 tools/portal.py"""
 import json,os,random
+from ciudad import cuerpo
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','maps','poniente')
 def graba(m):
     with open(f"{D}/{m['id']}.json",'w') as f:
@@ -9,7 +10,7 @@ def graba(m):
             if isinstance(v,list) and v and not isinstance(v[0],(int,str)) or k=='celdas': f.write('[\n'+',\n'.join(json.dumps(i,ensure_ascii=False) for i in v)+']')
             else: f.write(json.dumps(v,ensure_ascii=False))
         f.write('}\n')
-def o(t,x,y,**k): return dict(t=t,x=x,y=y,**k)
+def o(t,x,y,**k): s=cuerpo(t,k.pop('solido',None)); return dict(t=t,x=x,y=y,**k,**({'solido':s} if s else {}))
 def inter(x,y,c,dx=5,dy=-14,**k): return [o('interruptor',x,y,dx=dx,dy=dy,capa='pared',luz=c,toca=k.get('toca',[x,y,1,1])),o('piloto',x,y,dx=dx,dy=dy,capa='pared',brilla=True,si=[{"sin_luz":c}])]
 def plafon(x,y,c): return [o('plafon',x,y,si=[{"sin_luz":c}]),o('plafon',x,y,brilla=True,si=[{"luz":c}])]
 def luz(x,y,c,t='luz_grande',e=1.0,**k): return dict(t=t,x=x,y=y,color=c,energia=e,**k)
@@ -22,7 +23,7 @@ TRASTOS={
  2:([o('belen',12,6,dx=-6,solido=[2,1],nombre='Belén',habla='rellano/belen',si=NAV),o('aspidistra',14,6,dx=-2,solido=[1,1],nombre='Aspidistra',habla='rellano/aspidistra'),o('cajas',1,6,solido=[2,1],nombre='Cajas del 3.º 2',habla='rellano/cajas')],('puerta_piso','puerta_vecina'),'#d8e2c0',1.1,'neon'),
  3:([o('cartas_suelo',9,3,dy=2,capa='suelo'),o('cajas',13,6,dx=-4,solido=[2,1])],('puerta_1','puerta_sellada'),'#c0cfe0',.75,'neon'),
  4:([o('paraguero',6,6,dx=0,solido=[1,1]),o('aspidistra',1,6,solido=[1,1]),o('aspidistra',3,6,solido=[1,1])],('puerta_2','puerta_3'),'#ffd9a0',1.1,'fija'),
- 5:([o('carrito',1,6,solido=[1,1]),o('bolsas',13,6,dx=-2,solido=[2,1])],('puerta_3','puerta_0'),'#dfe2c0',1.0,'neon')}
+ 5:([o('carrito',1,6,solido=[1,1]),o('bolsas',13,6,dx=-2,solido=[1,1])],('puerta_3','puerta_0'),'#dfe2c0',1.0,'neon')}
 for n in range(1,6):
     tr,(pa,pb),c,e,an=TRASTOS[n]
     ob=[o('escalera_sube',1,2,capa='pared',nombre='Subir a la azotea' if n==5 else 'Subir',pasa=[IDS[n+1],'baja'],sonido='escalera',toca=[1,2,3,1]),

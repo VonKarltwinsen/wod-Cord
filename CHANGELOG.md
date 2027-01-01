@@ -12,7 +12,10 @@
 - Se ve más lejos: el detalle de las calles llega a 96 metros (antes, 58), la ciudad de fondo a 400 (antes, 290), y la gente y los coches también. Lo de cerca se prepara antes que lo de lejos.
 - Cada barrio tiene sus frases, la gente nota si eres de otro, y hay diez historias nuevas repartidas por Poniente.
 - La vida de la gente se calcula más del doble de rápido.
-- Pruebas nuevas: todos los cruces entre barrios, en los dos sentidos y en las dos vistas; cada fachada, cada negocio y cada rutina de los veinte.
+- Choques revisados en los 170.000 objetos de Poniente: se choca con lo que se ve y solo con eso. Los coches aparcados en horizontal dejaban meterse en la mitad; media ciudad de farolas tenía el poste dibujado al otro lado de donde se chocaba; y había fuentes, paradas, vallas, hamacas y un zapatero que no casaban.
+- Si una partida guardada te deja donde ahora hay algo, apareces al lado, no en el portal.
+- El juego ya no puede quedarse colgado al arrancar: dos tareas se esperaban la una a la otra.
+- Pruebas nuevas: los choques de cada objeto de cada mapa, y andar, correr y saltar a lo loco contra todo. Además, todos los cruces entre barrios, en los dos sentidos y en las dos vistas; cada fachada, cada negocio y cada rutina de los veinte.
 ## 0.7.0 (1 de enero de 2027)
 - Cada habitación tiene su interruptor, y el piso, su cuadro de luces. Apagado es apagado: la oscuridad se nota en las dos vistas y los ojos tardan unos segundos en hacerse a ella. Como has dejado las luces, así siguen.
 - La luz de la escalera y de las cocheras se apaga sola. Los vecinos la dan al pasar.

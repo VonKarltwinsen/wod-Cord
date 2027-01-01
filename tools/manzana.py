@@ -4,6 +4,7 @@ Medidas de datos-cordoba/entorno-bloque.json a unos 0,8 metros por casilla; aspe
   Las fachadas que miran al sur se ven desde arriba; las demás solo en primera persona, pero se declaran igual («cara»).
   Columnas: v ventana, b balcón marrón, z balcón azul, c ciega, k balcón corrido; en «primera», el punto repite la columna."""
 import json,os,random
+from ciudad import cuerpo
 W,H=184,119
 BX,BY=39,35                                     # esquina noroeste de la mancomunidad (102 x 60 casillas)
 G=[['a']*W for _ in range(H)]
@@ -13,7 +14,9 @@ def r(x,y,w,h,c):
             if 0<=i<W and 0<=j<H: G[j][i]=c
 ob=[]; lu=[]; ed=[]; R=random.Random(1927)
 def o(t,x,y,**k):
-    d=dict(t=t,x=x,y=y); d.update(k); ob.append(d); return d
+    d=dict(t=t,x=x,y=y); d.update(k); s=cuerpo(t,k.get('solido'))
+    if s: d['solido']=s
+    ob.append(d); return d
 def luz(x,y,c='#ffb765',t='luz_grande',e=1.0,**k): lu.append(dict(t=t,x=round(x,2),y=round(y,2),color=c,energia=e,sombra=False,**k))
 NOCHE=[{"noche":True}]
 # --- calzadas y aceras ---
