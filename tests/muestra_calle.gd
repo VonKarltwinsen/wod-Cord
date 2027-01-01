@@ -41,7 +41,7 @@ func _pelea(v: Actor, w: Actor) -> void:
 func _abajo(v: Actor, w: Actor) -> void:
 	v.colocar(Vector2i(112, 34), "izquierda"); w.colocar(Vector2i(118, 34), "izquierda")
 	for k in 70:
-		j.ojos.alza = -1.15 * smoothstep(4, 22, k) + 1.0 * smoothstep(54, 68, k)
+		j.ojos.alza = -1.38 * smoothstep(4, 22, k) + 1.25 * smoothstep(54, 68, k)
 		if k == 26: Input.action_press("arriba")
 		if k == 52: Input.action_release("arriba")
 		await cuadro()

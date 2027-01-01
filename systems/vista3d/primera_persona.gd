@@ -192,7 +192,7 @@ func raton(e: InputEvent) -> void:
 		var ac := InputEventAction.new(); ac.action = "actuar"; ac.pressed = e.pressed; Input.parse_input_event(ac); return
 	if not activa or juego.ocupado or not e is InputEventMouseMotion or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless"): return
 	var s: float = 0.0005 * Ajustes.valores.raton
-	giro -= e.screen_relative.x * s; alza = clampf(alza - e.screen_relative.y * s, -1.3 if Ajustes.valores.cuerpos else -0.6, 0.75)
+	giro -= e.screen_relative.x * s; alza = clampf(alza - e.screen_relative.y * s, -1.42 if Ajustes.valores.cuerpos else -0.6, 0.75)
 
 func _process(d: float) -> void:
 	if not activa or _mundo == null or juego.jugador == null: return
@@ -202,10 +202,11 @@ func _process(d: float) -> void:
 	var a := juego.jugador.actor
 	if not juego.ocupado:
 		_vel_giro = move_toward(_vel_giro, Input.get_axis("giro_der", "giro_izq") * 0.42 * Ajustes.valores.giro, d * 14.0); giro += _vel_giro * d      # arranca y para con suavidad
-		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.3 if Ajustes.valores.cuerpos else -0.6, 0.75)
+		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.42 if Ajustes.valores.cuerpos else -0.6, 0.75)
 	giro = wrapf(giro, -PI, PI)
 	var p: Vector2 = (a._pos + Vector2(8, -5)) / 16.0
-	camara.position = Vector3(p.x, OJOS, p.y); camara.rotation = Vector3(alza, giro, 0)
+	var asoma := 0.17 * sin(-minf(alza, 0.0)) if Ajustes.valores.cuerpos else 0.0      # al bajar la cabeza, los ojos se adelantan al pecho
+	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0)
 	if _sitios.size() > 1:
 		var al_aire := int(juego.vista.datos.al_aire(Vector2i(p.floor())))
 		if al_aire != _asomado: _asomado = al_aire; _hueco("dentro", [0, 0, 0, 0, 0, 0] if al_aire else juego.vista.datos.ficha.mirador.get("dentro", [0, 0, 0, 0, 0, 0]))
@@ -251,8 +252,8 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 	## Lo que ves de ti al mirar abajo. Va un poco por detrás de los ojos para que el cuello no tape la vista.
 	if _mio == null: _mio = Persona3D.de(a.aspecto); _mio.sin_cabeza = true; _mundo.add_child(_mio); _mio.rotation.y = giro + PI
 	var r := rumbo(); var gira := angle_difference(_mio.rotation.y, giro + PI)
-	if a.moviendo or absf(gira) > 0.9: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
-	_mio.position = Vector3(p.x - r.x * 0.17, 0, p.y - r.y * 0.17); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
+	if a.moviendo or absf(gira) > 0.9 or alza < -0.5: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
+	_mio.position = Vector3(p.x - r.x * 0.12, 0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
 	var g := _mio.rotation.y; _mio.sigue(a, _d); _mio.rotation.y = g
 
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:

@@ -1,6 +1,7 @@
 extends "res://tests/capturas.gd"
 ## Cuánto cuesta cada fotograma en la calle, sin contar el dibujo: godot --headless --path . res://tests/medir.tscn
 func _guion(_q: PackedStringArray) -> void:
+	if _q.size(): Ajustes.valores.cuerpos = int(_q[0])
 	await espera(1.4); await pulsa("actuar"); await espera(0.3); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6)
 	while j.dialogo.abierto: await pulsa("actuar")
 	await espera(0.6)

@@ -21,7 +21,7 @@ mat4 pose(float h) {
 	return cuadro.w > 0.0 ? m * (1.0 - cuadro.w) + hueso(antes.x, h) * cuadro.w : m;
 }
 void vertex() {
-	cabeza = CUSTOM0.x == 2.0 ? 1.0 : 0.0; mat4 m = pose(CUSTOM0.x); if (CUSTOM0.z > 0.0) m = m * (1.0 - CUSTOM0.z) + pose(CUSTOM0.y) * CUSTOM0.z;
+	cabeza = CUSTOM0.x == 2.0 || (CUSTOM0.x == 1.0 && VERTEX.y > 1.44) ? 1.0 : 0.0; mat4 m = pose(CUSTOM0.x); if (CUSTOM0.z > 0.0) m = m * (1.0 - CUSTOM0.z) + pose(CUSTOM0.y) * CUSTOM0.z;
 	VERTEX = (m * vec4(VERTEX, 1.0)).xyz; NORMAL = normalize(mat3(m) * NORMAL);
 	vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL); claro = 0.60 + 0.46 * clamp(dot(n, normalize(sol)) * 0.75 + 0.25, 0.0, 1.0) + 0.06 * n.y;
 }
