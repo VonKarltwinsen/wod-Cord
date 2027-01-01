@@ -8,6 +8,7 @@ const CARA := {"rapido": ["boca", "ojo_i", "nariz", "ojo_d"], "fuerte": ["pomulo
 var gente: Array[Combatiente] = []
 var t := 0.0
 var acabada := false
+var sin_fin := false             # en la calle no acaba porque caiga uno: pueden venir más. Y a quien huye o se entrega también se le puede pegar
 var minuto := 0
 static func tempo() -> Dictionary: return Catalogo.ficha("pelea", "tempo")
 
@@ -27,12 +28,13 @@ func paso(d: float) -> void:
 	for c in gente: c.avanza(d)
 	var bandos := {}
 	for c in gente: if c.en_pie(): bandos[c.bando] = true
-	if bandos.size() < 2: acabada = true; suceso.emit("fin", {"bando": bandos.keys()[0] if bandos.size() else ""})
+	if bandos.size() < 2 and not sin_fin: acabada = true; suceso.emit("fin", {"bando": bandos.keys()[0] if bandos.size() else ""})
 
 func golpea(a: Combatiente) -> void:
 	## El momento del impacto: decide una sola vez a quién da y cómo.
 	var m: Combatiente = null; var mejor := INF
-	for o in rivales(a):
+	for o in gente:
+		if o.bando == a.bando or not (o.en_pie() or (sin_fin and o.estado in ["rendido", "fuera"])): continue
 		var r := o.pos - a.pos; var l := r.length()
 		if l <= a.alcance() and l < mejor and (l < 0.3 or r.normalized().dot(a.rumbo) > 0.55): m = o; mejor = l
 	if m == null: suceso.emit("falla", {"de": a}); return

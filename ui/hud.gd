@@ -74,9 +74,13 @@ func _draw() -> void:
 func _pelea() -> void:
 	var yo := lid.yo; if yo == null: return
 	if lid.rojo > 0.01: for k in 6: draw_rect(Rect2(Vector2(-90, -60) + Vector2(k, k) * 14, Vector2(500, 300) - Vector2(k, k) * 28), Color(0.55, 0.03, 0.06, lid.rojo * 0.34 * (1.0 - k / 6.0)), false, 14.0)
+	if lid.en_la_calle: _senyas(Vector2(6, 28)); _aire(Juego.i.jugador.esfuerzo); _aviso_lid(); return      # en la calle nadie lleva barras encima: al otro se le nota en la cara
 	_cuerpo(Vector2(8, 160), yo, "", 9); var r := lid.rival()
 	if r == null: for c in lid.cuerpos: if c != yo: r = c
 	if r: _cuerpo(Vector2(160 - 31, 8), r, r.ficha.nombre, 9)
+	_aviso_lid()
+
+func _aviso_lid() -> void:
 	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.5))
 	if lid.t_aviso > 0.0 and lid.aviso: var c := Tema.ORO; c.a = clampf(lid.t_aviso * 3.0, 0, 1); Tema.escribe(self, lid.aviso, Vector2(160 - Tema.ancho(lid.aviso) / 2.0, 116), c, null, 13, c.a >= 1)
 	if Ajustes.valores.fps: Tema.escribe(self, "%d" % Engine.get_frames_per_second(), Vector2(292, 164), Tema.ORO)

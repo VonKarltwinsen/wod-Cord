@@ -356,6 +356,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 		var l := puntos(b)
 		if l: sale = l[-1]; sitio = sale
 		elif b.has("ajeno"): sale = Vector2i(-1, -1)
+		if rivales.has(id): continue                    # está en una pelea: no se duplica ni se va a casa
 		if vecinos.has(id) and _lejos(vecinos[id].casilla): vecinos[id].queue_free(); vecinos.erase(id)
 		if vecinos.has(id):                            # sigue aquí, pero quizá le toca estar en otro sitio
 			var v: Actor = vecinos[id]
@@ -387,6 +388,7 @@ func _poner_vecinos(de_golpe: bool, quitar_ya := de_golpe) -> void:
 	for id in vecinos.keys():
 		if not hay.has(id):
 			var v: Actor = vecinos[id]
+			if v.mandado and not _lejos(v.casilla): continue
 			if quitar_ya or v.salida.x < 0 or _lejos(v.casilla): v.queue_free(); vecinos.erase(id)
 			else: v.puesto = v.salida; v.se_va = true
 
@@ -406,7 +408,7 @@ func trafico_encima(a: Actor) -> bool: return trafico != null and trafico.ocupa(
 
 func actor_en(c: Vector2i) -> Actor:
 	if jugador and (jugador.casilla == c or jugador.destino == c): return jugador
-	for a in vecinos.values():
+	for a in vecinos.values() + rivales.values():
 		if a.casilla == c or a.destino == c: return a
 	return null
 

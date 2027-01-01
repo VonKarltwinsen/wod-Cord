@@ -24,6 +24,7 @@ static func memoria() -> Dictionary:
 	## Lo que ocupa el juego ahora mismo. Las cuentas de objetos y de la gráfica valen en cualquier sistema; los megas de memoria, solo en Linux.
 	var r := {"objetos": int(Performance.get_monitor(Performance.OBJECT_COUNT)), "recursos": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), "nodos": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "sueltos": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
 		"imagenes_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, 0.1), "mallas_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, 0.1), "libre_mb": int(OS.get_memory_info().available / 1048576)}
+	if OS.is_debug_build(): r["vivo_mb"] = snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)      # lo que de verdad está en uso: si esto no sube, lo demás es memoria ya soltada que el sistema no ha recogido
 	var f := FileAccess.open("/proc/self/status", FileAccess.READ) if OS.get_name() == "Linux" else null
 	if f:
 		for _n in 80:

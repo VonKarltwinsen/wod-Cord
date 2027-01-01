@@ -8,7 +8,15 @@ var _t := 0.0
 var _falta := 12.0
 var _quien: Actor
 
+static var i: Oidas
+
+static func dice(a: Actor, l: Array) -> void:
+	## Alguien grita: se calla lo demás.
+	if i and Juego.i.jugador and i._lejos(a) <= 14: i._cola.clear(); i._empieza(a, l); i._grito = true
+var _grito := false              # a gritos se entiende de más lejos
+
 func _ready() -> void:
+	i = self
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 
 func _process(d: float) -> void:
@@ -16,7 +24,7 @@ func _process(d: float) -> void:
 	if j.ocupado or j.vista == null: _cola.clear(); queue_redraw(); return
 	if _cola:
 		_t -= d
-		if _t <= 0.0 or not is_instance_valid(_quien) or _lejos(_quien) > CERCA + 3:      # te alejas: te quedas sin el final
+		if _t <= 0.0 or not is_instance_valid(_quien) or _lejos(_quien) > (16 if _grito else CERCA + 3):      # te alejas: te quedas sin el final
 			if _t <= 0.0: _cola.pop_front()
 			else: _cola.clear()
 			if _cola: _t = _dura(_cola[0][0])
@@ -40,7 +48,7 @@ func _buscar() -> void:
 	if cerca: _empieza(cerca[0], Charla.elegir("al_pasar", cerca[0].ficha_id))
 
 func _empieza(a: Actor, l: Array) -> void:
-	_quien = a
+	_quien = a; _grito = false
 	for k in l.size(): _cola.append([Narrativa.texto(l[k]), Tema.HUESO if k % 2 == 0 else Tema.ORO])
 	if _cola: _t = _dura(_cola[0][0])
 

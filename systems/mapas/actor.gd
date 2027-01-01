@@ -28,6 +28,8 @@ var caido := ""                   # «inconsciente» o «muerto»: tendido en el
 var t_caida := 99.0              # segundos desde que cayó
 var quieto := false              # conversando
 var esfuerzo: Esfuerzo           # solo quien puede correr y saltar a su antojo: de momento, el jugador
+var mandado := false             # lo mueve otro sistema (quien huye de una pelea, quien se para a mirar)
+var _encaja := false             # le han devuelto el mando: antes de seguir, se centra en su casilla
 var accion: Gestos.Accion        # el gesto que está haciendo ahora mismo
 var andar_en := ANDAR             # lo que tarda él en concreto
 var que := {}                    # lo que hace con lo que tiene alrededor: lo lleva Quehacer
@@ -182,6 +184,13 @@ func mover(d: Vector2i) -> bool:
 func _process(d: float) -> void:
 	if self == mapa.jugador: _gesticula(d); return      # lo mueve Jugador
 	if lucha: return
+	if mandado:
+		if not Tiempo.corre: return
+		_gesticula(d)
+		if _encaja:
+			var q := Vector2(casilla * 16) + Vector2(0, 16); moviendo = false; _vel = Vector2.ZERO; _pos = _pos.move_toward(q, d * 60.0); position = _pos.round()
+			if _pos == q: mandado = false; _encaja = false; destino = casilla; _ruta.clear(); _t = 0.0; _espera = 0.3
+		_foto(); return
 	if caido: t_caida += d; _foto(); return
 	if Tiempo.corre: _gesticula(d)
 	if not Tiempo.corre: return                        # conversaciones, menús y móvil: el mundo se para del todo
@@ -234,6 +243,8 @@ func ir_hacia(c: Vector2i) -> bool:
 func encara(v: Actor) -> void:
 	## Se vuelve hacia esa persona.
 	var r := v.pies() - pies(); mira = ("derecha" if r.x > 0 else "izquierda") if absf(r.x) > absf(r.y) else ("abajo" if r.y > 0 else "arriba"); frente = r
+
+func suelta_mando() -> void: if mandado: _encaja = true
 
 func _rodear() -> void:
 	## Alguien corta el paso: un paso al lado para que dos personas no se queden atascadas.

@@ -8,6 +8,8 @@ const LON := -4.79
 const SEGUNDOS_POR_MINUTO := [4.0, 2.5, 1.25]  # opción «reloj»: lento, normal (un día dura una hora de verdad), rápido
 var corre := false
 var _resto := 0.0
+var a_ritmo_real := false:        # en una pelea, un minuto es un minuto
+	set(v): if v != a_ritmo_real: a_ritmo_real = v; _resto = 0.0
 
 var minuto: int:
 	get: return Partida.mundo.get("minuto", 0)
@@ -15,7 +17,7 @@ var minuto: int:
 func _process(d: float) -> void:
 	if not corre or not Partida.en_juego: return
 	_resto += d
-	var s: float = SEGUNDOS_POR_MINUTO[Ajustes.valores.reloj]
+	var s: float = 60.0 if a_ritmo_real else SEGUNDOS_POR_MINUTO[Ajustes.valores.reloj]
 	if _resto >= s:
 		_resto -= s
 		avanzar(1)

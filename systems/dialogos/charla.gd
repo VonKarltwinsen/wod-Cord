@@ -4,7 +4,7 @@ class_name Charla
 ## oído hace poco. El resultado es una ficha de diálogo normal, así que la caja de texto no sabe que no está escrita de antes.
 ##   pieza: {id, clase, si: [condiciones], t: [variantes], peso?, fijo?}    variante: una frase, una lista de frases seguidas o {t: [frases], op: [{t, r: [respuesta], trato?, rasgo?}]},
 ##   donde op es lo que puedes contestarle tú a eso; con «de_noche», otra variante: de noche, la misma persona cuenta lo que de día se calla
-const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "p_que_tal", "p_barrio", "p_calar", "p_adios", "muerte_golpes", "muerte_navaja", "muerte_sangre", "muerte_hambre", "muerte_sueno", "muerte_caida", "muerte_otra"] + Chats.CLASES
+const CLASES := ["saludo", "otra_vez", "que_tal", "barrio", "oficio", "calar", "corta", "despedida", "oida", "al_pasar", "grito_pelea", "grito_huye", "grito_suplica", "grito_testigo", "grito_defiende", "grito_amigo", "grito_llama", "grito_cae", "p_que_tal", "p_barrio", "p_calar", "p_adios", "muerte_golpes", "muerte_navaja", "muerte_sangre", "muerte_hambre", "muerte_sueno", "muerte_caida", "muerte_otra"] + Chats.CLASES
 const MUERTES := ["golpes", "navaja", "sangre", "hambre", "sueno", "caida", "otra"]      # clases «muerte_…»: lo último que se lee
 const TEMAS := ["que_tal", "barrio", "oficio", "calar"]      # cada uno, con su pregunta: la de la pieza (`p`) o una de la clase «p_…»
 const RECIENTE := 260            # piezas que se recuerdan para no repetirlas

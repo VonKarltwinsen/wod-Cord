@@ -91,7 +91,7 @@ func _process(d: float) -> void:
 		for _i in 8: if _entra(f.rutas[_az.randi() % f.rutas.size()], f.coches[_az.randi() % f.coches.size()]): break
 	for k in _coches.duplicate():
 		var ve := _hueco(k, 46.0); var v := 74.0; var gente := false
-		for a in [mapa.jugador] + mapa.vecinos.values():
+		for a in [mapa.jugador] + mapa.vecinos.values() + mapa.rivales.values():
 			if a and ve.grow(4).has_point(a.position + Vector2(8, 10)): v = 0; gente = true; break
 		if v > 0 and _en_rojo(k): v = 0
 		k.espera = 10 if v == 0 else 0                   # se para por alguien que cruza o por el semáforo: lo que haga falta

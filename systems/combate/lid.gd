@@ -3,6 +3,8 @@ extends Node
 ## Una pelea dentro de un mapa: une las reglas (rules/pelea.gd) con los cuerpos que se ven, el mando y la cámara. No decide nada de las heridas.
 ## Sirve para los duelos y servirá para la calle: quien la empieza dice quién entra y escucha «acaba».
 signal acaba(bando: String)
+signal cambia(saca: bool)         # en la calle el arma es una cosa de verdad: de moverla se encarga Pendencia
+signal pierde(c: Combatiente)
 const ANDAR := 3.6               # casillas por segundo con la guardia puesta
 const CORRER := 6.6
 var reglas := Pelea.new()
@@ -10,6 +12,7 @@ var yo: Combatiente
 var cuerpos := {}                # Combatiente -> Actor
 var cerebros: Array[Cerebro] = []
 var lento := false               # el menú rápido está abierto: todo va despacio, pero va
+var en_la_calle := false         # en la partida de verdad, no en un duelo
 var parada := false              # en pausa
 var sangre: Array = []           # manchas: [sitio, tamaño, cuándo]
 var aviso := ""                  # una palabra en pantalla: «Parado», «Esquivado»…
@@ -105,8 +108,10 @@ func ideas() -> Array:
 func idea(k: String) -> void:
 	if yo == null or not yo.en_pie(): return
 	match k:
-		"guarda": guardada = yo.arma; yo.arma = "punos"; _tarda(0.45)
-		"saca": yo.arma = guardada; guardada = ""; _tarda(0.6)
+		"guarda", "saca":
+			_tarda(0.45 if k == "guarda" else 0.6)
+			if en_la_calle: cambia.emit(k == "saca"); return
+			var a := yo.arma; yo.arma = "punos" if k == "guarda" else guardada; guardada = a if k == "guarda" else ""; _viste(yo)
 		"rinde": yo.deja("rendido")
 		"para":
 			var r := rival(); if r == null: return
@@ -116,7 +121,8 @@ func idea(k: String) -> void:
 
 func _tarda(s: float) -> void:
 	## Cambiar de mano o hablar lleva un momento, y en ese momento te pueden dar.
-	yo.golpe = ""; yo.pon("ocupado", s); cuerpos[yo].aspecto = Duelos.vestido(yo.ficha, yo.arma)
+	yo.golpe = ""; yo.pon("ocupado", s)
+func _viste(c: Combatiente) -> void: if cuerpos.has(c) and is_instance_valid(cuerpos[c]): cuerpos[c].aspecto = Duelos.vestido(c.ficha, c.arma)
 
 func di(t: String) -> void: aviso = t; t_aviso = 0.8
 
@@ -151,8 +157,8 @@ func _vibra(fino: float, gordo: float, s: float) -> void:
 
 func _tira_arma(c: Combatiente) -> void:
 	## La navaja que le quitan a uno deja de estar en su mano.
-	if cuerpos.has(c) and is_instance_valid(cuerpos[c]): cuerpos[c].aspecto = Duelos.vestido(c.ficha, "punos")
-	if c == yo: guardada = ""
+	if en_la_calle: pierde.emit(c); return
+	c.arma = "punos"; _viste(c); if c == yo: guardada = ""
 
 func _mancha(p: Vector2, r: float) -> void:
 	for _i in randi_range(2, 4): sangre.append([p + Vector2(randf_range(-0.45, 0.45), randf_range(-0.4, 0.4)), r * randf_range(0.35, 1.0)])

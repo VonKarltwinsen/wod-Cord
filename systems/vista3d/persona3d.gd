@@ -159,6 +159,8 @@ func _brazos(a: Gestos.Accion) -> void:
 	t = fmod(u.t * 30.0, ultima) if bucle else clampf(ultima * (1.0 if not u.f.has("vaiven") else 0.62 + 0.38 * u.meneo()), 0.0, ultima - 0.001) if gesto == "boca" else 0.0
 	piernas = a.f.pose; t_piernas = 0.0; _peso = 1.0; _vira = 0.0; _pon()
 
+var _serie := 0
+var _vaiven := 0.0               # se respira más deprisa cuanto menos aire queda
 const MIOS := {"rapido": [["directo", 6.0], ["directo", 6.0], ["derecho", 9.0]], "fuerte": [["croche", 10.0], ["derecho", 9.0]]}      # los puños propios en primera persona
 const GOLPES := {"punos": {"rapido": [["jab", 6.0], ["cuerpo", 6.0]], "fuerte": [["cruzado", 13.0], ["gancho", 14.0]]},      # gesto y fotograma en el que llega: se van turnando
 	"navaja": {"rapido": [["punyal", 6.0]], "fuerte": [["tajo", 9.0], ["punyal", 6.0]]}, "palo": {"rapido": [["tajo", 9.0]], "fuerte": [["porrazo", 10.0]]}}
@@ -166,6 +168,7 @@ func _pelea(v: Actor, d: float) -> void:
 	## En una pelea: los brazos hacen lo que diga el combate y las piernas, lo que se ande.
 	var c := v.lucha; rotation.y = lerp_angle(rotation.y, atan2(c.rumbo.x, c.rumbo.y), minf(1.0, d * 14.0)); _mezcla = maxf(0.0, _mezcla - d * 11.0)
 	var anda := v._vel.length(); var inclina := Vector2.ZERO; piernas = ""
+	if c.serie != _serie: _serie = c.serie; if gesto != "guardia" and not sin_cabeza: _antes = _fila(0); _mezcla = 1.0; gesto = ""      # dos golpes seguidos: el segundo sale de donde acabó el primero
 	match c.estado:
 		"caido": haz("caida", false); t = minf(c.t_estado * 30.0, float(_anim.caida[1]) - 1.0)
 		"rendido": haz("rendido"); t = 0.0
@@ -183,7 +186,9 @@ func _pelea(v: Actor, d: float) -> void:
 			if s < 0.46: haz("caida", false); t = minf(5.0 + c.t_estado * 78.0, float(_anim.caida[1]) - 1.0)
 			else: haz("levanta", false); t = lerpf(6.0, float(_anim.levanta[1]) - 1.0, (s - 0.46) / 0.54)
 		_:
-			haz("guardia"); t += d * 20.0
+			if sin_cabeza:                               # tu guardia es la que precede al golpe: los puños, donde los ves
+				var g: Array = (MIOS if c.arma == "punos" else GOLPES[c.arma if GOLPES.has(c.arma) else "palo"])["rapido"][0]; haz(g[0], false); _vaiven += d * (2.6 + 3.0 * (1.0 - c.aliento / c.aliento_max())); t = g[1] * (0.30 + 0.07 * sin(_vaiven))
+			else: haz("guardia"); t += d * 20.0
 			if c.estado == "esquiva": inclina = c.hacia * 0.35 * sin(PI * clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0))
 	if anda > 12.0 and c.estado in ["libre", "bloquea", "esquiva", "prepara"]: piernas = (v.andares if v.andares in ["anda_cojo", "anda_rastra", "anda_herido"] else "andar") if anda < 90.0 else "trote"; _fase = fposmod(_fase + d * anda / talla / float(_anim[piernas][2]) * _tuerce(v, rotation.y, d), 64.0); t_piernas = _fase * float(_anim[piernas][1])
 	if c.t_dolor < 0.3 and c.estado not in ["derribado", "caido"]: inclina -= c.dolor * (0.30 if c.fuerte_dolor else 0.16) * sin(PI * sqrt(c.t_dolor / 0.3))      # aunque no pare lo que hacía, el cuerpo lo acusa
@@ -211,7 +216,7 @@ func senyala(l: Array) -> void:
 	for k in 3: set_instance_shader_parameter(["golpes", "cara", "sangrado"][k], q[k])
 
 func haz(g: String, en_bucle := true) -> void:
-	if g == gesto and bucle: return
+	if g == gesto and bucle == en_bucle: return      # aunque no se repita: si no, cada imagen volvería a empezar y el cuerpo se quedaría clavado
 	if _mezcla < 0.6: _antes = _fila(0)      # si aún venía de otro gesto, sigue viniendo de él: así no pega un salto
 	_mezcla = 1.0; gesto = g; t = 0.0; bucle = en_bucle
 

@@ -176,6 +176,15 @@ func _guion(que: PackedStringArray) -> void:
 			for z in [["manzana", 108, 31, "2027-01-08", "17:42", 1.0], ["piso", 15, 17, "2027-01-08", "23:30", 0.0]]:
 				await hora(z[3], z[4]); Partida.personaje.casilla = [z[1], z[2]]; j.ir_a(z[0], ""); await espera(0.4); if z[5] == 0.0: Luces.pulsa("piso:salon"); await espera(2.0)
 				j.mirar_hora(); await espera(0.8); await foto("reloj_%d_%s" % [v, z[0]]); j.mirar_hora(); await espera(0.5)
+	if "bronca" in que:                                    # una pelea con quien pasa por la calle, en las dos vistas
+		for v in 2:
+			Ajustes.valores.vista = v; var p := Partida.personaje; p.erase("salud"); await hora("2027-01-08", "18:05"); p.casilla = [104, 31]; j.ir_a("manzana", ""); await espera(0.6); await _ciudad()
+			var a: Actor = null
+			for x: Actor in j.vista.vecinos.values(): if a == null or x.pies().distance_to(j.jugador.actor.pies()) < a.pies().distance_to(j.jugador.actor.pies()): a = x
+			j.jugador.actor.colocar(a.casilla + Vector2i(-1, 0), "derecha"); a.quieto = true; j.ojos.giro = -PI / 2; await espera(0.1); await pulsa("cubrirse"); await espera(0.2); await foto("bronca_%d_0" % v)
+			for n in 11:
+				if n < 8 and j.lid: await pulsa("pegar", 0.05 if n % 3 else 0.3)
+				await espera(0.55); await foto("bronca_%d_%d" % [v, n + 1])
 	if "sangre" in que:                                    # lo que se nota al sangrar, de menos a más, y el desmayo
 		await hora("2027-01-08", "17:42")
 		for v in 2:

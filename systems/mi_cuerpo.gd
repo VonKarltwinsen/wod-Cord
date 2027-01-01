@@ -7,6 +7,7 @@ var _vacio := 0.0
 var _late := 0.0
 var _anduvo := 0.0
 var _donde := Vector2.ZERO
+var arma := ""                   # con qué le han dado la última vez
 var _j: Juego
 
 func _init(j: Juego) -> void: _j = j; name = "MiCuerpo"
@@ -14,7 +15,8 @@ func _init(j: Juego) -> void: _j = j; name = "MiCuerpo"
 func minuto(ahora: int) -> void:
 	## Antes que nada en cada minuto, y de un tirón si se ha dormido: así no se guarda nunca una partida de alguien que ya ha muerto.
 	if not Partida.en_juego or Partida.suelta: return
-	Salud.al_dia(Partida.personaje, ahora); mira()
+	Salud.al_dia(Partida.personaje, ahora); if not Partida.personaje.has("salud"): arma = ""
+	mira()
 
 func mira() -> void:
 	## Lo que se le ve por fuera: la ropa, la cara y cómo anda.
@@ -42,7 +44,7 @@ func _gotea(p: Dictionary) -> void:
 
 func mal() -> bool: return Partida.en_juego and not Partida.suelta and (not Partida.personaje.get("vivo", true) or Salud.nivel(Partida.personaje) >= 7)
 
-func causa() -> String: return "sangre" if float(Salud.de(Partida.personaje).falta) >= float(Salud.venas(Partida.personaje).muerte) else "golpes"
+func causa() -> String: return "navaja" if arma and Catalogo.ficha("arma", arma).danyo == "letal" else "sangre" if float(Salud.de(Partida.personaje).falta) >= float(Salud.venas(Partida.personaje).muerte) else "golpes"
 
 func cae() -> void:
 	## Ya no puede más. En la calle alguien llama, antes o después; en casa no entra nadie.

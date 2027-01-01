@@ -1,0 +1,18 @@
+[
+{"id": "grito_pelea/g", "clase": "grito_pelea", "t": ["—Te has equivocado de persona.", "—Llevo toda la semana esperando a alguien como tú.", "—Venga. Aquí, delante de todos.", "—¿Eso es todo? ¿Eso es todo?"]},
+{"id": "grito_pelea/bravucon", "clase": "grito_pelea", "si": [{"conducta": ["bravucon", "rebelde"]}], "t": ["—Por fin. Creía que hoy me iba a casa en blanco.", "—Dame otra. Dame otra, que así no me siento culpable."]},
+{"id": "grito_pelea/mayor", "clase": "grito_pelea", "si": [{"tipo": ["mayor"]}], "t": ["—Con la edad que tengo, y todavía hay que enseñaros.", "—He enterrado a tres más fuertes que tú."]},
+{"id": "grito_pelea/noche", "clase": "grito_pelea", "si": [{"noche": true}], "t": ["—A estas horas no mira nadie. Ni por mí ni por ti.", "No dice nada. Se quita el reloj y se lo guarda."]},
+{"id": "grito_huye/g", "clase": "grito_huye", "t": ["—¡Pero qué haces! ¡Qué haces!", "—¡Que no llevo nada! ¡Que no llevo nada!", "—¡Quita! ¡Quita, por Dios!"]},
+{"id": "grito_huye/noche", "clase": "grito_huye", "si": [{"noche": true}], "t": ["Corre sin gritar. Eso es lo peor.", "—Otra vez no. Otra vez no."]},
+{"id": "grito_suplica/g", "clase": "grito_suplica", "t": ["—Llévatelo. Lo que sea. Llévatelo.", "—En la cara no, que mañana trabajo.", "—Me están esperando arriba. Por favor.", "—Dime qué te he hecho y te pido perdón."]},
+{"id": "grito_suplica/mayor", "clase": "grito_suplica", "si": [{"tipo": ["mayor"]}], "t": ["—Hijo, que me rompo.", "Se tapa la cabeza con las dos manos. No es la primera vez que lo hace: se nota."]},
+{"id": "grito_testigo/g", "clase": "grito_testigo", "t": ["—¡Que lo vas a matar!", "—¡Eh! ¡Que os estoy viendo!", "—¡Parad ya, hombre, que hay gente!", "Alguien baja una persiana, despacio, para que no suene."]},
+{"id": "grito_testigo/mayor", "clase": "grito_testigo", "si": [{"tipo": ["mayor"]}], "t": ["—¡Sinvergüenza! ¡Que te conozco la cara!", "—¡En mi calle no! ¡En mi calle no!"]},
+{"id": "grito_testigo/noche", "clase": "grito_testigo", "si": [{"noche": true}], "t": ["Se enciende una ventana. Se apaga.", "—Déjalos. No mires. Déjalos."]},
+{"id": "grito_defiende/g", "clase": "grito_defiende", "t": ["—¡Ahora conmigo!", "—¡Métete con alguien que pueda!", "—¡Fuera de aquí! ¡Fuera!"]},
+{"id": "grito_amigo/g", "clase": "grito_amigo", "t": ["—¡Para, que no te conozco así! ¡Para!", "—Déjalo ya. Por favor. Vámonos.", "—Mírame. Mírame a mí. Ya está."]},
+{"id": "grito_llama/g", "clase": "grito_llama", "t": ["—Sí, policía. Aquí abajo, en la calle. Sí, ahora mismo.", "—Una pelea. No, no cuelgo. No cuelgo."]},
+{"id": "grito_cae/g", "clase": "grito_cae", "t": ["—No se mueve. Oye, que no se mueve.", "—Madre mía. Madre mía.", "Nadie dice nada. Se oye un televisor."]},
+{"id": "grito_cae/noche", "clase": "grito_cae", "si": [{"noche": true}], "t": ["Las ventanas siguen a oscuras. Detrás de alguna hay alguien de pie."]}
+]

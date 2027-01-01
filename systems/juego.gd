@@ -40,13 +40,14 @@ func _ready() -> void:
 	Avisos.suceso.connect(func(id: String) -> void:
 		var d: String = Catalogo.ficha("suceso", id).get("dialogo", "")
 		if d != "": _pendiente = d)
-	cuerpo = MiCuerpo.new(self); add_child(cuerpo)
+	cuerpo = MiCuerpo.new(self); add_child(cuerpo); pendencia = Pendencia.new(self); add_child(pendencia)
 	Avisos.minuto_cambiado.connect(func(antes: int, ahora: int) -> void:      # autoguardado cada hora de juego
-		cuerpo.minuto(ahora); if not Partida.personaje.get("vivo", true): return
+		cuerpo.minuto(ahora); if not Partida.en_juego or not Partida.personaje.get("vivo", true): return
+		var llegan := pendencia.patrulla(ahora); if llegan: _pendiente = llegan
 		if ahora / 60 != antes / 60 and Partida.en_juego:
 			var de := Mensajes.mirar()
 			if de: Avisos.nota.emit("Mensaje de " + de); Sonido.suena("telefono", -20)
-		if ahora / 60 != antes / 60 and not ocupado and _pendiente == "" and vista: autoguardar())
+		if ahora / 60 != antes / 60 and not ocupado and lid == null and _pendiente == "" and vista: autoguardar())
 	var tm := Timer.new(); tm.wait_time = 300; tm.autostart = true; tm.ignore_time_scale = true; tm.timeout.connect(Informe.anotar); add_child(tm); Informe.anotar()
 	portada()
 
@@ -132,7 +133,7 @@ func pensar() -> void:
 func _pausa_duelo() -> void:
 	ocupado = true; lid.parada = true
 	while true:
-		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Controles"}, {"t": "Opciones"}, {"t": "Abandonar el duelo"}], Vector2(92, 56), {"titulo": "Pausa", "ancho_fijo": 136}); var k := await m.esperar()
+		var m := Menu.abrir(capa_ui, [{"t": "Seguir"}, {"t": "Controles"}, {"t": "Opciones"}, {"t": "Abandonar el duelo"}].slice(0, 3 if lid.en_la_calle else 4), Vector2(92, 56), {"titulo": "Pausa", "ancho_fijo": 136}); var k := await m.esperar()
 		if k == 1: var c := Duelos.Controles.new(); capa_ui.add_child(c); await c.cerrado; c.queue_free()
 		elif k == 2: await opciones()
 		else:
@@ -166,6 +167,7 @@ func cargar(ranura: String) -> void:
 	await fundido(0.0); ocupado = false
 
 func _limpiar() -> void:
+	pendencia.corta()
 	for n in mundo.get_children(): mundo.remove_child(n); n.queue_free()
 	if mirador: pantalla.abajo.remove_child(mirador); mirador.queue_free(); mirador = null
 	if jugador: jugador.queue_free(); jugador = null
@@ -225,18 +227,19 @@ func _process(_d: float) -> void:
 	Informe.cuadro(_d)
 	if vista == null: return
 	pantalla.lugar(_altura()); _trama(); _camara(); vista.cerca(camara.position)
-	jugador.activo = not ocupado; Tiempo.corre = not ocupado and lid == null
+	jugador.activo = not ocupado; Tiempo.corre = not ocupado and (lid == null or lid.en_la_calle)
 	hud.objetivo = {} if ocupado else jugador.objetivo
 	hud.sala(vista.datos.sala(jugador.actor.casilla))
 	if not ocupado and gps.atender(_d): Avisos.nota.emit("Has llegado"); Sonido.suena("timbre", -18)
 	_ver_en_lo_oscuro(_d); _sonar()
 	if not ocupado and lid == null: var q := paso.atender(_d); if q: await _otro_barrio(q); return
 	if not ocupado and lid == null and cuerpo.mal(): await cuerpo.cae(); return
-	if not ocupado and _pendiente != "":
+	if not ocupado and lid == null and _pendiente != "":
 		var d := _pendiente; _pendiente = ""
 		await conversar(d)
 
 var cuerpo: MiCuerpo
+var pendencia: Pendencia
 var linterna := false            # la luz del móvil
 var _cada := 0.0
 var _hay_luz := 1.0
@@ -291,13 +294,14 @@ func _unhandled_input(e: InputEvent) -> void:
 	ojos.raton(e)
 	if e.is_action_pressed("informe") and not e.is_echo():
 		get_viewport().set_input_as_handled()
-		if Partida.en_juego and vista and not ocupado: autoguardar()
+		if Partida.en_juego and vista and not ocupado and lid == null: autoguardar()
 		await RenderingServer.frame_post_draw
 		var r := Informe.guardar(get_viewport().get_texture().get_image())
 		Avisos.nota.emit("Informe guardado" if r else "No se ha podido guardar el informe")
 		if r and not Ajustes.valores.pantalla_completa: OS.shell_show_in_file_manager(ProjectSettings.globalize_path(r))
 		return
 	if lid and not ocupado:
+		if e.is_action_pressed("actuar") and pendencia.activa() and lid.rival() == null and not e.is_echo() and not e.is_action("saltar"): get_viewport().set_input_as_handled(); pendencia.acaba(); return
 		if lid.atiende(e): get_viewport().set_input_as_handled(); return
 		if e.is_echo() or not lid.yo: return
 		if e.is_action_pressed("pensar") and lid.yo.en_pie(): get_viewport().set_input_as_handled(); await pensar()
@@ -305,7 +309,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.is_action_pressed("vista"): get_viewport().set_input_as_handled(); cambiar_vista()
 		return
 	if ocupado or vista == null or e.is_echo(): return
-	if e.is_action_pressed("saltar"): get_viewport().set_input_as_handled(); jugador.salta()      # el espacio pasa los diálogos, pero en la calle salta
+	if e.is_action_pressed("cubrirse"): get_viewport().set_input_as_handled(); pendencia.empieza()      # las manos en guardia: a partir de ahí, pegar es pegar
+	elif e.is_action_pressed("saltar"): get_viewport().set_input_as_handled(); jugador.salta()      # el espacio pasa los diálogos, pero en la calle salta
 	elif e.is_action_pressed("actuar") and jugador.objetivo:
 		get_viewport().set_input_as_handled()
 		var o := jugador.objetivo
