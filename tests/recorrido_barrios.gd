@@ -44,4 +44,4 @@ func _guion(_q: PackedStringArray) -> void:
 			var a := {}
 			for s in z.salidas: a[s[0]] = true
 			for o: String in a: var l := _salidas(z.mapa, o).size(); for n in ([0, l / 2] if v == 0 else [l / 3]): await cruza(z.mapa, o, n); MapaDatos.soltar(["manzana", j.vista.datos.id])
-	print("RECORRIDO DE BARRIOS: %d fallos" % mal); get_tree().quit(1 if mal else 0)
+	print("RECORRIDO DE BARRIOS: %d fallos" % mal)

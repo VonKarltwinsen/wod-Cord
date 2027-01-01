@@ -17,7 +17,9 @@ func atender(d: float) -> Array:
 	for m: String in _vienen: if MapaDatos.listo(m) and not _leyendo.has(m): Vida.llega(m, 2500); if j.ojos.activa: Barrio3D.subir(m)
 	var q := Ciudad.cambio(v.datos.id, p)
 	if q.is_empty(): return q
-	if not MapaDatos.listo(q[0]) or _leyendo.has(q[0]): return []       # casi nunca: se está leyendo. Un poco más adelante
+	if not MapaDatos.listo(q[0]) or _leyendo.has(q[0]):       # casi nunca: aún no está leído. Un poco más adelante
+		if not _leyendo.has(q[0]): _leyendo[q[0]] = WorkerThreadPool.add_task(_leer.bind(q[0]), false, "barrio de al lado")
+		return []
 	var c := suelo(MapaDatos.de(q[0]), Vector2i((q[1] as Vector2).floor()))
 	return [q[0], c, q[2], q[1]] if c.x != 99999 else []
 

@@ -59,8 +59,8 @@ static func gira(de: Zona, a: Zona) -> float: return angle_difference(a.giro, de
 static func cerca(mapa: String, p: Vector2, lejos: float) -> Array:
 	## Zonas a las que se llega pronto: [mapa, punto de entrada allí].
 	var r := []; var z := de_mapa(mapa); if z == null: return r
-	for k in 8:
-		var q := p + Vector2.from_angle(k * TAU / 8) * lejos; var m := z.a_mundo(q); var o := dueno(m)
+	for k in 24:                                             # lejos, a medio camino y a unos pasos: que no se cuele una esquina
+		var q: Vector2 = p + Vector2.from_angle((k % 8 + (k / 8) * 0.5) * TAU / 8) * lejos * [1.0, 0.45, 0.13][k / 8]; var m := z.a_mundo(q); var o := dueno(m)
 		if o and o != z and o.mapa and not r.any(func(x: Array) -> bool: return x[0] == o.mapa): r.append([o.mapa, o.de_mundo(z.a_mundo(p))])
 	return r
 

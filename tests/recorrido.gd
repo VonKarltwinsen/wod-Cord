@@ -9,6 +9,8 @@ func _ready() -> void:
 	Ajustes.valores.vista = 0; Ajustes.valores.zoom = 0; get_window().size = Vector2i(1280, 720); RenderingServer.render_loop_enabled = false
 	super()
 
+func _salida() -> int: return 1 if mal else 0
+
 func elige(t: String) -> void:
 	## Avanza el diálogo hasta que salga la opción que empieza por t y la pulsa.
 	for _n in 60:
@@ -166,4 +168,3 @@ func _guion(_q: PackedStringArray) -> void:
 	await espera(3.0); ok(not Partida.personaje.vivo, "sin cadena, muere"); await elige("Cargar la última"); await espera(1.5); await libre()
 	ok(Partida.personaje.vivo and Tiempo.hora_texto().begins_with("01:0") and j.vista != null, "tras morir vuelve al último guardado: " + Tiempo.hora_texto())
 	print("RECORRIDO: %d fallos" % mal)
-	get_tree().quit(1 if mal else 0)

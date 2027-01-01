@@ -17,7 +17,9 @@ func _ready() -> void:
 	for f in DirAccess.get_files_at(Guardado.carpeta) if DirAccess.dir_exists_absolute(Guardado.carpeta) else []: DirAccess.remove_absolute(Guardado.carpeta + "/" + f)
 	j = load("res://systems/juego.tscn").instantiate(); add_child(j)
 	await _guion(a.slice(1))
-	get_tree().quit()
+	get_tree().quit(_salida())
+
+func _salida() -> int: return 0      # los recorridos, 1 si algo ha fallado
 
 func espera(s: float) -> void: await get_tree().create_timer(s).timeout
 

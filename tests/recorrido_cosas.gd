@@ -100,4 +100,4 @@ func _guion(_q: PackedStringArray) -> void:
 	seed(4); await espera(1.4)
 	if not "cosas" in _q: await _duelos()
 	await _cosas(); await _a_mano()
-	print("RECORRIDO DE COSAS: %d fallos" % mal); get_tree().quit(1 if mal else 0)
+	print("RECORRIDO DE COSAS: %d fallos" % mal)
