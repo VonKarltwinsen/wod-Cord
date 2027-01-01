@@ -1,4 +1,13 @@
 # Cambios
+## 0.8.0 (1 de enero de 2027)
+- Todo Poniente, andando y sin pantallas de carga: veinte barrios, de Ciudad Jardín y Vista Alegre al Parque Cruz Conde, Las Palmeras, Miralbaida, Parque Azahara y los campos de la Alameda, hasta el río. Calles, edificios, alturas y negocios salen de los datos reales.
+- 18.600 personas con nombre, casa, trabajo o costumbres y su rutina de cada día. Viven en su barrio, tratan con sus vecinos y siguen andando a tu lado cuando cruzas de uno a otro.
+- Lo que dejas tirado, los coches y quien anda por la calle siguen en su sitio al pasar de un barrio a otro.
+- La plaza de las sombrillas de Olivos Borrachos, con sus parasoles de colores encendidos de noche.
+- Fachadas nuevas: bloques blancos y recientes, naves del polígono, los patios de Las Palmeras, campo y vías del tren.
+- El móvil guía de un barrio a otro, enseña los sitios de cada uno y tiene un atajo a tu casa.
+- La vida de la gente se calcula más del doble de rápido.
+- Pruebas nuevas: todos los cruces entre barrios, en los dos sentidos y en las dos vistas; cada fachada, cada negocio y cada rutina de los veinte.
 ## 0.7.0 (1 de enero de 2027)
 - Cada habitación tiene su interruptor, y el piso, su cuadro de luces. Apagado es apagado: la oscuridad se nota en las dos vistas y los ojos tardan unos segundos en hacerse a ella. Como has dejado las luces, así siguen.
 - La luz de la escalera y de las cocheras se apaga sola. Los vecinos la dan al pasar.

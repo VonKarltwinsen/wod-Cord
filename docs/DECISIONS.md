@@ -40,3 +40,7 @@
 - **Los semáforos no guardan nada**: el color sale de la hora. Mandan sobre el sentido de la ruta más cercana.
 - **Ventanas con fondo sin geometría**: la habitación se calcula en el sombreador con el rayo de la mirada, solo de noche y a menos de 34 casillas.
 - **Toda acción lleva su gesto** (carlos, 1-1-2027): lo decide el objeto (`content/usos`), no cada diálogo. El efecto ocurre cuando llega la mano.
+- **Un mapa por zona y no uno de toda la ciudad**: cada barrio tiene sus calles en otra dirección, y en casillas solo quedan rectas si se gira el plano. El margen compartido y el cambio en un parpadeo hacen que no se note.
+- **La gente de un barrio empieza a tratarse cuando llegas por primera vez**: antes nadie puede notar la diferencia, y las partidas pesan según lo que se ha visto. Desde entonces, su vida sigue aunque te vayas.
+- **Quien sale de un barrio anda hasta un portal del de al lado**: nadie desaparece en mitad de la calle, se mire desde donde se mire.
+- **Datos de los mapas**: OpenStreetMap, Overture Maps, IGN y Microsoft (edificios). Los negocios que en las capturas no se leen no se inventan.

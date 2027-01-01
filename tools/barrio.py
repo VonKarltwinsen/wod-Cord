@@ -486,7 +486,7 @@ q=list(VA); v2=set(VA)
 while q:
     a,c=q.pop()
     for d in((a+1,c),(a-1,c),(a,c+1),(a,c-1)):
-        if d in v2 or not anda(*d) or de(*d) not in CI.JUGABLES or not any(propio(d[0]+i,d[1]+j) for i in(-7,0,7) for j in(-7,0,7)): continue
+        if d in v2 or not anda(*d) or de(*d)==Z or de(*d) not in CI.JUGABLES or not any(propio(d[0]+i,d[1]+j) for i in(-7,0,7) for j in(-7,0,7)): continue
         v2.add(d); q.append(d)
 for x,y in sorted(v2-VA,key=lambda p:(g(*p) not in 'ail',p)):
     o_=de(x,y)
@@ -497,9 +497,9 @@ while q:
     for d in((a+1,c),(a-1,c),(a,c+1),(a,c-1)):
         if d not in v3 and OX<=d[0]<EX and OY<=d[1]<EY and anda(*d): v3.add(d); q.append(d)
 for q in ob:
-    if 'toca' in q and 'habla' in q and q['t']=='aplique':
-        a,c,w,h=q['toca']
-        if not any((a+i+u,c+j+v) in v3 for i in range(w) for j in range(h) for u,v in((1,0),(-1,0),(0,1),(0,-1))): del q['toca'],q['habla']
+    if 'habla' in q and not 'pasa' in q and not 'cruza' in q and (q['t']=='aplique' or not -10<q['x']<180 or not 0<q['y']<125 or not PON):
+        w,h=q.get('solido',(1,1)); a,c,w,h=q.get('toca',[q['x'],q['y']-h+1,w,h])
+        if not any((a+i+u,c+j+v) in v3 for i in range(w) for j in range(h) for u,v in((1,0),(-1,0),(0,1),(0,-1))): q.pop('toca',0); del q['habla']
 tot=sum(propio(x,y) and anda(x,y) for y in range(OY,EY) for x in range(OX,EX))
 m['lugares']=lug=[l for l in lug if any((l[2]+a,l[3]+c) in VA for a in range(-4,5) for c in range(-4,5))]
 json.dump(NEG,open(f'{TMP}/neg_{Z}.json','w'),ensure_ascii=False); json.dump(dict(salidas=SAL,lugares=[l for l in lug if l[1]!='bus']),open(f'{TMP}/ext_{Z}.json','w'),ensure_ascii=False)

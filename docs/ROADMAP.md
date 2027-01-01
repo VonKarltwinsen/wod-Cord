@@ -10,9 +10,9 @@ Plan completo: https://claude.ai/artifact/QqMDxFZAW6VLkNiBtMtTCq
 - [x] 0.5.0: toda la gente en 3D, tu cuerpo, carrera y salto, conversaciones y trato entre personas.
 - [x] 0.6.0: inventario, heridas, inconscientes y muertos, y primeros duelos.
 - [x] 0.7.0: luz y oscuridad, calle de noche, semáforos y un gesto para cada acción.
+- [x] 0.8.0: todo Poniente, veinte barrios con su gente.
 - [ ] Que carlos pruebe el combate. Hasta entonces, nada encima de él.
-- [ ] Siguiente: un gesto para cada acción, interruptores, oscuridad y farolas.
-- [ ] Ampliar hasta cubrir todo Poniente (`datos-cordoba/mapas`).
+- [ ] Siguiente: necesidades, sigilo y conductas que se ven (te siguen, llaman a tu puerta, te lo echan en cara).
 - [ ] Gente viva, en un solo diseño (carlos): necesidades para todos, jugador incluido; personalidad y rasgos de Mundo de Tinieblas sin ser puristas; objetos que están siempre en un sitio concreto; ficha completa para el jugador y los personajes importantes, con creación al estilo Bloodlines. Parte de la rama `v0.3.0-vecinos`: Recuerdos, conocimiento, objetivos y consecuencias (ver DECISIONS). Prueba: molestas a alguien, te sigue, averigua dónde vives y se presenta en tu puerta.
 - [ ] El Zoco por dentro.
 - [ ] Después: vecinos definitivos, tiendas y objetos, vida fuera de pantalla.

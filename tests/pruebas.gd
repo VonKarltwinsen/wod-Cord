@@ -433,7 +433,7 @@ func _ciudad() -> void:
 		for _i in 300: var q := de + Vector2(az.randf_range(-500, 500), az.randf_range(-500, 500)); peor = maxf(peor, z.de_mundo(z.a_mundo(q)).distance_to(q))
 		ok(peor < 0.02, "%s: ir al mundo y volver se va %.3f casillas" % [z.id, peor]); ok(Catalogo.hay("mapa", z.mapa), z.id + ": falta su mapa"); ok(not z.salidas.is_empty() and not z.lugares.is_empty(), z.id + ": sin salidas o sin sitios para el móvil")
 		for s in z.salidas:
-			var o := Ciudad.de_mapa(s[0]); var w := z.a_mundo(Vector2(s[1] + 0.5, s[2] + 0.5)); ok(o and Ciudad.dueno(w) == o, "%s: la salida %s no da a donde dice" % [z.id, s])
+			var o := Ciudad.de_mapa(s[0]); var w := z.a_mundo(Vector2(s[1] + 0.5, s[2] + 0.5)); ok(o and o != z and Ciudad.dueno(w) == o, "%s: la salida %s no da a donde dice" % [z.id, s])
 			ok(o.salidas.any(func(x: Array) -> bool: return x[0] == z.mapa), "de %s se va a %s y no se puede volver" % [z.id, o.id])
 		for o: Ciudad.Zona in zs: ok(o == z or Ciudad.paso_a(z.mapa, o.mapa) != "", "no hay camino de %s a %s" % [z.id, o.id])
 		for o: Ciudad.Zona in zs:

@@ -1842,7 +1842,7 @@
 {"t":"semaforo","x":740,"y":90,"dx":0,"solido":[1,1]},
 {"t":"fuente_patio","x":434,"y":70,"solido":[4,2],"nombre":"Fuente","habla":"patio/fuente"},
 {"t":"chorro","x":434,"y":70,"dx":15,"dy":-11,"capa":"encima","fotos":2,"ritmo":5},
-{"t":"fuente_patio","x":503,"y":39,"solido":[4,2],"nombre":"Fuente","habla":"patio/fuente"},
+{"t":"fuente_patio","x":503,"y":39,"solido":[4,2],"nombre":"Fuente"},
 {"t":"chorro","x":503,"y":39,"dx":15,"dy":-11,"capa":"encima","fotos":2,"ritmo":5},
 {"t":"fuente_patio","x":520,"y":47,"solido":[4,2],"nombre":"Fuente","habla":"patio/fuente"},
 {"t":"chorro","x":520,"y":47,"dx":15,"dy":-11,"capa":"encima","fotos":2,"ritmo":5},

@@ -14096,7 +14096,7 @@
 {"t":"antena_tele","x":-4,"y":500,"capa":"pared"},
 {"t":"antena_tele","x":-25,"y":491,"capa":"pared"},
 {"t":"semaforo","x":802,"y":245,"dx":0,"solido":[1,1]},
-{"t":"fuente_patio","x":788,"y":304,"solido":[4,2],"nombre":"Fuente","habla":"patio/fuente"},
+{"t":"fuente_patio","x":788,"y":304,"solido":[4,2],"nombre":"Fuente"},
 {"t":"chorro","x":788,"y":304,"dx":15,"dy":-11,"capa":"encima","fotos":2,"ritmo":5},
 {"t":"semaforo","x":799,"y":258,"dx":0,"solido":[1,1]},
 {"t":"farola","x":791,"y":-44,"dx":0,"solido":[1,1]},

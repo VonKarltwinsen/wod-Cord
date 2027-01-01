@@ -14,7 +14,8 @@ RPG de mundo vivo en pixel art (Godot 4.7.2, GDScript). Dueño: carlos, que no p
 - La base (`core`, `systems`, `rules`, `ui`) no nombra criaturas: van en `splats/<id>/`. Una prueba lo vigila.
 - El contenido son fichas JSON en `content/` y `maps/`, sin código. Verbos permitidos: `CONDICIONES` y `EFECTOS` en `systems/dialogos/narrativa.gd`.
 - Textos: lee `docs/GUIA_DE_VOZ.md` (tono aprobado por carlos). Nada sobrenatural nombrado, ni sexo para el jugador.
-- El barrio, el portal y la gente se generan (`tools/barrio.py`, que usa `manzana.py`; `portal.py`; `paseantes.py`): cambia el programa, no el JSON. Tras `barrio.py`: `arte.py`, `paseantes.py` e importar.
+- Los barrios, el portal y la gente se generan (`tools/barrio.py [zona]`, que usa `ciudad.py` y `manzana.py`; `portal.py`; `paseantes.py [zona]`): cambia el programa, no el JSON. Tras `barrio.py`: `arte.py`, `paseantes.py` e importar (todo, unos 9 min). Repaso a fondo antes de entregar: `tests/barrios.sh` (6 min).
+- Poniente son veinte mapas encajados (`systems/mapas/ciudad.gd`, «Zonas» en la arquitectura): no des por hecho que la calle es siempre `manzana`. De la gente de otros barrios, `Catalogo.todas("persona")` no sabe nada: usa `Catalogo.gente(mapa)`.
 - La gente en 3D sale de `tools/gente3d.py` (piezas de cuerpo y ropa) y `tools/mocap_trozos.py` (movimientos). Muestrario: `tests/muestra3d.tscn` y `tests/gestos3d.tscn`; en la calle y en movimiento: `tests/muestra_calle.tscn`. El aspecto de cada vecino lo decide `viste()` en `paseantes.py`.
 - Los dibujos y sonidos se generan con `tools/arte.py` , `tools/objetos.py`, `tools/sonidos.py` y `tools/musica.py`. No edites los PNG/WAV a mano: se sobrescriben.
 - Guardado: si cambia el formato, sube `VERSION`, añade un conversor en `core/guardado.gd` y deja una partida de muestra en `tests/partidas/`.

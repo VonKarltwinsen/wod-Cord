@@ -4,6 +4,7 @@ extends Node3D
 ## Cada trozo cercano tapa a su versión lejana en cuanto está listo, así que nunca queda un hueco.
 const CERCA := 72.0               # casillas: hasta aquí, con detalle
 const SOLTAR := 104.0
+const VISTA := 360.0              # más allá la bruma lo tapa todo: ni se dibuja ni se calcula
 const A_LA_VEZ := 3
 const GUARDAR := 110              # trozos que se conservan hechos, por si se vuelve
 ## Lo calculado de un mapa, que se conserva aunque se salga y se vuelva a entrar.
@@ -16,6 +17,7 @@ class Obra:
 	var tareas := {}                  # trozo (o «fondo») -> tarea en marcha
 	var grupo := -1                   # la tarea repartida de la ciudad lejana
 	var plan: Array[Vector2i] = []
+	var pedidos := {}                 # los números de «plan» que ya se han mandado calcular a lo lejos
 	var cerrojo := Mutex.new()
 	var deja := false                 # se va a soltar: lo que quede por calcular ya no hace falta
 	func dejar(k: Variant, l: Variant) -> void: cerrojo.lock(); listos[k] = l; cerrojo.unlock()
@@ -40,6 +42,7 @@ var firma := ""                   # qué condiciones se cumplen: farolas, charco
 var _puestos := {}                # trozo -> {nodo, si, firma}
 var _nodos_lejos := {}
 var _nodo_fondo: MeshInstance3D
+var _mirado := Vector2(1e9, 1e9)
 var _mallas_si := {}
 
 func _init(datos: MapaDatos, materiales: Dictionary) -> void:
@@ -58,7 +61,9 @@ static func adelantar(id: String, p := Vector2.INF) -> void:
 	if p == Vector2.INF: var e: Array = t.m.ficha.entradas.inicio; p = Vector2(e[0], e[1])
 	t.plan.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _dist(a, p) < _dist(b, p))      # primero lo de cerca
 	_alrededor(t, p); t.tareas.fondo = WorkerThreadPool.add_task(t.horizonte, false, "horizonte")
-	t.grupo = WorkerThreadPool.add_group_task(t.lejano, t.plan.size(), -1, false, "barrio lejano")
+	var n := 0
+	while n < t.plan.size() and _dist(t.plan[n], p) < VISTA + 40.0: t.pedidos[n] = true; n += 1
+	if n: t.grupo = WorkerThreadPool.add_group_task(t.lejano, n, -1, false, "barrio lejano")
 
 static func _alrededor(t: Obra, p: Vector2) -> void:
 	if p == Vector2.INF: return
@@ -82,14 +87,14 @@ func _lejania(cuantos: int) -> void:
 	if t.fondo == null:
 		var l: Variant = t.recoger("fondo"); if l != null: t.fondo = Constructor3D.subir(l)
 	if t.fondo and _nodo_fondo == null: _nodo_fondo = _pon(t.fondo, "lejos3d", self)
-	for k in t.plan.size():
+	for k: int in t.pedidos:
 		var q := t.plan[k]
 		if _nodos_lejos.has(q): continue
 		if not t.lejanos.has(q):
 			var l: Variant = t.recoger("l%d" % k)
 			if l == null: continue
 			t.lejanos[q] = Constructor3D.subir(l)
-		_nodos_lejos[q] = _pon(t.lejanos[q], "lejos3d", self); _nodos_lejos[q].visible = not _puestos.has(q); cuantos -= 1
+		_nodos_lejos[q] = _pon(t.lejanos[q], "lejos3d", self); _nodos_lejos[q].visibility_range_end = VISTA; _nodos_lejos[q].visible = not _puestos.has(q); cuantos -= 1
 		if cuantos <= 0: return
 
 func _pon(malla: Mesh, k: String, padre: Node) -> MeshInstance3D:
@@ -97,7 +102,10 @@ func _pon(malla: Mesh, k: String, padre: Node) -> MeshInstance3D:
 
 func atender(p: Vector2, de_golpe := false) -> void:
 	## Una vez por fotograma. p: dónde está quien mira, en casillas de este mapa.
-	if _nodos_lejos.size() < t.plan.size() or _nodo_fondo == null: _lejania(6)
+	if p.distance_to(_mirado) > 16.0:                       # en los barrios grandes, lo de lejos se va pidiendo al acercarse
+		_mirado = p
+		for k in t.plan.size(): if not t.pedidos.has(k) and _dist(t.plan[k], p) < VISTA + 40.0: t.pedidos[k] = true; t.tareas["l%d" % k] = WorkerThreadPool.add_task(t.lejano.bind(k), false, "barrio lejano")
+	if _nodos_lejos.size() < t.pedidos.size() or _nodo_fondo == null: _lejania(6)
 	var faltan: Array = d.trozos(Rect2i(Vector2i(p), Vector2i.ONE).grow(int(CERCA))).filter(func(q: Vector2i) -> bool: return not _puestos.has(q) and _dist(q, p) < CERCA)
 	faltan.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _dist(a, p) < _dist(b, p))
 	var subidos := 0
@@ -108,7 +116,7 @@ func atender(p: Vector2, de_golpe := false) -> void:
 			if l == null and urge: t.esperar(q); l = t.recoger(q)
 			if l == null and urge: t.calcula(q); l = t.recoger(q)
 			if l == null:
-				if not t.tareas.has(q) and t.tareas.size() < A_LA_VEZ: t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), false, "trozo de barrio")
+				if not t.tareas.has(q) and t.tareas.keys().filter(func(x: Variant) -> bool: return x is Vector2i).size() < A_LA_VEZ: t.tareas[q] = WorkerThreadPool.add_task(t.calcula.bind(q), false, "trozo de barrio")
 				continue
 			t.hechos[q] = l.map(Constructor3D.subir); subidos += 1
 			t.esperar(q)
