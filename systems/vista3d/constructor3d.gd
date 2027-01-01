@@ -31,10 +31,13 @@ var zona := Rect2i()                       # lo que se levanta: el mapa entero o
 
 func _init(datos: MapaDatos, trozo := Rect2i()) -> void:
 	d = datos; fuera = d.ficha.get("exterior", false); zona = trozo if trozo.size.x > 0 else d.region
+	preparar(); idx = _indices[0]; piezas = _indices[1]; _tam = _indices[2]
+
+static func preparar() -> void:
+	## Lo compartido. Lo lee el hilo principal antes de mandar trabajo a otros: si lo leyera otro mientras el principal espera, se esperarían los dos para siempre.
 	_cerrojo.lock()
 	if _indices.is_empty(): MapaVista.existe_pieza("cama"); _indices = [Catalogo.leer_json("res://art/casillas.json"), MapaVista._piezas, Vector2(load("res://art/casillas.png").get_size()), Vector2(load("res://art/objetos3d.png").get_size())]; MapaVista.hoja()
 	_cerrojo.unlock()
-	idx = _indices[0]; piezas = _indices[1]; _tam = _indices[2]
 
 static func alto(h: float) -> float:
 	## En la calle, las plantas de arriba son algo más altas que en el dibujo: desde el suelo se verían aplastadas.
