@@ -37,8 +37,9 @@ func gente(mapa: String) -> PackedStringArray:
 	var r: PackedStringArray = gente_de[mapa]; _cerrojo.unlock(); return r
 
 func _hay_cruda(id: String) -> bool:
-	if crudas.has(id): return true
-	var mapa := id.get_slice("_", 0) if id.count("_") < 2 else id.left(id.rfind("_")); return gente_de.get(mapa) is String and id in gente(mapa)
+	# con cerrojo también para mirar: otro hilo puede estar apuntando a la gente de un barrio
+	_cerrojo.lock(); var r := crudas.has(id); var mapa := id.get_slice("_", 0) if id.count("_") < 2 else id.left(id.rfind("_")); var falta: bool = not r and gente_de.get(mapa) is String; _cerrojo.unlock()
+	return r or (falta and id in gente(mapa))
 
 func _cruda(id: String) -> Dictionary:
 	## La misma persona da siempre el mismo objeto mientras alguien la siga mirando.
@@ -72,7 +73,9 @@ func registrar(tipo: String, f: Variant, origen := "?") -> bool:
 	return true
 
 func hay(tipo: String, id: String) -> bool:
-	return fichas.get(tipo, {}).has(id) or por_leer.get(tipo, {}).has(id) or (tipo == "persona" and _hay_cruda(id))
+	# lo que se lee a medias de la partida (mapas de otros barrios) cambia desde otros hilos: primero se mira lo que no cambia
+	if por_leer.get(tipo, {}).has(id): return true
+	return fichas.get(tipo, {}).has(id) or (tipo == "persona" and _hay_cruda(id))
 
 func ficha(tipo: String, id: String) -> Dictionary:
 	if not hay(tipo, id):
@@ -85,7 +88,7 @@ func ficha(tipo: String, id: String) -> Dictionary:
 	_cerrojo.lock(); f = fichas[tipo].get_or_add(id, f); _cerrojo.unlock()
 	return f
 
-func leida(tipo: String, id: String) -> bool: return fichas[tipo].has(id)
+func leida(tipo: String, id: String) -> bool: _cerrojo.lock(); var r: bool = fichas[tipo].has(id); _cerrojo.unlock(); return r
 
 func soltar(tipo: String, id: String) -> void:
 	if por_leer[tipo].has(id): _cerrojo.lock(); fichas[tipo].erase(id); _cerrojo.unlock()
