@@ -137,29 +137,34 @@ func lejos() -> Array:
 	for k in 4:                                            # paredes, también por tiras
 		var eje := k % 2; var n0 := zona.position.x if eje else zona.position.y; var n1 := zona.end.x if eje else zona.end.y; var m0 := zona.position.y if eje else zona.position.x; var m1 := zona.end.y if eje else zona.end.x
 		for n in range(n0, n1):
-			var desde := m0; var que := {}
+			var desde := m0; var que := {}; var piso := 0.0
 			for m in range(m0, m1 + 1):
-				var b := Vector2i(n, m) if eje else Vector2i(m, n); var q := {}
-				if m < m1 and _pared_vista(b, k): q = d.bloque(b)
-				if is_same(q, que) or (q.is_empty() and que.is_empty()): continue
-				if not que.is_empty(): _lienzo(n, desde, m, k, que)
-				que = q; desde = m
+				var b := Vector2i(n, m) if eje else Vector2i(m, n); var q := {}; var h0 := 0.0
+				if m < m1: h0 = _pared_vista(b, k)
+				if h0 >= 0.0 and m < m1: q = d.bloque(b)
+				if (q.is_empty() and que.is_empty()) or (is_same(q, que) and h0 == piso): continue
+				if not que.is_empty(): _lienzo(n, desde, m, k, que, piso)
+				que = q; desde = m; piso = h0
 	for o in d.en_trozo(MapaDatos.trozo_de(zona.position.x, zona.position.y), "objetos"):
-		if o.t == "naranjo": prisma(Vector3(o.x - 0.5, 2.0, o.y - 0.4), Vector3(o.x + 1.5, 4.0, o.y + 1.5), Color("#3f6b3a"))
+		if o.t == "naranjo": prisma(Vector3(o.x - 0.3, 2.0, o.y - 0.3), Vector3(o.x + 1.3, 3.7, o.y + 1.3), Color("#3a5f36")); prisma(Vector3(o.x + 0.4, 0, o.y + 0.4), Vector3(o.x + 0.6, 2.0, o.y + 0.6), Color("#6b4a36"))
 		elif o.t == "cipres": prisma(Vector3(o.x + 0.1, 0, o.y + 0.2), Vector3(o.x + 0.9, 3.8, o.y + 0.9), Color("#2c4a34"))
 	return listas()
 
-func _pared_vista(b: Vector2i, k: int) -> bool:
-	if d.bloque(b).is_empty(): return false
-	var c: Vector2i = b + DIRS[k]; return d.bloque(c).is_empty() and d.letra(c) != "#"
+func _pared_vista(b: Vector2i, k: int) -> float:
+	## Desde qué altura se ve la pared de ese lado: 0 si da a la calle, el tejado del vecino si es más bajo, -1 si no se ve.
+	var q := d.bloque(b)
+	if q.is_empty(): return -1.0
+	var c: Vector2i = b + DIRS[k]; var v := d.bloque(c)
+	if v.is_empty(): return 0.0 if d.letra(c) != "#" else -1.0
+	return altura(v) if not is_same(v, q) and altura(v) < altura(q) - 0.05 else -1.0
 
-func _lienzo(n: int, a: int, b: int, k: int, q: Dictionary) -> void:
-	var h := altura(q) + (0.0 if q.has("muro") else 0.75); var tono := Color(TONO_MURO.get(q.get("estilo", ""), "#b9b2a4")) * SOMBRA[(k + 2) % 4 if k % 2 else (k + 2) % 4]; tono.a = 1.0
+func _lienzo(n: int, a: int, b: int, k: int, q: Dictionary, h0 := 0.0) -> void:
+	var h := altura(q) + (0.0 if q.has("muro") else 0.75); var tono: Color = Color(TONO_MURO.get(q.get("estilo", ""), "#b9b2a4")) * SOMBRA[k]; tono.a = 1.0
 	match k:
-		0: _cuadro(Vector3(b, h, n), Vector3(a, h, n), Vector3(a, 0, n), Vector3(b, 0, n), LISO, Vector3.FORWARD, tono)
-		1: _cuadro(Vector3(n + 1, h, b), Vector3(n + 1, h, a), Vector3(n + 1, 0, a), Vector3(n + 1, 0, b), LISO, Vector3.RIGHT, tono)
-		2: _cuadro(Vector3(a, h, n + 1), Vector3(b, h, n + 1), Vector3(b, 0, n + 1), Vector3(a, 0, n + 1), LISO, Vector3.BACK, tono)
-		_: _cuadro(Vector3(n, h, a), Vector3(n, h, b), Vector3(n, 0, b), Vector3(n, 0, a), LISO, Vector3.LEFT, tono)
+		0: _cuadro(Vector3(b, h, n), Vector3(a, h, n), Vector3(a, h0, n), Vector3(b, h0, n), LISO, Vector3.FORWARD, tono)
+		1: _cuadro(Vector3(n + 1, h, b), Vector3(n + 1, h, a), Vector3(n + 1, h0, a), Vector3(n + 1, h0, b), LISO, Vector3.RIGHT, tono)
+		2: _cuadro(Vector3(a, h, n + 1), Vector3(b, h, n + 1), Vector3(b, h0, n + 1), Vector3(a, h0, n + 1), LISO, Vector3.BACK, tono)
+		_: _cuadro(Vector3(n, h, a), Vector3(n, h, b), Vector3(n, h0, b), Vector3(n, h0, a), LISO, Vector3.LEFT, tono)
 
 func _liso(x: float, z: float, lado: float, y: float, color: Color) -> void:
 	_cuadro(Vector3(x, y, z), Vector3(x + lado, y, z), Vector3(x + lado, y, z + lado), Vector3(x, y, z + lado), LISO, Vector3.UP, color)
@@ -198,7 +203,10 @@ func _fachadas(luz: bool) -> void:
 		if q.is_empty(): continue
 		for k in 4:
 			var c: Vector2i = b + DIRS[k]
-			if _es_bloque(c) or d.letra(c) == "#": continue
+			if d.letra(c) == "#": continue
+			if _es_bloque(c):                            # medianera: lo que sobresale por encima del vecino
+				if not luz: var h0 := _pared_vista(b, k); if h0 > 0.0: _lienzo(b.x if k % 2 else b.y, b.y if k % 2 else b.x, (b.y if k % 2 else b.x) + 1, k, q, h0)
+				continue
 			var lado := (k + 2) % 4
 			if q.has("muro"):                           # el centro comercial
 				if not luz: for h in 5: _pared(c, lado, h * 1.3, h * 1.3 + 1.3, "suelo/%s%d/0" % [q.muro, 4 - h])

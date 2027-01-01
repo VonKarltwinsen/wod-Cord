@@ -121,9 +121,10 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 			p(xm - 0.05, 0, zm - 0.05, xm + 0.05, 2.7, zm + 0.05, Color("#3a3f4a")); p(xm - 0.2, 2.6, zm - 0.14, xm + 0.2, 3.75, zm + 0.14, Color("#1d2026"))
 			for q in [[3.52, "#d8403a"], [3.18, "#6a4a1a"], [2.84, "#1f4a34"]]: k.disco(Vector3(xm, q[0], zm + 0.15), 0.13, Color(q[1])); k.disco(Vector3(xm, q[0], zm - 0.15), 0.13, Color(q[1]))
 		"platano":
-			var az := absi(hash([x, z])); var c := Color("#4a6b38").lerp(Color("#6b7a3c"), az % 9 / 9.0)
-			p(xm - 0.2, 0, zm - 0.2, xm + 0.2, 3.4, zm + 0.2, Color("#8a8270")); p(xm - 0.24, 0.9, zm - 0.16, xm + 0.24, 1.8, zm + 0.16, Color("#a59c86"))
-			k.bola(Vector3(xm, 5.1, zm), 1.5, c, Constructor3D.HOJAS, 7, 10)
-			for i in 5: var a := i * TAU / 5 + az % 6; k.viga(Vector3(xm, 2.9, zm), Vector3(xm + cos(a) * 1.0, 4.4, zm + sin(a) * 1.0), 0.12, Color("#8a8270")); k.bola(Vector3(xm + cos(a) * 1.05, 4.6 + 0.5 * (i % 2), zm + sin(a) * 1.05), 0.95, c * (0.92 + 0.05 * i), Constructor3D.HOJAS, 5, 8)
+			var az := absi(hash([x, z])); var c := Color("#8f8672"); var tr := Vector3(xm, 2.6, zm)
+			p(xm - 0.2, 0, zm - 0.2, xm + 0.2, 2.7, zm + 0.2, c); p(xm - 0.24, 0.9, zm - 0.16, xm + 0.24, 1.7, zm + 0.16, Color("#a9a08a"))
+			for i in 6:
+				var a := i * TAU / 6 + az % 6; var q := tr + Vector3(cos(a) * 0.9, 1.3 + 0.4 * (i % 2), sin(a) * 0.9); k.viga(tr, q, 0.15, c)
+				for e in 3: var b := a + (e - 1) * 0.75; var q2 := q + Vector3(cos(b) * 0.8, 0.9 + 0.25 * e, sin(b) * 0.8); k.viga(q, q2, 0.07, c.darkened(0.15)); k.viga(q2, q2 + Vector3(cos(b + 0.6) * 0.45, 0.55, sin(b + 0.6) * 0.45), 0.04, c.darkened(0.25))
 		_: return false
 	return true

@@ -95,11 +95,14 @@ def letra_de(s,p,t):
         ley[l]=dict(suelo=t,solido=True,bloque=dict(estilo=s,plantas=p-1,bajos=BAJOS[s],liso=True))
         if t in('teja',): ley[l]['orla']='alero'
     return letra[(s,p,t)]
+TX,TY=[(min(q[k] for q in celdas[TORO])+max(q[k] for q in celdas[TORO]))/2 for k in(0,1)]; TR=max(((x-TX)**2+(y-TY)**2)**.5 for x,y in celdas[TORO]); arena=lambda x,y: ((x-TX)**2+(y-TY)**2)**.5<TR*.62
 for i,c in celdas.items():
     s,p=estilo[i]
     for x,y in c:
         if s=='zoco': l='e' if y%6 and x%9 not in(0,1) and all(b(x+a,y+d)==i for a,d in((4,0),(-4,0),(0,4),(0,-9))) else 'c'
         elif s=='mayores': l='m'
+        elif s=='coso':                                                     # la grada baja hacia el ruedo
+            q=min(.999,max(0,(((x-TX)**2+(y-TY)**2)**.5/TR-.5)/.5)); l=letra_de(s,1+min(p,int(q*(p+.6))),('hormigon','rasilla')[int(q*14)%2])
         else: l=letra_de(s,p,TECHOS[s])
         pon(x,y,l)
 for y in range(MH):                                                        # la manzana de siempre, encima
@@ -186,7 +189,7 @@ for y in range(OY,EY):
     for x in range(OX,EX):
         if g(x,y) in 'zy': reserva|={(x+a,y+c) for a in(-2,-1,0,1,2) for c in(-2,-1,0,1,2)}
 def libre(x,y,w=1,h=1,sobre='aijldbgq'):
-    return all(not dentro(x+i,y-j) and g(x+i,y-j) in sobre and (x+i,y-j) not in ocupa and (x+i,y-j) not in reserva for i in range(w) for j in range(h))
+    return not arena(x,y) and all(not dentro(x+i,y-j) and g(x+i,y-j) in sobre and (x+i,y-j) not in ocupa and (x+i,y-j) not in reserva for i in range(w) for j in range(h))
 def alrededor(x,y,c,n): return any(g(x+a,y+d) in c for a in range(-n,n+1) for d in range(-n,n+1))
 for n,T,m,k,c in puestos:                                                  # el nombre de cada negocio, al acercarse
     (fx,fy),_=LADO[T['cara']]; xs=[T['x']+T['px']*(3*m+a) for a in range(3*k)]; ys=[T['y']+T['py']*(3*m+a) for a in range(3*k)]; x,y=min(xs),min(ys)

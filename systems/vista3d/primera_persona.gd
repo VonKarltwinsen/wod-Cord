@@ -2,6 +2,7 @@ class_name PrimeraPersona
 extends Node3D
 ## Vista en primera persona del mismo mundo. El juego sigue ocurriendo en el mapa de siempre; aquí solo se mira de otra forma.
 const OJOS := 1.85
+const LEJOS := 330.0             # a esta distancia la bruma lo tapa todo
 const RADIO := {"luz_chica": 1.5, "luz_media": 3.0, "luz_grande": 5.0, "luz_farola": 7.5, "luz_ventana": 3.2}
 var juego: Juego
 var activa := false
@@ -16,10 +17,8 @@ var _coches := {}                # nodo 2D del coche -> malla
 var _mallas_coche := {}
 var _vel_giro := 0.0
 var _t := 0.0
-var _tarea := -1
 var _parpadeo := 0.0
-static var _hechas := {}         # mapa -> [paredes y suelos, ventanas, ciudad lejana]: no cambian nunca
-static var _listas := {}         # lo mismo, calculado en segundo plano y a la espera de subir a la gráfica
+static var _hechas := {}         # mapa pequeño -> [paredes y suelos, ventanas]: no cambian nunca. De los grandes se ocupa Barrio3D
 var _entorno := WorldEnvironment.new()
 var _cielo := ShaderMaterial.new()
 var _lluvia := Control.new()
@@ -42,10 +41,8 @@ func _ready() -> void:
 	visible = false; _lluvia.visible = false
 	Avisos.minuto_cambiado.connect(func(_a: int, _b: int) -> void: if activa: refrescar())
 	Avisos.hecho_cambiado.connect(func(_k: String) -> void: if activa: refrescar.call_deferred())
-	_tarea = WorkerThreadPool.add_task(_adelantar.bind("manzana"), false, "barrio en 3D"); _calentar()
-
-func _adelantar(id: String) -> void:
-	_listas[id] = Constructor3D.new(MapaDatos.de(id)).obra_fija()
+	for id in Catalogo.todas("mapa"): if Catalogo.ficha("mapa", id).get("fronteras", false): Barrio3D.adelantar(id)
+	_calentar()
 
 func _calentar() -> void:
 	## La primera vez que se usa cada pintura la gráfica se para a prepararla: se hace en la portada, sin que se vea.
@@ -58,7 +55,8 @@ func _calentar() -> void:
 	if not activa and _entorno.get_parent(): remove_child(_entorno)
 
 func _exit_tree() -> void:
-	if _tarea >= 0: WorkerThreadPool.wait_for_task_completion(_tarea); _tarea = -1
+	Barrio3D.terminar()
+	for s in _sitios: if s.tarea >= 0: WorkerThreadPool.wait_for_task_completion(s.tarea)
 
 static func _pintura_gente() -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://systems/vista3d/gente3d.gdshader"); return m
@@ -66,6 +64,7 @@ static func _pintura_gente() -> ShaderMaterial:
 func poner(si: bool) -> void:
 	activa = si and juego.vista != null
 	visible = activa; camara.current = activa; juego.hud.primera = activa; juego.pantalla.ver("ojos" if activa else "mundo", juego.mirador != null)
+	if juego.vista: juego.vista.alcance = 84 if activa else 46
 	if activa:
 		if _entorno.get_parent() == null: add_child(_entorno)
 		construir()
@@ -76,6 +75,7 @@ func poner(si: bool) -> void:
 func opciones() -> void: camara.fov = Ajustes.valores.campo
 
 func _vaciar() -> void:
+	for s in _sitios: if s.tarea >= 0: WorkerThreadPool.wait_for_task_completion(s.tarea)
 	if _mundo: _mundo.queue_free(); _mundo = null
 	_gente.clear(); _coches.clear(); _mallas_coche.clear(); _sitios.clear()
 
@@ -83,25 +83,34 @@ func construir() -> void:
 	## Al cambiar de mapa o de vista.
 	_vaciar()
 	_mundo = Node3D.new(); add_child(_mundo)
-	_sitio(juego.vista, Vector3.ZERO, juego.vista.edificios != null)
+	_sitio(juego.vista, Vector3.ZERO, juego.vista.fuera)
 	if juego.mirador:
 		var m: Dictionary = juego.vista.datos.ficha.mirador; _sitio(juego.mirador, -Vector3(m.x, Constructor3D.alto(float(m.altura)) + 0.02, m.y), true)
 		var h: Array = m.hueco                                # aquí está lo que se pisa: el barrio no lo atraviesa
 		for k in ["mundo3d", "ventana3d"]: _sitios[1].mats[k].set_shader_parameter("hueco_a", Vector3(h[0], h[1], h[2])); _sitios[1].mats[k].set_shader_parameter("hueco_b", Vector3(h[3], h[4], h[5]))
 	alza = 0.0
 	giro = {"arriba": 0.0, "izquierda": PI / 2, "abajo": PI, "derecha": -PI / 2}[juego.jugador.actor.mira]
-	refrescar(); _process(0.0)
+	refrescar()
+	for s in _sitios: if s.barrio: s.barrio.atender(_yo(s), true)
+	_process(0.0)
 
 func _sitio(v: MapaVista, o: Vector3, aire: bool) -> void:
-	var obra := Constructor3D.new(v.datos); var id := v.datos.id; var mats := {}
-	for k in _mats: mats[k] = _mats[k].duplicate(); mats[k].set_shader_parameter("origen", o); mats[k].set_shader_parameter("medida", Vector2(v.datos.ancho, v.datos.alto)); mats[k].set_shader_parameter("lejos", 210.0 if aire else 60.0)
-	if not _hechas.has(id):
-		if _tarea >= 0 and id == "manzana": WorkerThreadPool.wait_for_task_completion(_tarea); _tarea = -1
-		_hechas[id] = (_listas[id] if _listas.has(id) else obra.obra_fija()).map(Constructor3D.subir); _listas.erase(id)
-	var s := {"v": v, "obra": obra, "mats": mats, "o": o, "aire": aire, "firma": "?", "firma_luz": "", "imagenes": [], "ambiente": Color.WHITE, "niebla": Vector3.ZERO}
-	var pon := func(malla: Mesh, k: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.mesh = malla; n.material_override = mats[k]; n.position = o; _mundo.add_child(n); return n
-	for k in 3: if _hechas[id][k]: pon.call(_hechas[id][k], ["mundo3d", "ventana3d", "lejos3d"][k])
-	s.cuerpos = pon.call(null, "objeto3d"); s.carteles = pon.call(null, "cartel3d"); _sitios.append(s)
+	var id := v.datos.id; var mats := {}
+	for k in _mats: mats[k] = _mats[k].duplicate(); mats[k].set_shader_parameter("origen", o); mats[k].set_shader_parameter("lejos", LEJOS if aire else 60.0)
+	var s := {"v": v, "obra": null, "mats": mats, "o": o, "aire": aire, "firma": "?", "firma_luz": "", "imagenes": [], "zona": v.datos.region, "pendiente": [], "tarea": -1, "ambiente": Color.WHITE, "niebla": Vector3.ZERO, "barrio": null}
+	if v.datos.grande:
+		s.barrio = Barrio3D.new(v.datos, mats); s.obra = s.barrio.obra; s.barrio.position = o; _mundo.add_child(s.barrio)
+	else:
+		s.obra = Constructor3D.new(v.datos)
+		if not _hechas.has(id): _hechas[id] = s.obra.obra_fija().map(Constructor3D.subir)
+		var pon := func(malla: Mesh, k: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.mesh = malla; n.material_override = mats[k]; n.position = o; _mundo.add_child(n); return n
+		for k in 2: pon.call(_hechas[id][k], ["mundo3d", "ventana3d"][k])
+		s.cuerpos = pon.call(null, "objeto3d"); s.carteles = pon.call(null, "cartel3d")
+	_sitios.append(s)
+
+func _yo(s: Dictionary) -> Vector2:
+	## Dónde estoy, en casillas de ese mapa.
+	return (juego.jugador.actor._pos + Vector2(8, -5)) / 16.0 - Vector2(s.o.x, s.o.z)
 
 func refrescar() -> void:
 	## Una vez por minuto de juego: luz, cielo y lo que haya aparecido o desaparecido.
@@ -116,32 +125,47 @@ func refrescar() -> void:
 	_cielo.set_shader_parameter("estrellas", 0.0 if llueve else 1.0 - smoothstep(-10.0, -2.0, alt)); _cielo.set_shader_parameter("fase", Tiempo.luna()); _cielo.set_shader_parameter("luz", l); _cielo.set_shader_parameter("ocupacion", oc)
 	for s in _sitios:
 		var hay := ""
-		for o in s.obra.d.ficha.objetos: if o.has("si"): hay += "1" if Narrativa.cumple(o.si) else "0"
+		for c in s.obra.d.condiciones: hay += "1" if Narrativa.cumple(s.obra.d.condiciones[c]) else "0"
 		if hay != s.firma:
-			s.firma = hay; var m: Array = s.obra.objetos(); s.cuerpos.mesh = m[0]; s.carteles.mesh = m[1]
-			s.carteles.custom_aabb = AABB(Vector3(-5, -1, -5), Vector3(s.obra.d.ancho + 10, 20, s.obra.d.alto + 10))
+			s.firma = hay
+			if s.barrio: s.barrio.firma = hay
+			else:
+				var m: Array = s.obra.objetos(s.obra.d.ficha.objetos); s.cuerpos.mesh = Constructor3D.subir(m[0]); s.carteles.mesh = Constructor3D.subir(m[1])
+				s.carteles.custom_aabb = AABB(Vector3(-5, -1, -5), Vector3(s.obra.d.ancho + 10, 20, s.obra.d.alto + 10))
 		s.ambiente = s.v.ambiente.color; var nb := bruma if s.aire else Color(0.03, 0.02, 0.04); s.niebla = Vector3(nb.r, nb.g, nb.b)
 		_luces(s, alt)
 		for k in s.mats: s.mats[k].set_shader_parameter("ambiente", Vector3(s.ambiente.r, s.ambiente.g, s.ambiente.b)); s.mats[k].set_shader_parameter("niebla", s.niebla)
 		s.mats.ventana3d.set_shader_parameter("parte", oc); s.mats.ventana3d.set_shader_parameter("hora", Tiempo.hora() / 24.0); s.mats.ventana3d.set_shader_parameter("noche", 1.0 if Tiempo.es_de_noche() else 0.0)
 		s.mats.lejos3d.set_shader_parameter("ocupacion", oc); s.mats.lejos3d.set_shader_parameter("noche", 1.0 if Tiempo.es_de_noche() else 0.0)
 
+const LADO_LUZ := 6                # trozos de lado que abarca la imagen de luces de un mapa grande
 func _luces(s: Dictionary, alt: float) -> void:
-	var lista := []; var f := ""; var fuera: bool = s.obra.fuera
-	for l in s.obra.d.ficha.get("luces", []):
+	var lista := []; var fuera: bool = s.obra.fuera; var d: MapaDatos = s.obra.d; var zona: Rect2i = d.region; var todas: Array = d.ficha.get("luces", []); var f := ""
+	if s.barrio:                                          # solo lo que rodea a quien mira
+		var q := MapaDatos.trozo_de(_yo(s).x, _yo(s).y) - Vector2i(LADO_LUZ / 2, LADO_LUZ / 2); zona = Rect2i(q * MapaDatos.T, Vector2i(LADO_LUZ + 1, LADO_LUZ + 1) * MapaDatos.T); todas = []; f = "%s %s %s" % [q, s.firma, snappedf(smoothstep(0, 8, alt), 0.25)]
+		if s.tarea >= 0 or f == s.firma_luz: return
+		for t in d.trozos(zona): todas.append_array(d.en_trozo(t, "luces"))
+	for l in todas:
 		if l.has("si") and not Narrativa.cumple(l.si): continue
 		var col := Color(l.get("color", "#ffffff")); var en: float = l.get("energia", 1.0); var an: String = l.get("anim", "fija")
 		if an == "sol": en *= snappedf(smoothstep(-5, 10, alt), 0.1); col = Color("#ff9a6b").lerp(Color("#dfe2ea"), snappedf(smoothstep(0, 14, alt), 0.1))
 		elif fuera: en *= 1.0 - 0.9 * snappedf(smoothstep(0, 8, alt), 0.25)      # a pleno sol, una farola no se nota
 		if en < 0.02: continue
-		f += "%s,%s,%s;" % [l.x, l.y, en]
+		if not s.barrio: f += "%s,%s,%s;" % [l.x, l.y, en]
 		lista.append([l.x, l.y, RADIO.get(l.t, 4.0), col * en, an in ["neon", "vela", "tele"], not fuera])
 	if f == s.firma_luz and not s.imagenes.is_empty(): return
-	s.firma_luz = f; s.imagenes = s.obra.lucernario(lista)
-	for k in s.mats: s.mats[k].set_shader_parameter("luces", ImageTexture.create_from_image(s.imagenes[0])); s.mats[k].set_shader_parameter("luces_vivas", ImageTexture.create_from_image(s.imagenes[1]))
+	s.firma_luz = f
+	if s.barrio and not s.imagenes.is_empty(): s.tarea = WorkerThreadPool.add_task(_iluminar.bind(s, lista, zona), false, "luces"); return
+	_iluminar(s, lista, zona); _encender(s)
+
+static func _iluminar(s: Dictionary, lista: Array, zona: Rect2i) -> void: s.pendiente = [s.obra.lucernario(lista, zona), zona]
+
+func _encender(s: Dictionary) -> void:
+	s.imagenes = s.pendiente[0]; s.zona = s.pendiente[1]; s.pendiente = []; var l := ImageTexture.create_from_image(s.imagenes[0]); var v := ImageTexture.create_from_image(s.imagenes[1])
+	for k in s.mats: s.mats[k].set_shader_parameter("luces", l); s.mats[k].set_shader_parameter("luces_vivas", v); s.mats[k].set_shader_parameter("esquina", Vector2(s.zona.position)); s.mats[k].set_shader_parameter("medida", Vector2(s.zona.size))
 
 func _luz_en(s: Dictionary, p: Vector2) -> Color:
-	var c := Vector2i(clampi(int(p.x * 2), 0, s.imagenes[0].get_width() - 1), clampi(int(p.y * 2), 0, s.imagenes[0].get_height() - 1))
+	var q := (p - Vector2(s.zona.position)) * 2; var c := Vector2i(clampi(int(q.x), 0, s.imagenes[0].get_width() - 1), clampi(int(q.y), 0, s.imagenes[0].get_height() - 1))
 	var a: Color = s.ambiente + s.imagenes[0].get_pixelv(c) + s.imagenes[1].get_pixelv(c); a.a = 1.0
 	return Color(minf(a.r, 1.2), minf(a.g, 1.2), minf(a.b, 1.2))
 
@@ -182,6 +206,11 @@ func _process(d: float) -> void:
 	if luz != _parpadeo:
 		_parpadeo = luz
 		for s in _sitios: for m in s.mats.values(): m.set_shader_parameter("parpadeo", luz)
+	for s in _sitios:
+		if s.barrio == null: continue
+		s.barrio.atender(_yo(s))
+		if s.tarea >= 0 and WorkerThreadPool.is_task_completed(s.tarea): WorkerThreadPool.wait_for_task_completion(s.tarea); s.tarea = -1; _encender(s)
+		elif s.tarea < 0 and Engine.get_process_frames() % 20 == 0: _luces(s, Tiempo.altura_sol())
 	var vivos := {}
 	for s in _sitios: _mover_gente(s, p - Vector2(s.o.x, s.o.z), vivos); _mover_coches(s, vivos)
 	for lista in [_gente, _coches]: for v in lista.keys(): if not vivos.has(v): lista[v].queue_free(); lista.erase(v)
@@ -202,7 +231,7 @@ func _mover_gente(sitio: Dictionary, yo: Vector2, vivos: Dictionary) -> void:
 		var al_reves := fila == 2 and mira.cross(t) < 0
 		var mat: ShaderMaterial = s.material_override; var c := _luz_en(sitio, p)
 		mat.set_shader_parameter("trozo", Vector4(col + (0.25 if al_reves else 0.0), fila / 3.0, -0.25 if al_reves else 0.25, 1 / 3.0))
-		mat.set_shader_parameter("luz", Vector3(c.r, c.g, c.b)); mat.set_shader_parameter("niebla", sitio.niebla); mat.set_shader_parameter("lejos", 210.0 if sitio.aire else 60.0)
+		mat.set_shader_parameter("luz", Vector3(c.r, c.g, c.b)); mat.set_shader_parameter("niebla", sitio.niebla); mat.set_shader_parameter("lejos", LEJOS if sitio.aire else 60.0)
 
 func _mover_coches(sitio: Dictionary, vivos: Dictionary) -> void:
 	if sitio.v.trafico == null: return
