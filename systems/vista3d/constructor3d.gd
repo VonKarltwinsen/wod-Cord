@@ -237,7 +237,7 @@ func _columna(c: Vector2i, lado: int, e: Dictionary, mod: int, col: int, bajo: A
 			var tono: String = ["calida", "calida", "blanca", "tele"][az / 11 % 4]
 			for h in 2:
 				var n := "luz/%s/%s/%d/%d" % [clave, tono, col, h]
-				if idx.has(n): _luz(c, lado, base + 1 - h, n, Color(float(az / 7 % 1000) / 1000.0, 0, 0, 0))
+				if idx.has(n): _luz(c, lado, base + 1 - h, n, Color(float(az / 7 % 1000) / 1000.0, col / 3.0, 0, 0))
 		else: for h in 2: _pared(c, lado, alto(base + 1 - h), alto(base + 2 - h), "fachada/%s/%d/%d" % [clave, col, h])
 		if not luz and m[0] in ["balcon", "azul", "corrida"] and e.estilo != "coso": _vuelo(c, lado, "fachada/%s/%d/1" % [clave, col], alto(base), alto(base + 1), col, m[0] == "corrida" or e.estilo != "albero", e.estilo)
 	if not luz:

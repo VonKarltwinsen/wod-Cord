@@ -13,7 +13,7 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); RenderingServer.render_loop_enabled = false      # solo se dibuja al fotografiar; exige --fixed-fps 60
 	if a.size() > 0: destino = a[0]
 	DirAccess.make_dir_recursive_absolute(destino)
-	Ajustes.valores.vista = 0; Guardado.carpeta = "user://partidas_" + get_script().resource_path.get_file().get_basename()
+	Ajustes.valores.vista = 0; Ajustes.valores.noche = 1; Guardado.carpeta = "user://partidas_" + get_script().resource_path.get_file().get_basename()
 	for f in DirAccess.get_files_at(Guardado.carpeta) if DirAccess.dir_exists_absolute(Guardado.carpeta) else []: DirAccess.remove_absolute(Guardado.carpeta + "/" + f)
 	j = load("res://systems/juego.tscn").instantiate(); add_child(j)
 	await _guion(a.slice(1))
