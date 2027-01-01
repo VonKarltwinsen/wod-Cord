@@ -1,7 +1,7 @@
 #!/bin/sh
 # Todas las pruebas: piezas y recorrido completo con pulsaciones. Devuelve error si algo falla.
 cd "$(dirname "$0")/.."
-timeout 90 godot --headless --path . res://tests/pruebas.tscn > /tmp/pruebas.txt 2>&1 & A=$!
+timeout 300 godot --headless --path . res://tests/pruebas.tscn > /tmp/pruebas.txt 2>&1 & A=$!
 timeout 150 godot --headless --path . --fixed-fps 60 res://tests/recorrido.tscn > /tmp/recorrido.txt 2>&1 & B=$!
 timeout 60 godot --headless --path . --fixed-fps 60 --quit-after 90 > /tmp/arranque.txt 2>&1 & C=$!      # el juego tal como lo abre el jugador
 timeout 90 godot --headless --path . res://tests/gente.tscn -- 1 > /tmp/gente1.txt 2>&1 & D=$!

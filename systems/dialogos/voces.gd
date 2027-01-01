@@ -13,6 +13,10 @@ const SIN_A := ["Belén", "Carmen", "Sole", "Soledad", "Mari", "Rafi", "Pilar", 
 static func tipo(id: String) -> String:
 	return str(Poblacion.ficha(id).get("dialogo", "")).get_slice("/", 1)
 
+static func barrio(id: String) -> String:
+	## La zona donde vive, con los nombres de content/reglas/ciudad.json. Sale de su id: los de casa no llevan barrio delante.
+	var z := id.left(id.rfind("_")); return z if z != "" and Catalogo.gente_de.has(z) else "poniente"
+
 static func sexo(id: String) -> String:
 	var f := Poblacion.ficha(id)
 	if f.has("sexo"): return f.sexo

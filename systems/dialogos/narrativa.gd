@@ -1,7 +1,7 @@
 extends Node
 ## Condiciones y efectos de la narrativa. El contenido solo usa estos verbos; nunca lleva código.
 const CONDICIONES := ["hecho", "no", "luz", "sin_luz", "hora", "necesidad", "arquetipo", "lugar", "noche", "llueve", "persona_en", "desde", "epoca", "estacion", "relacion", "otro_lugar",
-	"rasgo", "tipo", "conducta", "sexo", "humor", "le_pasa", "haciendo", "trato", "veces", "hace_dias", "recuerda", "hebra", "dia", "hasta", "rumor", "pareja"]      # estas, sobre quien habla contigo (`otro`), tu ficha o una historia de barrio
+	"rasgo", "tipo", "conducta", "sexo", "humor", "le_pasa", "haciendo", "trato", "veces", "hace_dias", "recuerda", "hebra", "dia", "hasta", "rumor", "pareja", "barrio", "forastero", "cerca"]      # estas, sobre quien habla contigo (`otro`), tu ficha o una historia de barrio
 const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato", "luz"]
 var otro := ""                  # la persona con la que trata la escena actual
 
@@ -31,6 +31,9 @@ func _una(c: Dictionary) -> bool:
 		"rasgo": return int(Partida.personaje.atributos.get(c.rasgo[0], 0)) >= int(c.rasgo[1])
 		"dia": return float(Tiempo.partes(m).weekday) in c.dia                 # 0 = domingo
 		"hebra": return Hebras.estado(c.hebra[0]) in c.hebra.slice(1)
+		"barrio": return Voces.barrio(otro) in c.barrio
+		"forastero": return (Voces.barrio(otro) != "poniente") == c.forastero      # no eres de su barrio
+		"cerca": return Hebras.persona(c.cerca) != "" and Voces.barrio(Hebras.persona(c.cerca)) == Voces.barrio(otro)      # vive en el mismo barrio que quien lleva esa historia
 		"tipo": return Voces.tipo(otro) in c.tipo
 		"conducta": return Voces.conducta(otro) in c.conducta
 		"sexo": return Voces.sexo(otro) == c.sexo

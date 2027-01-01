@@ -109,6 +109,13 @@ func _guion(que: PackedStringArray) -> void:
 					if not j.vista.datos.pisable(c) or not j.vista.datos.pisable(a.casilla + v / 2): continue
 					j.jugador.actor.colocar(c, "abajo"); j.ojos.giro = atan2(v.x, v.y); await espera(0.3); j.ojos.giro = atan2(c.x - a._pos.x / 16.0, c.y + 1 - a._pos.y / 16.0); await foto("gente_%s_%s" % [z[1], k]); ya[k] = true; break
 			print("vistos: ", ya.keys()); Ajustes.valores.vista = 0
+	for q in que:                                          # charla3d:mapa: hablar en primera persona con alguien de ese barrio
+		if not q.begins_with("charla3d:"): continue
+		Ajustes.valores.texto = 2; Ajustes.valores.vista = 1; await hora("2027-01-04", "12:10"); Partida.personaje.casilla = null; j.ir_a(q.get_slice(":", 1), "portal"); await espera(1.5)
+		if j.vista.vecinos.is_empty(): print("No hay nadie en ", q); continue
+		var id: String = j.vista.vecinos.keys()[0]; var v: Actor = j.vista.vecinos[id]; await pon(v.casilla.x + 1, v.casilla.y, "izquierda"); j.conversar(v.habla, id); await espera(0.6)
+		while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
+		await foto("charla3d_" + id); await pulsa("actuar"); await espera(0.6); await foto("charla3d_%s_b" % id); await _callar()
 	if "charla" in que:                                    # hablar con quien haya en la calle, lo que se oye al pasar y un mensaje
 		Ajustes.valores.texto = 2; await hora("2027-01-04", "12:10"); j.ir_a("manzana", "portal"); await espera(1.0); var ya := 0
 		for id in j.vista.vecinos.keys():
