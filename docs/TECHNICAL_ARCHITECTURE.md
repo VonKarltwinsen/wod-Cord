@@ -58,13 +58,18 @@ Texto: cada letra es un suelo, `#` es muro y el espacio es vacío. Los muros se 
 - `exterior: true` activa sol, lluvia y luz de ventanas. `zonas` da nombre a los sitios para las rutinas. `edificios` son fachadas por semilla (`edificios.gd`). `trafico.gd` mueve coches sin guardar nada.
 - `pasa: [mapa, entrada]` en un objeto lo convierte en puerta o escalera. `cruza: true` es una puerta con llave dentro del mismo mapa (cancelas): quien la tiene pasa al otro lado; para los demás es un muro.
 - `mirador: {mapa, x, y, altura, borde, hueco}`: desde ese mapa se ve otro debajo. x, y: desplazamiento en casillas; altura: en casillas de fachada; borde: fila donde acaba el edificio; hueco: caja del mapa de abajo que no se dibuja en 3D.
+- Un objeto que no cierra un rectángulo (el banco curvo del patio) dice sus casillas con `cierra: [[x, y], …]`, respecto a la suya.
 - `fronteras: true` en el mapa de la ciudad: en 3D se ve hasta el horizonte.
 
 ### Móvil (`systems/gps.gd`, `ui/movil.gd`, `ui/plano.gd`)
-`Gps` sabe dónde estás en el plano (también dentro de casa) y guarda el camino; el destino va en `personaje.destino` (`[x, y, nombre, mapa]`). Si está en otra zona, `Ciudad.salida_a` busca por qué salida conviene ir y al cruzar se calcula el resto. `Plano` pinta; lo usan el móvil abierto y el pequeño del reloj.
+`Gps` sabe dónde estás en el plano (también dentro de casa) y guarda el camino; el destino va en `personaje.destino` (`[x, y, nombre, mapa]`). Si está en otra zona, `Ciudad.salida_a` busca por qué salida conviene ir y al cruzar se calcula el resto. `Plano` pinta; lo usan el móvil abierto y el pequeño que se lleva en la mano.
+Cada app es una `AppMovil` (`ui/movil/`); `Movil` solo las abre, las cierra y reparte pulsaciones. Con el móvil abierto el mundo sigue. Mensajes: `Mensajes` y `Chats`; webs: `Webs`; fotos: `core/fotos.gd`, con tope.
+En primera persona, `Movil` y la esfera del reloj (`Hud.esfera`) se pintan en un lienzo que es la pantalla de un objeto de tres dimensiones: `Manos3D` (`systems/vista3d/manos3d.gd`) tiene su propio mundo pequeño con tu brazo (`Persona3D.solo`) y el aparato, y `Pantalla.delante` lo enseña encima. `PrimeraPersona._delante` decide qué toca. Desde arriba siguen siendo dibujos del `Hud`.
 
 ### Pantalla (`systems/pantalla.gd`)
 La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienzo pequeño que se amplía un número entero (ahí está el zoom; límites por sitio en `ANCHOS`); la primera persona, a toda resolución; los menús siguen midiendo 320x180 y se amplían aparte. Para pasar un punto del mundo a los menús: `a_interfaz`.
+`Juego._monta(título, renglón)` entra en un sitio con `Espera` (la pantalla de carga) y espera a que los trozos cercanos estén hechos (`PrimeraPersona.falta`).
+`MapaVista.azulejo` da de alta cada suelo la primera vez que se usa: la hoja tiene más de cincuenta mil, y todos de golpe eran diez segundos.
 
 - Rutinas: `de_paso` (cruza de un sitio a otro en el tiempo del bloque), `entra` y `sale`. Una prueba exige que dé tiempo a llegar.
 - Movimiento: `Actor.andar/cabe/pies`. El juego se procesa después que los actores, para que la cámara no tiemble.
@@ -77,6 +82,8 @@ La ventana va a su resolución real. El mundo desde arriba se dibuja en un lienz
 - `Barrio3D` se ocupa de los mapas grandes: trozos cercanos con todo el detalle, hechos en segundo plano; el resto en volúmenes sencillos (`Constructor3D.lejos`) y el horizonte (`lejania`). Lo que depende de condiciones (farolas encendidas, charcos) va en mallas aparte. La luz es una ventana de 7 x 7 trozos que se mueve contigo. Lo calculado de cada mapa (`Obra`) se conserva aparte del nodo, para prepararlo antes de llegar; a más de `VISTA` casillas ni se dibuja ni se calcula.
 - `art/objetos3d.png` son los mismos dibujos sin borde negro; lo hace `tools/arte_objetos.py`.
 - La luz es una imagen de media casilla por punto, calculada con las mismas lámparas del mapa. Solo se rehace si cambia alguna.
+- Tu cuerpo: `_cuerpo` lo coloca algo por detrás de los ojos y `persona3d.gdshader` recorta hombros y torso de cerca (`aparta`). `SUBE_PUNOS` y `SUBE_ARMA` dicen a qué altura van las manos en cada momento del golpe. Lo que se ve de ti lo mide `tests/tapa.tscn` (necesita pantalla): al cambiar ropa, poses o esos números, pásala.
+- `art/finas.png` (`tools/arte_fina.py`) son piezas con cuatro veces más detalle para lo que se mira de cerca. `ObraPortal` y `ObraPatio` son el portal y el patio; los elementos que no son de ningún objeto salen con `"obra"` en el mapa. `Reflejo3D` es el espejo: solo dibuja si se mira.
 - Los sombreadores trabajan en el color del dibujo, sin convertirlo: el motor no lo recodifica en este modo.
 
 ## Guardado
@@ -91,6 +98,8 @@ Dos líneas: cabecera (versión, resumen, firma de los datos y, al final, `sello
 - `Cuerpos` (autoload) lleva a los inconscientes y muertos: dónde están, quién los encuentra y cuándo se los llevan.
 - `Salud`, `Combatiente`, `Pelea` y `Cerebro` (`rules/`) son las reglas, sin dibujo: se pueden simular cientos de peleas sin pantalla (`pruebas.tscn -- pelea`).
 - `Lid` (`systems/combate/`) une esas reglas con los personajes, los botones, el sonido y la cámara. `ui/duelos.gd` es la pantalla de elegir; los luchadores, `content/duelistas/`.
+- `Pendencia` (`systems/combate/`) es una pelea en la partida de verdad: quién entra, el papel de cada testigo, qué recuerda cada uno, la patrulla y el final. Una pelea se acaba sola cuando no queda con quién. Edad mínima: `Pendencia.se_puede`.
+- `Lid._rodea`: quien quiere acercarse y da contra algo busca camino; si no, dos personas a los lados de un seto no acababan nunca.
 
 ## Luz (`systems/luces.gd`, `content/circuitos/`)
 - `Luces.pulsa`, `encendida`, `claridad(mapa, casilla)` y `kwh`. Condiciones `luz` y `sin_luz`, efecto `luz`. Un objeto con `"luz": "piso:salon"` es su interruptor; `al_pasar` en un mapa es el circuito que dan los vecinos.
@@ -100,7 +109,7 @@ Dos líneas: cabecera (versión, resumen, firma de los datos y, al final, `sello
 - Un objeto nuevo que se use, se abra o se atraviese necesita ficha en `content/usos`; si no, la prueba `gestos` falla. Un diálogo puede pedir otro gesto con `"gesto"` en la opción.
 - Ojo con `elif` detrás de un `elif x: if y: z` en una línea: GDScript lo cuelga del `if` de dentro.
 ## Pendiente a propósito
-Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y combate dentro de la partida (en Duelos ya está). La base los admite, pero no están hechos.
+Acciones libres con consecuencias (los recuerdos y objetivos ya existen; falta que el jugador los vea y los provoque), tiendas y objetos con propiedades, generación de interiores por semilla, planos paralelos y turnos como modo aparte. La base los admite, pero no están hechos.
 
 ## La gente en 3D
 - `tools/gente3d.py` escribe `art/gente3d/{el,ella}`: `.json` (todas las piezas en una malla, con su tramo en `piezas`), `.png` (lámina; el alfa dice de qué material es cada punto y el juego lo tiñe) y `.bin` (huesos de cada fotograma).
