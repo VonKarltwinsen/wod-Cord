@@ -333,9 +333,11 @@ func _chats() -> void:
 	for h in 24 * 30:
 		Partida.mundo.minuto += 60; if Mensajes.mirar(): llegan += 1
 		if h % 72 == 71: while true: var x := Mensajes.siguiente(); if x == "": break; de = x; ok(Chats.montar(x.substr(5), true).nodos.hola.t.size() > 0, "mensaje vacío")
-	for k in 200:      # a quien acaba de escribirte siempre se le puede contestar
-		Partida.mundo.minuto += 37; var e: String = Chats.contesta(de.substr(5), Tiempo.minuto).estado
-		if e in ["contesta", "visto", "delante"]: ok(Chats.montar(de.substr(5), true).nodos.hola.get("op", []).size() > 1, "te escribe y no deja contestar (%s)" % e)
+	var vistos := 0
+	for k in 600:      # a quien acaba de escribirte siempre se le puede contestar
+		Partida.mundo.minuto += 37; var x: String = Partida.mundo.telefonos.keys()[k % Partida.mundo.telefonos.size()]; var e: String = Chats.contesta(x, Tiempo.minuto).estado
+		if e in ["contesta", "visto", "delante"]: vistos += int(e == "visto"); ok(Chats.montar(x, true).nodos.hola.get("op", []).size() > 1, "te escribe y no deja contestar (%s)" % e)
+	ok(vistos > 0, "nadie te deja en visto: la prueba no mira nada")
 	ok(llegan >= 4 and llegan <= 30, "en un mes te escriben %d veces" % llegan); print("    en un mes, con veinte contactos, te escriben %d veces" % llegan)
 	Cuerpos.mata(de.substr(5), "manzana", Vector2i(50, 30)); var m := Chats.montar(de.substr(5), true); ok(m.nodos.size() == 1 and not m.nodos.hola.has("op"), "escribió antes de morir, pero ya no charla"); l.sin = [de, "chat/no_existe"]; Chats.borrar(de.substr(5)); ok(Mensajes.siguiente() == "", "a quien borras no lo lees")
 
