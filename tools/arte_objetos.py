@@ -303,13 +303,13 @@ def aire():
     l=L(28,22); l.caja(0,2,28,18,'h0','h1'); l.el(10,11,7,7,'k1'); l.el(10,11,5,5,'k0'); l.el(10,11,1,1,'k3'); [l.hl(19,y,7,'k2') for y in(5,8,11,14)]; l.vl(24,16,4,'m3'); return l
 @obj
 def barandilla():        # 16 px repetible, forja
-    l=L(16,20); l.hl(0,2,16,'k3'); l.hl(0,3,16,'n0'); l.hl(0,17,16,'k2'); l.hl(0,18,16,'n0')
-    for x in(0,8): l.vl(x,3,15,'k2'); l.vl(x+1,3,15,'n0')
-    for x in(0,8): l.p(x+4,6,'k3'); l.vl(x+4,7,10,'k2'); l.p(x+3,8,'k2'); l.p(x+5,8,'k2'); l.p(x+3,12,'k1'); l.p(x+5,12,'k1')
+    l=L(16,20); l.hl(0,2,16,'h2'); l.hl(0,3,16,'n0'); l.hl(0,17,16,'h1'); l.hl(0,18,16,'n0')
+    for x in(0,8): l.vl(x,3,15,'h1'); l.vl(x+1,3,15,'n0')
+    for x in(0,8): l.p(x+4,6,'h2'); l.vl(x+4,7,10,'h1'); l.p(x+3,8,'h1'); l.p(x+5,8,'h1'); l.p(x+3,12,'h0'); l.p(x+5,12,'h0')
     return l
 @obj
 def barandilla_lado():
-    l=L(3,48); l.vl(0,0,48,'k3'); l.vl(1,0,48,'k2'); l.vl(2,0,48,'n0'); [l.hl(0,y,3,'k4') for y in(0,16,32,47)]; return l
+    l=L(3,48); l.vl(0,0,48,'h2'); l.vl(1,0,48,'h1'); l.vl(2,0,48,'n0'); [l.hl(0,y,3,'h3') for y in(0,16,32,47)]; return l
 @obj
 def puerta_balcon():     # marco de la cristalera abierta (32 de hueco)
     l=L(48,38); l.r(0,0,48,3,'h0'); l.hl(0,0,48,'h2'); 

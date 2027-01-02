@@ -10,7 +10,7 @@ func ok(c: bool, que: String) -> void:
 
 func _ready() -> void:
 	Guardado.carpeta = "user://pruebas_auto"
-	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "sangre", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "edades", "genios", "obra", "telefono", "soltar"]:
+	for p in ["contenido", "mapas", "ciudad", "calendario", "reglas", "agenda", "guardado", "vecinos", "capas", "larga", "esfuerzo", "cosas", "cuerpos", "sangre", "luces", "trafico", "choques", "quehacer", "gestos", "pelea", "edades", "azulejos", "genios", "obra", "telefono", "soltar"]:
 		if OS.get_cmdline_user_args() and not p in OS.get_cmdline_user_args(): continue      # godot ... pruebas.tscn -- cosas
 		var t := Time.get_ticks_msec(); var antes := fallos
 		if p == "contenido": _nueva()
@@ -20,11 +20,24 @@ func _ready() -> void:
 	print("%d comprobaciones, %d fallos" % [hechas, fallos])
 	get_tree().quit(1 if fallos else 0)
 
+func _azulejos() -> void:
+	## Los suelos se dan de alta al usarse: los mismos siempre, repetidos sin queja, y el agua con sus cuatro fotogramas.
+	MapaVista.conjunto(); var s := MapaVista._tiles.get_source(0) as TileSetAtlasSource; var n := 0
+	for k: String in MapaVista._idx:
+		n += 1; if n % 97 and not k.begins_with("suelo/agua/"): continue
+		var a := MapaVista.azulejo(k); ok(a == MapaVista.azulejo(k), k + ": cambia de sitio")
+		if k.begins_with("suelo/agua/"): ok(s.get_tile_at_coords(a) != Vector2i(-1, -1), k + ": agua sin azulejo")
+		else: ok(s.has_tile(a), k + ": sin azulejo")
+
 func _edades() -> void:
 	## Con un menor, o con quien no se sabe si lo es, no se pelea: la edad sale de la partida, casi nunca de la ficha.
 	_nueva(); var ids: Array = Catalogo.todas("persona").keys(); var menores := 0; var mayores := 0
 	for id: String in ids: var e := Vida.edad(id); menores += int(e >= 0 and e < 18); mayores += int(e >= 18); ok(e == -1 or (e > 0 and e < 110), "%s tiene %d años" % [id, e])
 	ok(menores > 0 and mayores > menores * 5, "edades del barrio: %d menores y %d mayores" % [menores, mayores]); ok(Vida.edad("no_existe") == -1 and Vida.edad("") == -1, "la edad de nadie no se sabe")
+	var pe := Pendencia.new(null); var crios := 0      # todos los de la ciudad, no solo los del barrio
+	for z: Ciudad.Zona in Ciudad.zonas(): if z.mapa: Vida.llega(z.mapa); while not Vida.ponerse_al_dia(): pass
+	for id: String in Vida.c.t.indice: var e := Vida.c.t.edad(Vida.n(id), Tiempo.minuto / 1440); crios += int(e >= 0 and e < 18); if pe.se_puede(id) != (e >= 18): ok(false, "%s, de %d años: ¿se le puede pegar? %s" % [id, e, pe.se_puede(id)])
+	print("  menores: %d de %d" % [crios, Vida.c.t.indice.size()]); ok(crios > 400 and not pe.se_puede("") and not pe.se_puede("no_existe"), "a ninguno de los %d menores se le puede atacar" % crios); pe.free()
 	var uno: String = ids.filter(func(x: String) -> bool: return Vida.edad(x) >= 18 and not Poblacion.ficha(x).has("edad"))[0]; Vida.c.t.nace[Vida.n(uno)] = Trato.SIN_EDAD; ok(Vida.edad(uno) == -1, "sin fecha de nacimiento no se inventa ninguna"); _nueva()
 
 func _genios() -> void:

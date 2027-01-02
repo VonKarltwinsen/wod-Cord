@@ -15,6 +15,7 @@ const DEDOS := preload("res://art/interfaz/movil_dedos.png")
 var gps: Gps
 var app: AppMovil
 var activo := true
+var lienzo: SubViewport                   # en primera persona, la pantalla se pinta aquí y el aparato es de verdad (systems/vista3d/manos3d.gd)
 var _a := Control.new()                   # el aparato, a su escala
 var _cristal := Control.new()
 var _barra := Control.new()
@@ -33,6 +34,7 @@ func _ready() -> void:
 	for c: Control in [_a, _cristal, _barra, _dedos]: c.mouse_filter = MOUSE_FILTER_IGNORE
 	_a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; _a.draw.connect(_aparato); add_child(_a)
 	_cristal.position = Vector2(MARCO, MARCO); _cristal.size = CRISTAL; _cristal.clip_contents = true; _a.add_child(_cristal)
+	if Juego.i.ojos.activa: _a.visible = false; lienzo = SubViewport.new(); lienzo.disable_3d = true; lienzo.render_target_update_mode = SubViewport.UPDATE_ALWAYS; lienzo.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST; add_child(lienzo); _a.remove_child(_cristal); _cristal.position = Vector2.ZERO; lienzo.add_child(_cristal)
 	_barra.size = CRISTAL; _barra.z_index = 1; _barra.draw.connect(_estado); _cristal.add_child(_barra)
 	_dedos.draw.connect(_delante); _a.add_child(_dedos)
 	_coloca(); inicio()
@@ -70,7 +72,7 @@ func guardar() -> void:
 
 # --- manos
 func _process(d: float) -> void:
-	_alza = move_toward(_alza, 1.0 if activo else 0.0, d * 5.0); _coloca()
+	_alza = move_toward(_alza, 1.0 if activo else 0.0, d * (5.0 if lienzo == null else 3.4)); _coloca()
 	if activo: _dirige(d)
 	for c: Control in [self, _a, _barra, _dedos]: c.queue_redraw()
 
@@ -104,7 +106,7 @@ func _raton(e: InputEventMouse) -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: get_viewport().set_input_as_handled(); app.pulsa("actuar")
 		return
-	get_viewport().set_input_as_handled(); var p: Vector2 = _cristal.get_global_transform_with_canvas().affine_inverse() * e.global_position
+	get_viewport().set_input_as_handled(); var p: Vector2 = _a.get_global_transform_with_canvas().affine_inverse() * e.global_position - Vector2(MARCO, MARCO)
 	if e is InputEventMouseMotion:
 		if _dedo != Vector2.INF: var r: Vector2 = p - _dedo; _dedo = p; _roza += r.length(); app.arrastra(r)
 		elif Rect2(Vector2.ZERO, CRISTAL).has_point(p): app.apunta(p)
@@ -127,7 +129,12 @@ func _coloca() -> void:
 	var pa := Juego.i.pantalla; var s := aumento(pa.ventana); var tam := (CRISTAL + Vector2(MARCO, MARCO) * 2) * s
 	var k := 1.0 - pow(1.0 - _alza, 3.0); var en := Vector2(pa.ventana.x * 0.56 - tam.x / 2.0, (pa.ventana.y - tam.y) / 2.0 + (1.0 - k) * (tam.y + 40.0 * s)).round()
 	var fuera := ((pa.ventana - Pantalla.BASE * pa.escala_ui) / 2).floor()
+	_rect = Rect2(Vector2(en.x, (pa.ventana.y - tam.y) / 2.0), tam); if lienzo: lienzo.size = Vector2i(CRISTAL * s); _cristal.scale = Vector2.ONE * s; en = _rect.position
 	_a.scale = Vector2.ONE * s / pa.escala_ui; _a.position = (en - fuera) / pa.escala_ui
+
+var _rect := Rect2()
+func donde() -> Rect2: return _rect          # el aparato ya subido, en puntos de la ventana
+func alza() -> float: return _alza
 
 func _luz() -> float: return 1.0 - 0.5 * Luces.ojos        # a oscuras, a la mano la alumbra la propia pantalla
 

@@ -7,6 +7,7 @@ var nombre := ""
 var cortado := false
 var _globos := []                # [{de: "Tú"|""|"otro", l: renglones, h}]
 var _ops := []
+var _recien := 0.0              # segundos que hace que no había nada que elegir
 var _i := 0
 var _espera := -1.0              # segundos que le quedan escribiendo
 var _acabado := false
@@ -36,13 +37,14 @@ func decir(t: String, quien := "", _esperar := true) -> void:
 
 func elige(lista: Array, de: Array) -> int:
 	if cortado: return -1
-	_ops = lista.map(func(o: Dictionary) -> PackedStringArray: return Tema.lineas(str(o.t), 144)); _i = 0; var k: int = await _elegido; _ops = []
+	_ops = lista.map(func(o: Dictionary) -> PackedStringArray: return Tema.lineas(str(o.t), 144)); _i = 0; _recien = 0.25; var k: int = await _elegido; _ops = []
 	if k < 0 or cortado: return -1
 	var t: String = Narrativa.texto(de[k].t)                # entre comillas, o en un chat de la agenda, es lo que escribes; lo demás, lo que haces
 	if t.begins_with("«") or not clave.begins_with("m:"): t = t.trim_prefix("«").trim_suffix("»"); _globo("Tú", t); Chats.anota(clave, nombre, "Tú", t); Sonido.suena("voz", -20, 1.5)
 	return k
 
 func sigue() -> void:
+	if _ops and _recien > 0.0: return                      # quien mete prisa al otro no elige sin querer la primera respuesta
 	if _ops: Sonido.suena("aceptar", -18); _elegido.emit(_i)
 	elif _espera > 0.0: _espera = minf(_espera, 0.02)
 func mueve(v: int) -> void:
@@ -70,7 +72,7 @@ func toca(p: Vector2) -> void:
 	var k := _op_en(p); if k >= 0: _i = k
 	if k >= 0 or _ops.is_empty(): sigue()
 
-func _process(d: float) -> void: _espera -= d; queue_redraw()
+func _process(d: float) -> void: _espera -= d; _recien -= d; queue_redraw()
 func _unhandled_input(_e: InputEvent) -> void: pass
 
 func _draw() -> void:

@@ -75,7 +75,7 @@ def modulo(est,tipo,v):
             hueco(l,8,1,32,26,[0,9,15][v],z)
             if tipo!='corrida' and v==1: toldo(l,z,3,0,42,10,'#4d6b4a','#c9bfa0') if tipo=='azul' else toldo(l,z,3,0,42,10,'#7d4a30','#cbb894')
             if tipo=='corrida' and v==2: [l.ln(x,2,x+4,24,'#ddd8cb') or l.ln(x+4,2,x,24,'#ddd8cb') for x in range(9,38,5)]; apaga(z,8,1,32,26)
-            a,b,d=('#2f4a86','#4a6bb0','#1d2f58') if tipo=='azul' else ('#5d3a2a','#7c5340','#38211a')
+            a,b,d=('#4f2e24','#6e4535','#2f1a14') if tipo=='azul' else ('#5d3a2a','#7c5340','#38211a')
             x0,w=(0,48) if tipo=='corrida' else (2,44)
             l.r(x0,16,w,12,'#77858a' if tipo!='azul' else d); apaga(z,x0,14,w,18)
             if tipo=='corrida': l.trama(x0,17,w,10,'#687579',2); [l.ln(x,26,x+6,18,'#93a1a4') for x in(4,20,36)]

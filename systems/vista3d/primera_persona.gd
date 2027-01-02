@@ -1,7 +1,7 @@
 class_name PrimeraPersona
 extends Node3D
 ## Vista en primera persona del mismo mundo. El juego sigue ocurriendo en el mapa de siempre; aquí solo se mira de otra forma.
-const OJOS := 1.85
+const OJOS := 1.85              # de alguien de talla 1; cada cual mira desde la altura de sus ojos
 const LEJOS := 460.0             # a esta distancia la bruma lo tapa todo
 var juego: Juego
 var activa := false
@@ -74,10 +74,16 @@ func poner(si: bool) -> void:
 		construir()
 	else:
 		if _entorno.get_parent(): remove_child(_entorno)
-		_vaciar(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; _lluvia.visible = false
+		juego.pantalla.manos.nada(); _vaciar(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; _lluvia.visible = false
 		var l := []
 		for v in [juego.vista, juego.mirador]: if v: l.append_array(v.vecinos.values() + v.rivales.values() + v.tendidos.values() + ([v.jugador] if v.jugador else []))
 		Retratista.i.duerma(false, l.filter(func(a: Variant) -> bool: return is_instance_valid(a)))
+
+func falta() -> int:
+	## Trozos de calle de alrededor que aún se están haciendo.
+	var n := 0
+	for s in _sitios: if s.barrio: n += s.barrio.t.tareas.keys().filter(func(k: Variant) -> bool: return k is Vector2i).size()
+	return n
 
 func opciones() -> void: camara.fov = Ajustes.valores.campo
 
@@ -232,11 +238,11 @@ func _process(d: float) -> void:
 		alza = clampf(alza + Input.get_axis("baja_vista", "alza_vista") * 1.4 * d, -1.42, 0.75)
 	elif con and is_instance_valid(con):
 		# la cara de quien habla, a la izquierda y por encima del texto: se gira hacia ella sin prisa
-		var h := con.pies() - a.pies(); var k := 1.0 - exp(-d * 6.0); giro = lerp_angle(giro, atan2(-h.x, -h.y) - 0.50, k); alza = lerpf(alza, atan2(1.78 * float(con.aspecto.get("talla", 1.0)) - OJOS, maxf(h.length() / 16.0, 0.8)) - 0.10, k)
+		var h := con.pies() - a.pies(); var k := 1.0 - exp(-d * 6.0); giro = lerp_angle(giro, atan2(-h.x, -h.y) - 0.50, k); alza = lerpf(alza, atan2(1.78 * float(con.aspecto.get("talla", 1.0)) - _ojos(a), maxf(h.length() / 16.0, 0.8)) - 0.10, k)
 	giro = wrapf(giro, -PI, PI)
 	var p: Vector2 = (a.sitio() + Vector2(8, -5)) / 16.0; var baja := _acomoda(a, d)
 	var asoma := 0.17 * sin(-minf(alza, 0.0))      # al bajar la cabeza, los ojos se adelantan al pecho
-	camara.position = Vector3(p.x - sin(giro) * asoma, OJOS - asoma * 0.35 + _altura(a, d) - baja.y, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0); camara.position += Vector3(baja.x, 0, baja.z)
+	camara.position = Vector3(p.x - sin(giro) * asoma, _ojos(a) - asoma * 0.35 + _altura(a, d) - baja.y, p.y - cos(giro) * asoma); camara.rotation = Vector3(alza, giro, 0); camara.position += Vector3(baja.x, 0, baja.z)
 	if juego.lid: _en_pelea(p, d)
 	else:
 		_al_suelo(1.0 if a.caido else 0.0, d * 1.5, a.caido != "")
@@ -266,9 +272,11 @@ func _process(d: float) -> void:
 	_faros.sort_custom(func(q: Vector4, w: Vector4) -> bool: return Vector2(q.x, q.y).distance_squared_to(p) < Vector2(w.x, w.y).distance_squared_to(p))
 	for i in 4: RenderingServer.global_shader_parameter_set("faro%d" % i, _faros[i] if i < _faros.size() else Vector4.ZERO)
 	for lista in [_gente, _coches]: for v in lista.keys(): if not vivos.has(v): lista[v].queue_free(); lista.erase(v)
-	_cuerpo(a, p); for r in _reflejos: r.mira(camara)
+	_cuerpo(a, p); _delante(a, p); for r in _reflejos: r.mira(camara)
 	_lluvia.visible = Tiempo.llueve() and juego.vista.datos.al_aire(a.casilla)
 	if _lluvia.visible: _lluvia.queue_redraw()
+
+static func _ojos(a: Actor) -> float: return OJOS * clampf(float(a.aspecto.get("talla", 1.0)), 0.85, 1.15)
 
 func _acomoda(a: Actor, d: float) -> Vector3:
 	## Lo que baja la vista al agacharse, sentarse o tumbarse. Despacio y sin balanceos.
@@ -276,7 +284,7 @@ func _acomoda(a: Actor, d: float) -> Vector3:
 	var k := ac.k()
 	if ac.f.has("ojos"):
 		var h := Vector2(Actor.DIR[ac.hacia]) if ac.hacia else rumbo(); var q := 1.0 - exp(-d * 4.0); if ac.hacia and not ac.volviendo(): giro = lerp_angle(giro, atan2(-h.x, -h.y), q); alza = lerpf(alza, 0.35 if ac.f.pose == "tumbado" else -0.05, q)
-		var atras := h * (-0.85 if ac.f.pose == "tumbado" else -0.05) * k; return Vector3(atras.x, (OJOS - float(ac.f.ojos)) * k, atras.y)
+		var atras := h * (-0.85 if ac.f.pose == "tumbado" else -0.05) * k; return Vector3(atras.x, (OJOS - float(ac.f.ojos)) * k * _ojos(a) / OJOS, atras.y)
 	return Vector3(0, 0.42 * k * smoothstep(0.95, 0.2, ac.alto), 0) if ac.f.pose in ["alcanza", "manos"] else Vector3.ZERO
 
 var _suelo := 0.0
@@ -334,17 +342,19 @@ func _mover_gente(sitio: Dictionary, vivos: Dictionary) -> void:
 var _reflejos: Array[Reflejo3D] = []
 var _otro: Persona3D              # tú, entero, tal como te ven los espejos
 var _punyos := 0.0
-var _sube := 0.26               # cuánto se acercan a los ojos: en guardia, que se vean; al cubrirte, que no tapen al otro
+const SUBE_PUNOS := {"bloquea": 0.06, "prepara": 0.16, "pega": 0.06, "recupera": 0.10}      # al pegar, el brazo sale de abajo y no cruza la cara
+const SUBE_ARMA := {"libre": 0.13, "bloquea": -0.06, "prepara": 0.18, "pega": 0.10, "recupera": 0.16}
+var _sube := 0.20               # cuánto se acercan a los ojos: en guardia, que se vean; al cubrirte, que no tapen al otro
 func _cuerpo(a: Actor, p: Vector2) -> void:
 	## Lo que ves de ti al mirar abajo. Va un poco por detrás de los ojos para que el cuello no tape la vista.
 	if _mio and not is_same(_mio.viste, a.aspecto): _mio.queue_free(); _mio = null
-	if _mio == null: _mio = Persona3D.de(a.aspecto); _mio.sin_cabeza = true; _mundo.add_child(_mio); _mio.rotation.y = giro + PI
+	if _mio == null: _mio = Persona3D.de(a.aspecto); _mio.sin_cabeza = true; _mio.grosor = minf(_mio.grosor, 0.012); _mundo.add_child(_mio); _mio.rotation.y = giro + PI
 	var r := rumbo(); var gira := angle_difference(_mio.rotation.y, giro + PI)
 	if a.moviendo or absf(gira) > 0.9 or alza < -0.5: _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 10.0))      # la cabeza gira antes que los pies
 	_mio.position = Vector3(p.x - r.x * 0.12, a.esfuerzo.alto if a.esfuerzo else 0.0, p.y - r.y * 0.12); var l := _luz_en(_sitios[0], p); _mio.set_instance_shader_parameter("alumbra", Vector3(l.r, l.g, l.b))
-	_sube = lerpf(_sube, 0.06 if a.lucha and a.lucha.estado == "bloquea" else 0.23, minf(1.0, _d * 12.0))
+	_sube = lerpf(_sube, (SUBE_PUNOS if a.lucha.arma == "punos" else SUBE_ARMA).get(a.lucha.estado, 0.20) if a.lucha else 0.20, minf(1.0, _d * 12.0))
 	if a.lucha:                                          # en guardia, los punyos tienen que entrar en la vista
-		_punyos = move_toward(_punyos, clampf(1.0 + (alza + 0.35) * 3.0, 0.0, 1.0), _d * 4.0); _mio.position += Vector3(r.x * 0.14, _sube, r.y * 0.14) * _punyos; _mio.rotation.y = giro + PI
+		_punyos = move_toward(_punyos, clampf(1.0 + (alza + 0.35) * 3.0, 0.0, 1.0), _d * 4.0); _mio.position += Vector3(r.x * 0.14, _sube, r.y * 0.14) * _punyos * _mio.talla; _mio.rotation.y = giro + PI
 	var ac := a.accion; _mio.apunta = -1.0
 	if ac:
 		if ac.f.has("ojos"): _mio.rotation.y = lerp_angle(_mio.rotation.y, giro + PI, minf(1.0, _d * 8.0))
@@ -362,6 +372,20 @@ func _cuerpo(a: Actor, p: Vector2) -> void:
 func _capa(n: Node, c: int) -> void:
 	if n is VisualInstance3D: n.layers = c
 	for h in n.get_children(): _capa(h, c)
+
+func _delante(a: Actor, p: Vector2) -> void:
+	## La muñeca con el reloj o la mano con el móvil, en su propio lienzo.
+	var m := juego.pantalla.manos; var l := _luz_en(_sitios[0], p); var k: float = juego.hud.muneca
+	_llevo = move_toward(_llevo, 1.0 if not juego.gps.destino().is_empty() and not juego.ocupado and juego.lid == null and a.caido == "" else 0.0, _d * 3.0); m.camara.fov = camara.fov
+	if juego.movil: m.movil(a, juego.movil, l)
+	elif k > 0.0: m.hora(a, k, l, a._trecho, _d)
+	elif _guardando and is_instance_valid(_guardando): m.movil(a, _guardando, l)
+	elif _llevo > 0.0: m.guia(a, juego.gps, _llevo, l, a._trecho, _d)
+	else: m.nada()
+	if juego.movil: _guardando = juego.movil      # al guardarlo aún baja un momento
+	juego.pantalla.delante(m.hay()); _mio.solo = 3 if k > 0.0 and not juego.movil else 0
+var _guardando: Movil
+var _llevo := 0.0                # cuánto ha subido el móvil que se lleva en la mano al seguir un camino
 
 var _tirados := {}                # «mapa:casilla» -> lo que hay en el suelo
 func _tirado(c: Vector2i) -> void:

@@ -116,7 +116,7 @@ func _quita_lid() -> void:
 func _duelo(q: Dictionary) -> int:
 	ocupado = true; await fundido(1.0, 0.25); _quita_lid()
 	var f := Duelos.ficha(q.yo, "jugador"); var g := Duelos.ficha(q.rival, "rival"); Partida.nueva(f, 7); Partida.suelta = true; Partida.mundo.agenda = []; Partida.mundo.minuto = Tiempo.de_fecha("2027-01-08", q.hora)
-	var s := Duelos.sitio(q.lugar); f.lugar = q.lugar; f.casilla = [s.x, s.y]; f.mira = "derecha"; _entrar(false); hud.primera = ojos.activa
+	var s := Duelos.sitio(q.lugar); f.lugar = q.lugar; f.casilla = [s.x, s.y]; f.mira = "derecha"; await _monta(Duelos.SITIOS.filter(func(x: Array) -> bool: return x[1] == q.lugar)[0][0], "%s contra %s" % [Catalogo.ficha("duelista", q.yo).nombre, str(Catalogo.ficha("duelista", q.rival).nombre).to_lower()]); hud.primera = ojos.activa
 	var a := Actor.new(vista, Duelos.vestido(g, q.su_arma)); a.ficha_id = "rival"; a.nombre = g.nombre; vista.orden.add_child(a); a.colocar(s + Vector2i(4, 0), "izquierda"); jugador.actor.aspecto = Duelos.vestido(f, q.arma)
 	lid = Lid.new(vista); add_child(lid); lid.entra(jugador.actor, f, q.arma, "jugador", true); lid.entra(a, g, q.su_arma, "rival"); lid.parada = true; hud.lid = lid; ojos.giro = -PI / 2; ojos.alza = -0.06; Sonido.musica("")
 	await fundido(0.0, 0.5); ocupado = false; lid.parada = false; lid.di("¡Ya!")
@@ -162,7 +162,7 @@ func cargar(ranura: String) -> void:
 	var r := Guardado.cargar(ranura)
 	if not r.ok:
 		Avisos.nota.emit("No se ha podido cargar"); portada(); return
-	gps.ruta.clear(); _entrar(true)
+	gps.ruta.clear(); await _monta(str(Catalogo.ficha("mapa", Partida.personaje.lugar).get("nombre", "Córdoba")), "%s, %s" % [Tiempo.fecha_corta(), Tiempo.hora_texto()])
 	if r.copia > 0: Avisos.nota.emit("Archivo dañado: recuperada la copia n.º %d" % r.copia)
 	await fundido(0.0); ocupado = false
 
@@ -172,6 +172,13 @@ func _limpiar() -> void:
 	if mirador: pantalla.abajo.remove_child(mirador); mirador.queue_free(); mirador = null
 	if jugador: jugador.queue_free(); jugador = null
 	vista = null; hud.objetivo = {}
+
+func _monta(titulo: String, renglon: String) -> void:
+	## Con todo en negro: pone la pantalla de espera, monta el sitio y aguarda a que lo de alrededor esté hecho, pero nunca más de unos segundos.
+	var e := Espera.pon(capa_ui, titulo, renglon); for _i in 3: await get_tree().process_frame
+	e.hecho = 0.15; _entrar(false); hud.visible = false; var desde := Time.get_ticks_msec(); var n := 0
+	while Time.get_ticks_msec() - desde < 4000 and (n < 3 or ojos.falta() > 0): n += 1; e.hecho = maxf(e.hecho, 1.0 - 0.1 * ojos.falta()); await get_tree().process_frame
+	e.queue_free(); hud.visible = true
 
 func _entrar(_cargada: bool) -> void:
 	Tiempo.corre = true
@@ -269,7 +276,7 @@ func mirar_hora() -> void:
 	_hora = 3.5; if jugador.actor.accion == null: jugador.actor.hace("hora")
 
 func _lleva_hora(d: float) -> void:
-	_hora = maxf(0.0, _hora - d) if not ocupado and lid == null else 0.0; hud.muneca = move_toward(hud.muneca, 1.0 if _hora > 0.0 else 0.0, d * 5.0)
+	_hora = maxf(0.0, _hora - d) if not ocupado and lid == null else 0.0; hud.muneca = move_toward(hud.muneca, 1.0 if _hora > 0.0 else 0.0, d * (3.0 if ojos.activa else 5.0))
 	var ya := jugador.actor.accion if jugador else null; if ya and ya.id == "hora" and _hora <= 0.0: ya.suelta()
 
 func gesto(id: String, o := {}, altura := -1.0) -> Gestos.Accion:

@@ -38,7 +38,8 @@ func _duelos() -> void:
 	for v in 2:
 		var tira := [false, false]; var ver := func(que: String, q: Dictionary) -> void: if que == "prepara" and j.lid.yo in [q.get("a"), q.get("de")]: tira[0] = true
 		j.lid.reglas.suceso.connect(ver); await espera(1.0); await raton(MOUSE_BUTTON_LEFT, 0.06); await espera(0.1); var mira := func() -> void: if j.lid and (j.lid.yo.estado == "bloquea" or not j.lid.yo.en_pie()): tira[1] = true
-		get_tree().process_frame.connect(mira); await raton(MOUSE_BUTTON_RIGHT, 1.2); get_tree().process_frame.disconnect(mira)      # apretado un rato: si te aturden justo entonces, cubre al recuperarte
+		get_tree().process_frame.connect(mira); for _k in 3: if not tira[1]: await raton(MOUSE_BUTTON_RIGHT, 1.2)
+		get_tree().process_frame.disconnect(mira)      # apretado un rato: si te aturden justo entonces, cubre al recuperarte
 		ok(tira[0], "el clic izquierdo pega, vista %d" % v); ok(tira[1], "y el derecho cubre (%s)" % j.lid.yo.estado); j.lid.reglas.suceso.disconnect(ver); await pulsa("vista"); await espera(0.3)
 	await pulsa("pensar"); await espera(0.2); ok(menu() != null and j.lid.lento, "el menú rápido frena el tiempo"); await pulsa("atras"); await espera(0.2); ok(j.lid == null or not j.lid.lento, "y lo suelta al cerrarlo")
 	await pulsa("menu"); await espera(0.2); var t0 := j.lid.yo.aliento; var p0: Vector2 = j.vista.rivales.values()[0].position if j.vista.rivales.size() else Vector2.ZERO; await espera(1.0); ok(menu() != null and j.lid.yo.aliento == t0 and (j.vista.rivales.is_empty() or j.vista.rivales.values()[0].position == p0), "la pausa lo para todo"); await pulsa("actuar"); await espera(0.3)

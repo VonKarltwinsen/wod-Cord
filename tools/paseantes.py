@@ -53,7 +53,7 @@ for i in range(17):
     a=9.3+R.random()*3.4; b=16.8+R.random()*4; c=R.choice(CASAS); f,g=R.sample(FUERA,2)
     persona('recados',[casa(b+1.4+T,a),paso(a,c,f,'hacer los mandados'),fuera(a+T,a+1.8,'compras'),paso(a+1.8,f,c,'volver con las bolsas'),casa(a+1.8+T,b),paso(b,c,g,'dar una vuelta'),fuera(b+T,b+1.4,'paseo'),paso(b+1.4,g,c,'volver')],c)
 # chavales: plaza, pista del patio y noche
-for x,y in((80,62),(82,65),(8,106),(10,104),(80,68)):
+for x,y in((80,62),(77,68),(8,106),(10,104),(80,68)):
     PUERTA=R.choice(PATIO); a=16.5+R.random(); c=PUERTA.replace('patio_','p'); persona('joven',[casa(1.4,a),en(esta(a,20.5,x,y,4,'estar con los colegas'),x,y),casa(20.5,22),esta(22,.6,9,109,3,'hacer botellón'),paso(.6,'zoco',c,'volver a casa')],c)
 # gente de otras calles que atraviesa el barrio tres veces al día
 for i in range(36):
@@ -86,6 +86,8 @@ for q in M['objetos']:
         for c in range(h):                      # igual que MapaDatos: el objeto crece hacia arriba desde su casilla
             y,x=q['y']-c-OY,q['x']+a-OX
             if 0<=y<H and 0<=x<W: coste[y][x]=0
+for q in M['objetos']:
+    for a,c in q.get('cierra',[]): coste[q['y']+c-OY][q['x']+a-OX]=0
 pisa=lambda x,y: 0<=x-OX<W and 0<=y-OY<H and coste[y-OY][x-OX]>0
 LIB_='/tmp/barrio/camino.so'; os.makedirs('/tmp/barrio',exist_ok=True)
 if not os.path.exists(LIB_) or os.path.getmtime(LIB_)<os.path.getmtime(AQ+'/camino.c'): subprocess.run(['cc','-O2','-shared','-fPIC','-o',LIB_,AQ+'/camino.c'],check=True)

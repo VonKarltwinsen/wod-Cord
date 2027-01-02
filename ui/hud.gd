@@ -47,14 +47,14 @@ func _draw() -> void:
 	if not visible: return
 	if lid: _pelea(); return
 	if not Juego.i.ocupado: _senyas(Vector2(6, 28))
-	if muneca > 0.0: _reloj(Vector2(0, roundf((1.0 - muneca) * 62.0)))
+	if muneca > 0.0 and not primera: _reloj(Vector2(0, roundf((1.0 - muneca) * 62.0)))
 	if Ajustes.valores.fps: var f := "%d" % Engine.get_frames_per_second(); Tema.escribe(self, f, Vector2(6, 164), Tema.ORO)
 	if _t_sala > 0:
 		var c := Tema.HUESO; c.a = clampf(_t_sala, 0, 1); Tema.escribe(self, _sala, Vector2(7, 2), c, Tema.gotica(), 21, c.a >= 1)
 	if _t_nota > 0:
 		var c := Tema.ORO; c.a = clampf(_t_nota * 2, 0, 1); draw_rect(Rect2(310 - Tema.ancho(_nota), 25, Tema.ancho(_nota) + 10, 13), Color(0.05, 0.035, 0.075, 0.85 * c.a))
 		Tema.escribe(self, _nota, Vector2(315 - Tema.ancho(_nota), 24), c, null, 13, c.a >= 1)
-	if not Juego.i.ocupado and Juego.i.gps.destino(): _guia(Juego.i.gps)
+	if not primera and not Juego.i.ocupado and Juego.i.gps.destino(): _guia(Juego.i.gps)
 	if Juego.i.jugador and not Juego.i.ocupado: _aire(Juego.i.jugador.esfuerzo)
 	if primera and not Juego.i.ocupado: draw_rect(Rect2(159, 89, 2, 2), Color(0.9, 0.86, 0.8, 0.75 if objetivo else 0.3))
 	if objetivo and camara:
@@ -102,10 +102,10 @@ func _aire(e: Esfuerzo) -> void:
 	draw_rect(Rect2(139, 173, 42, 3), Color(0.05, 0.035, 0.075, c.a * 0.9)); draw_rect(Rect2(140, 174, roundf(40 * k), 1), c)
 
 const SIETE := [0x77, 0x24, 0x5d, 0x6d, 0x2e, 0x6b, 0x7b, 0x25, 0x7f, 0x6f]      # qué trazos enciende cada cifra
-func _cifra(p: Vector2, n: int, c: Color) -> void:
+static func _cifra(l: CanvasItem, p: Vector2, n: int, c: Color) -> void:
 	## Una cifra de reloj digital, de 9 por 17.
 	var q := [Rect2(1, 0, 7, 2), Rect2(0, 1, 2, 7), Rect2(7, 1, 2, 7), Rect2(1, 8, 7, 2), Rect2(0, 9, 2, 7), Rect2(7, 9, 2, 7), Rect2(1, 15, 7, 2)]
-	for k in 7: if SIETE[n] >> k & 1: draw_rect(Rect2(p + q[k].position, q[k].size), c)
+	for k in 7: if SIETE[n] >> k & 1: l.draw_rect(Rect2(p + q[k].position, q[k].size), c)
 
 func _reloj(de: Vector2) -> void:
 	## La muñeca izquierda: la manga que lleves puesta, la piel y un reloj digital. A oscuras solo se ve la pantalla.
@@ -118,21 +118,27 @@ func _reloj(de: Vector2) -> void:
 	for k in 3: draw_rect(Rect2(o + Vector2(117, 14 + k * 9), Vector2(12, 1)), luz.call(piel, 0.66))
 	var g := Color("#23252e"); draw_rect(Rect2(o + Vector2(58, -3), Vector2(26, 56)), luz.call(g, 0.9)); draw_rect(Rect2(o + Vector2(61, -3), Vector2(20, 56)), luz.call(g, 1.25))      # la correa
 	draw_rect(Rect2(o + Vector2(38, 2), Vector2(66, 46)), luz.call(g, 0.6)); draw_rect(Rect2(o + Vector2(39, 3), Vector2(64, 44)), luz.call(g, 1.5)); draw_rect(Rect2(o + Vector2(42, 6), Vector2(58, 38)), luz.call(g, 0.8))
-	var fondo := Color("#a9b596").lerp(Color("#8fe0c0"), Luces.ojos); var tinta := Color("#1b211c"); draw_rect(Rect2(o + Vector2(44, 8), Vector2(54, 34)), fondo)
-	var h := Tiempo.hora_texto(); for k in 4: _cifra(o + Vector2([47, 58, 74, 85][k], 22), int(h[k + int(k > 1)]), tinta)
-	if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5: draw_rect(Rect2(o + Vector2(70, 26), Vector2(2, 2)), tinta); draw_rect(Rect2(o + Vector2(70, 33), Vector2(2, 2)), tinta)
-	var f := Tiempo.fecha_corta(); Tema.escribe(self, f, Vector2(roundf(71 - Tema.ancho(f) / 2.0), o.y + 7), tinta, null, 13, false)
+	esfera(self, o + Vector2(44, 8))
+
+static func esfera(c: CanvasItem, o: Vector2) -> void:
+	## Lo que marca el reloj, de 54x34: aquí o en la muñeca de verdad (systems/vista3d/manos3d.gd).
+	var tinta := Color("#1b211c"); c.draw_rect(Rect2(o, Vector2(54, 34)), Color("#a9b596").lerp(Color("#8fe0c0"), Luces.ojos))
+	var h := Tiempo.hora_texto(); for k in 4: _cifra(c, o + Vector2([3, 14, 30, 41][k], 14), int(h[k + int(k > 1)]), tinta)
+	if fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.5: c.draw_rect(Rect2(o + Vector2(26, 18), Vector2(2, 2)), tinta); c.draw_rect(Rect2(o + Vector2(26, 25), Vector2(2, 2)), tinta)
+	var f := Tiempo.fecha_corta(); Tema.escribe(c, f, Vector2(roundf(o.x + 27 - Tema.ancho(f) / 2.0), o.y - 1), tinta, null, 13, false)
 
 func _guia(g: Gps) -> void:
-	## El móvil en la mano mientras sigues un camino: lo que te rodea, hacia dónde y cuánto falta.
-	var r := Rect2(262, 92, 52, 84); draw_rect(r, Color("#0a0a12")); draw_rect(r.grow(-1), Color("#3a3d52")); draw_rect(r.grow(-2), Color("#14151f"))
-	var v := Rect2(265, 97, 46, 60); var yo := Vector2(g.aqui()) + Vector2(0.5, 0.5)
-	var d := g.datos(); var a := (yo - v.size / 2).round(); draw_rect(v, Color("#171a28")); var ver := Rect2(a, v.size).intersection(Rect2(d.region))
-	draw_texture_rect_region(Plano.dibujo(d.id), Rect2(v.position + ver.position - a, ver.size), Rect2(ver.position - Vector2(d.origen), ver.size))
+	## El móvil en la mano mientras sigues un camino. En primera persona se ve el de verdad (systems/vista3d/manos3d.gd).
+	var r := Rect2(262, 92, 52, 84); draw_rect(r, Color("#0a0a12")); draw_rect(r.grow(-1), Color("#3a3d52")); draw_rect(r.grow(-2), Color("#14151f")); guia(self, g, Vector2(265, 97), Vector2(46, 77))
+
+static func guia(c: CanvasItem, g: Gps, o: Vector2, t: Vector2) -> void:
+	## Lo que te rodea, hacia dónde y cuánto falta.
+	var v := Rect2(o, t - Vector2(0, 17)); var yo := Vector2(g.aqui()) + Vector2(0.5, 0.5); var d := g.datos(); var a := (yo - v.size / 2).round(); c.draw_rect(Rect2(o, t), Color("#14151f")); c.draw_rect(v, Color("#171a28")); var ver := Rect2(a, v.size).intersection(Rect2(d.region))
+	c.draw_texture_rect_region(Plano.dibujo(d.id), Rect2(v.position + ver.position - a, ver.size), Rect2(ver.position - Vector2(d.origen), ver.size))
 	var f := g.falta(); var dentro := v.grow(-1)
-	for i in mini(f.size(), 90): var p := v.position + Vector2(f[i]) - a; if dentro.has_point(p): draw_rect(Rect2(p, Vector2(2, 2)), Color("#49a6ff"))
+	for i in mini(f.size(), 90): var p := v.position + Vector2(f[i]) - a; if dentro.has_point(p): c.draw_rect(Rect2(p, Vector2(2, 2)), Color("#49a6ff"))
 	var q := g.meta() - a + v.position
-	if v.grow(-5).has_point(q - Vector2(0, 5)): Plano.chincheta(self, q)
-	else: Plano.marca(self, q.clamp(v.position + Vector2(4, 4), v.end - Vector2(4, 4)), Color("#ff5a5c"), true)      # hacia dónde cae
-	Plano.flecha(self, v.get_center(), Plano.rumbo())
-	var t := "%d m" % g.metros(); Tema.escribe(self, t, Vector2(288 - Tema.ancho(t) / 2.0, 159), Tema.CLARO)
+	if v.grow(-5).has_point(q - Vector2(0, 5)): Plano.chincheta(c, q)
+	else: Plano.marca(c, q.clamp(v.position + Vector2(4, 4), v.end - Vector2(4, 4)), Color("#ff5a5c"), true)      # hacia dónde cae
+	Plano.flecha(c, v.get_center(), Plano.rumbo())
+	var m := "%d m" % g.metros(); Tema.escribe(c, m, Vector2(o.x + t.x / 2.0 - Tema.ancho(m) / 2.0, v.end.y + 2), Tema.CLARO)

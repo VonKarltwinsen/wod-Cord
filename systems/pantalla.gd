@@ -6,6 +6,7 @@ const BASE := Vector2(320, 180)
 const ANCHOS := {"dentro": Vector2(240, 430), "calle": Vector2(240, 660), "alto": Vector2(300, 980)}      # píxeles de mundo que caben a lo ancho: mínimo y máximo
 var mundo := SubViewport.new()
 var ojos := SubViewport.new()
+var manos := Manos3D.new()                # lo que te pones delante de los ojos en primera persona
 var abajo := SubViewport.new()            # lo que se ve al fondo desde un balcón o una azotea
 var escala := 4.0                         # píxeles de pantalla por píxel de mundo (con decimales solo mientras cambia)
 var escala_ui := 4.0
@@ -14,6 +15,7 @@ var sitio := "calle"
 var hondo := 0.75                         # cuánto encoge lo que se ve al fondo
 var _fondo := ColorRect.new()
 var _ver := {}
+var _delante := TextureRect.new()
 var _capas: Array = []                    # capas de interfaz que se amplían
 var _meta := 4
 var _sube: Tween
@@ -26,11 +28,14 @@ func _init() -> void:
 		s.render_target_update_mode = SubViewport.UPDATE_DISABLED; s.disable_3d = p[0] != "ojos"; s.transparent_bg = p[0] == "mundo"; add_child(s)
 		var t := TextureRect.new(); t.texture = s.get_texture(); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.visible = false
 		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if p[0] == "ojos" else CanvasItem.TEXTURE_FILTER_NEAREST; add_child(t); _ver[p[0]] = t
+	add_child(manos); _delante.texture = manos.get_texture(); _delante.mouse_filter = Control.MOUSE_FILTER_IGNORE; _delante.stretch_mode = TextureRect.STRETCH_SCALE; _delante.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; add_child(_delante)
 	_ver.abajo.modulate = Color(0.84, 0.86, 0.94)
 	ojos.own_world_3d = true; ojos.msaa_3d = Viewport.MSAA_4X; ojos.positional_shadow_atlas_size = 0
 
 func _ready() -> void:
 	get_window().size_changed.connect(ajustar); ajustar()
+
+func delante(si: bool) -> void: if _delante.visible != si: _delante.visible = si      # al dejar de dibujarse, el lienzo se queda con lo último
 
 func interfaz(c: CanvasLayer) -> void: _capas.append(c)
 
@@ -38,6 +43,7 @@ func ver(que: String, fondo := false) -> void:
 	## «mundo» (desde arriba) u «ojos» (primera persona). Lo que no se ve no se dibuja, pero sigue vivo.
 	for k in _ver:
 		var si: bool = k == que or (k == "abajo" and que == "mundo" and fondo); _ver[k].visible = si
+		if que != "ojos": _delante.visible = false
 		{"mundo": mundo, "ojos": ojos, "abajo": abajo}[k].render_target_update_mode = SubViewport.UPDATE_ALWAYS if si else SubViewport.UPDATE_DISABLED
 
 func _limites() -> Vector2i:
@@ -75,7 +81,7 @@ func ajustar() -> void:
 	escala_ui = maxf(1, floorf(minf(ventana.x / BASE.x, ventana.y / BASE.y)))
 	for c in _capas: c.scale = Vector2.ONE * escala_ui; c.offset = ((ventana - BASE * escala_ui) / 2).floor()
 	ojos.size = Vector2i((ventana * [1.0, 0.5, 1.0 / normal()][Ajustes.valores.pixelado]).max(Vector2(160, 90)))
-	_ver.ojos.size = ventana; _ver.ojos.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if Ajustes.valores.pixelado == 2 else CanvasItem.TEXTURE_FILTER_LINEAR
+	manos.size = Vector2i(ventana); _delante.size = ventana; _ver.ojos.size = ventana; _ver.ojos.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if Ajustes.valores.pixelado == 2 else CanvasItem.TEXTURE_FILTER_LINEAR
 	ojos.msaa_3d = Viewport.MSAA_DISABLED if Ajustes.valores.pixelado == 2 else Viewport.MSAA_4X
 	_ir(0.0)
 

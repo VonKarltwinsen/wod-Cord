@@ -21,13 +21,14 @@ static func vestido(f: Dictionary, arma: String) -> Dictionary:
 	return r
 
 static func sitio(mapa: String) -> Vector2i:
-	## La casilla más cercana a la prevista con sitio para cuatro pasos a la derecha y uno a cada lado.
+	## La casilla más cercana a la prevista con sitio para cuatro pasos a la derecha y uno a cada lado; en un sitio estrecho basta con que quepan los dos, frente a frente.
 	var d := MapaDatos.de(mapa); var h: Vector2i = SITIOS.filter(func(s: Array) -> bool: return s[1] == mapa)[0][2]
-	for r in 30: for y in range(-r, r + 1): for x in range(-r, r + 1):
-		if maxi(absi(x), absi(y)) != r: continue
-		var c := h + Vector2i(x, y); var vale := true
-		for b in range(-1, 2): for a in range(-1, 6): vale = vale and d.pisable(c + Vector2i(a, b))
-		if vale: return c
+	for hueco: Rect2i in [Rect2i(-1, -1, 7, 3), Rect2i(0, 0, 5, 1)]:
+		for r in 30: for y in range(-r, r + 1): for x in range(-r, r + 1):
+			if maxi(absi(x), absi(y)) != r: continue
+			var vale := true
+			for b in range(hueco.position.y, hueco.end.y): for a in range(hueco.position.x, hueco.end.x): vale = vale and d.pisable(h + Vector2i(x + a, y + b))
+			if vale: return h + Vector2i(x, y)
 	return h
 
 func _ready() -> void:
