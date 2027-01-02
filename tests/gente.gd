@@ -55,7 +55,7 @@ func _parejas() -> void:
 	t.romper(0, HOY); ok(t.pareja[0] == -1 and t.pareja[1] == -1 and t.l_tipo[t.busca(1, 0)] & Trato.EX, "se rompe por los dos lados")
 	t.emparejar(0, 1, HOY); t.proponer(7, Trato.VENGARSE, 1, HOY * DIA + 999); t.poner_vivo(1, false, HOY)
 	ok(t.pareja[0] == -1 and t.o_que[7] == Trato.NADA, "al morir alguien, nadie queda emparejado con él ni persiguiéndolo"); ok(not t.emparejar(0, 1, HOY) and not t.proponer(0, Trato.VENGARSE, 1, 9), "y ya no se puede")
-	ok(t.revisar(HOY * DIA).is_empty(), "sin contradicciones")
+	t.nace[3] = HOY - 30 * 366; ok(t.revisar(HOY * DIA).is_empty(), "sin contradicciones")
 
 func _familia() -> void:
 	var t := _mini(8); for i in 8: t.nace[i] = HOY - (80 - i * 20 if i < 4 else 30) * 366
@@ -108,7 +108,7 @@ func _imposibles() -> void:
 	Vida.c.avanza(m + 5 * DIA); ok(t.revisar(Vida.c.minuto).is_empty(), "y el mundo sigue")
 	# lo que se guarda roto no rompe la carga
 	for x: String in ["", "basura", "99:AAAA", "-1:", "500000:%s" % Marshalls.raw_to_base64("hola".to_utf8_buffer())]: Vida.cargar(x, 5, m, {}); ok(Vida.c.t.total() >= 1500, "con datos ilegibles se empieza de nuevo")
-	var d := Vida.foto(); d.l_v.resize(10); ok(not Trato.new(Catalogo.ficha("reglas", "trato")).poner(d), "una copia incompleta se rechaza entera")
+	var d := Vida.foto(); d.l_v.resize(10); var rota := Trato.new(Catalogo.ficha("reglas", "trato")); ok(rota.poner(d) and Array(rota.faltan) == ["l_v"] and rota.l_quien == Vida.c.t.l_quien, "de una copia incompleta se salva lo que está bien")
 	# un vecino que desaparece del juego en una versión nueva
 	_nueva(); var fuera: String = Vida.c.t.ids[100]; var real: Dictionary = Catalogo.fichas.persona; Vida.c.avanza(m + DIA); var foto := Trato.empaquetar(Vida.foto()); var menos := real.duplicate(); menos.erase(fuera); menos["nuevo"] = real[Vida.c.t.ids[101]].duplicate(true); menos.nuevo.id = "nuevo"
 	Catalogo.fichas.persona = menos; Vida.cargar(foto, Partida.mundo.semilla, m, {}); ok(Vida.conocidos(fuera).is_empty() and Vida.n("nuevo") > 0 and not Vida.conocidos("nuevo").is_empty(), "los vecinos pueden entrar y salir del juego entre versiones")

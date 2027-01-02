@@ -61,6 +61,8 @@ var o_paso: PackedByteArray
 var o_contra: PackedInt32Array
 var o_hasta: PackedInt32Array                    # todo objetivo caduca
 const SIN_EDAD := 1 << 30
+const MAYORIA := 18                              # en el juego no hay nadie más joven: ni se genera, ni se carga, ni nace
+const ENTRE_PADRES := 18 * 366                   # días que le saca, como poco, un progenitor a su hijo
 const LISTAS := ["vivo", "nace", "prog1", "prog2", "pareja", "jefe", "l_quien", "l_dia", "l_tipo", "l_v", "r_quien", "r_a", "r_min", "r_fuente", "r_hecho", "r_grav", "r_cert", "r_veces", "r_dec", "d_tipo", "d_cert", "d_sobre", "d_valor", "d_min", "d_fuente", "o_que", "o_paso", "o_contra", "o_hasta"]
 const ANCHO := [1, 1, 1, 1, 1, 1, LAZOS, LAZOS, LAZOS, LAZOS * C, RECUERDOS, RECUERDOS, RECUERDOS, RECUERDOS, RECUERDOS, RECUERDOS, RECUERDOS, RECUERDOS, RECUERDOS, DATOS, DATOS, DATOS, DATOS, DATOS, DATOS, 1, 1, 1, 1]
 const VACIO := {"vivo": 1, "nace": SIN_EDAD, "prog1": -1, "prog2": -1, "pareja": -1, "jefe": -1, "l_quien": -1, "l_v": 100, "r_quien": -1, "r_a": -1, "d_sobre": -1, "o_contra": -1}
@@ -93,6 +95,22 @@ func lugar(n: String) -> int:
 func edad(i: int, dia: int) -> int:
 	return -1 if nace[i] == SIN_EDAD else int((dia - nace[i]) / 365.2425)
 
+func sin_menores(dia: int) -> int:
+	## Quien tuviera menos de 18 (en partidas de antes de la 0.10) pasa a tener entre 18 y 25, con la misma casa y la misma familia: si hace falta,
+	## también cumple años quien lo crió. Devuelve cuántos eran.
+	var eran := 0; var tocados := {}
+	for i in nace.size():
+		if nace[i] == SIN_EDAD: continue
+		if prog1[i] >= 0 or prog2[i] >= 0: tocados[i] = true
+		if edad(i, dia) >= MAYORIA: continue
+		eran += 1; var anos := MAYORIA + absi(hash(ids[i])) % 8
+		for p: int in [prog1[i], prog2[i]]: if p >= 0 and p < nace.size() and nace[p] != SIN_EDAD: anos = clampi(edad(p, dia) - 19, MAYORIA, anos)
+		nace[i] = dia - ceili(anos * 365.2425) - absi(hash(ids[i] + "|cumple")) % 300
+	while not tocados.is_empty():
+		var i: int = tocados.keys()[0]; tocados.erase(i)
+		for p: int in [prog1[i], prog2[i]]: if p >= 0 and p != i and nace[p] != SIN_EDAD and nace[i] - nace[p] < ENTRE_PADRES : nace[p] = nace[i] - ENTRE_PADRES - 1; tocados[p] = true
+	return eran
+
 func parientes(i: int, j: int) -> bool:
 	## Hasta tíos y abuelos. Los primos no cuentan.
 	if i == j: return true
@@ -118,14 +136,14 @@ func hijos(i: int) -> Array:
 func poner_progenitor(hijo: int, i: int) -> bool:
 	## Dos como mucho, más viejos que el hijo, y nadie es antepasado de sí mismo.
 	if hijo == i or prog1[hijo] == i or prog2[hijo] == i or prog2[hijo] >= 0 or pareja[hijo] == i: return false
-	if nace[hijo] == SIN_EDAD or nace[i] == SIN_EDAD or nace[hijo] - nace[i] < 16 * 365: return false      # al exigir más edad, no caben círculos
+	if nace[hijo] == SIN_EDAD or nace[i] == SIN_EDAD or nace[hijo] - nace[i] < ENTRE_PADRES: return false      # al exigir más edad, no caben círculos
 	if prog1[hijo] < 0: prog1[hijo] = i
 	else: prog2[hijo] = i
 	return true
 
 func pueden_quererse(i: int, j: int, dia: int) -> bool:
 	## Romance: solo entre adultos de edad conocida, vivos y sin parentesco. No hay otra puerta de entrada.
-	return i != j and vivo[i] and vivo[j] and edad(i, dia) >= 18 and edad(j, dia) >= 18 and not parientes(i, j)
+	return i != j and vivo[i] and vivo[j] and edad(i, dia) >= MAYORIA and edad(j, dia) >= MAYORIA and not parientes(i, j)
 
 func emparejar(i: int, j: int, dia: int) -> bool:
 	if pareja[i] >= 0 or pareja[j] >= 0 or not pueden_quererse(i, j, dia): return false
@@ -350,6 +368,7 @@ func revisar(minuto: int, arreglar := false, existe := Callable()) -> PackedStri
 	for i in n:
 		for l: PackedInt32Array in [prog1, prog2, pareja, jefe, o_contra]:
 			if l[i] >= n or l[i] < -1 or l[i] == i: r.append("%s: apunta a una persona imposible" % ids[i]); l[i] = -1
+	var crios := sin_menores(dia); if crios: r.append("%d personas tenían menos de 18 años" % crios)
 	for i in n:
 		var q := ids[i]
 		var p := pareja[i]
@@ -357,7 +376,7 @@ func revisar(minuto: int, arreglar := false, existe := Callable()) -> PackedStri
 			r.append("%s: pareja imposible" % q)
 			pareja[i] = -1; if pareja[p] == i: pareja[p] = -1
 		for l: PackedInt32Array in [prog1, prog2]:
-			if l[i] >= 0 and nace[i] - nace[l[i]] < 16 * 365:
+			if l[i] >= 0 and nace[i] - nace[l[i]] < ENTRE_PADRES:
 				r.append("%s: progenitor más joven que su hijo" % q)
 				l[i] = -1
 		if prog1[i] >= 0 and prog1[i] == prog2[i]: r.append("%s: el mismo progenitor dos veces" % q); prog2[i] = -1
@@ -382,7 +401,7 @@ func revisar(minuto: int, arreglar := false, existe := Callable()) -> PackedStri
 				if l_v[s * C + k] < 100 + int(MINIMO[k]) or l_v[s * C + k] > 200:
 					r.append("%s: %s fuera de tope" % [q, CAMPOS[k]])
 					l_v[s * C + k] = 100
-			if l_v[s * C + DESEO] > 100 and (edad(i, dia) < 18 or edad(j, dia) < 18 or parientes(i, j)):
+			if l_v[s * C + DESEO] > 100 and (edad(i, dia) < MAYORIA or edad(j, dia) < MAYORIA or parientes(i, j)):
 				r.append("%s: deseo imposible" % q)
 				l_v[s * C + DESEO] = 100
 			if l_v[s * C + RIVALIDAD] >= 150 and l_v[s * C] > 130:

@@ -14,4 +14,4 @@
  "ruptura":     {"gravedad": 4, "signo": -1, "afecto": -20, "confianza": -15, "deseo": -30},
  "chivatazo":   {"gravedad": 4, "signo": -1, "afecto": -20, "confianza": -35, "rivalidad": 12},
  "muerte":      {"gravedad": 10, "signo": -1, "afecto": -100, "confianza": -100, "rivalidad": 50, "temor": 60}},
-"edades": {"vecino/mayor": [66, 86], "vecino/joven": [16, 24], "*": [26, 62]}}
+"edades": {"vecino/mayor": [66, 86], "vecino/joven": [18, 24], "*": [26, 62]}}

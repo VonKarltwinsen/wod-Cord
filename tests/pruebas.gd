@@ -30,15 +30,33 @@ func _azulejos() -> void:
 		else: ok(s.has_tile(a), k + ": sin azulejo")
 
 func _edades() -> void:
-	## Con un menor, o con quien no se sabe si lo es, no se pelea: la edad sale de la partida, casi nunca de la ficha.
-	_nueva(); var ids: Array = Catalogo.todas("persona").keys(); var menores := 0; var mayores := 0
-	for id: String in ids: var e := Vida.edad(id); menores += int(e >= 0 and e < 18); mayores += int(e >= 18); ok(e == -1 or (e > 0 and e < 110), "%s tiene %d años" % [id, e])
-	ok(menores > 0 and mayores > menores * 5, "edades del barrio: %d menores y %d mayores" % [menores, mayores]); ok(Vida.edad("no_existe") == -1 and Vida.edad("") == -1, "la edad de nadie no se sabe")
-	var pe := Pendencia.new(null); var crios := 0      # todos los de la ciudad, no solo los del barrio
+	## No hay menores: ni en la calle ni en las casas de ningún barrio, ni en las familias, ni en los textos. Con quien no se sabe la edad, no se pelea.
+	_nueva(); var pe := Pendencia.new(null); var joven := 999; var familias := 0
 	for z: Ciudad.Zona in Ciudad.zonas(): if z.mapa: Vida.llega(z.mapa); while not Vida.ponerse_al_dia(): pass
-	for id: String in Vida.c.t.indice: var e := Vida.c.t.edad(Vida.n(id), Tiempo.minuto / 1440); crios += int(e >= 0 and e < 18); if pe.se_puede(id) != (e >= 18): ok(false, "%s, de %d años: ¿se le puede pegar? %s" % [id, e, pe.se_puede(id)])
-	print("  menores: %d de %d" % [crios, Vida.c.t.indice.size()]); ok(crios > 400 and not pe.se_puede("") and not pe.se_puede("no_existe"), "a ninguno de los %d menores se le puede atacar" % crios); pe.free()
-	var uno: String = ids.filter(func(x: String) -> bool: return Vida.edad(x) >= 18 and not Poblacion.ficha(x).has("edad"))[0]; Vida.c.t.nace[Vida.n(uno)] = Trato.SIN_EDAD; ok(Vida.edad(uno) == -1, "sin fecha de nacimiento no se inventa ninguna"); _nueva()
+	var t := Vida.c.t; var dia := Tiempo.minuto / 1440; var fichas := {}
+	for z: Ciudad.Zona in Ciudad.zonas(): if z.mapa: for id: String in Catalogo.gente(z.mapa): fichas[id] = true
+	for id: String in Catalogo.todas("persona"): fichas[id] = true
+	for id: String in fichas:
+		var e := Vida.edad(id); joven = mini(joven, e); ok(e >= 18 and e < 110 and pe.se_puede(id), "%s tiene %d años" % [id, e]); var i := Vida.n(id)
+		for p: int in [t.prog1[i], t.prog2[i]]: if p >= 0: familias += 1; ok(t.edad(p, dia) - e >= 17, "%s tiene un progenitor de %d años" % [id, t.edad(p, dia)])
+	print("  %d personas, la más joven de %d años; %d padres y madres" % [fichas.size(), joven, familias]); ok(fichas.size() > 15000 and familias > 300, "la prueba no mira a todo el mundo")
+	ok(not pe.se_puede("") and not pe.se_puede("no_existe") and Vida.edad("no_existe") == -1 and Vida.edad("") == -1, "la edad de nadie no se sabe"); pe.free()
+	var uno: String = Catalogo.todas("persona").keys().filter(func(x: String) -> bool: return not Poblacion.ficha(x).has("edad"))[0]; t.nace[Vida.n(uno)] = Trato.SIN_EDAD; ok(Vida.edad(uno) == -1, "sin fecha de nacimiento no se inventa ninguna")
+	# una partida antigua: pasan a ser mayores sin perder a su familia, y quien los crió sigue sacándoles 18 años
+	_nueva(); t = Vida.c.t; var padres := 0; var crios := 0
+	for i in t.total():
+		if t.prog1[i] < 0 and i % 9: continue
+		if t.nace[i] == Trato.SIN_EDAD: continue
+		crios += 1; padres += int(t.prog1[i] >= 0) + int(t.prog2[i] >= 0); t.nace[i] = dia - 365 * (3 + i % 15); for p: int in [t.prog1[i], t.prog2[i]]: if p >= 0: t.nace[p] = t.nace[i] - 17 * 365
+	var r := t.revisar(Tiempo.minuto, true); var quedan := 0; for i in t.total(): quedan += int(t.prog1[i] >= 0) + int(t.prog2[i] >= 0); if t.nace[i] != Trato.SIN_EDAD: ok(t.edad(i, dia) >= 18, "sigue habiendo un menor")
+	ok(crios > 50 and r.size() == 1 and quedan == padres and t.revisar(Tiempo.minuto).is_empty(), "al convertir se rompen familias: %d de %d, %s" % [quedan, padres, r.slice(0, 4)]); _nueva()
+	# los textos: ni niños, ni colegios, ni juguetes. Quedan fuera los nombres reales de los comercios
+	var mal := RegEx.create_from_string("(?i)\\b(niñ[oa]s?|niñez|infancia|infantil(es)?|chiquill[oa]s?|cr[ií]os?|cole(gio)?s?|institutos?|guarder[ií]as?|adolescentes?|beb[eé]s?|chaval(es|as?)?|nen[ea]s?|menor de edad|muchach[oa]s?|comunión|bautizos?|recreo|embarazad[ao]s?)\\b"); var textos := 0
+	for dir in ["charlas", "dialogos", "dialogos/hebras", "hebras", "mensajes", "noticias", "tele", "webs", "objetos", "sucesos", "arquetipos"]:
+		for f in DirAccess.get_files_at("res://content/" + dir):
+			if not f.ends_with(".json"): continue
+			for l in FileAccess.get_file_as_string("res://content/%s/%s" % [dir, f]).split("\n"): textos += 1; var m := mal.search(l); ok(m == null or m.get_string() in ["bebe"], "%s/%s habla de «%s»" % [dir, f, m.get_string() if m else ""])
+	ok(textos > 300, "no se leen los textos: %d" % textos)
 
 func _genios() -> void:
 	## Cómo se toma cada uno una pelea: siempre algo que el juego sepa hacer, siempre igual para la misma persona, y con sentido.

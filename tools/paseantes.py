@@ -52,7 +52,7 @@ for i in range(26):
 for i in range(17):
     a=9.3+R.random()*3.4; b=16.8+R.random()*4; c=R.choice(CASAS); f,g=R.sample(FUERA,2)
     persona('recados',[casa(b+1.4+T,a),paso(a,c,f,'hacer los mandados'),fuera(a+T,a+1.8,'compras'),paso(a+1.8,f,c,'volver con las bolsas'),casa(a+1.8+T,b),paso(b,c,g,'dar una vuelta'),fuera(b+T,b+1.4,'paseo'),paso(b+1.4,g,c,'volver')],c)
-# chavales: plaza, pista del patio y noche
+# estudiantes, todos mayores de edad: plaza, pista del patio y noche
 for x,y in((80,62),(77,68),(8,106),(10,104),(80,68)):
     PUERTA=R.choice(PATIO); a=16.5+R.random(); c=PUERTA.replace('patio_','p'); persona('joven',[casa(1.4,a),en(esta(a,20.5,x,y,4,'estar con los colegas'),x,y),casa(20.5,22),esta(22,.6,9,109,3,'hacer botellón'),paso(.6,'zoco',c,'volver a casa')],c)
 # gente de otras calles que atraviesa el barrio tres veces al día
@@ -197,7 +197,7 @@ if __name__=='__main__':
     for i in range(N(150)):                             # jubilados: el pan, el banco y la tarde
         h=casa(); z=cerca_de(h,BANCOS,8,90); z2=cerca_de(h,BANCOS+MESAS,8,90); t,c=cerca_de(h,[x for x in TIENDAS if x[0] in('super','comida','tienda')],10,100)
         nuevo('mayor',h,[(LAB+FIN,[(8.3+R.random()*1.4,c,'ir a por el pan',dentro(t),.3,None),(-1,z,'buscar el sol','tomar el sol',13+R.random()*.5,2),(-1,h,'volver a comer','en casa',16.6+R.random(),None),(-1,z2,'salir un rato','echar la tarde',19+R.random(),2)])],True)
-    for i in range(N(190)):                             # chavales: clase, plaza y, el fin de semana, la noche
+    for i in range(N(190)):                             # estudiantes, todos mayores de edad: clase, plaza y, el fin de semana, la noche
         h=casa(); b=cerca_de(h,BORDE,30,230); z=cerca_de(h,FUENTES*3+BANCOS,10,140); n=cerca_de(h,MESAS+FUENTES,15,170)
         nuevo('joven',h,[([1,2,3,4],[(7.5+R.random()*.6,b,'ir a clase','en clase',14.4+R.random()*.5,None),(-1,h,'volver de clase','en casa',17.2+R.random(),None),(-1,z,'bajar a la plaza','estar con los colegas',20.3+R.random()*1.2,3)]),
           ([5,6],[(12+R.random()*2,z,'bajar a la plaza','estar con los colegas',14.5,3),(-1,h,'subir a comer','en casa',19+R.random()*1.5,None),(-1,n,'salir de noche','salir de noche',22+R.random()*.6,3)]),([0],[(17+R.random(),z,'bajar a la plaza','estar con los colegas',20.6+R.random(),3)])])

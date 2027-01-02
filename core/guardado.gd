@@ -37,6 +37,9 @@ static func _a_la_4(d: Dictionary) -> Dictionary:
 
 static func _a_la_5(d: Dictionary) -> Dictionary:
 	## Sitio para lo que vaya pasando (la historia) y para las casas en las que entres. Lo de antes no se inventa: empiezan vacías.
+	## Y en el juego ya no hay menores: los que hubiera conservan casa y familia, con 18 años o más.
+	var v := Trato.desempaquetar(d.mundo.vida) if d.mundo.get("vida") is String else {}; var t := Trato.new(Catalogo.ficha("reglas", "trato"))
+	if t.poner(v): t.sin_menores(int(d.mundo.get("minuto", 0)) / 1440); v.nace = t.nace; d.mundo.vida = Trato.empaquetar(v)
 	d.mundo.historia = {}; d.mundo.viviendas = {}; return d
 
 static func _hueco(m: MapaDatos, c: Vector2i) -> Vector2i:

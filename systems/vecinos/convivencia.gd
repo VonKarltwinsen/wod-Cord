@@ -56,7 +56,7 @@ func preparar(personas: Array, edades: Dictionary, m: int, todo := true) -> void
 		if t.nace[i] != Trato.SIN_EDAD: continue
 		nuevos[i] = true
 		var e: Array = edades.get(f.get("dialogo", ""), edades.get("*", [26, 62])); var anos := int(f.get("edad", int(e[0]) + _h(i, 1) % (int(e[1]) - int(e[0]) + 1)))
-		t.nace[i] = dia - int(anos * 365.2425) - _h(i, 2) % 365
+		t.nace[i] = dia - ceili(maxi(anos, Trato.MAYORIA) * 365.2425) - _h(i, 2) % 365
 	var casa: PackedInt32Array; casa.resize(n); casa.fill(-1)
 	for p in por_puerta: _hogares(por_puerta[p], casa, dia, nuevos)
 	for id: String in personas:
