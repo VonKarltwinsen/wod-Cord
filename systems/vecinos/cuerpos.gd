@@ -4,7 +4,16 @@ extends Node
 const LEJOS := 30                # casillas: delante de quien juega, nadie desaparece
 signal cambia(id: String)
 
-func _ready() -> void: Avisos.minuto_cambiado.connect(_minuto)
+func _ready() -> void: Avisos.minuto_cambiado.connect(_minuto); Tiempo.tramo.connect(func(ahora: int) -> void: _minuto(ahora, ahora))
+
+func proximo() -> int:
+	## El minuto más cercano en que a alguien tendido o que sangra le puede pasar algo: en un salto hay que pararse a mirarlo.
+	var ahora := Tiempo.minuto; var r := 1 << 40
+	for id in Partida.mundo.personas:
+		var p: Dictionary = Partida.mundo.personas[id]; var c: Variant = p.get("caido")
+		if p.get("vivo", true) and p.has("salud") and (c or p.salud.sangra): return ahora + 1
+		if c: for k in ["hasta", "hallan"]: if int(c[k]) > ahora: r = mini(r, int(c[k]))
+	return r
 
 func ficha(id: String) -> Dictionary:
 	## Su ficha con las heridas de ahora. Es una copia: lo que se le haga se apunta con «apunta».

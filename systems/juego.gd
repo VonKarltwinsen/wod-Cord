@@ -438,7 +438,7 @@ func efecto(e: Dictionary) -> bool:
 		"dormir", "pasar":
 			await fundido(1.0, 0.6)
 			if e.has("dormir"): autoguardar()
-			var seguido := Tiempo.avanzar(int(float(e.values()[0]) * 60) if e.has("dormir") else int(e.pasar))
+			var seguido: bool = await Tiempo.saltar(int(float(e.values()[0]) * 60) if e.has("dormir") else int(e.pasar))
 			if e.has("dormir"):
 				var p := Partida.personaje
 				Ficha.modulo(p).satisfacer(p, "dormir", Tiempo.minuto)

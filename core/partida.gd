@@ -9,7 +9,7 @@ var azar := RandomNumberGenerator.new()
 
 func nueva(ficha: Dictionary, semilla := 0) -> void:
 	suelta = false; azar.seed = semilla if semilla else randi()
-	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "cosas": {}, "jugado": 0.0}
+	mundo = {"minuto": Tiempo.de_fecha("2027-01-01", "07:10"), "semilla": azar.seed, "hechos": {}, "agenda": [], "personas": {}, "relaciones": {}, "cosas": {}, "historia": {}, "viviendas": {}, "jugado": 0.0}
 	personaje = ficha
 	Tiempo.sembrar_agenda()
 	Vida.nueva(mundo.semilla, mundo.minuto)

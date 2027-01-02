@@ -7,7 +7,7 @@ var c: Convivencia
 var _dados := 0
 
 func nueva(semilla: int, minuto: int) -> void:
-	c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
+	_dados = 0; c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
 	_barrios.clear(); _llegando.clear(); c.preparar(Catalogo.todas("persona").keys(), Catalogo.ficha("reglas", "trato").edades, minuto); c.empezar(minuto)
 
 var _barrios := []                # aquellos cuya gente ya se trata. Los demás se dan de alta al acercarte por primera vez
@@ -32,14 +32,14 @@ func _entierra() -> void:
 
 func _process(_d: float) -> void:
 	if not Partida.en_juego or c == null: return
-	if c.minuto < Tiempo.minuto: c.avanza(Tiempo.minuto, RATO_US)
-	while not c.asuntos.is_empty(): var a: Array = c.asuntos.pop_front(); asunto.emit(a[1], a[2], a[3], a[4])
+	if c.minuto < Tiempo.minuto and not Partida.suelta: c.avanza(Tiempo.minuto, RATO_US)
+	while not c.asuntos.is_empty() and asunto.has_connections(): var a: Array = c.asuntos.pop_front(); asunto.emit(a[1], a[2], a[3], a[4])      # si nadie atiende todavía, esperan
 
 func atraso() -> int: return Tiempo.minuto - c.minuto if c else 0
 
 func ponerse_al_dia(us := 0) -> bool:
 	## Tras dormir o saltar tiempo, con la pantalla fundida. Sin límite, termina de una vez.
-	return c == null or c.avanza(Tiempo.minuto, us)
+	return c == null or Partida.suelta or c.avanza(Tiempo.minuto, us)
 
 func n(id: String, crear := false) -> int:
 	if crear and not c.t.indice.has(id): c.alta([id])
@@ -49,6 +49,7 @@ func sucede(quien: String, hecho: String, a: String, testigos := []) -> void:
 	## Lo llaman los actos del jugador y las escenas. Los testigos son los que de verdad lo han visto.
 	var h := c.t.n_hecho(hecho)
 	if h < 0: push_error("Hecho desconocido: " + hecho); return
+	ponerse_al_dia()                              # primero, lo anterior: nadie comenta algo antes de que pase
 	var i := n(quien, true); var j := n(a, true); var m := maxi(Tiempo.minuto, c.minuto)
 	_dados += 1; c._sortea(i, m, _dados); c.sucede(i, h, j, testigos.map(func(x: String) -> int: return n(x, true)), m)
 
@@ -59,6 +60,7 @@ func relacion(de: String, hacia: String, que: String) -> int:
 func cambiar_relacion(de: String, hacia: String, que: String, cuanto: int) -> void:
 	var k := Trato.CAMPOS.find(que)
 	if k < 0: push_error("Relación desconocida: " + que); return
+	ponerse_al_dia()
 	c.t.cambiar(n(de, true), n(hacia, true), k, cuanto, Tiempo.minuto / 1440)
 
 func edad(id: String) -> int:
@@ -71,6 +73,7 @@ func conocidos(id: String) -> Array:
 	return Array(c.t.quienes_conocen(n(id))).map(func(i: int) -> String: return c.t.ids[i]) if n(id) >= 0 else []
 
 func sabe(id: String, tipo: int, sobre: String, lugar: String, certeza: int, fuente: String) -> void:
+	ponerse_al_dia()
 	c.t.saber(n(id, true), tipo, n(sobre, true), c.t.lugar(lugar), certeza, n(fuente, true), maxi(Tiempo.minuto, c.minuto))
 
 func recuerda(id: String, de_quien: String) -> Dictionary:
@@ -95,6 +98,11 @@ func cargar(texto: String, semilla: int, minuto: int, sueltas: Dictionary) -> Pa
 	c = Convivencia.new(Catalogo.ficha("reglas", "trato"), semilla)
 	if texto != "" and not c.t.poner(d): r.append("relaciones ilegibles: se empiezan de nuevo"); d = {}
 	if not d.is_empty():
+		if not c.t.faltan.is_empty(): r.append("relaciones: falta «%s», se empieza de cero" % ", ".join(c.t.faltan))
+		var rj: Variant = d.get("reloj"); if not rj is Array or rj.size() != 3 or not rj.all(Repaso.num): d.reloj = [minuto, 0, 0]
+		if not d.get("asuntos") is Array: d.asuntos = []
+		if not d.get("barrios") is Array: d.barrios = []
+		d.asuntos = d.asuntos.filter(func(a: Variant) -> bool: return a is Array and a.size() == 5 and Repaso.num(a[0]) and a.slice(1).all(func(x: Variant) -> bool: return x is String) and a[1] in Convivencia.PESO_ASUNTO).slice(-Convivencia.TOPE_ASUNTOS)
 		# quien ya no existe y nunca tuvo ficha (el jugador) se queda; los vecinos retirados se dan de baja
 		var j: String = Partida.personaje.get("id", "")
 		r.append_array(c.t.revisar(maxi(minuto, int(d.reloj[0])), true, func(id: String) -> bool: return id == j or Catalogo.hay("persona", id)))

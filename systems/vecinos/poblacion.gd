@@ -15,7 +15,7 @@ func limpia() -> void:
 	## Una vez al día: fuera de la partida las ausencias que ya pasaron y las heridas que ya curaron. Así solo queda lo que sigue importando.
 	for id: String in Partida.mundo.personas.keys():
 		var p: Dictionary = Partida.mundo.personas[id]
-		if p.has("excepcion") and Tiempo.minuto >= int(p.excepcion.hasta): p.erase("excepcion")
+		if p.has("excepcion") and Tiempo.minuto - Vida.atraso() >= int(p.excepcion.hasta): p.erase("excepcion")
 		if p.has("salud") and not p.has("caido"): var f := Cuerpos.ficha(id); Salud.al_dia(f, Tiempo.minuto); if not f.has("salud"): p.erase("salud")
 		if p.is_empty(): Partida.mundo.personas.erase(id)
 
@@ -69,6 +69,7 @@ func cambio(id: String, k: String, por_defecto: Variant = null) -> Variant:
 	return Partida.mundo.personas.get(id, {}).get(k, por_defecto)
 
 func cambiar(id: String, k: String, v: Variant) -> void:
+	if k in ["vivo", "caido", "excepcion"]: Vida.ponerse_al_dia()      # lo que pasó hasta ahora pasó con él en pie y en su sitio
 	Partida.mundo.personas.get_or_add(id, {})[k] = v
 	if k == "vivo" and Vida.n(id) >= 0: Vida.c.t.poner_vivo(Vida.n(id), v, Tiempo.minuto / 1440)
 
@@ -85,14 +86,14 @@ func rutina(id: String, m: int) -> int:
 			if dias & dia: return k / CAMPOS
 			continue
 		var q: Dictionary = ficha(id).rutina[k / CAMPOS]
-		if (not q.has("dias") or float(int(m / 1440 + 4) % 7) in q.dias) and Narrativa.cumple(q.si): return k / CAMPOS
+		if (not q.has("dias") or float(int(m / 1440 + 4) % 7) in q.dias) and Narrativa.cumple(q.si, m): return k / CAMPOS
 	return -1
 
 func donde(id: String, m: int) -> Dictionary:
 	## Bloque de rutina activo (lugar, casilla, qué hace) o vacío si no está localizable.
 	if not cambio(id, "vivo", true) or cambio(id, "caido"): return {}
 	var ex: Variant = cambio(id, "excepcion")        # un suceso lo saca de su rutina hasta cierta hora
-	if ex and m < int(ex.hasta): return ex.bloque
+	if ex and m >= int(ex.get("desde", 0)) and m < int(ex.hasta): return ex.bloque
 	var k := rutina(id, m); if k < 0: return {}
 	var b: Dictionary = ficha(id).rutina[k]; return {} if se_moja(id, b, m) else b
 
@@ -104,7 +105,7 @@ func cual(id: String, m: int) -> int:
 	## El número del bloque, o -1 si no está cumpliendo su rutina.
 	if not cambio(id, "vivo", true) or cambio(id, "caido"): return -1
 	var ex: Variant = cambio(id, "excepcion")
-	return -1 if ex and m < int(ex.hasta) else rutina(id, m)
+	return -1 if ex and m >= int(ex.get("desde", 0)) and m < int(ex.hasta) else rutina(id, m)
 
 func presentes(lugar: String, m: int, zona := Rect2()) -> Dictionary:
 	## Con «zona», solo quienes pueden andar por ella: a los demás ni se les mira la ficha.
@@ -122,8 +123,9 @@ func presentes(lugar: String, m: int, zona := Rect2()) -> Dictionary:
 			if b.get("lugar", "") == lugar: r[id] = b
 	return r
 
-func desviar(id: String, bloque: Dictionary, hasta: int) -> void:
-	cambiar(id, "excepcion", {"bloque": bloque, "hasta": hasta})
+func desviar(id: String, bloque: Dictionary, hasta: int, desde := -1) -> void:
+	## Lo saca de su rutina de una hora a otra. Sin `desde`, a partir de ahora; lo anterior no cambia, aunque aún se esté calculando.
+	cambiar(id, "excepcion", {"bloque": bloque, "desde": Tiempo.minuto if desde < 0 else desde, "hasta": hasta})
 
 static func ventanas_encendidas(h: float) -> float:
 	## Qué parte de las ventanas del barrio tiene luz a cada hora.

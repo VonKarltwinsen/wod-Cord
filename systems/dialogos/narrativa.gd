@@ -5,28 +5,29 @@ const CONDICIONES := ["hecho", "no", "luz", "sin_luz", "hora", "necesidad", "arq
 const EFECTOS := ["hecho", "borra", "alterna", "pasar", "dormir", "satisface", "sonido", "diario", "viaja", "ascensor", "muere", "guardar", "nota", "relacion", "charlado", "hebra", "trato", "luz", "telefono"]
 var otro := ""                  # la persona con la que trata la escena actual
 
-func cumple(lista: Array) -> bool:
+func cumple(lista: Array, cuando := -1) -> bool:
+	## `cuando`: el minuto por el que se pregunta, si no es el de ahora (la rutina de alguien ayer, o dentro de un rato).
+	var m := Tiempo.minuto if cuando < 0 else cuando
 	for c in lista:
-		if not _una(c): return false
+		if not _una(c, m): return false
 	return true
 
-func _una(c: Dictionary) -> bool:
-	var m := Tiempo.minuto
+func _una(c: Dictionary, m: int) -> bool:
 	match c.keys()[0]:
 		"hecho": return bool(Partida.hecho(c.hecho, false))
 		"no": return not bool(Partida.hecho(c.no, false))
 		"luz": return Luces.encendida(c.luz)
 		"sin_luz": return not Luces.encendida(c.sin_luz)
-		"hora": return Tiempo.entre(c.hora[0], c.hora[1])
+		"hora": return Tiempo.entre(c.hora[0], c.hora[1], m)
 		"necesidad": return Ficha.modulo(Partida.personaje).nivel(Partida.personaje, c.necesidad[0], m) >= int(c.necesidad[1])
 		"arquetipo": return Partida.personaje.arquetipo == c.arquetipo
 		"lugar": return Partida.personaje.lugar == c.lugar
 		"otro_lugar": return Partida.personaje.lugar != c.otro_lugar
-		"noche": return Tiempo.es_de_noche() == c.noche
-		"llueve": return Tiempo.llueve() == c.llueve
+		"noche": return Tiempo.es_de_noche(m) == c.noche
+		"llueve": return Tiempo.llueve(m) == c.llueve
 		"persona_en": return Poblacion.donde(c.persona_en[0], m).get("lugar", "") == c.persona_en[1]
-		"epoca": return Tiempo.epoca(c.epoca)
-		"estacion": return Tiempo.estacion() == c.estacion
+		"epoca": return Tiempo.epoca(c.epoca, m)
+		"estacion": return Tiempo.estacion(m) == c.estacion
 		"relacion": return Poblacion.relacion(c.relacion[0], Partida.personaje.id, c.relacion[1]) >= int(c.relacion[2])
 		"rasgo": return int(Partida.personaje.atributos.get(c.rasgo[0], 0)) >= int(c.rasgo[1])
 		"dia": return float(Tiempo.partes(m).weekday) in c.dia                 # 0 = domingo

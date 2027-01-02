@@ -10,7 +10,11 @@ var _donde := Vector2.ZERO
 var arma := ""                   # con qué le han dado la última vez
 var _j: Juego
 
-func _init(j: Juego) -> void: _j = j; name = "MiCuerpo"
+func _init(j: Juego) -> void: _j = j; name = "MiCuerpo"; Tiempo.tramo.connect(_tramo)
+
+func _tramo(ahora: int) -> void:
+	## Durmiendo o esperando: si el cuerpo no puede más, el rato se acaba ahí.
+	if Partida.en_juego and not Partida.suelta: Salud.al_dia(Partida.personaje, ahora); if mal(): Tiempo.cortar("cuerpo")
 
 func minuto(ahora: int) -> void:
 	## Antes que nada en cada minuto, y de un tirón si se ha dormido: así no se guarda nunca una partida de alguien que ya ha muerto.
@@ -52,7 +56,7 @@ func cae() -> void:
 	a.caido = "inconsciente" if p.get("vivo", true) else "muerto"; a.t_caida = 0.0; Sonido.suena("cae_cuerpo", -5, 0.9); await _j.fundido(1.0, 1.4)
 	if not is_instance_valid(self) or not Partida.en_juego: return
 	if not p.get("vivo", true): _j.morir(p.id, Charla.muerte(causa())); return
-	var escena := vuelve()
+	var escena: String = await vuelve()
 	if not p.get("vivo", true): _j.morir(p.id, Charla.muerte(causa())); return
 	if escena == "escena/hospital": _j.ir_a("piso", "puerta")
 	else: a.caido = ""; a.t_caida = 0.0
@@ -62,17 +66,20 @@ static func vuelve() -> String:
 	## Lo que pasa mientras no está. Devuelve la escena con la que vuelve en sí; si no vuelve, su ficha dice que ha muerto.
 	var p := Partida.personaje; var s := Salud.de(p); var casa := Objetos.propio(p.lugar); var leve := int(s.letal) + int(s.agravado) < 30 and Salud.sin_sangre(p) < 7 and float(s.sangra) < 0.03
 	if leve:                                             # una paliza: se pasa
-		_pasa(35 + absi(hash([Partida.mundo.semilla, Tiempo.minuto])) % 80); if p.vivo: Salud.alivia(p, 5)
+		await _pasa(35 + absi(hash([Partida.mundo.semilla, Tiempo.minuto])) % 80); if p.vivo: Salud.alivia(p, 5)
 		return "escena/suelo"
 	if casa:
-		for _k in 24 * 21: if p.vivo and Salud.nivel(p) >= 7: _pasa(60)
+		for _k in 24 * 21: if p.vivo and Salud.nivel(p) >= 7: await _pasa(60)
 		if p.vivo and Salud.nivel(p) >= 7: p.vivo = false
 		return "escena/suelo_casa"
-	_pasa(Cuerpos._tardan(p.id, p.lugar))                # hasta que alguien pasa y llama
+	await _pasa(Cuerpos._tardan(p.id, p.lugar))                # hasta que alguien pasa y llama
 	if not p.vivo: return ""
 	var dias := 2 if int(s.letal) + int(s.agravado) < 50 else 5
-	Salud.curar(p, true); Salud.alivia(p, 4); _pasa(dias * 1440); return "escena/hospital"
+	Salud.curar(p, true); Salud.alivia(p, 4); await _pasa(dias * 1440); return "escena/hospital"
 
 static func _pasa(n: int) -> void:
 	## Estando así no te despierta nadie: lo que iba a interrumpirte pasa sin ti.
-	var meta := Tiempo.minuto + n; while Tiempo.minuto < meta and Partida.personaje.get("vivo", true): Tiempo.avanzar(meta - Tiempo.minuto); Salud.al_dia(Partida.personaje, Tiempo.minuto)
+	var meta := Tiempo.minuto + n
+	while Tiempo.minuto < meta and Partida.personaje.get("vivo", true):
+		var q := meta - Tiempo.minuto if float(Salud.de(Partida.personaje).sangra) == 0.0 else 1      # desangrándose, minuto a minuto
+		await Tiempo.saltar(q, true); Salud.al_dia(Partida.personaje, Tiempo.minuto)

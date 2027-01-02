@@ -22,31 +22,60 @@ func _process(d: float) -> void:
 		_resto -= s
 		avanzar(1)
 
+signal tramo(ahora: int)                     # en mitad de un salto: cada vez que el mundo ha llegado a una hora más. Quien tenga que cortarlo, que llame a `cortar`
+const TRAMO := 30                # minutos que se viven de una vez en un salto
+const CUADRO_US := 12000         # lo que se calcula por fotograma con la pantalla fundida, para que la música no se corte
+var corte := ""                  # por qué se ha parado el último salto antes de tiempo
+var saltando := false
+
 func avanzar(n: int) -> bool:
 	## Avanza n minutos, de suceso en suceso. Devuelve false si algo lo interrumpe antes.
-	var antes := minuto
-	var meta := antes + n
-	var agenda: Array = Partida.mundo.agenda
-	while not agenda.is_empty() and agenda[0][0] <= meta:
-		var a: Array = agenda.pop_front()
-		Partida.mundo.minuto = maxi(minuto, a[0])
-		var s: Dictionary = Catalogo.ficha("suceso", a[1])
-		if s.is_empty(): continue
-		if not Narrativa.cumple(s.get("si", [])):
-			if s.has("repetir_min"): apuntar(a[0] + int(s.repetir_min), a[1])
-			continue
-		if s.get("siempre", false): apuntar(a[0] + int(s.repetir_min), a[1])
-		Narrativa.aplicar(s.get("hacer", []))
-		if s.get("interrumpe", false):
-			Avisos.minuto_cambiado.emit(antes, minuto)
-			Avisos.suceso.emit(a[1])
-			return false
-		Avisos.suceso.emit(a[1])
-	Partida.mundo.minuto = meta
-	Avisos.minuto_cambiado.emit(antes, meta)
-	return true
+	var antes := minuto; var meta := antes + n; var bien := true
+	while bien and _toca(meta): bien = _atiende()
+	if bien: Partida.mundo.minuto = meta
+	Avisos.minuto_cambiado.emit(antes, minuto)
+	return bien
 
-func apuntar(cuando: int, id: String) -> void:
+func saltar(n: int, pase_lo_que_pase := false) -> bool:
+	## Un rato largo (dormir, esperar, el hospital) con la pantalla fundida: la ciudad lo vive entero, tramo a tramo, y algo serio puede cortarlo
+	## en su minuto exacto. Da lo mismo saltar de una vez que en varias. Devuelve false si se ha cortado. Hay que esperarlo con `await`.
+	var antes := minuto; var meta := antes + n; corte = ""; saltando = true
+	while minuto < meta and Partida.en_juego:
+		var hasta := mini(mini(meta, (minuto / TRAMO + 1) * TRAMO), Cuerpos.proximo())
+		var suceso := _toca(hasta)
+		Partida.mundo.minuto = maxi(minuto, Partida.mundo.agenda[0][0]) if suceso else hasta
+		while not Vida.ponerse_al_dia(CUADRO_US): await get_tree().process_frame
+		if suceso and not _atiende() and corte == "": corte = "suceso"
+		tramo.emit(minuto)
+		if corte != "" and not pase_lo_que_pase: break
+	while Partida.en_juego and not pase_lo_que_pase and corte == "" and _toca(meta): if not _atiende(): corte = "suceso"      # lo que cae justo al final
+	saltando = false
+	Avisos.minuto_cambiado.emit(antes, minuto)
+	return corte == "" or pase_lo_que_pase
+
+func cortar(por: String) -> void:
+	## Algo serio pasa mientras duermes o esperas. Fuera de un salto no hace nada.
+	if saltando and corte == "": corte = por
+
+func _toca(meta: int) -> bool: return not Partida.mundo.agenda.is_empty() and Partida.mundo.agenda[0][0] <= meta
+
+func _atiende() -> bool:
+	## El primero de la agenda. Antes de él, la gente ha vivido ya todo lo anterior.
+	var a: Array = Partida.mundo.agenda.pop_front(); Partida.mundo.minuto = maxi(minuto, a[0])
+	var s: Dictionary = Catalogo.ficha("suceso", a[1]); datos = a[2] if a.size() > 2 else {}
+	if s.is_empty(): return true
+	if not Narrativa.cumple(s.get("si", [])):
+		if s.has("repetir_min"): apuntar(a[0] + int(s.repetir_min), a[1], datos)
+		return true
+	if s.get("siempre", false): apuntar(a[0] + int(s.repetir_min), a[1], datos)
+	Narrativa.aplicar(s.get("hacer", []))
+	Avisos.suceso.emit(a[1])
+	return not s.get("interrumpe", false)
+
+const TOPE_AGENDA := 4096       # muy por encima de lo que cabe esperar: es un seguro, no un límite de diseño
+var datos := {}                  # los del suceso que se está atendiendo (quién, dónde, de qué plan…)
+func apuntar(cuando: int, id: String, con := {}) -> void:
+	## Lo mismo puede apuntarse varias veces, a la misma o a distinta hora, con sus propios datos. Son datos de guardar: textos, números, listas y fichas.
 	var agenda: Array = Partida.mundo.agenda
 	var i := 0
 	var j := agenda.size()
@@ -54,10 +83,18 @@ func apuntar(cuando: int, id: String) -> void:
 		var m := (i + j) >> 1
 		if agenda[m][0] <= cuando: i = m + 1
 		else: j = m
-	agenda.insert(i, [cuando, id])
+	if agenda.size() >= TOPE_AGENDA: push_error("Agenda llena: no cabe «%s»" % id); return
+	agenda.insert(i, [cuando, id, con.duplicate(true)] if con else [cuando, id])
+
+func olvidar(id: String, con := {}) -> int:
+	## Quita de la agenda lo apuntado con ese nombre (y, si se dan, con esos datos). Devuelve cuántos eran.
+	var n: int = Partida.mundo.agenda.size()
+	Partida.mundo.agenda = Partida.mundo.agenda.filter(func(a: Array) -> bool: return a[1] != id or con and not con.keys().all(func(k: String) -> bool: return a.size() > 2 and a[2].get(k) == con[k]))
+	return n - Partida.mundo.agenda.size()
 
 func sembrar_agenda() -> void:
 	for id in Catalogo.todas("suceso"):
+		if not Catalogo.ficha("suceso", id).has("cuando"): continue      # los hay que solo se apuntan cuando hacen falta
 		var c: Dictionary = Catalogo.ficha("suceso", id).cuando
 		apuntar(de_fecha(c.fecha, c.hora), id)
 

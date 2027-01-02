@@ -18,7 +18,7 @@ static func mundo(m: Dictionary) -> PackedStringArray:
 	var r: PackedStringArray = []; var inicio := Tiempo.de_fecha("2027-01-01", "07:10")
 	_pon(m, "minuto", num(m.get("minuto")) and m.minuto >= inicio - 1440, inicio, r); m.minuto = int(m.minuto)
 	_pon(m, "jugado", num(m.get("jugado")) and m.jugado >= 0.0, 0.0, r)
-	for k in ["hechos", "personas", "relaciones", "cosas"]: _pon(m, k, m.get(k) is Dictionary, {}, r)
+	for k in ["hechos", "personas", "relaciones", "cosas", "historia", "viviendas"]: _pon(m, k, m.get(k) is Dictionary, {}, r)
 	_pon(m, "agenda", m.get("agenda") is Array, [], r)
 	_quita(m, "charla", _charla(m.get("charla")), r)
 	_quita(m, "mensajes", m.get("mensajes") is Dictionary and m.mensajes.get("ya") is Array and m.mensajes.get("sin") is Array, r)
@@ -42,18 +42,20 @@ static func _agenda(m: Dictionary, r: PackedStringArray) -> void:
 	## Cada suceso, con su minuto y en orden. Los que aún no han llegado y no están (escritos después de empezar esta partida) se apuntan.
 	var l := []; var hay := {}
 	for a in m.agenda:
-		if not a is Array or a.size() != 2 or not num(a[0]) or not a[1] is String: r.append("suceso que no se entiende, retirado"); continue
+		if not a is Array or a.size() not in [2, 3] or not num(a[0]) or not a[1] is String or a.size() == 3 and not a[2] is Dictionary: r.append("suceso que no se entiende, retirado"); continue
 		if not Catalogo.hay("suceso", a[1]): r.append("suceso desconocido «%s», retirado" % a[1]); continue
-		if not hay.has(a[1]): l.append([int(a[0]), a[1]]); hay[a[1]] = true
+		if l.size() >= Tiempo.TOPE_AGENDA: r.append("agenda imposible de larga: se queda con lo primero"); break
+		l.append([int(a[0]), a[1], a[2]] if a.size() == 3 and a[2] else [int(a[0]), a[1]]); hay[a[1]] = true
 	for id: String in Catalogo.todas("suceso"):
 		if hay.has(id) or not Catalogo.ficha("suceso", id).has("cuando"): continue
 		var c: Dictionary = Catalogo.ficha("suceso", id).cuando; var t := Tiempo.de_fecha(c.fecha, c.hora)
 		if t > m.minuto: l.append([t, id])
-	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); m.agenda = l
+	# a la misma hora, en el orden en que estaban: por eso el puesto entra en la comparación
+	var puesto := range(l.size()); puesto.sort_custom(func(a: int, b: int) -> bool: return l[a][0] < l[b][0] if l[a][0] != l[b][0] else a < b); m.agenda = puesto.map(func(k: int) -> Array: return l[k])
 
 static func _persona(p: Dictionary, id: String, ahora: int, r: PackedStringArray) -> void:
 	_quita(p, "vivo", p.get("vivo") is bool, r, id); _quita(p, "cosas", p.get("cosas") is Dictionary, r, id)
-	var x: Variant = p.get("excepcion"); _quita(p, "excepcion", x is Dictionary and num(x.get("hasta")) and x.get("bloque") is Dictionary and x.bloque.get("lugar") is String and (not x.bloque.has("casilla") or par(x.bloque.casilla)), r, id)
+	var x: Variant = p.get("excepcion"); _quita(p, "excepcion", x is Dictionary and num(x.get("hasta")) and num(x.get("desde", 0)) and x.get("bloque") is Dictionary and x.bloque.get("lugar") is String and (not x.bloque.has("casilla") or par(x.bloque.casilla)), r, id)
 	_quita(p, "salud", _salud(p.get("salud")), r, id)
 	var c: Variant = p.get("caido"); _quita(p, "caido", c is Dictionary and c.get("lugar") is String and par(c.get("casilla")) and num(c.get("hasta")), r, id)
 	if p.has("caido"):

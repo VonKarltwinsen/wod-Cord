@@ -1,13 +1,17 @@
 extends Node
 ## Guardado seguro: se escribe aparte, se comprueba y solo entonces sustituye al anterior.
-## Formato: 1.ª línea cabecera JSON (versión, resumen, firma de los datos y, al final, sello de la propia cabecera); 2.ª línea datos JSON.
-const VERSION := 4
+## Formato: 1.ª línea cabecera JSON (versión, resumen, firma de los datos, lista de bloques con la firma de cada uno y, al final, sello de la propia
+## cabecera); después, un bloque JSON por línea. Si se daña el personaje o el mundo, se abre la copia anterior; si es otro, solo se pierde ese.
+## Hasta la versión 4, los datos eran una sola línea.
+const VERSION := 5
+const BLOQUES := ["personaje", "mundo", "relaciones", "historia", "viviendas"]
+const FUNDAMENTALES := ["personaje", "mundo"]
 const COPIAS := 3
 const SELLO := ",\"sello\":\""
 var carpeta := "user://partidas"
 var ultimo_error := ""
 ## versión antigua -> función que convierte los datos a la siguiente
-var conversores := {1: _a_la_2, 2: _a_la_3, 3: _a_la_4}
+var conversores := {1: _a_la_2, 2: _a_la_3, 3: _a_la_4, 4: _a_la_5}
 
 static func _a_la_2(d: Dictionary) -> Dictionary:
 	## La manzana y el portal se giraron (norte arriba): las posiciones de antes ya no valen; apareces en la entrada.
@@ -30,6 +34,10 @@ static func _a_la_4(d: Dictionary) -> Dictionary:
 	# La calle y el portal se rehicieron con los vídeos del barrio: lo que había donde ahora hay una pared pasa al hueco más cercano.
 	if d.personaje.get("lugar", "") == "portal": d.personaje.casilla = null
 	_recoloca(d.mundo, gente); return d
+
+static func _a_la_5(d: Dictionary) -> Dictionary:
+	## Sitio para lo que vaya pasando (la historia) y para las casas en las que entres. Lo de antes no se inventa: empiezan vacías.
+	d.mundo.historia = {}; d.mundo.viviendas = {}; return d
 
 static func _hueco(m: MapaDatos, c: Vector2i) -> Vector2i:
 	var q := Paso.suelo(m, c); var e: Array = m.ficha.entradas.inicio
@@ -83,7 +91,9 @@ func _exit_tree() -> void: esperar()
 
 func _escribir(r: String, d: Dictionary, cab: Dictionary) -> bool:
 	if not d.mundo.vida.is_empty(): d.mundo.vida = Trato.empaquetar(d.mundo.vida)
-	var datos := JSON.stringify(d)
+	else: d.mundo.vida = ""
+	var lineas := _partir(d); var datos := "\n".join(lineas); cab["bloques"] = []
+	for k in BLOQUES.size(): cab.bloques.append([BLOQUES[k], lineas[k].sha256_text()])
 	cab["firma"] = datos.sha256_text()
 	var f := FileAccess.open(r + ".tmp", FileAccess.WRITE)
 	if f == null: return _fallo("no se puede escribir en la carpeta de partidas")
@@ -91,7 +101,7 @@ func _escribir(r: String, d: Dictionary, cab: Dictionary) -> bool:
 	f.flush()
 	if f.get_error() != OK: return _fallo("disco lleno o protegido")
 	f.close()
-	if _leer(r + ".tmp").is_empty(): return _fallo("la copia escrita no es correcta")
+	if _leer(r + ".tmp").get("rotos", ["todo"]) != []: return _fallo("la copia escrita no es correcta")
 	for i in range(COPIAS, 0, -1):
 		var de := r if i == 1 else "%s.%d" % [r, i - 1]
 		if FileAccess.file_exists(de):
@@ -108,8 +118,30 @@ func cargar(ranura: String) -> Dictionary:
 		if not FileAccess.file_exists(r): continue
 		var d := _leer(r)
 		if d.is_empty(): continue
-		return {"ok": true, "copia": i, "arreglos": Partida.importar(d.datos)}
+		var mal: PackedStringArray = []
+		for k: String in d.rotos: mal.append(_rescata(d.datos, k, ranura, i + 1))
+		if int(d.cabecera.version) < VERSION: _aparta(r, ranura, d.cabecera)
+		var arreglos := Partida.importar(d.datos); mal.append_array(arreglos)
+		return {"ok": true, "copia": i, "arreglos": mal}
 	return {"ok": false}
+
+func _rescata(datos: Dictionary, k: String, ranura: String, desde: int) -> String:
+	## Un bloque dañado que no es fundamental se toma de la copia más nueva que lo tenga bien; si no lo tiene ninguna, empieza de cero.
+	var campo := "vida" if k == "relaciones" else k
+	for i in range(desde, COPIAS + 1):
+		var r := "%s.%d" % [ruta(ranura), i]
+		if not FileAccess.file_exists(r): continue
+		var d := _leer(r)
+		if d.is_empty() or k in d.rotos or not d.datos.mundo.has(campo): continue
+		if int(d.datos.mundo.get("semilla", 0)) != int(datos.mundo.get("semilla", 0)) or int(d.cabecera.fecha) > int(datos.mundo.get("minuto", 0)): continue      # es de otra partida
+		datos.mundo[campo] = d.datos.mundo[campo]; return "«%s» estaba dañado: se recupera de una copia anterior" % k
+	return "«%s» estaba dañado y no hay copia: empieza de cero" % k
+
+func _aparta(r: String, ranura: String, cab: Dictionary) -> void:
+	## Antes de pasar una partida a un formato nuevo se guarda tal cual estaba, por si hiciera falta volver a ella.
+	var d := carpeta + "/antiguas"; DirAccess.make_dir_recursive_absolute(d)
+	var a := "%s/%s-formato%d-%s.wod" % [d, ranura, int(cab.version), str(cab.firma).left(8)]
+	if not FileAccess.file_exists(a) and DirAccess.copy_absolute(r, a) != OK: push_warning("No se puede apartar la partida antigua: " + a)
 
 func cabecera(ranura: String) -> Dictionary:
 	esperar()
@@ -127,6 +159,19 @@ func ultima() -> String:
 		var c := cabecera(s)
 		if not c.is_empty() and float(c.escrito) > t: t = c.escrito; mejor = s
 	return mejor
+
+static func _partir(d: Dictionary) -> PackedStringArray:
+	var m: Dictionary = d.mundo.duplicate(); var r: PackedStringArray = []
+	var b := {"personaje": d.personaje, "relaciones": m.vida, "historia": m.get("historia", {}), "viviendas": m.get("viviendas", {})}
+	for k in ["vida", "historia", "viviendas"]: m.erase(k)
+	b.mundo = m
+	for k in BLOQUES: r.append(JSON.stringify(b[k], "", true, true))      # con todas las cifras: una herida redondeada ya no es la misma
+	return r
+
+static func _juntar(b: Dictionary) -> Dictionary:
+	var m: Dictionary = b.mundo; m.vida = b.relaciones if b.get("relaciones") is String else ""
+	for k in ["historia", "viviendas"]: m[k] = b[k] if b.get(k) is Dictionary else {}
+	return {"mundo": m, "personaje": b.personaje}
 
 static func _sellada(cab: Dictionary) -> String:
 	## La cabecera en texto. El sello es la firma de todo lo que va delante de él: si cambia una letra, se nota.
@@ -147,18 +192,29 @@ func _leer(r: String, solo_cabecera := false) -> Dictionary:
 	if j.parse(t.substr(0, corte)) != OK or not (j.data is Dictionary): push_warning("Cabecera dañada: " + r); return {}
 	var cab: Dictionary = j.data
 	if not _cabecera_vale(t.left(corte), cab): push_warning("Cabecera dañada: " + r); return {}
-	var cuerpo := t.substr(corte + 1)
-	if cuerpo.sha256_text() != cab.get("firma", ""): push_warning("La firma no coincide: " + r); return {}
+	var cuerpo := t.substr(corte + 1); var v5: bool = cab.get("bloques") is Array; var entera: bool = cuerpo.sha256_text() == cab.get("firma", "")
+	if not entera and not v5: push_warning("La firma no coincide: " + r); return {}
 	if int(cab.version) > VERSION: push_warning("Partida de una versión más nueva: " + r); return {}
 	for k in ["nombre", "lugar"]: cab[k] = str(cab.get(k, "¿?"))
 	for k in ["fecha", "jugado"]: cab[k] = int(cab[k]) if Repaso.num(cab.get(k)) else 0
-	if solo_cabecera: return {"cabecera": cab}
-	if j.parse(cuerpo) != OK or not j.data is Dictionary or not j.data.get("mundo") is Dictionary or not j.data.get("personaje") is Dictionary: push_warning("Datos ilegibles: " + r); return {}
-	var datos: Dictionary = j.data
+	if solo_cabecera and entera: return {"cabecera": cab}
+	var datos := {}; var rotos := []
+	if v5:
+		var lineas := cuerpo.split("\n"); var b := {}
+		for n in cab.bloques.size():
+			var q: Variant = cab.bloques[n]; if not q is Array or q.size() != 2: push_warning("Lista de bloques ilegible: " + r); return {}
+			if n < lineas.size() and (entera or lineas[n].sha256_text() == str(q[1])) and j.parse(lineas[n]) == OK: b[q[0]] = j.data
+			else: rotos.append(str(q[0]))
+		for k in FUNDAMENTALES: if not b.get(k) is Dictionary: push_warning("«%s» está dañado: %s" % [k, r]); return {}
+		if solo_cabecera: return {"cabecera": cab}
+		datos = _juntar(b)
+	else:
+		if j.parse(cuerpo) != OK or not j.data is Dictionary or not j.data.get("mundo") is Dictionary or not j.data.get("personaje") is Dictionary: push_warning("Datos ilegibles: " + r); return {}
+		datos = j.data
 	for v in range(int(cab.version), VERSION):
 		if not conversores.has(v): push_error("Falta el conversor de la versión %d" % v); return {}
 		datos = conversores[v].call(datos)
-	return {"cabecera": cab, "datos": datos}
+	return {"cabecera": cab, "datos": datos, "rotos": rotos}
 
 func _fallo(t: String) -> bool:
 	ultimo_error = t

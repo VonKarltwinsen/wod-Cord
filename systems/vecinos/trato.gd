@@ -287,7 +287,7 @@ func soltar(i: int) -> void:
 # --- guardar y cargar ---
 func copia() -> Dictionary:
 	## Foto instantánea: las listas se comparten hasta que alguien las cambie, así que sacarla no cuesta casi nada.
-	var d := {"v": 1, "topes": [LAZOS, RECUERDOS, DATOS], "ids": ids.duplicate(), "lugares": lugares.duplicate(), "hechos": hechos.duplicate()}
+	var d := {"v": 1, "topes": [LAZOS, RECUERDOS, DATOS], "campos": CAMPOS.duplicate(), "ids": ids.duplicate(), "lugares": lugares.duplicate(), "hechos": hechos.duplicate()}
 	for k in LISTAS: d[k] = get(k).duplicate()
 	return d
 
@@ -303,11 +303,24 @@ static func desempaquetar(t: String) -> Dictionary:
 	var d: Variant = bytes_to_var(b)
 	return d if d is Dictionary else {}
 
+var faltan: PackedStringArray = []      # lo que no traía la última copia que se abrió
 func poner(d: Dictionary) -> bool:
-	## Devuelve false, sin tocar nada, si la copia no encaja.
-	if int(d.get("v", 0)) != 1 or d.get("topes") != [LAZOS, RECUERDOS, DATOS] or not d.get("ids") is PackedStringArray: return false
-	for k in LISTAS.size(): if typeof(d.get(LISTAS[k])) != typeof(get(LISTAS[k])) or d[LISTAS[k]].size() != d.ids.size() * int(ANCHO[k]): return false
-	for k in LISTAS: set(k, d[k].duplicate())
+	## Lista a lista: la que falta o no se entiende se queda vacía, y la que tenía otro tamaño por persona se adapta. Así, ampliar lo que alguien
+	## puede recordar no borra lo que ya recordaba. Devuelve false, sin tocar nada, si no se sabe ni de quién habla. Lo que falte se anota en `faltan`.
+	if int(d.get("v", 0)) != 1 or not d.get("ids") is PackedStringArray or not d.get("lugares") is PackedStringArray or not d.get("hechos") is PackedStringArray: return false
+	faltan.clear(); var n: int = d.ids.size(); var campos: Array = d.campos if d.get("campos") is Array and not d.campos.is_empty() else CAMPOS
+	for k in LISTAS.size():
+		var q: String = LISTAS[k]; var l: Variant = d.get(q); var bien: bool = typeof(l) == typeof(get(q))
+		if bien and l.size() == n * int(ANCHO[k]) and (q != "l_v" or campos == CAMPOS): set(q, l.duplicate()); continue
+		var nueva: Variant = get(q).duplicate(); nueva.resize(n * int(ANCHO[k])); nueva.fill(int(VACIO.get(q, 0)))
+		var de := campos.size() if q == "l_v" else 1; var a := C if q == "l_v" else 1
+		if bien and n and l.size() and l.size() % (n * de) == 0:
+			var habia: int = l.size() / n / de; var caben := int(ANCHO[k]) / a
+			for u in a:
+				var x := campos.find(CAMPOS[u]) if q == "l_v" else 0
+				if x >= 0: for i in n: for h in mini(habia, caben): nueva[(i * caben + h) * a + u] = l[(i * habia + h) * de + x]
+		else: faltan.append(q)
+		set(q, nueva)
 	ids = d.ids.duplicate(); lugares = d.lugares.duplicate(); indice.clear(); _lugar.clear()
 	for i in ids.size(): indice[ids[i]] = i
 	for i in lugares.size(): _lugar[lugares[i]] = i

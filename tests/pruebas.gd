@@ -170,7 +170,7 @@ func _sangre() -> void:
 		while p.vivo and Salud.nivel(p) < 7 and k < 60: k += 1; Salud.recibir(p, ["contundente", "letal"][int(az.randf() < [0.0, 0.3, 1.0][v % 3])], az.randf_range(4, 30), Tiempo.minuto)
 		if v % 8 == 4: p.vivo = true; p.salud = Salud.SANO.duplicate(); p.salud.merge({"letal": 22, "falta": 5.0 + az.randf(), "fecha": Tiempo.minuto, "pulso": Tiempo.minuto}, true)      # en casa, de la sangre perdida y nada más
 		if not p.vivo: continue
-		var e := MiCuerpo.vuelve(); vistas[e if p.vivo else "muere"] = vistas.get(e if p.vivo else "muere", 0) + 1
+		var e: String = await MiCuerpo.vuelve(); vistas[e if p.vivo else "muere"] = vistas.get(e if p.vivo else "muere", 0) + 1
 		ok(not p.vivo or (Salud.nivel(p) < 7 and Catalogo.hay("dialogo", e)), "vuelve en sí sin poder tenerse: %s" % [p.get("salud")]); ok(Tiempo.minuto > t0 and Tiempo.minuto - t0 < 30 * 1440, "pasa un tiempo imposible"); ok(Salud.problemas(p).is_empty(), "queda con heridas imposibles: %s" % [Salud.problemas(p)])
 	for e in ["escena/suelo", "escena/suelo_casa", "escena/hospital", "muere"]: ok(vistas.get(e, 0) > 0, "al caer nunca pasa «%s»: %s" % [e, vistas])
 	print("            al caer: ", vistas); _nueva()

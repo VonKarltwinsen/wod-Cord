@@ -5,7 +5,8 @@ class_name Convivencia
 const TURNO := 240
 const SALTO := 97                                # para que a cada uno no le toque siempre a la misma hora
 const GRUPO := 10                                # con cuántos se trata uno en el trabajo o en clase
-const TURNOS_DE_UN_TIRON := 200000               # al saltar años, lo anterior se da por pasado sin incidentes
+const ENTEROS := 1200000                         # turnos que se calculan uno a uno por largo que sea el salto: diez días con todos los barrios, meses con uno
+const LEJANOS := 300000                          # al saltar años, lo más antiguo se calcula a zancadas: cada vez más largas cuanto más atrás
 const RASGOS := ["lengua", "rencor", "orgullo", "valor", "civismo", "fidelidad"]
 enum {LENGUA, RENCOR, ORGULLO, VALOR, CIVISMO, FIDELIDAD}
 const R := 6
@@ -153,13 +154,16 @@ func _primero(m: int) -> int: return posmod(m % TURNO - (m / TURNO) * SALTO, TUR
 
 func empezar(m: int) -> void: minuto = m; sigue = _primero(m)
 
+static func _zancada(turnos: int) -> int:
+	## De cada cuántas vueltas se vive una. Ningún día se da por pasado sin más, y saltar un siglo cuesta poco más que saltar un mes.
+	return 1 + maxi(turnos - ENTEROS, 0) / LEJANOS
+
 func avanza(meta: int, limite_us := 0) -> bool:
 	## Calcula hasta el minuto `meta`. Con límite, para al agotarlo y sigue la próxima vez. Devuelve si ha llegado.
 	var n := t.total(); var fin := Time.get_ticks_usec() + limite_us
 	if n == 0: empezar(meta); return true
-	var tope := clampi(TURNOS_DE_UN_TIRON / n, 6, 180) * TURNO
-	if meta - minuto > tope: empezar(meta - tope)
 	while minuto < meta:
+		if (minuto / TURNO) % _zancada((meta - minuto) / TURNO * n) != 0: empezar(mini((minuto / TURNO + 1) * TURNO, meta)); continue
 		while sigue < n:
 			var i := sigue; sigue += TURNO
 			if activo[i] and t.vivo[i]:
@@ -376,6 +380,14 @@ func _objetivo(i: int, m: int) -> void:
 	for k in range(i * Trato.RECUERDOS, i * Trato.RECUERDOS + Trato.RECUERDOS): if t.r_grav[k] and t.r_quien[k] == o: t.r_dec[k] = Trato.ZANJADO
 
 func pide(que: String, i: int, contra: int, h: int, m: int) -> void:
-	## Cosas que necesitan al juego (llamar a tu puerta, ir a la policía). Cola corta: si nadie las recoge, se pierden las viejas.
-	_apunta(que); asuntos.append([m, que, t.ids[i], t.ids[contra], "" if h < 0 else t.hechos[h]])
-	if asuntos.size() > 16: asuntos.pop_front()
+	## Cosas que necesitan al juego (llamar a tu puerta, ir a la policía). Esperan a que alguien las atienda. Lo mismo, de la misma persona contra
+	## la misma, es un solo asunto con la fecha de la última vez; así no crece sin límite y no se pierde ninguno.
+	_apunta(que); var a := [m, que, t.ids[i], t.ids[contra], "" if h < 0 else t.hechos[h]]
+	for k in asuntos.size(): if asuntos[k].slice(1) == a.slice(1): asuntos.remove_at(k); break
+	if asuntos.size() >= TOPE_ASUNTOS:           # cientos de pendientes a la vez: se deja ir el más viejo de los que menos importan
+		var menos := 0
+		for k in asuntos.size(): if PESO_ASUNTO.find(asuntos[k][1]) < PESO_ASUNTO.find(asuntos[menos][1]): menos = k
+		asuntos.remove_at(menos)
+	asuntos.append(a)
+const TOPE_ASUNTOS := 512
+const PESO_ASUNTO := ["busca", "ronda", "visita", "denuncia"]      # de menos a más
