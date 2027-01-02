@@ -15,7 +15,7 @@
  "mas": {"t": ["Poca cosa. Cómo te llamas. A qué hora sales. Que tienes cara de buena persona y de no tener a nadie.", "*Lo último lo dice como un piropo."], "op": [
   {"t": "Dígale que me llame a mí", "ir": "recado"}, {"t": "Dígale que me he mudado", "rasgo": ["astucia", 3], "ir": "mudado"}, {"t": "No le cuente nada más de mí", "ir": "nada"}]},
  "recado": {"antes": [{"hebra": ["virtudes", "encargo"]}, {"trato": 4}], "t": ["¿De verdad? Ay, qué alegría le vas a dar. Como tú no tienes fijo, le daré el móvil.", "*Ya lo tiene apuntado en la mano. Con tu nombre al lado. Lo tenía apuntado antes de que te sentaras."], "hacer": [{"diario": "Le dije a Virtudes que, si quiere saber de mí, me llame a mí. Ya veremos quién es."}]},
- "mudado": {"antes": [{"hebra": ["virtudes", "calla"]}], "t": ["¿Que mienta? ¿A ella?", "*Se lo piensa. Se le escapa una sonrisa de niña que va a robar fruta.", "Le diré que te fuiste a Málaga. A Málaga se va todo el mundo."], "hacer": [{"hecho": "virtudes_mintio"}]},
+ "mudado": {"antes": [{"hebra": ["virtudes", "calla"]}], "t": ["¿Que mienta? ¿A ella?", "*Se lo piensa. Se le escapa una sonrisa de quien va a robar fruta.", "Le diré que te fuiste a Málaga. A Málaga se va todo el mundo."], "hacer": [{"hecho": "virtudes_mintio"}]},
  "nada": {"antes": [{"hebra": ["virtudes", "calla"]}, {"trato": -3}], "t": ["No, no. Si yo no cuento nada.", "*Se alisa la falda. Hoy no vuelve a mirarte."]}}},
 {"id": "hebra/virtudes/cable", "quien": "Virtudes", "inicio": [{"ir": "a"}], "nodos": {
  "a": {"t": ["Te hice caso. Mira.", "*Abre el bolso. Dentro, enrollado con mucho cuidado y atado con una goma, está el cable del teléfono.", "A las tres sonó."], "op": [

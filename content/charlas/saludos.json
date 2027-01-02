@@ -27,7 +27,7 @@
 {"id": "saludo/mal_dia", "clase": "saludo", "si": [{"humor": ["mal"]}], "t": ["No es buen momento. Nunca es buen momento, pero hoy menos.", "Hoy no, por favor.", ["*Tiene los ojos rojos. Podría ser el viento."]]},
 {"id": "saludo/navidad", "clase": "saludo", "si": [{"epoca": "navidad"}], "t": ["Feliz año. ¿O hasta cuándo se dice?", "Felices fiestas, lo que queda de ellas.", "Me queda turrón para invadir Portugal. ¿Tú quieres?"]},
 {"id": "saludo/ano_nuevo", "clase": "saludo", "si": [{"epoca": "ano_nuevo"}], "peso": 2, "t": ["Feliz año. Tú todavía no te has acostado, ¿verdad?", "Año nuevo. A mí me duele lo mismo que en el viejo.", "No grites. Aunque no estés gritando, no grites."]},
-{"id": "saludo/reyes", "clase": "saludo", "si": [{"epoca": "reyes"}], "peso": 2, "t": ["¿Te han traído algo? A mí, lo de siempre: a mi cuñada.", "Hoy los niños y mañana la cuesta. Disfruta."]},
+{"id": "saludo/reyes", "clase": "saludo", "si": [{"epoca": "reyes"}], "peso": 2, "t": ["¿Te han traído algo? A mí, lo de siempre: a mi cuñada.", "Hoy los regalos y mañana la cuesta. Disfruta."]},
 {"id": "saludo/verano", "clase": "saludo", "si": [{"estacion": "verano"}, {"hora": [12, 20]}], "t": ["¿Qué haces en la calle? ¿Te han echado?", "Ponte a la sombra, que te da algo. El año pasado le dio a uno aquí mismo.", "Cuarenta y tres. Lo pone la farmacia. Y la farmacia miente para abajo."]},
 {"id": "saludo/patios", "clase": "saludo", "si": [{"epoca": "patios"}], "peso": 1, "t": ["¿El patio de la fuente? La segunda a la derec… Ah, no, que tú eres de aquí.", "Huele a jazmín hasta la basura. Qué mes este."]},
 {"id": "saludo/feria", "clase": "saludo", "si": [{"epoca": "feria"}], "peso": 1, "t": ["No me hables alto. Vengo del Arenal y traigo dos noches encima.", "¿No bajas a la feria? Pues aquí no va a quedar nadie."]},
@@ -42,7 +42,7 @@
 {"id": "saludo/golpe_vio", "clase": "saludo", "si": [{"recuerda": ["golpe", "vio"]}], "peso": 8, "t": ["Yo no vi nada, ¿eh? Yo estaba en la ventana por el fresco. Con la ventana cerrada.", ["*Guarda el móvil deprisa. Ya tenía el número marcado.", "Buenas."]]},
 {"id": "saludo/golpe_vio_matones", "clase": "saludo", "si": [{"recuerda": ["golpe", "vio"]}, {"conducta": ["bravucon", "rebelde"]}], "peso": 8, "t": ["Metes el pulgar dentro del puño. Así te lo rompes tú. Trae, que te enseño."]},
 {"id": "saludo/golpe_oyo", "clase": "saludo", "si": [{"recuerda": ["golpe", "oyo"]}], "peso": 7, "t": ["Me han contado una cosa de ti. No te digo quién, pero me la han contado tres veces y cada vez pegabas más.", "Dicen que tienes la mano suelta. Tú dirás."]},
-{"id": "saludo/paliza_oyo", "clase": "saludo", "si": [{"recuerda": ["paliza", "vio", "oyo"]}], "peso": 9, "t": [["*Coge de la mano a un niño que no es suyo y se lo acerca.", "Buenas tardes."], "¿Y se va a poder levantar? Solo te pregunto eso."]},
+{"id": "saludo/paliza_oyo", "clase": "saludo", "si": [{"recuerda": ["paliza", "vio", "oyo"]}], "peso": 9, "t": [["*Coge del brazo a una señora que no conoce y se la acerca.", "Buenas tardes."], "¿Y se va a poder levantar? Solo te pregunto eso."]},
 {"id": "otra_vez/general", "clase": "otra_vez", "t": ["¿Se te ha olvidado algo?", "Pero si acabamos de hablar.", "Sigo en el mismo sitio. Y la noticia también.", "¿Otra vez? Me vas a gastar.", ["*Levanta las cejas y espera."]]},
 {"id": "otra_vez/aprecio", "clase": "otra_vez", "si": [{"trato": [15, 100]}], "t": ["No puedes vivir sin mí, reconócelo.", "Dime, que por ti repito."]},
 {"id": "otra_vez/hosco", "clase": "otra_vez", "si": [{"conducta": ["hosco", "solitario"]}], "t": ["No."]},
@@ -50,5 +50,5 @@
 {"id": "otra_vez/rebelde", "clase": "otra_vez", "si": [{"conducta": ["rebelde", "bravucon"]}], "t": ["¿Me estás siguiendo? Porque eso se hace peor de lo que tú te crees."]},
 {"id": "saludo/amenaza_propia", "clase": "saludo", "si": [{"recuerda": ["amenaza", "propio"]}], "peso": 8, "t": ["Ya he dicho en casa que, si me pasa algo, has sido tú. Buenas tardes."]},
 {"id": "saludo/robo_propio", "clase": "saludo", "si": [{"recuerda": ["robo", "propio"]}], "peso": 8, "t": [["*Se cambia el bolso de hombro.", "No me hagas contar delante de ti lo que llevo."]]},
-{"id": "saludo/muerte", "clase": "saludo", "si": [{"recuerda": ["muerte"]}], "peso": 12, "t": [["*Se queda sin color. No corre. Ha debido de pensar que correr era peor.", "Yo no he dicho nada. A nadie. Te lo juro por mis hijos."], ["*Ve tu cara y se cruza de acera. En la otra acera se agarra a una farola."]]}
+{"id": "saludo/muerte", "clase": "saludo", "si": [{"recuerda": ["muerte"]}], "peso": 12, "t": [["*Se queda sin color. No corre. Ha debido de pensar que correr era peor.", "Yo no he dicho nada. A nadie. Te lo juro por mi madre."], ["*Ve tu cara y se cruza de acera. En la otra acera se agarra a una farola."]]}
 ]

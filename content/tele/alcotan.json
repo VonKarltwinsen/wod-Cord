@@ -1,5 +1,5 @@
 [
-{"id": "camilla/0", "clase": "camilla", "t": ["Hoy hablamos de cuándo hay que devolver un táper. Una semana, digo yo. Aquí mi amiga lleva con uno mío desde la comunión del niño.", "*La amiga sonríe. El niño tiene treinta y cuatro años."]},
+{"id": "camilla/0", "clase": "camilla", "t": ["Hoy hablamos de cuándo hay que devolver un táper. Una semana, digo yo. Aquí mi amiga lleva con uno mío desde su segunda boda.", "*La amiga sonríe. Va por el cuarto marido."]},
 {"id": "camilla/1", "clase": "camilla", "t": ["Receta rápida: se pica la cebolla, se llora lo que haya que llorar y se aprovecha. Luego ya nadie pregunta."]},
 {"id": "camilla/2", "clase": "camilla", "t": ["Nos escribe una espectadora: su marido habla solo en el baño. Hija, mientras no le contesten.", "*Uno de los invitados va a decir algo. Decide que no."]},
 {"id": "camilla/3", "clase": "camilla", "t": ["Hoy viene un psicólogo a explicarnos cómo se dice que no. ¿Se queda usted a comer?", "*«Sí», dice el psicólogo."]},
@@ -25,7 +25,7 @@
 {"id": "llamada/4", "clase": "llamada", "t": ["*Una voz muy mayor: «No quiero contar nada. Quiero que esté usted ahí un momento».", "*Están un momento. En la tele, eso es una eternidad."]},
 {"id": "llamada/5", "clase": "llamada", "t": ["*Una voz de hombre: «Cuido a mi madre y hoy he deseado que se acabara. Ya está. No tengo a quién decírselo».", "Ya me lo ha dicho a mí. Ahora hágase un café."]},
 {"id": "llamada/6", "clase": "llamada", "t": ["*Una voz: «Mi jefe me ha regalado un reloj. Desde que lo llevo sabe a qué hora me acuesto»."]},
-{"id": "llamada/7", "clase": "llamada", "t": ["*Una voz de niña: «¿Está mi padre en la tele? Me dijo que salía en la tele».", "*Amparo abre los ojos. Pide que no corten."]},
+{"id": "llamada/7", "clase": "llamada", "t": ["*Una voz de anciana: «¿Está mi marido en la tele? Me dijo que salía a comprar y que lo vería en la tele».", "*Amparo abre los ojos. Pide que no corten."]},
 {"id": "llamada/8", "clase": "llamada", "t": ["*Una voz: «Me ofrecieron mucho por no contar una cosa. Lo cogí. Ahora cada vez que abro la boca me acuerdo del precio»."]},
 {"id": "llamada/noche", "clase": "llamada", "si": [{"noche": true}], "peso": 1, "t": ["*Nadie habla. Se oye un salón, un reloj y una tele con este mismo programa, con un segundo de adelanto.", "¿Hola?"]},
 {"id": "llamada/infiel", "clase": "llamada", "suceso": ["infidelidad"], "dias": [0, 8], "t": ["*Una voz de {barrio}: «Lo de mi casa lo sabe toda la calle desde {dia}. Yo me enteré después. Me duele más lo segundo».", "No da su nombre. No hace falta: la calle ya está marcando el teléfono."]},

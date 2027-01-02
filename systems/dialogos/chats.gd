@@ -93,7 +93,7 @@ static func _di(clase: String, id: String) -> Array:
 static func montar(id: String, te_escribe := false) -> Dictionary:
 	## La conversación como ficha de diálogo normal. Con «te_escribe», empieza la otra persona.
 	var e := contesta(id, Tiempo.minuto); var nodos := {}; var f := {"id": "chat/" + id, "quien": Hebras.nombre(id) if Catalogo.hay("persona", id) else "", "inicio": [{"ir": "hola"}], "nodos": nodos, "paciencia": maxi(2, Voces.paciencia(id)) if Catalogo.hay("persona", id) else 1}
-	var nadie: bool = e.estado != "contesta"
+	var nadie: bool = e.estado != "contesta" and not (te_escribe and e.estado in ["visto", "delante"])      # si acaba de escribirte, lee lo que contestes
 	if te_escribe and Catalogo.hay("persona", id): nodos["hola"] = {"t": _di("g_hebra" if Hebras.toca(id) else "g_escribe", id)}
 	else:
 		var tuyo := "Tú: " + str(Charla.elegir("g_p_hola", id)[0]) if Catalogo.hay("persona", id) else "*Ese número ya no está."

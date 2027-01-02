@@ -12,7 +12,7 @@
  "desconecta": {"dialogo": "hebra/virtudes/cable", "aborda": true, "dias": 2},
  "encargo": {"dialogo": "hebra/virtudes/encargo", "op": "¿Le dio mi recado?", "dias": 2},
  "calla": {"dialogo": "hebra/virtudes/calla", "op": "¿Sigue llamando?", "dias": 6}}},
-{"id": "jessi", "nombre": "Jessi", "sexo": "f", "tipo": ["joven"], "conducta": "rebelde", "oficio": {"p": ["¿Estudias?"], "t": ["Un grado de cocina. Me dejan los cuchillos. Qué cosas."]}, "pasos": {
+{"id": "jessi", "nombre": "Jessi", "sexo": "f", "tipo": ["joven"], "conducta": "rebelde", "oficio": {"p": ["¿Estudias?"], "t": ["Un grado superior de cocina. Me dejan los cuchillos. Qué cosas."]}, "pasos": {
  "0": {"dialogo": "hebra/jessi/bolsa", "aborda": true, "si": [{"veces": [1, 999]}]},
  "tienes": {"dialogo": "hebra/jessi/lunes", "aborda": true, "dias": 3, "caduca": [20, "guardada"]}}},
 {"id": "fulgencio", "nombre": "Fulgencio", "sexo": "m", "tipo": ["mayor"], "conducta": "hosco", "oficio": {"p": ["¿Y usted a qué se dedicaba?"], "t": ["Carpintero. Le hice la mesa del dominó a Matías. Y la caja. Las dos del mismo pino."]}, "pasos": {

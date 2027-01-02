@@ -23,6 +23,7 @@ Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nad
 - Cada frase la dice alguien. Si valdría para cualquiera, sobra.
 
 ## Lo que no se hace
+- Menores, en absoluto (carlos): ni personajes, ni mencionados, ni de lejos en una noticia, ni en los recuerdos de infancia de un adulto. Tampoco colegios, juguetes o embarazos. Un «hijo» o un «nieto» es un adulto y se tiene que notar. Otra prueba busca las palabras.
 - Nombrar lo sobrenatural. Una prueba busca las palabras en todos los diálogos.
 - Dar sexo al personaje del jugador: «me alegro de verte», no «qué guapo vienes».
 - Nombres reales de vecinos, o negocios reales metidos en algo turbio.

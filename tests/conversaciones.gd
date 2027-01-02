@@ -273,6 +273,12 @@ func _tele() -> void:
 	ok(Tele.programa("no_existe").is_empty(), "un canal que no existe no echa nada"); Partida.mundo.minuto = Tiempo.de_fecha("2026-12-31", "23:00"); _echan(Tele.montar(ficha), "antes de empezar"); Partida.mundo.minuto = Tiempo.de_fecha("2041-07-09", "03:00"); _echan(Tele.montar(ficha), "años después")
 
 func _cambia(a: Dictionary, b: Dictionary) -> String: return str((a.keys() + b.keys()).filter(func(k: String) -> bool: return a.get(k) != b.get(k)))
+var _menores := RegEx.create_from_string("(?<![a-záéíóúñ])(niñ[oa]s?|niñez|cr[ií][oa]s?|chaval[a-z]*|bebés?|menor(es)? de edad|adolescen[a-z]*|infan(cia|til|tiles|te|tes)|colegi(o|os|al|ales)|institutos?|guarder[ií]as?|escolar(es)?|chiquill[a-z]*|zagal(es|a|as)?|mocos[oa]s?|nen[ea]s?|comuni[oó]n|bautizos?|cumpleaños infantil|chupetes?|biber(ón|ones)|pañal(es)?|juguet[a-z]*|triciclos?|ortodoncia|embarazad[a-z]*|comadrona|de (chic|pequeñ)[oa]|cuando era (chic|pequeñ)[oa]|(tien|teng|tení)[a-z]* (un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciséis|diecisiete|1?[0-9]) años)(?![a-záéíóúñ])")
+func _sin_menores(x: Variant, de: String, n: Array) -> void:
+	if x is Dictionary: for k in x: _sin_menores(x[k], de, n)
+	elif x is Array: for y in x: _sin_menores(y, de, n)
+	elif x is String and " " in x: n[0] += 1; var m := _menores.search(x.to_lower()); ok(m == null, "%s: sale un menor («%s»): %s" % [de, m.get_string() if m else "", x])
+
 func _echan(f: Dictionary, cuando: String) -> void:
 	for e in f.inicio: ok(f.nodos.has(e.ir), "tele, %s: no empieza en ninguna parte" % cuando)
 	for n in f.nodos:
@@ -327,6 +333,9 @@ func _chats() -> void:
 	for h in 24 * 30:
 		Partida.mundo.minuto += 60; if Mensajes.mirar(): llegan += 1
 		if h % 72 == 71: while true: var x := Mensajes.siguiente(); if x == "": break; de = x; ok(Chats.montar(x.substr(5), true).nodos.hola.t.size() > 0, "mensaje vacío")
+	for k in 200:      # a quien acaba de escribirte siempre se le puede contestar
+		Partida.mundo.minuto += 37; var e: String = Chats.contesta(de.substr(5), Tiempo.minuto).estado
+		if e in ["contesta", "visto", "delante"]: ok(Chats.montar(de.substr(5), true).nodos.hola.get("op", []).size() > 1, "te escribe y no deja contestar (%s)" % e)
 	ok(llegan >= 4 and llegan <= 30, "en un mes te escriben %d veces" % llegan); print("    en un mes, con veinte contactos, te escriben %d veces" % llegan)
 	Cuerpos.mata(de.substr(5), "manzana", Vector2i(50, 30)); var m := Chats.montar(de.substr(5), true); ok(m.nodos.size() == 1 and not m.nodos.hola.has("op"), "escribió antes de morir, pero ya no charla"); l.sin = [de, "chat/no_existe"]; Chats.borrar(de.substr(5)); ok(Mensajes.siguiente() == "", "a quien borras no lo lees")
 
@@ -360,6 +369,12 @@ func _tono() -> void:
 		for n in Catalogo.ficha("dialogo", id).inicio: _verbos(n.get("si", []), M, id)
 		for f in _frases(Catalogo.ficha("dialogo", id)):
 			for x in ["próximas versiones", "más adelante", "aún no se puede", "todavía no se puede"]: ok(not x in f.to_lower(), id + ": habla del juego, no del mundo: " + f)
+	# en el juego no hay menores, ni de lejos (carlos, 2-1-2027): ni personajes, ni menciones, ni recuerdos de la infancia
+	var vistos := [0]
+	for tipo in Catalogo.fichas: if not tipo in ["mapa", "persona", "reglas"]: for id in Catalogo.todas(tipo): _sin_menores(Catalogo.ficha(tipo, id), "%s %s" % [tipo, id], vistos)
+	ok(vistos[0] > 5000, "se han mirado muy pocos textos: %d" % vistos[0])
+	for f in ["Un niño.", "Mi NIÑA tose", "los críos", "tiene doce años", "De pequeño era así", "un chaval"]: ok(_menores.search(f.to_lower()) != null, "no se ve al menor de «%s»" % f)
+	for f in ["tiene ochenta y tres años", "me cogió la muñeca", "se lo bebe", "la letra pequeña"]: ok(_menores.search(f.to_lower()) == null, "«%s» no habla de ningún menor" % f)
 	for causa in Charla.MUERTES + ["una que no existe"]:
 		for h in ["12:00", "02:00"]:
 			Partida.mundo.minuto = Tiempo.de_fecha("2027-01-12", h); ok(Charla.muerte(causa) != "", causa + ": muerte sin texto")

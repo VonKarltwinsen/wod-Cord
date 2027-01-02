@@ -5,7 +5,7 @@
 {"id": "muerte_navaja/noche", "clase": "muerte_navaja", "si": [{"noche": true}], "t": ["Andas veinte pasos. Te parecieron muchos más. En el rastro se ve que ibas hacia casa."]},
 {"id": "muerte_sangre/g", "clase": "muerte_sangre", "t": ["Te sentaste un momento. Solo un momento. Hacía rato que ya no tenías frío.", "El corazón fue bajando la voz, como quien cuenta un secreto, hasta que dejó de contarlo.", "Apretabas con las dos manos. Hiciste todo lo que pudiste. Nadie te lo va a poder decir."]},
 {"id": "muerte_sangre/lluvia", "clase": "muerte_sangre", "si": [{"llueve": true}], "t": ["La lluvia se lo va llevando calle abajo. Por la mañana solo quedará la forma seca de donde estabas."]},
-{"id": "muerte_hambre/g", "clase": "muerte_hambre", "t": ["No fue de golpe. Fue una cosa que dejaste para mañana, todos los días.", "En la nevera quedaba un limón. Lo encontrarán igual que tú: pequeño y entero."]},
+{"id": "muerte_hambre/g", "clase": "muerte_hambre", "t": ["No fue de golpe. Fue una cosa que dejaste para mañana, todos los días.", "En la nevera quedaba un limón. Lo encontrarán igual que tú: encogido y entero."]},
 {"id": "muerte_sueno/g", "clase": "muerte_sueno", "t": ["Cerraste los ojos de pie. Por primera vez en mucho tiempo no soñaste con nada."]},
 {"id": "muerte_caida/g", "clase": "muerte_caida", "t": ["Te dio tiempo a entenderlo. Nadie debería tener tiempo.", "Desde abajo alguien gritó tu nombre. O el de otra persona. Ya no lo sabrás."]},
 {"id": "muerte_otra/g", "clase": "muerte_otra", "t": ["Mañana alguien dirá que te vio ayer y que tenías buena cara.", "El grifo sigue goteando. Tu teléfono suena cuatro veces y se cansa.", "Alguien se quedará con tus llaves y no sabrá qué abre la quinta."]},
