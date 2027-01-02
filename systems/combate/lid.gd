@@ -40,7 +40,7 @@ func entra(a: Actor, ficha: Dictionary, arma: String, bando: String, manda := fa
 func suelta() -> void:
 	## Deja de mandar sobre todos; los cuerpos se quedan donde están.
 	for c in cuerpos: if is_instance_valid(cuerpos[c]): cuerpos[c].lucha = null
-	_vista.rivales.clear(); cuerpos.clear(); cerebros.clear(); yo = null
+	_vista.rivales.clear(); cuerpos.clear(); _tropieza.clear(); cerebros.clear(); yo = null
 
 static func _sitio(a: Actor) -> Vector2: return (a._pos + Vector2(8, -5)) / 16.0
 func rival() -> Combatiente: return reglas.rival(yo) if yo else null
@@ -52,7 +52,7 @@ func _process(d: float) -> void:
 	d = minf(d, 0.1) * (float(Pelea.tempo().camara_lenta) if lento else 1.0)
 	if _remate > 0.0: _remate -= d; d *= float(Pelea.tempo().remate[0])
 	if yo and not lento: _mando(d)
-	for c in cerebros: c.piensa(d)
+	for c in cerebros: c.piensa(d); _rodea(c.yo, d)
 	var n := ceili(d / 0.02); for _i in n: reglas.paso(d / n)
 	for c: Combatiente in cuerpos:
 		var a: Actor = cuerpos[c]
@@ -62,11 +62,27 @@ func _process(d: float) -> void:
 		if c.estado == "fuera": v = c.rumbo * CORRER * 16.0
 		var va := c.empuje.length(); var choca := a.desliza(v, d); c.pos = _sitio(a)
 		if choca and va > 2.6 and c.en_pie(): reglas.estampa(c)
+		if choca and c != yo and c.en_pie(): _tropieza[c] = 1.5
 		if c.estado == "fuera" and choca: c.rumbo = c.rumbo.rotated(1.1)
 		if c.en_pie() or c.estado == "fuera": a.mira = ("derecha" if c.rumbo.x > 0 else "izquierda") if absf(c.rumbo.x) > absf(c.rumbo.y) else ("abajo" if c.rumbo.y > 0 else "arriba")
 	if reglas.acabada:
 		_fin += d
 		if _fin > 1.6 and _fin < 90.0: _fin = 99.0; acaba.emit(_bando)
+
+var _tropieza := {}              # quien ha dado contra algo -> segundos que lleva buscando por dónde rodearlo
+func _rodea(c: Combatiente, d: float) -> void:
+	## Si entre él y tú hay un seto o un banco, da la vuelta en vez de empujar contra él para siempre.
+	if not _tropieza.has(c): return
+	_tropieza[c] -= d; var a: Actor = cuerpos.get(c); var r := reglas.rival(c)
+	if _tropieza[c] <= 0.0 or not is_instance_valid(a) or r == null or not is_instance_valid(cuerpos.get(r)): _tropieza.erase(c); return
+	if c.quiere.dot(r.pos - c.pos) <= 0.0: return           # no quiere acercarse: se aparta
+	var ve := r.pos - c.pos; var n := ceili(ve.length() * 4.0); var claro := true
+	var lado := ve.orthogonal().normalized() * 0.42          # que quepa el cuerpo, no solo la mirada
+	for i in n: for k: float in [-1.0, 1.0]: claro = claro and _vista.datos.pisable(Vector2i((c.pos + lado * k + ve * (float(i) / n)).floor()))
+	if claro: return
+	var por := _vista.datos.camino(Vector2i(c.pos.floor()), Vector2i(r.pos.floor()), true)
+	if por.size() < 3: return
+	_tropieza[c] = maxf(_tropieza[c], 0.5); c.quiere = (Vector2(por[1]) + Vector2(0.5, 0.5) - c.pos).normalized()
 
 func _corre() -> bool: return Input.is_action_pressed("correr") and yo.estado == "libre"
 

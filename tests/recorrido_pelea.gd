@@ -45,6 +45,7 @@ func _una(n: int) -> void:
 		for x: String in j.pendencia._papel: if not papeles.has(x): papeles[x] = j.pendencia._papel[x].que
 		if j.lid and primero == "" and j.lid.cerebros: primero = j.lid.cerebros[0].yo.estado
 		if n == 0 and absf(t - 3.0) < 0.3: await foto("calle_pelea")
+	if j.lid: print("  así estaba: ", Salud.nivel(p), " ", j.lid.yo.estado, " ", j.lid.yo.pos, " parada ", j.lid.parada, " ocupado ", j.ocupado, " ", j.lid.cerebros.map(func(c: Cerebro) -> Array: return [c.yo.id, c.yo.estado, c.yo.pos, c.yo.ve if "ve" in c.yo else ""]))
 	ok(t < 120.0, "la pelea %d se acaba sola" % n); ok(Tiempo.minuto - hubo <= 2, "en una pelea el reloj va a ritmo real: %d min" % (Tiempo.minuto - hubo))
 	for x in papeles: suma("testigo " + papeles[x])
 	await espera(0.1)
@@ -63,10 +64,24 @@ func _una(n: int) -> void:
 		if not Partida.en_juego: suma("tú mueres"); await espera(2.5); await pulsa("abajo"); await pulsa("actuar"); await espera(2.0); await _empezar()
 		else: await libre(); ok(Salud.nivel(Partida.personaje) < 7 and not j.ocupado, "se vuelve en sí: %s" % [Partida.personaje.get("salud")])
 
+func _seto() -> void:
+	## Con un seto entre los dos, quien quiere pegarte da la vuelta; no se queda empujando contra él.
+	for k in 3:
+		j.ir_a("manzana", "portal"); await espera(0.4); var v := j.vista; var c: Vector2i = [Vector2i(76, 64), Vector2i(77, 68), Vector2i(57, 65)][k]; var otro: Vector2i = [Vector2i(77, 67), Vector2i(76, 64), Vector2i(59, 60)][k]
+		c = _libre(c); otro = _libre(otro); j.jugador.actor.colocar(c); var g := Duelos.ficha("boxeadora", "rival"); var a := Actor.new(v, g.aspecto); a.ficha_id = "rival"; v.orden.add_child(a); a.colocar(otro)
+		var l := Lid.new(v); j.add_child(l); j.lid = l; l.entra(j.jugador.actor, Partida.personaje, "punos", "yo", true); l.entra(a, g, "punos", "rival"); var t := 0.0
+		while t < 12.0 and a.pies().distance_to(j.jugador.actor.pies()) > 32.0: await espera(0.1); t += 0.1
+		ok(t < 12.0, "rodea lo que hay en medio y llega, %s desde %s: %.1f s" % [c, otro, t]); l.suelta(); l.queue_free(); j.lid = null; a.queue_free(); _sano(); await espera(0.1)
+
+func _libre(c: Vector2i) -> Vector2i:
+	for r in 6: for y in range(-r, r + 1): for x in range(-r, r + 1): if j.vista.datos.pisable(c + Vector2i(x, y)): return c + Vector2i(x, y)
+	return c
+
 func _empezar() -> void:
 	await espera(1.4); await pulsa("actuar"); await espera(0.4); await pulsa("arriba"); await pulsa("actuar"); await espera(0.6); await libre()
 
 func _guion(q: PackedStringArray) -> void:
 	seed(7); await _empezar(); Ajustes.valores.vista = 0; var n := int(q[0]) if q.size() else 10
+	await _seto()
 	for k in n: await _una(k)
 	print("  ", cuenta); print("RECORRIDO: %d fallos" % mal)

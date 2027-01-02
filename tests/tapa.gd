@@ -38,7 +38,7 @@ func _posturas(quien: String) -> void:
 	p.call("libre", "", 0, 0.0); await _mira(quien, "guardia", MEDIO if c.arma == "punos" else ARMADO)
 	p.call("bloquea", "", 0, 0.0); await _mira(quien, "cubierto", MEDIO if c.arma == "punos" else TRAS_EL_ARMA)
 	for g: String in ["rapido", "fuerte"]: for s in (3 if g == "rapido" else 2):
-		for k: Array in [["prepara", 0.5], ["prepara", 0.85], ["pega", 0.5], ["recupera", 0.3], ["recupera", 0.7]]: p.call(k[0], g, s, k[1]); await _mira(quien, "%s %d %s %.1f" % [g, s, k[0], k[1]], MEDIO * (2.0 if k[0] != "recupera" else 1.6))
+		for k: Array in [["prepara", 0.5], ["prepara", 0.85], ["pega", 0.5], ["recupera", 0.3], ["recupera", 0.7]]: p.call(k[0], g, s, k[1]); await _mira(quien, "%s %d %s %.1f" % [g, s, k[0], k[1]], MEDIO * 2.0 if k[0] != "recupera" else MEDIO * 1.6 if c.arma == "punos" else 0.40)
 
 func _tranquilo(quien: String) -> void:
 	## Una partida normal: parado y andando, mirando al frente no se ve nada tuyo en medio; mirando al suelo te ves, pero ves también el suelo.
