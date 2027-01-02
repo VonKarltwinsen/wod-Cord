@@ -5,4 +5,4 @@
 - La luz manda: dibujos en tonos medios y cada lámpara ilumina su habitación. Cálido = refugio; rosa = neón; verde o azul = fluorescente, algo va mal.
 - Contorno `#0a0710`, nunca negro puro. Rojo reservado para lo que importa.
 - Estilos de color (`ui/filtro.gdshader`): Sodio y violeta, Sangre y plata, Neón enfermo (por defecto, suave). La fuerza sale de la `mirada` de la criatura y de la opción «Color».
-- Exterior: ladrillo, albero y piedra en tonos reales; el neón, solo en rótulos y charcos de luz. Comercios siempre con nombre inventado.
+- Exterior: ladrillo, albero y piedra en tonos reales; el neón, solo en rótulos y charcos de luz. Los comercios de la calle llevan su nombre real con letras nuestras, sin logotipos ni teléfonos; si alguno hace algo turbio en la historia, nombre inventado.

@@ -5,7 +5,7 @@ extends RefCounted
 const COPA := {"cipres": Color("#2f5238"), "abeto": Color("#2a4f40")}
 const TORNO := ["arbol", "bombona", "sombrilla", "bolardo", "bolardo_gris", "extintor", "deposito", "botellas"]      # se hacen girar sobre su eje
 const PLANTA := {"maceta": 12, "aspidistra": 22}      # fila del dibujo donde empieza el tiesto; lo de arriba son hojas
-const HIERRO := Color("#454c5e"); const HIERRO2 := Color("#77809a"); const MADERA := Color("#7a4c33"); const MADERA2 := Color("#94603f"); const CHAPA := Color("#cfd2cf"); const TELA := Color("#23242c")
+const HIERRO := Color("#4a4a4f"); const HIERRO2 := Color("#7e7d82"); const BALCON := Color("#5e3426"); const BALCON2 := Color("#85503c"); const MADERA := Color("#7a4c33"); const MADERA2 := Color("#94603f"); const CHAPA := Color("#cfd2cf"); const TELA := Color("#23242c")
 var _de: WeakRef                       # sin fuerza: si los dos se sujetan el uno al otro, ninguno se borra nunca
 var k: Constructor3D:
 	get: return _de.get_ref()
@@ -47,10 +47,10 @@ func pon(o: Dictionary, px: Rect2, x0: float, w: float, h: float) -> bool:
 		k.torno(Rect2(px.position + Vector2(0, f), Vector2(px.size.x, px.size.y - f)), Vector3(xm, 0, zm)); k.cruz(Rect2(px.position, Vector2(px.size.x, f + 1)), Vector3(xm, tiesto - 0.08, zm), 3); return true
 	if o.t.begins_with("parasol"): _parasol(o.t, xm, zm, h); return true
 	match o.t:
-		"barandilla": reja(x, x + 1, z + 0.08, 1.25, 0.166, HIERRO, HIERRO2)
+		"barandilla": reja(x, x + 1, z + 0.08, 1.25, 0.166, BALCON, BALCON2)
 		"barandilla_lado":
 			var lx := x + 0.08 if o.get("dx", 0) < 8 else x + 0.92
-			reja_lado(lx, z - 0.92, z + 1, 1.25, 0.166, HIERRO, HIERRO2); p(lx - 0.06, 0, z - 0.98, lx + 0.06, 1.3, z - 0.86, HIERRO2)
+			reja_lado(lx, z - 0.92, z + 1, 1.25, 0.166, BALCON, BALCON2); p(lx - 0.06, 0, z - 0.98, lx + 0.06, 1.3, z - 0.86, BALCON2)
 		"valla": reja(x0, x0 + w, z + 0.9, h, 0.25, Color("#8f9aa8"), Color("#aab4c0")); p(xm - 0.55, h * 0.35, z + 0.86, xm + 0.55, h * 0.75, z + 0.93, Color("#33558a")); p(xm - 0.35, h * 0.52, z + 0.855, xm + 0.35, h * 0.58, z + 0.935, Color("#e6e2d6"))
 		"valla_lado": reja_lado(x + 0.5, z + 1 - h, z + 1, 1.7, 0.25, Color("#8f9aa8"), Color("#aab4c0"))
 		"valla_piscina": reja(x, x + 1, z + 0.9, 1.25, 0.25, Color("#b9c2c6"), Color("#dfe4e2"))

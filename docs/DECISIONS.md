@@ -44,3 +44,9 @@
 - **La gente de un barrio empieza a tratarse cuando llegas por primera vez**: antes nadie puede notar la diferencia, y las partidas pesan según lo que se ha visto. Desde entonces, su vida sigue aunque te vayas.
 - **Quien sale de un barrio anda hasta un portal del de al lado**: nadie desaparece en mitad de la calle, se mire desde donde se mire.
 - **Datos de los mapas**: OpenStreetMap, Overture Maps, IGN y Microsoft (edificios). Los negocios que en las capturas no se leen no se inventan.
+- **Interfaz dentro del mundo** (carlos, 1-1-2027): la hora, en la muñeca; el plano y los mensajes, en el móvil. En primera persona son objetos en tu mano, «a lo Metro 2033» (carlos, 2-1-2027); desde arriba, un dibujo.
+- **El móvil no se queda sin batería** (carlos) y el mundo no se para mientras lo miras.
+- **Nunca se dice cuánta sangre queda**: se nota. Un vampiro sí lo sabrá.
+- **No se pega a menores**, ni a quien no se sepa la edad.
+- **Cuerpo propio recortado, no ropa distinta**: en vez de una versión de cada prenda para primera persona, una sola regla en el sombreador que vale para cualquier cuerpo y ropa, y una prueba que lo mide.
+- **Vídeos y fotos de carlos, solo de referencia**: ni al repositorio ni al juego; tampoco nombres de buzones ni matrículas.

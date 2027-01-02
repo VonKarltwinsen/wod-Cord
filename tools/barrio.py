@@ -180,6 +180,7 @@ ob=[o for o in MZ.ob if o['t'] not in('valla','valla_lado')]; lu=list(MZ.lu); NO
 for o in MZ.ob:
     s=o.get('solido')
     if s and o['t'] not in('valla','valla_lado'): ocupa|={(o['x']+i,o['y']-j) for i in range(s[0]) for j in range(s[1])}
+    ocupa|={(o['x']+i,o['y']+j) for i,j in o.get('cierra',[])}
 def o(t,x,y,**k):
     s=CI.cuerpo(t,k.get('solido')); q=dict(t=t,x=x,y=y); q.update(k); ob.append(q)
     if s: q['solido']=s; ocupa.update((x+i,y-j) for i in range(s[0]) for j in range(s[1]))

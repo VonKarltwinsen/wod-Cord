@@ -11,7 +11,7 @@ uniform float lejos = 90.0;
 uniform vec3 sol = vec3(-0.45, 0.75, 0.48);
 instance uniform vec3 alumbra = vec3(1.0);       // la luz del sitio donde está
 instance uniform vec4 cuadro = vec4(0.0);        // fotograma a, fotograma b, mezcla, cuánto manda el gesto anterior
-instance uniform vec3 antes = vec3(0.0);         // z: grosor. y: 1 para no dibujar la cabeza (tu propio cuerpo), 2 para cerrar los puños, y 4 para quitar el hombro pegado a los ojos; se suman. x: del gesto anterior, para pasar de uno a otro sin salto
+instance uniform vec3 antes = vec3(0.0);         // z: grosor. y: 1 para no dibujar la cabeza (tu propio cuerpo), 2 para cerrar los puños, 4 para quitar el hombro pegado a los ojos, 8 o 16 para dejar solo el antebrazo izquierdo o el derecho y 32 para quitar el izquierdo; se suman. x: del gesto anterior, para pasar de uno a otro sin salto
 instance uniform vec4 piernas = vec4(0.0);       // las piernas andan mientras los brazos hacen otra cosa: fotogramas a y b, mezcla, y de 0 a 1 cuánto mandan
 instance uniform float vira = 0.0;               // lo que se tuercen las piernas hacia donde se va de verdad, aunque el cuerpo mire a otro lado
 instance uniform vec4 golpes = vec4(0.0);        // ojo izquierdo, ojo derecho y pómulos. En cada número, la parte entera es lo viejo que es el golpe y la decimal, lo fuerte que fue
@@ -24,6 +24,7 @@ uniform vec3 antebrazo;
 varying float claro;
 varying flat float cabeza;
 varying float hombro;
+varying flat int brazo;                           // 1, antebrazo y mano izquierdos; 2, derechos
 varying vec3 sitio;
 varying vec3 reposo;                              // dónde cae cada punto en el cuerpo de pie y quieto: las marcas van pegadas a él
 mat4 hueso(float f, float h) {
@@ -73,10 +74,10 @@ vec3 marcado(vec3 c, int k) {
 }
 void vertex() {
 	reposo = VERTEX;
-	hombro = CUSTOM0.x == 0.0 || CUSTOM0.x == 1.0 || CUSTOM0.x == 3.0 || CUSTOM0.x == 6.0 ? 1.0 : 0.0;
+	brazo = CUSTOM0.x == 4.0 || CUSTOM0.x == 5.0 ? 1 : CUSTOM0.x == 7.0 || CUSTOM0.x == 8.0 ? 2 : 0; hombro = CUSTOM0.x == 0.0 || CUSTOM0.x == 1.0 ? 0.42 : CUSTOM0.x == 3.0 || CUSTOM0.x == 6.0 ? 0.20 : 0.0;
 	cabeza = CUSTOM0.x == 2.0 || (CUSTOM0.x == 1.0 && VERTEX.y > 1.44) ? 1.0 : 0.0; mat4 m = pose(CUSTOM0.x); if (CUSTOM0.z > 0.0) m = m * (1.0 - CUSTOM0.z) + pose(CUSTOM0.y) * CUSTOM0.z;
 	float b = CUSTOM0.x; VERTEX += NORMAL * vec3(1.0, 0.0, 1.0) * antes.z * (b <= 1.0 ? 1.0 : b == 2.0 ? 0.15 : b == 9.0 || b == 12.0 ? 0.75 : b == 11.0 || b == 14.0 || b == 5.0 || b == 8.0 ? 0.0 : 0.45);      // más o menos kilos
-	if (mod(antes.y, 4.0) > 1.5 && (b == 5.0 || b == 8.0)) {      // peleando, la mano se cierra
+	int marcas = int(antes.y + 0.5); if ((marcas & 2) != 0 && (b == 5.0 || b == 8.0)) {      // peleando, la mano se cierra
 		vec3 lado = vec3(b == 8.0 ? 1.0 : -1.0, 1.0, 1.0); vec3 e = antebrazo * lado; vec3 d = VERTEX - munyeca * lado; float l = dot(d, e);
 		if (l < 0.0) VERTEX += -e * l * 0.42 + (d - e * l) * 0.22;
 	}
@@ -84,8 +85,10 @@ void vertex() {
 	sitio = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL); claro = 0.60 + 0.46 * clamp(dot(n, normalize(sol)) * 0.75 + 0.25, 0.0, 1.0) + 0.06 * n.y;
 }
 void fragment() {
-	if (cabeza > 0.5 && mod(antes.y, 2.0) > 0.5) discard;
-	if (antes.y > 3.5 && hombro > 0.5 && -VERTEX.z < 0.42) discard;      // peleando en primera persona, tu propio hombro no tapa al otro
+	int marcas = int(antes.y + 0.5); if (cabeza > 0.5 && (marcas & 1) != 0) discard;
+	if ((marcas & 24) != 0 && brazo != ((marcas & 8) != 0 ? 1 : 2)) discard;      // solo un antebrazo
+	if ((marcas & 32) != 0 && brazo == 1) discard;                                // todo menos ese
+	if ((marcas & 4) != 0 && -VERTEX.z < hombro) discard;      // peleando en primera persona, tu propio hombro no tapa al otro
 	vec4 c = texture(dibujo, UV); int k = int(floor((1.0 - c.a) * 255.0 / 16.0 + 0.5)); vec3 r = c.rgb * 1.275; if (k > 0) r *= tinte[k];
 	if (golpes != vec4(0.0) || cara != vec4(0.0) || sangrado != vec2(0.0)) r = marcado(r, k);
 	float s = floor(claro * 14.0 + 0.5) / 14.0;                // la luz, a escalones finos: pinta de textura, no de plástico

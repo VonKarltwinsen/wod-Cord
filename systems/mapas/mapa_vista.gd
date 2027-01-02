@@ -40,22 +40,29 @@ static func hoja() -> Image:
 static func existe_pieza(n: String) -> bool:
 	pieza("cama"); return _piezas.has(n)
 
+static func conjunto() -> void:
+	if _tiles: return
+	_idx = Catalogo.leer_json("res://art/casillas.json")
+	_tiles = TileSet.new(); _tiles.tile_size = Vector2i(C, C)
+	var s := TileSetAtlasSource.new(); s.texture = load("res://art/casillas.png"); s.texture_region_size = Vector2i(C, C)
+	_tiles.add_source(s, 0)
+
+static func azulejo(n: String) -> Vector2i:
+	## Dónde está en la hoja, que ya tiene más de cincuenta mil: se dan de alta al usarse. Todos de golpe eran diez segundos de espera al entrar.
+	var at := Vector2i(_idx[n][0], _idx[n][1]); var s := _tiles.get_source(0) as TileSetAtlasSource
+	if s.has_tile(at): return at                             # lo repetido comparte casilla
+	if n.begins_with("suelo/agua/"):                         # un solo azulejo animado de cuatro fotogramas seguidos
+		if n.ends_with("/0"):
+			s.create_tile(at); s.set_tile_animation_frames_count(at, 4)
+			for f in 4: s.set_tile_animation_frame_duration(at, f, 0.45)
+	else: s.create_tile(at)
+	return at
+
 func _init(d: MapaDatos, donde := Vector2i.ZERO) -> void:
 	datos = d; foco = donde; fuera = d.ficha.get("exterior", false)
 
 func _ready() -> void:
-	if _tiles == null:
-		_idx = Catalogo.leer_json("res://art/casillas.json")
-		_tiles = TileSet.new(); _tiles.tile_size = Vector2i(C, C)
-		var s := TileSetAtlasSource.new(); s.texture = load("res://art/casillas.png"); s.texture_region_size = Vector2i(C, C)
-		for k in _idx:
-			var at := Vector2i(_idx[k][0], _idx[k][1])
-			if k.begins_with("suelo/agua/"):                # un solo azulejo animado de cuatro fotogramas seguidos
-				if not k.ends_with("/0"): continue
-				s.create_tile(at); s.set_tile_animation_frames_count(at, 4)
-				for f in 4: s.set_tile_animation_frame_duration(at, f, 0.45)
-			elif not s.has_tile(at): s.create_tile(at)          # lo repetido comparte casilla
-		_tiles.add_source(s, 0)
+	conjunto()
 	if datos.ficha.has("fondo"):
 		fondo = FondoCiudad.new(); fondo.tipo = datos.ficha.get("vista", "barrio"); fondo.z_index = -10; fondo.position = Vector2(datos.ficha.fondo[0], datos.ficha.fondo[1]); add_child(fondo)
 	orden.y_sort_enabled = true; add_child(orden); add_child(ambiente)
@@ -79,9 +86,9 @@ func _poner_trozo(q: Vector2i) -> void:
 	if fuera: t.edificios = Edificios.new(_tiles, _idx); t.edificios.z_index = -5; t.nodo.add_child(t.edificios)
 	for y in range(r.position.y, r.end.y): for x in range(r.position.x, r.end.x):
 		var c := Vector2i(x, y); var n := datos.casilla(c)
-		if n != "": capa.set_cell(c, 0, Vector2i(_idx[n][0], _idx[n][1]))
+		if n != "": capa.set_cell(c, 0, azulejo(n))
 		var b := datos.orla(c)
-		if b != "" and fuera: t.edificios.orla.set_cell(c, 0, Vector2i(_idx[b][0], _idx[b][1]))
+		if b != "" and fuera: t.edificios.orla.set_cell(c, 0, azulejo(b))
 		if fuera: t.edificios.levantar(datos, c)
 	add_child(t.nodo); move_child(t.nodo, 0)
 	for o in datos.en_trozo(q, "objetos"): _objeto(o, t)

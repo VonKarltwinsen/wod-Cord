@@ -85,6 +85,19 @@ func app(n: String) -> void:
 		await pulsa("abajo")
 	ok(false, "no se llega a «%s» en %s" % [n, a.titulo])
 
+func _en_la_mano() -> void:
+	## En primera persona, el reloj y el móvil son cosas que sube tu propio brazo; desde arriba siguen siendo un dibujo. Nada se queda delante al acabar.
+	j.ir_a("manzana", "portal"); await espera(0.5); var era := j.ojos.activa; if not era: j.ojos.poner(true); await espera(0.3)
+	var ma := j.pantalla.manos; ok(not ma.hay(), "con las manos bajas no hay nada delante")
+	for k in 3:
+		await pulsa("reloj"); await espera(0.6); ok(ma.hay() and ma._que == "hora" and j.pantalla._delante.visible and j.ojos._mio.solo == 3, "el reloj sube en la muñeca")
+		if k == 1: j.ojos.poner(false); await espera(0.1); ok(not ma.hay() and not j.pantalla._delante.visible, "al cambiar de vista con el brazo arriba, baja el de tres dimensiones"); j.ojos.poner(true)
+		if k == 2: await pulsa("movil"); await espera(0.5); ok(ma.hay() and ma._que == "movil", "sacar el móvil mirando la hora"); await pulsa("movil"); await espera(0.2)
+		var t := 0.0; while ma.hay() and t < 8.0: await espera(0.1); t += 0.1
+		ok(not ma.hay() and not j.pantalla._delante.visible and ma.get_child_count() == 1 and j.ojos._mio.solo == 0, "y al bajarlo no queda nada delante (%.1f s)" % t)
+	var puesto: Dictionary = Partida.personaje.cosas.puesto; var suyo: Variant = puesto.get("muneca"); puesto.erase("muneca"); await pulsa("reloj"); await espera(0.4); ok(not ma.hay(), "sin reloj no hay nada que mirar"); puesto.muneca = suyo
+	if not era: j.ojos.poner(false)
+
 func _movil() -> void:
 	## El móvil entero con pulsaciones: abrir apps, el plano, seguir un camino y llegar, escribir a alguien, buscar en internet, hacer fotos y guardarlo.
 	j.ir_a("manzana", "portal"); await espera(0.5); var min0 := Tiempo.minuto; await pulsa("movil"); await espera(0.3); ok(j.movil != null and j.movil.app is InicioMovil and j.ocupado and Tiempo.corre, "el móvil sale por el inicio, y el mundo sigue")
@@ -105,6 +118,7 @@ func _movil() -> void:
 	for _k in 60:
 		if g._chat._ops: break
 		await pulsa("actuar"); await espera(0.1)
+	await pulsa("actuar"); ok(g._chat._ops.size() > 1, "una pulsación de más no elige por ti"); await espera(0.3)
 	ok(g._chat._ops.size() > 1 and Chats.hablado(id).l.size() > 0, "escribe y espera que contestes"); await pulsa("actuar"); await espera(0.1); ok(Chats.hablado(id).l.any(func(x: Array) -> bool: return x[0] == "Tú"), "y contestas")
 	await pulsa("movil"); await espera(0.6); ok(j.movil == null and not j.ocupado and Chats.hablados().size() >= 1, "lo guardas a media conversación y no pasa nada")
 	j.sacar_movil("guasa"); await espera(0.3); await pulsa("correr"); await espera(0.1); ok(j.movil.app.titulo == "Agenda" and j.movil.app.filas.size() == Chats.contactos().size(), "la agenda"); await pulsa("atras"); await app(Hebras.nombre(id)); await espera(0.2); ok((j.movil.app as GuasaMovil)._donde == "chat", "se retoma lo hablado"); await pulsa("atras"); await pulsa("atras"); await pulsa("atras"); await espera(0.5)
@@ -170,7 +184,7 @@ func _guion(_q: PackedStringArray) -> void:
 	await anda("abajo", 2.0); ok(j.jugador.actor.casilla.y == 18, "se detiene en la pared")
 	await _pasillos(); await _carrera(); 
 	await _ojos()
-	await _movil()
+	await _en_la_mano(); await _movil()
 	_informe()
 	# leer el mensaje del móvil
 	await pon(27, 14, "arriba"); ok(j.jugador.objetivo.get("nombre", "") == "Móvil", "ve el móvil"); await pulsa("actuar"); await elige("Escucharlo"); await libre(); ok(Partida.hecho("llamada_oida", false), "escucha el mensaje")

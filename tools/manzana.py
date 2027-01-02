@@ -200,7 +200,7 @@ for x in(76,80,84): o('mesa_bar',x,96,solido=[2,1]);
 for x in(48,52): o('mesa_bar',x,105,solido=[2,1]); o('sombrilla',x+2,105,dx=2,solido=[1,1])
 # --- patio ---
 o('fuente_patio',65,67,solido=[4,2],nombre='Fuente',habla='patio/fuente'); o('chorro',65,67,dx=15,dy=-11,capa='encima',fotos=2,ritmo=5)
-o('pergola_curva',56,63,nombre='Banco de la pérgola',habla='patio/banco')
+o('pergola_curva',56,63,cierra=[[0,-1],[0,0],[1,-2],[2,-3],[2,-2],[3,-3],[3,-2],[4,-2],[5,-1],[5,0]],nombre='Banco de la pérgola',habla='patio/banco')      # en arco: casillas sueltas, respecto a la suya
 o('torre_juegos',76,60,solido=[4,2],nombre='Juegos',habla='patio/columpio'); o('balancin',80,63,solido=[2,1]); o('tobogan',76,71,solido=[3,1]); o('caballito',81,70,solido=[1,1]); o('columpio',76,74,solido=[4,1],nombre='Columpios',habla='patio/columpio')
 o('puerta_piscina',95,66,solido=[1,3],nombre='Puerta de la piscina, cerrada',habla='patio/piscina')
 def asiento(x,y,mira,**k): o({'sur':'banco_hierro','norte':'banco_hierro_norte'}.get(mira,'banco_hierro_lado'),x,y,mira=mira,solido=[1,2] if mira in('este','oeste') else [2,1],nombre='Banco',habla='patio/banco',**k)

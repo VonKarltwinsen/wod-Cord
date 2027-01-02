@@ -175,6 +175,13 @@ func _guion(que: PackedStringArray) -> void:
 				if Catalogo.ficha("circuito", z[4]).has("dura"): Partida.poner_hecho("luz:" + z[4], null)
 				elif Luces.encendida(z[4]): Luces.pulsa(z[4])
 				await espera(0.3); await foto("luces_%d_%s_0" % [v, z[0] + z[4].get_slice(":", 1)]); j.linterna = true; await espera(0.4); await foto("luces_%d_%s_1" % [v, z[0] + z[4].get_slice(":", 1)]); j.linterna = false; Luces.pulsa(z[4]); await espera(0.3); await foto("luces_%d_%s_2" % [v, z[0] + z[4].get_slice(":", 1)])
+	if "espera" in que: var e := Espera.pon(j.capa_ui, "Portero de discoteca contra navajero", "Azotea. De noche"); e.hecho = 0.6; await espera(0.9); await foto("espera"); e.queue_free(); await espera(0.1)
+	if "manos" in que:                                     # cómo suben el reloj y el móvil en primera persona, con varias mangas
+		Ajustes.valores.vista = 1; var p := Partida.personaje; await hora("2027-01-08", "12:30"); p.casilla = [104, 31]; j.ir_a("manzana", ""); await espera(0.6); await _ciudad()
+		j.mirar_hora(); for k in 4: await espera([0.08, 0.06, 0.08, 0.5][k]); await foto("reloj_%d" % k)
+		j.ojos.alza = -0.9; await espera(0.3); await foto("reloj_abajo"); j.ojos.alza = 0.0; j.mirar_hora(); await espera(0.6)
+		j.sacar_movil(); for k in 4: await espera([0.06, 0.05, 0.06, 0.6][k]); await foto("movil_%d" % k)
+		await pulsa("movil"); await foto("movil_baja"); await espera(0.6); await foto("movil_fuera"); j.gps.poner(Vector2i(60, 30), "x"); await espera(0.8); await foto("movil_guia"); await hora("2027-01-08", "23:30"); await espera(0.5); await foto("movil_guia_noche"); j.mirar_hora(); await espera(0.8); await foto("reloj_noche")
 	if "reloj" in que:                                     # la hora en la muñeca: de día en la calle y a oscuras en casa, en las dos vistas
 		for v in 2:
 			Ajustes.valores.vista = v

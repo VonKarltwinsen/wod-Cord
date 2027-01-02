@@ -3292,7 +3292,7 @@
 {"t":"sombrilla","x":54,"y":105,"dx":2,"solido":[1,1]},
 {"t":"fuente_patio","x":65,"y":67,"solido":[4,3],"nombre":"Fuente","habla":"patio/fuente"},
 {"t":"chorro","x":65,"y":67,"dx":15,"dy":-11,"capa":"encima","fotos":2,"ritmo":5},
-{"t":"pergola_curva","x":56,"y":63,"nombre":"Banco de la pérgola","habla":"patio/banco"},
+{"t":"pergola_curva","x":56,"y":63,"cierra":[[0,-1],[0,0],[1,-2],[2,-3],[2,-2],[3,-3],[3,-2],[4,-2],[5,-1],[5,0]],"nombre":"Banco de la pérgola","habla":"patio/banco"},
 {"t":"torre_juegos","x":76,"y":60,"solido":[4,2],"nombre":"Juegos","habla":"patio/columpio"},
 {"t":"balancin","x":80,"y":63,"solido":[2,1]},
 {"t":"tobogan","x":76,"y":71,"solido":[3,1]},

@@ -197,7 +197,7 @@ def piso(est,tipo,v):
         if est=='palmera' and v==0: l.r(12,53,70,1,'#8f979a'); [l.r(x,54,9,9,q) for x,q in((16,'#d8d4cc'),(30,'#5b7fa3'),(46,'#b9443e'),(62,'#e0c060'))]
         if v==2 and est in('albero','naranja'): maceta(l,X+4,Y+H-6,3); maceta(l,X+W-14,Y+H-6,8)
     if tipo in('balcon','azul','corrida'):
-        ventana(l,z,16,4,64,52,[4,14,26][v],sem,fondo=.1,hojas=3 if v==2 else 2); tapa(z,0,28,96,36); a={'azul':'#33519a','albero':'#5d3a2a'}.get('azul' if tipo=='azul' else est,'#33302f')
+        ventana(l,z,16,4,64,52,[4,14,26][v],sem,fondo=.1,hojas=3 if v==2 else 2); tapa(z,0,28,96,36); a={'azul':'#4f2e24','albero':'#5d3a2a'}.get('azul' if tipo=='azul' else est,'#33302f')      # en la calle de carlos todas son marrones
         l.hueco(0,0,0,0,0)
         if tipo!='corrida' and v==1: toldo(l,z,6,2,84,18,*(('#4d6b4a','#c9bfa0') if tipo=='azul' else ('#8a5334','#d6c6a6') if est in('albero','naranja','oscuro') else ('#3f6b5a','#d9d4c8') if est=='blanco' else ('#3a5f8a','#dcd8c8')))
         if tipo=='corrida' and v==2: [l.ln(x,6,x+8,48,'#ddd8cb') or l.ln(x+8,6,x,48,'#ddd8cb') for x in range(18,76,10)]; tapa(z,16,2,64,52)
@@ -211,7 +211,7 @@ def piso(est,tipo,v):
     l.huecos=[h for h in l.huecos if h[2]>0]; return l,z
 def antepecho(est,tipo,v):
     """El frente del balcón, aparte: entre barrotes se ve lo de detrás. Se usan las 28 primeras filas."""
-    c=MURO[est][0]; bl='#dcd5c6'; a={'azul':'#33519a','albero':'#5d3a2a'}.get('azul' if tipo=='azul' else est,'#33302f'); pleno=est in('naranja','reciente'); l=F(96,32,C(a)[:3]+(0,)); x0,w=0,96
+    c=MURO[est][0]; bl='#dcd5c6'; a={'azul':'#4f2e24','albero':'#5d3a2a'}.get('azul' if tipo=='azul' else est,'#33302f'); pleno=est in('naranja','reciente'); l=F(96,32,C(a)[:3]+(0,)); x0,w=0,96
     if pleno: enlucido(l,bl,0,0,96,32,v); l.r(0,0,96,3,luzea(bl,1.08)); l.r(0,3,96,1,luzea(bl,.8)); [l.r(k,8,1,18,luzea(bl,.92)) for k in range(9,96,23)]
     elif est=='blanco': l.r(0,0,96,28,'#7d969d'); [l.pol([(k,28),(k+6,28),(k+22,2),(k+16,2)],'#9ab2b8') for k in(8,48)]; [l.r(k,0,2,28,'#3f464a') for k in(2,47,92)]
     elif tipo=='corrida':                        # el balcón corrido de la foto: cristal ahumado entre perfiles marrones

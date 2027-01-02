@@ -13,8 +13,9 @@ func dibuja(n := 2) -> void:
 func cierra() -> void:
 	for _n in 80:
 		if not j.ocupado: return
+		if _n % 4 == 3 and j.dialogo.abierto: await pulsa("arriba")      # la última respuesta es la de despedirse: con la primera se puede preguntar lo mismo sin fin
 		await pulsa("actuar" if j.dialogo.abierto else "atras")      # a veces, a su hora, salta un mensaje o una escena
-	mal += 1; print("  FALLO: se queda un menú abierto: %s, diálogo %s, lid %s, %s, %s" % [j.capa_ui.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion() and c.visible), j.dialogo.abierto, j.lid, j.vista.datos.id if j.vista else "", Tiempo.hora_texto()])
+	mal += 1; print("  FALLO: se queda un menú abierto: %s, diálogo %s %s, lid %s, %s, %s" % [j.capa_ui.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion() and c.visible), j.dialogo.abierto, j.dialogo._lin, j.lid, j.vista.datos.id if j.vista else "", Tiempo.hora_texto()])
 
 func cruza() -> void:
 	## Un paseo rápido que rodea el barrio entero: carga y suelta trozos sin parar.
@@ -67,6 +68,7 @@ func _telefono() -> void:
 func _peleas(n: int) -> void:
 	## Una detrás de otra con quien pase: unas se acaban solas, otras se cortan al irse del sitio.
 	var hechas := 0; var p := Partida.personaje
+	var m := Tiempo.minuto % 1440; if m < 600 or m > 1200: Tiempo.avanzar(posmod(660 - m, 1440)); await cuadros(3)      # de madrugada no hay con quién
 	for k in 5:
 		p.erase("salud"); p.vivo = true; Partida.en_juego = true; Partida.mundo.erase("patrulla"); p.casilla = [[104, 31], [60, 31], [44, 82], [100, 34]][(n + k) % 4]; j.ir_a("manzana", ""); await cuadros(40); await cierra()
 		var a: Actor = null; var l := 1e9
@@ -74,7 +76,8 @@ func _peleas(n: int) -> void:
 		if a == null: continue
 		var q := a.casilla + Vector2i(-1, 0); if not j.vista.datos.pisable(q): q = a.casilla + Vector2i(1, 0)
 		j.jugador.actor.colocar(q if j.vista.datos.pisable(q) else a.casilla); await pulsa("cubrirse"); if j.lid == null: mal += 1; print("  FALLO: no se sube la guardia"); continue
-		j.pendencia.mete(a); hechas += 1
+		if is_instance_valid(a): j.pendencia.mete(a)            # puede haber doblado la esquina mientras subías la guardia
+		hechas += 1
 		for _k in 8: if j.lid: await pulsa("pegar"); await cuadros(14); await dibuja(1)
 		if k % 2 and j.lid: j.ir_a("piso", "inicio"); await cuadros(6)
 		for _k in 90: if j.lid: if j.lid.yo.en_pie(): j.lid.idea("rinde"); await cuadros(10)

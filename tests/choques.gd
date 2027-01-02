@@ -20,6 +20,7 @@ static func huella(v: PackedVector3Array, bajo := BAJO) -> Dictionary:
 
 const VALE := 0.45               # lo que puede sobresalir un cuerpo de lo que cierra, en casillas: menos de medio paso
 const BAJITO := ["botellas"]      # se pasa por encima
+var _obra := [{}, {}]            # lo mismo, de la obra del portal, en casillas del mapa
 var _cuerpos := {}               # clase de objeto -> [huella que estorba, huella de todo], respecto a su casilla
 
 func _cuerpo(k3: Constructor3D, o: Dictionary) -> Array:
@@ -30,16 +31,32 @@ func _cuerpo(k3: Constructor3D, o: Dictionary) -> Array:
 		if o in l[-1]: b[de] = true      # los dibujos planos también se ven
 		for w in l:
 			if w is Array and w.size() == Mesh.ARRAY_MAX and w[Mesh.ARRAY_VERTEX] is PackedVector3Array: a.merge(huella(w[Mesh.ARRAY_VERTEX])); b.merge(huella(w[Mesh.ARRAY_VERTEX], ROZA))
+		for c: Vector2i in _obra[0]: a.erase(c)      # la obra del portal sale en cada llamada: no es de este objeto
+		for c: Vector2i in _obra[1]: b.erase(c)
 		_cuerpos[k] = [a.keys().map(func(c: Vector2i) -> Vector2i: return c - de), b.keys().map(func(c: Vector2i) -> Vector2i: return c - de)]
 	return _cuerpos[k]
 
 static func _casilla(c: Vector2i) -> Vector2i: return Vector2i(floori(float(c.x) / N), floori(float(c.y) / N))
+
+func _fondo(m: MapaDatos, c: Vector2i) -> float:
+	## Cuánto se mete ese punto en lo que se pisa: a qué distancia queda lo cerrado más cercano.
+	var z := _casilla(c); if not m.region.has_point(z) or not m.pisable(z): return 0.0
+	var p := (Vector2(c) + Vector2(0.5, 0.5)) / N; var libre := 1.5
+	for y in range(-1, 2): for x in range(-1, 2): var v := z + Vector2i(x, y); if not m.pisable(v): libre = minf(libre, p.distance_to(p.clamp(Vector2(v), Vector2(v) + Vector2.ONE)))
+	return libre
 
 func _ready() -> void:
 	var ids: Array = Array(OS.get_cmdline_user_args()); if ids.is_empty(): ids = Catalogo.todas("mapa").keys() + Ciudad.zonas().map(func(z: Ciudad.Zona) -> String: return z.mapa).filter(func(m: String) -> bool: return m != "" and not Catalogo.todas("mapa").has(m))
 	var peor := {}; var n := 0
 	for id: String in ids:
 		var m := MapaDatos.de(id); var k3 := Constructor3D.new(m); var hay := {}
+		_obra = [{}, {}]
+		if m.ficha.has("obra"):                          # los muretes y el hueco de la escalera, que no son de ningún objeto
+			var hondo := 0.0; var donde := Vector2i.ZERO
+			for w in k3.objetos([], -1): if w is Array and w.size() == Mesh.ARRAY_MAX and w[Mesh.ARRAY_VERTEX] is PackedVector3Array: _obra[0].merge(huella(w[Mesh.ARRAY_VERTEX])); _obra[1].merge(huella(w[Mesh.ARRAY_VERTEX], ROZA))
+			for c: Vector2i in _obra[1]: hay[_casilla(c)] = true
+			for c: Vector2i in _obra[0]: var f := _fondo(m, c); if f > hondo: hondo = f; donde = _casilla(c)
+			if hondo > VALE: _nota(peor, "se atraviesa: la obra", id, donde, hondo)
 		for o: Dictionary in m.ficha.objetos:
 			if o.get("capa", "") in ["techo", "encima"] or o.has("si"): continue
 			var q := _cuerpo(k3, o); var de := Vector2i(int(o.x), int(o.y)) * N; for c: Vector2i in q[1]: hay[_casilla(c + de)] = true
@@ -47,10 +64,7 @@ func _ready() -> void:
 			if o.get("capa", "") in ["techo", "encima", "pared"] or o.has("si"): continue
 			n += 1; var s: Array = o.get("solido", []); var de := Vector2i(int(o.x), int(o.y)) * N; var hondo := 0.0; var donde := Vector2i.ZERO
 			for c: Vector2i in _cuerpo(k3, o)[0]:
-				var z := _casilla(c + de); if not m.region.has_point(z) or not m.pisable(z): continue
-				var p := (Vector2(c + de) + Vector2(0.5, 0.5)) / N; var libre := 9.0      # a qué distancia queda lo cerrado más cercano
-				for y in range(-1, 2): for x in range(-1, 2): var v := z + Vector2i(x, y); if not m.pisable(v): libre = minf(libre, p.distance_to(p.clamp(Vector2(v), Vector2(v) + Vector2.ONE)))
-				if minf(libre, 1.5) > hondo: hondo = minf(libre, 1.5); donde = z
+				var f := _fondo(m, c + de); if f > hondo: hondo = f; donde = _casilla(c + de)
 			if hondo > VALE and o.t not in BAJITO: _nota(peor, "se atraviesa: %s %s" % [o.t, s], id, donde, hondo)
 			if s:
 				var caja := Rect2i(de / N, Vector2i.ONE); for c: Vector2i in _cuerpo(k3, o)[1]: caja = caja.expand(_casilla(c + de)).expand(_casilla(c + de) + Vector2i.ONE)      # lo de dentro de algo hueco no es un choque invisible

@@ -1,4 +1,21 @@
 # Cambios
+## 0.9.0 (2 de enero de 2027)
+- Tu calle, el portal, el patio y el callejón, rehechos a partir de los vídeos y fotos de carlos: mármol, granito, buzones, espejo que refleja, ascensor, escalera, plantas, la puerta de madera que baja al garaje y la de detrás del ascensor, que sale al patio.
+- La altura de los edificios de todo Poniente es la del Catastro. Fachadas con más detalle de cerca, balcones y barandillas.
+- El móvil se saca y se ve en la mano: Guasa, Navega (trece webs inventadas), Mapas, Cámara, Fotos, Linterna, Calendario, Tiempo y Notas. Se puede escribir a los conocidos que te dan su teléfono. El mundo sigue mientras lo miras.
+- La hora ya no sale en pantalla: se mira en el reloj de pulsera (H, o pulsar la palanca derecha) o en el móvil. En primera persona, el brazo sube con el reloj o el móvil de verdad.
+- Peleas en la calle con cualquier adulto: cada uno, según su carácter, pelea, huye, suplica, saca un arma o pide que pares; los demás gritan, graban, llaman o se meten, y puede venir la patrulla. Todos se acuerdan. Con un menor no se puede.
+- Golpes con más peso: derribos, desarmes y empujones contra la pared. Sin arma contra una navaja se muere casi siempre.
+- Sangre, moratones y heridas que se ven donde cayó el golpe. Quien sangra lo nota (frío, mareo, la vista se cierra), deja rastro, se desmaya y puede despertar en el hospital. Vendas y tiras de tela. Nunca se dice cuánta sangre queda.
+- Once maneras de andar y pies que no resbalan.
+- Tu propio cuerpo ya no tapa la vista en primera persona, lleves la ropa que lleves y seas quien seas; al mirar al suelo te sigues viendo.
+- Pantalla de carga sencilla al entrar en una partida o en un duelo. Entrar en la calle por primera vez tardaba unos diez segundos de más; ya no.
+- Duelos: el portal, como sitio nuevo. El rival rodea los setos y los bancos en vez de quedarse empujando contra ellos.
+- El banco redondo del patio ya no se atraviesa. Las barandillas de la calle son marrones, como las de verdad.
+- En un chat, meter prisa al otro ya no elige por ti la primera respuesta.
+- Textos repasados: de día, normalidad; de noche, otra cosa.
+- Las partidas de la 0.8 sirven: pasan solas a la versión 4.
+- Pruebas nuevas: broncas enteras en la calle con quien pase, lo que tapa el cuerpo propio, el móvil y el reloj, todas las edades, y memoria abriendo apps y peleando vuelta tras vuelta.
 ## 0.8.0 (1 de enero de 2027)
 - Todo Poniente, andando y sin pantallas de carga: veinte barrios, de Ciudad Jardín y Vista Alegre al Parque Cruz Conde, Las Palmeras, Miralbaida, Parque Azahara y los campos de la Alameda, hasta el río. Calles, edificios, alturas y negocios salen de los datos reales.
 - 18.600 personas con nombre, casa, trabajo o costumbres y su rutina de cada día. Viven en su barrio, tratan con sus vecinos y siguen andando a tu lado cuando cruzas de uno a otro.

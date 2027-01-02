@@ -20,6 +20,7 @@ var _vira := 0.0                  # lo torcidas que van respecto al cuerpo
 var _fase := 0.0                  # en qué punto del paso va, en vueltas: no salta al cambiar de andar a correr
 var _ando := 0.0                  # lo andado hasta la última vez
 var aparta := false              # en guardia y en primera persona, tu hombro no tapa al otro
+var solo := 0                    # 1 o 2: solo se ve el antebrazo izquierdo o el derecho. 3: todo menos el izquierdo, que está arriba con el reloj
 var punyo := false               # peleando, las manos van cerradas
 var apunta := -1.0               # en primera persona, a qué altura se ve la mano encima de la cosa; si no, la del objeto
 var _accion: Gestos.Accion
@@ -81,7 +82,7 @@ func sigue(v: Actor, d: float) -> void:
 	## Hace lo que hace esa persona en el mundo: se gira poco a poco y da los pasos al ritmo de lo que avanza.
 	var hacia := Vector2(Actor.DIR[v.mira])
 	_peso = move_toward(_peso, 1.0 if piernas else 0.0, d * 7.0); var va := v._trecho - _ando; _ando = v._trecho; if va < 0.0 or va > 40.0: va = 0.0
-	senyala(v.senyales); punyo = v.lucha != null; aparta = punyo and sin_cabeza and v.lucha.estado in ["libre", "bloquea"]
+	senyala(v.senyales); punyo = v.lucha != null; aparta = punyo and sin_cabeza and v.lucha.estado not in ["caido", "derribado"]
 	if v.lucha: _pelea(v, d); return
 	if v.que.has("con"): hacia = v.frente if v.frente else hacia
 	if v.accion: _gira_a(v, hacia, d); _anda(v, va); acciona(v.accion, d, v); return
@@ -187,7 +188,7 @@ func _pelea(v: Actor, d: float) -> void:
 			else: haz("levanta", false); t = lerpf(6.0, float(_anim.levanta[1]) - 1.0, (s - 0.46) / 0.54)
 		_:
 			if sin_cabeza:                               # tu guardia es la que precede al golpe: los puños, donde los ves
-				var g: Array = (MIOS if c.arma == "punos" else GOLPES[c.arma if GOLPES.has(c.arma) else "palo"])["rapido"][0]; haz(g[0], false); _vaiven += d * (2.6 + 3.0 * (1.0 - c.aliento / c.aliento_max())); t = g[1] * (0.30 + 0.07 * sin(_vaiven))
+				var g: Array = MIOS.rapido[0]; haz(g[0], false); _vaiven += d * (2.6 + 3.0 * (1.0 - c.aliento / c.aliento_max())); t = g[1] * (0.30 + 0.07 * sin(_vaiven))
 			else: haz("guardia"); t += d * 20.0
 			if c.estado == "esquiva": inclina = c.hacia * 0.35 * sin(PI * clampf(c.t_estado / maxf(c.dura, 0.01), 0.0, 1.0))
 	if anda > 12.0 and c.estado in ["libre", "bloquea", "esquiva", "prepara"]: piernas = (v.andares if v.andares in ["anda_cojo", "anda_rastra", "anda_herido"] else "andar") if anda < 90.0 else "trote"; _fase = fposmod(_fase + d * anda / talla / float(_anim[piernas][2]) * _tuerce(v, rotation.y, d), 64.0); t_piernas = _fase * float(_anim[piernas][1])
@@ -235,6 +236,12 @@ func _pose(h: int) -> Transform3D:
 	## Lo mismo que calcula el sombreador, para colgar cosas de un hueso.
 	var m := _hueso(_fila(0), h).interpolate_with(_hueso(_fila(1), h), t - floorf(t)); return m.interpolate_with(_hueso(_antes, h), _mezcla) if _mezcla > 0.0 else m
 
+func posa(g: String) -> void:
+	## Quieta en un gesto, sin venir de ningún otro.
+	gesto = g; t = float(_anim[g][1]) - 1.001; bucle = false; _mezcla = 0.0; piernas = ""; _peso = 0.0; _pon()
+
+func munyeca() -> Transform3D: return _pose(4) * (_yo.manos[0] as Transform3D)      # la izquierda, pegada al antebrazo
+
 func mano(k: int) -> Transform3D:
 	var m := _pose(5 if k == 0 else 8)
 	if _peso > 0.0: var c: Vector3 = _yo.cadera; m.origin += (_hueso(_zanca.x, 0).interpolate_with(_hueso(_zanca.y, 0), _zanca.z) * c - _pose(0) * c) * _peso
@@ -258,4 +265,4 @@ func _pon() -> void:
 	if piernas: _zanca = _gesto(piernas, t_piernas)
 	set_instance_shader_parameter("piernas", Vector4(_zanca.x, _zanca.y, _zanca.z, _peso)); set_instance_shader_parameter("vira", _vira if _peso > 0.0 else 0.0)
 	_cuelga()
-	set_instance_shader_parameter("cuadro", Vector4(_fila(0), _fila(1), t - floorf(t), _mezcla)); set_instance_shader_parameter("antes", Vector3(_antes, (1.0 if sin_cabeza else 0.0) + (2.0 if punyo else 0.0) + (4.0 if aparta else 0.0), grosor))
+	set_instance_shader_parameter("cuadro", Vector4(_fila(0), _fila(1), t - floorf(t), _mezcla)); set_instance_shader_parameter("antes", Vector3(_antes, (1.0 if sin_cabeza else 0.0) + (2.0 if punyo else 0.0) + (4.0 if aparta else 0.0) + [0.0, 8.0, 16.0, 32.0][solo], grosor))

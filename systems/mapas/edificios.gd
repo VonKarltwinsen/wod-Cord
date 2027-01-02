@@ -21,7 +21,7 @@ func _init(t: TileSet, idx: Dictionary) -> void:
 		for n: String in idx: if n.begins_with("luz/bajo/"): _con_luz["%s/%s" % [n.get_slice("/", 2), n.get_slice("/", 3)]] = true
 
 func _pon(capa: TileMapLayer, c: Vector2i, n: String) -> void:
-	if _idx.has(n): capa.set_cell(c, 0, Vector2i(_idx[n][0], _idx[n][1]))
+	if _idx.has(n): capa.set_cell(c, 0, MapaVista.azulejo(n))
 
 func _modulo(c: Vector2i, n: String, alto: int) -> void:
 	for y in alto: for x in 3: _pon(muros, c + Vector2i(x, y), "%s/%d/%d" % [n, x, y])
