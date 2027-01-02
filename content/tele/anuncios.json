@@ -1,0 +1,18 @@
+[
+{"id": "anuncio/lola", "clase": "anuncio", "t": ["*Una mujer corre unas cortinas. El salón se queda a oscuras. Sonríe, se supone.", "*«Cortinas Lola. No dejan pasar nada. Nada»."]},
+{"id": "anuncio/banco", "clase": "anuncio", "t": ["*Un abuelo enseña a su nieto una cámara acorazada. El niño no quiere entrar. El abuelo ya está dentro.", "*«Banco Guadalmellato. Su dinero, a oscuras y en un sitio fresco»."]},
+{"id": "anuncio/techo", "clase": "anuncio", "t": ["*Una pareja joven abre la puerta de un piso vacío. Se abrazan. Se oye cerrar desde fuera. «Techo.cdb. Encuentre su casa»."]},
+{"id": "anuncio/currelo", "clase": "anuncio", "t": ["*Un hombre llega a una oficina a las ocho. Plano siguiente: las ocho. Otra camisa. «Currelo. Usted trabaje. Nosotros miramos»."]},
+{"id": "anuncio/colchon", "clase": "anuncio", "t": ["*Una cama blanca en medio de un campo. Alguien duerme. Nadie respira fuerte. «Colchones Sopor. No querrá que lo despierten»."]},
+{"id": "anuncio/detergente", "clase": "anuncio", "t": ["*Una madre frota una camisa. La mancha es grande y es roja. Tomate, dice. Lo dice dos veces.", "*«Blanquilla quita hasta lo que no se cuenta»."]},
+{"id": "anuncio/alarma", "clase": "anuncio", "t": ["*Una familia cena. Una sombra cruza el jardín. Es el comercial. «Alarmas Ojo Avizor. Si no la pone usted, alguien sabrá que no la tiene»."]},
+{"id": "anuncio/seguro", "clase": "anuncio", "t": ["*Un matrimonio mayor firma unos papeles. El señor del maletín les mira las manos.", "*«Decesos Amparo y Cía. Lo tenemos todo previsto. Falta la fecha»."]},
+{"id": "anuncio/caldo", "clase": "anuncio", "t": ["*Una niña prueba la sopa. «Sabe a la abuela». La mesa se queda callada. «Caldo Tía Reme. Lleva más de una hora»."]},
+{"id": "anuncio/residencia", "clase": "anuncio", "t": ["*Un jardín, una valla bonita y treinta ancianos mirando hacia la misma puerta. «Residencia Tarde Clara. Venga cuando pueda»."]},
+{"id": "anuncio/colonia", "clase": "anuncio", "t": ["*Un torso. Un caballo. El caballo se aparta. «Instinto, de Renard et Fils. Lo olerán antes de verle»."]},
+{"id": "anuncio/prestamo", "clase": "anuncio", "t": ["*Un señor saca un fajo de un cajón. La mano que lo recoge tiembla.", "*«Dinero Ya. Hoy, sí. Del resto hablaremos cuando vaya uno a verle»."]},
+{"id": "anuncio/vino", "clase": "anuncio", "si": [{"hora": [21, 6]}], "peso": 1, "t": ["*Una copa. Algo oscuro cae despacio. Nadie brinda. «Bodegas del Silencio. Para quien ya no bebe por sed»."]},
+{"id": "anuncio/clinica", "clase": "anuncio", "si": [{"hora": [21, 6]}], "peso": 1, "t": ["*Un pasillo limpio. Una enfermera joven. Lleva el peinado de hace cuarenta años.", "*«Clínica Nueva Aurora. Done. Le damos un zumo y las gracias»."]},
+{"id": "anuncio/patrimonio", "clase": "anuncio", "si": [{"hora": [21, 6]}], "peso": 1, "t": ["*Un edificio sin luces. Sin música. «Seguimos comprando». No pone quién."]},
+{"id": "anuncio/juguete", "clase": "anuncio", "si": [{"desde": ["2027-12-01", "00:00"]}, {"hasta": ["2028-01-07", "00:00"]}], "peso": 3, "t": ["*Un muñeco que dice doce frases. En el anuncio dice trece. «Tito Parlante. Nunca estarán solos»."]}
+]

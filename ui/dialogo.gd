@@ -22,6 +22,7 @@ func hablar(id: String, con := "") -> void:
 	if escribe: con = id.substr(5)
 	Narrativa.otro = con
 	var f: Dictionary = Chats.montar(con, escribe) if id.begins_with("chat/") else Charla.montar(con) if con != "" and id.begins_with("vecino/") else Catalogo.ficha("dialogo", id)
+	if f.has("tele"): f = Tele.montar(f)
 	if f.is_empty(): return
 	abierto = true
 	var gastadas := {}             # opciones con «clave»: cada una, una vez por charla

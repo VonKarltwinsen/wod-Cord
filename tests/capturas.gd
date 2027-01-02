@@ -122,6 +122,13 @@ func _guion(que: PackedStringArray) -> void:
 		var id: String = j.vista.vecinos.keys()[0]; var v: Actor = j.vista.vecinos[id]; await pon(v.casilla.x + 1, v.casilla.y, "izquierda"); j.conversar(v.habla, id); await espera(0.6)
 		while j.dialogo.abierto and j.dialogo._esperando: await pulsa("actuar"); await espera(0.2)
 		await foto("charla3d_" + id); await pulsa("actuar"); await espera(0.6); await foto("charla3d_%s_b" % id); await _callar()
+	if "tele" in que:                                      # lo que echan, tras algo que has hecho tú, y de madrugada
+		Ajustes.valores.texto = 2; j.ir_a("piso", "inicio"); await hora("2027-02-10", "15:00"); var g := Catalogo.todas("persona").keys().filter(Webs._publico); Vida.sucede("jugador", "paliza", g[30], [g[31]])
+		for n in 2:
+			if n: await hora("2027-02-11", "03:10")
+			await pon(10, 14, "arriba"); j.conversar("piso/tele"); await espera(0.6); var k := 0
+			while j.dialogo.abierto and j.dialogo._esperando: await foto("tele_%d_%d" % [n, k]); k += 1; await pulsa("actuar"); await espera(0.5)
+			await foto("tele_%d_menu" % n); await _callar()
 	if "charla" in que:                                    # hablar con quien haya en la calle, lo que se oye al pasar y un mensaje
 		Ajustes.valores.texto = 2; await hora("2027-01-04", "12:10"); j.ir_a("manzana", "portal"); await espera(1.0); var ya := 0
 		for id in j.vista.vecinos.keys():
