@@ -1,10 +1,10 @@
 [
 {"id": "hebra/lazaro/veinte", "quien": "Lázaro", "inicio": [{"ir": "a"}], "nodos": {
- "a": {"t": ["*Está parado en mitad de la acera, como si se le hubiera olvidado adónde iba. Lleva el abrigo abrochado en el ojal que no es.", "Perdona. Tú eres del tres, ¿no? Yo soy del nueve. No es por nada malo.", "Mi niña está con fiebre y en la farmacia no me fían. Veinte euros. Mañana te los echo al buzón."], "op": [
+ "a": {"t": ["*Está parado en mitad de la acera, como si se le hubiera olvidado adónde iba. Lleva el abrigo abrochado en el ojal que no es.", "Perdona. Tú eres del tres, ¿no? Yo soy del nueve. No es por nada malo.", "Mi hija está con fiebre y en la farmacia no me fían. Veinte euros. Mañana te los echo al buzón."], "op": [
   {"t": "Darle los veinte", "ir": "dar"}, {"t": "¿Cómo se llama tu hija?", "ir": "nombre", "clave": "nombre"}, {"t": "Mirarle las manos", "rasgo": ["percepcion", 3], "ir": "manos", "clave": "manos"}, {"t": "No llevo suelto", "ir": "no"}]},
  "nombre": {"t": ["Elena.", "*Lo ha dicho sin pensar y con la voz entera. Eso es verdad. Lo demás, no sabes."], "op": [
   {"t": "Darle los veinte", "ir": "dar"}, {"t": "Mirarle las manos", "rasgo": ["percepcion", 3], "ir": "manos"}, {"t": "No llevo suelto", "ir": "no"}]},
- "manos": {"t": ["*Tiene las yemas negras de tocar monedas. Ese color no lo deja una farmacia.", "Tú: Vienes de las máquinas.", "…Llevaba tres años. Tres años y dos meses. Me dieron hasta una chapa.", "Lo de la niña es verdad. Lo de la fiebre, no. Tiene treinta y uno y vive en Bilbao."], "op": [
+ "manos": {"t": ["*Tiene las yemas negras de tocar monedas. Ese color no lo deja una farmacia.", "Tú: Vienes de las máquinas.", "…Llevaba tres años. Tres años y dos meses. Me dieron hasta una chapa.", "Lo de mi hija es verdad. Lo de la fiebre, no. Tiene treinta y uno y vive en Bilbao."], "op": [
   {"t": "Te acompaño a casa", "ir": "casa"}, {"t": "Toma los veinte, y que te aprovechen", "ir": "dar2"}, {"t": "Te doy cincuenta, pero me debes una", "rasgo": ["manipulacion", 2], "ir": "compra"}, {"t": "No cuentes conmigo", "ir": "no2"}]},
  "dar": {"antes": [{"hebra": ["lazaro", "dados"]}, {"trato": 6}], "t": ["Dios te lo pague. Mañana. En el buzón.", "*Se va deprisa, y no hacia la farmacia."]},
  "dar2": {"antes": [{"hebra": ["lazaro", "dados"]}, {"trato": -2}], "t": ["*Coge el billete. Tarda en cerrar la mano, para que te dé tiempo a arrepentirte.", "*No te arrepientes. Él, a lo mejor, sí."]},
