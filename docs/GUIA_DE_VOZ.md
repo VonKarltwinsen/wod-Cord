@@ -4,9 +4,18 @@ Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nad
 ## Mundo de Tinieblas es horror personal
 - Lo que da miedo no es el monstruo: es lo que hace la gente corriente, lo que uno se descubre haciendo y lo fácil que resulta mirar a otro lado. «Todo el mundo sube la tele.»
 - Las cosas que deberían proteger están podridas con buenas maneras: la empresa manda una corona con su logotipo.
-- Quien se aprovecha de otro es educado, paga al contado y pregunta por tus hijos.
+- Quien se aprovecha de otro es educado, paga al contado y pregunta por tu madre.
 - El chiste abre la puerta; lo que queda al cerrarla es inquietud o pena. Si una pieza solo hace gracia, que sea una de cada cuatro. Vale también para webs y chats.
 - Siempre alguien que paga por algo bueno. Por eso importa.
+
+## Cómo se conversa: a la manera de Vampire: Bloodlines (carlos, 2-1-2027)
+Se toma el modo de conversar, nunca sus frases ni sus personajes.
+- **Te hablan a ti.** Te miran, te juzgan, te tientan, te venden algo. Nadie es un cartel con información: quería algo antes de que llegaras.
+- **Se les conoce en la primera frase**, por lo que dicen y no por lo que cuenta el narrador. El `*` es para un gesto, no para explicar.
+- **Quien juega tiene lengua.** En las réplicas, al menos dos actitudes: la que escucha y la que pica (guasa, desplante, amenaza). «¿Y qué pasó?» solo, nunca.
+- **Lo que contestas se nota.** Cada réplica tiene su respuesta, y la mala educación a veces cae bien. Lo que abre tu ficha no gana siempre: abre otra puerta.
+- **Corto.** Una o dos frases por turno, como en el cine. Nadie suelta un discurso.
+- Peligro con buenos modales, gracia con mala sangre, y de pronto una verdad que no venía a cuento.
 
 ## De día, de noche y de vampiro (regla de carlos)
 - **De día, normalidad.** Vida de barrio, con sus miserias. Lo raro no asoma, o tiene explicación de sobra.
@@ -37,6 +46,11 @@ Tono aprobado por carlos (1-1-2027): **humor seco, crudeza y cosas raras que nad
 `{"id", "clase", "si": [condiciones], "t": [variantes], "p"?: [preguntas], "peso"?, "fijo"?}`
 - Cada variante es una frase, varias seguidas o `{"t": [...], "op": [{"t": lo que contestas, "r": [lo que te dice], "trato"?, "rasgo"?: ["percepcion", 3]}]}`. De una a tres réplicas.
 - Con más condiciones, más concreta, y gana a las generales. Cada clase necesita alguna sin condiciones.
+- Cada réplica puede llevar dentro otro `op`: el tira y afloja sigue, tres vueltas como mucho. Mientras haya algo que contestarle, no salen los demás temas.
+- `"hace": "insulto"` o `"amenaza"` en una réplica: queda como hecho de verdad. Lo recuerda, lo cuenta y cambia cómo te saluda. Tras una amenaza se acaba la charla. Con `trato` negativo.
+- Clase `pulso`: buscarle las cosquillas. Una por conducta, otra de noche, y las de cada clase de vecino. Se ofrece mientras tenga algo nuevo.
+- Las preguntas y réplicas se escriben de tú. A la gente mayor se le habla de usted: la versión va en `content/reglas/usted.json`, y una prueba avisa si falta.
+- Clases `grito_…`: lo que se oye sin parar el juego, una sola frase. `huye` (corre), `socorro` (llama a quien haya cerca), `sangra` (va herido), `no_habla` (le hablas mientras huye o sangra: esto sale en vez de la charla), `acorralado` (no tiene por dónde seguir), `suelo` (caído y consciente), `ve_sangre` (quien se cruza con un herido) y `oye` (quien solo ha oído el grito).
 - `p`: con qué preguntas se llega a esa respuesta. Sin ella sale una de la clase `p_…`.
 - `fijo`: dato de su vida (oficio, hijos, enfermedades). Esa persona siempre dirá la misma variante.
 - `*` al principio: lo cuenta el narrador. `Tú: `: hablas tú.

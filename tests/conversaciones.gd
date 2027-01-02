@@ -41,8 +41,7 @@ func _charlas() -> void:
 			var l: Array = v if v is Array else (v.t if v is Dictionary else [v])
 			if v is Dictionary:
 				ok(v.op.size() in [1, 2, 3], id + ": de una a tres réplicas")
-				for r in v.op:
-					l = l + r.r + [r.t]; ok(r.keys().all(func(k: String) -> bool: return k in ["t", "r", "trato", "rasgo"]) and r.r is Array and r.r.size() > 0, id + ": réplica mal hecha"); ok(Tema.ancho(Dialogo.titulo(r)) < 280, id + ": réplica larga " + r.t)
+				l = l + _replicas(v.op, id, 1)
 			for f: String in l:
 				var con := str(p.get("si", []))      # un nombre solo se usa si la pieza exige que exista
 				if "{quien}" in f or "{a}" in f: ok('"rumor"' in con, id + ": nombra a alguien sin rumor")
@@ -65,6 +64,30 @@ func _charlas() -> void:
 		Poblacion.cambiar_relacion(id, "jugador", "confianza", n * 37 % 160 - 70)
 		_ficha_montada(Charla.montar(id), id)
 	Charla.memoria = Callable()
+	# a la gente mayor se la trata de usted, y no sobra ninguna frase en la lista
+	var tuteo := RegEx.create_from_string("(?<![a-záéíóúñ])(tú|ti|te|contigo|tus?|tuy[oa]s?|has|estás|eres|tienes|(?!triste|chiste)[a-z]+(aste|iste))(?![a-záéíóúñ])"); var usted: Dictionary = Catalogo.ficha("reglas", "usted").frases; var mias := {}
+	for p: Dictionary in Catalogo.todas("charla").values():
+		var t: Variant = p.get("si", []).filter(func(c: Dictionary) -> bool: return c.has("tipo")).map(func(c: Dictionary) -> Array: return c.tipo); var con_mayor: bool = t.is_empty() or "mayor" in t[0]
+		var l: Array = p.get("p", []) + (p.t if p.clase.begins_with("p_") and not p.clase.begins_with("p_g_") else [])
+		for v in p.t: for w: Variant in [v, v.get("de_noche") if v is Dictionary else null]: if w is Dictionary: l = l + _mias(w.get("op", []))
+		for f: Variant in l: if f is String: mias[f] = true; ok(not con_mayor or usted.has(f) or p.clase.begins_with("g_") or f.begins_with("Hacer como") or f.begins_with("Decirle") or tuteo.search(f.to_lower()) == null, "%s: a la gente mayor se le habla de usted: %s" % [p.id, f])
+	for f in usted: ok(mias.has(f), "usted: nadie dice «%s»" % f); ok(Tema.ancho(usted[f]) < 280 and tuteo.search(usted[f].to_lower()) == null, "usted: «%s»" % usted[f])
+	# lo que se le dice a la cara: a un tira y afloja se contesta o se deja, y de una amenaza se acuerda
+	for p: Dictionary in Charla.piezas("pulso"): ok(p.has("p") and p.t.all(func(v: Variant) -> bool: return v is Dictionary and v.op.size() > 1 and v.op.any(func(r: Dictionary) -> bool: return not r.has("rasgo"))), p.id + ": sin pregunta, o sin nada que contestar")
+	for c in Voces.CONDUCTAS: for n in ["pulso/%s", "pulso/%s_noche", "saludo/pique_%s"]: ok(Catalogo.hay("charla", n % c), c + ": le falta " + n % c)
+	var picados := 0; var amenazas := 0
+	for k in 400:
+		if k % 40 == 0: _nueva(500 + k)
+		Partida.mundo.minuto = Tiempo.de_fecha("2027-01-10") + k * 397; var id: String = ids[k * 31 % ids.size()]; var f := Charla.montar(id)
+		if f.nodos.has("pulso"):
+			picados += 1; ok(f.nodos.pulso.op.size() <= 4 and f.nodos.pulso.op[-1].ir == "adios" and f.nodos.pulso.op[0].has("replica"), id + ": te buscan las cosquillas y puedes cambiar de tema")
+		for n in f.nodos:
+			var q: Dictionary = f.nodos[n]
+			if not q.get("antes", []).any(func(e: Dictionary) -> bool: return e.get("hace", "") == "amenaza"): continue
+			amenazas += 1; ok(not q.has("op") and not q.has("ir"), id + ": le amenazas y sigue la charla"); Narrativa.otro = id; Narrativa.aplicar(q.antes); ok(Charla.recuerdo(id).get("h", "") == "amenaza", id + ": le amenazas y se le olvida"); break
+	Narrativa.otro = ""; ok(picados > 250 and amenazas > 3, "pocas cosquillas (%d) o ninguna amenaza (%d)" % [picados, amenazas]); _nueva()
+	for c in ["grito_huye", "grito_socorro", "grito_sangra", "grito_no_habla", "grito_acorralado", "grito_suelo", "grito_ve_sangre", "grito_oye"]:
+		for k in 30: var l := Charla.elegir(c, ids[k * 13 % ids.size()]); ok(l.size() == 1 and Tema.ancho(l[0]) < 420, "%s: %s" % [c, l])
 	# lo ocurrido manda sobre lo demás
 	Partida.mundo.minuto = Tiempo.de_fecha("2027-01-12", "11:00"); Charla.memoria = func(_x: String) -> Dictionary: return {"h": "paliza", "f": "propio"}
 	for _k in 12:                                          # ni la primera vez ni cuando ya lo ha dicho todo
@@ -85,6 +108,20 @@ func _charlas() -> void:
 	var antes := JSON.stringify(l); var copia: Dictionary = JSON.parse_string(JSON.stringify(Partida.exportar())); Partida.importar(copia); ok(JSON.stringify(Partida.mundo.charla) == antes, "las charlas no sobreviven al guardado")
 
 var _sire := RegEx.create_from_string("\\bsires?\\b")        # palabra entera: «sirena» sí se puede decir
+func _replicas(op: Array, id: String, hondo: int) -> Array:
+	## Todo lo que se dice en unas réplicas y en las que cuelgan de ellas. Que siempre se pueda contestar sin tener nada especial en la ficha, y que no se hagan eternas.
+	var l := []; ok(hondo <= 3, id + ": una charla demasiado larga"); ok(op.size() in [1, 2, 3], id + ": de una a tres réplicas"); ok(op.map(func(r: Dictionary) -> String: return r.t).all(func(t: String) -> bool: return op.filter(func(r: Dictionary) -> bool: return r.t == t).size() == 1), id + ": dos réplicas iguales")
+	for r: Dictionary in op:
+		ok(r.keys().all(func(k: String) -> bool: return k in ["t", "r", "trato", "rasgo", "hace", "op"]) and r.r is Array and r.r.size() > 0, id + ": réplica mal hecha"); ok(Tema.ancho(Dialogo.titulo(r)) < 280, id + ": réplica larga " + r.t)
+		if r.has("hace"): ok(r.hace in Charla.HACE and Catalogo.ficha("reglas", "trato").hechos.has(r.hace) and int(r.get("trato", 0)) < 0 and not r.has("op"), "%s: «%s» no se le puede hacer a nadie" % [id, r.hace])
+		l += r.r + [r.t]
+		if r.has("op"): l += _replicas(r.op, id, hondo + 1)
+	return l
+
+func _mias(op: Array) -> Array:
+	var l := []; for r: Dictionary in op: l.append(r.t); l += _mias(r.get("op", []))
+	return l
+
 func _callado(f: String, id: String) -> void:
 	if _sire.search(f.to_lower()): ok(false, "%s: nombra lo que nadie sabe («sire»): %s" % [id, f])
 	for x in OCULTO: if x in f.to_lower(): ok(false, "%s: nombra lo que nadie sabe («%s»): %s" % [id, x, f])

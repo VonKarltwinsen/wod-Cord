@@ -115,16 +115,13 @@ static func montar(id: String, te_escribe := false) -> Dictionary:
 		ops.append({"t": Charla.elegir("p_" + c, id)[0], "ir": c, "clave": c})
 	nodos["adios"] = {"t": _di("g_adios", id)}; nodos["corta"] = {"t": _di("g_corta", id)}
 	ops.append({"t": Charla.elegir("p_g_adios", id)[0], "ir": "adios"})
+	for o: Dictionary in ops: o.t = Charla.dicho(o.t, id)
 	for n in suyas:
 		nodos[n].op = suyas[n] + ops.filter(func(o: Dictionary) -> bool: return o.get("clave", "") != n); nodos[n].ir = "corta"
 	return f
 
 static func _replicar(nodos: Dictionary, suyas: Dictionary, c: String, id: String) -> void:
-	for r in Charla._replicas.duplicate():
-		var n := "%s_%d" % [c, suyas[c].size()]; var q := {"t": r.t, "ir": n, "replica": true, "clave": "r_" + c}
-		if r.has("rasgo"): q["rasgo"] = r.rasgo
-		nodos[n] = {"t": Charla._nombres(r.r, id).map(func(x: String) -> String: return escribe(x, letra(id)))}; if r.has("trato"): nodos[n]["antes"] = [{"trato": r.trato}]
-		suyas[c].append(q); suyas[n] = []
+	Charla._contesta(nodos, suyas, c, Charla._replicas.duplicate(), id, func(x: String) -> String: return escribe(x, letra(id)))
 
 static func escriben(l: Dictionary) -> String:
 	## Como mucho una vez al día, alguien de tu agenda te escribe porque sí. Devuelve quién, o vacío. `l` es el libro de Mensajes.
